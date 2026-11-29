@@ -221,6 +221,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # short time mean another program keeps taking the one session over,
         # or the network keeps breaking.
         self._link_drops: deque[datetime] = deque(maxlen=LINK_DROPS)
+        # Set while the entry stops: the link going down then is no drop.
+        self._stopping = False
         # Whether the last HTTP reconciliation poll got an answer. Tells a
         # blocked or occupied telnet port apart from a receiver that is off.
         self._http_reachable = False
@@ -347,6 +349,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
     async def async_start(self) -> None:
         """Start the telnet transport (which triggers the first resync)."""
 
+        self._stopping = False
         await self._telnet.async_start()
         # Best effort; the HEOS channel is auxiliary and self-heals on its own.
         # Receivers on port 80 have no HEOS; they report over telnet instead.
@@ -404,8 +407,14 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         await asyncio.sleep(POWER_ON_SETTLE)
 
     async def async_stop(self) -> None:
-        """Stop the telnet transport and cancel any pending notification."""
+        """Stop the telnet transport and cancel any pending notification.
 
+        Stopping reports the link down (the telnet client does on each
+        stop); that is neither a drop nor a reason for an update, which
+        would run after the entry has cleaned up its repairs.
+        """
+
+        self._stopping = True
         if self._update_handle is not None:
             self._update_handle.cancel()
             self._update_handle = None

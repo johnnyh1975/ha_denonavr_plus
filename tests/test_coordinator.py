@@ -148,6 +148,22 @@ async def test_unload_removes_the_unstable_link_repair(
     assert _unstable_issue(hass, loaded_entry) is None
 
 
+async def test_unloading_does_not_count_as_a_drop_or_raise_the_repair_again(
+    hass: HomeAssistant,
+    loaded_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Stopping reports the link down; that is no drop, and nothing runs after the unload."""
+    with patch.object(GoformClient, "async_get_status", AsyncMock(return_value=HTTP_OK)):
+        await _break_link(hass, freezer, 4)
+        device = loaded_entry.runtime_data.device
+        assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+        await _pass(hass, freezer, 1)
+    assert len(device.link_drops) == 4
+    assert _unstable_issue(hass, loaded_entry) is None
+
+
 async def test_receiver_fully_unreachable_only_warns(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,

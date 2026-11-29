@@ -488,6 +488,32 @@ async def test_a_cancelled_test_puts_the_value_back(
     assert receiver.settings["DIM "] == "BRI"
 
 
+async def test_power_reported_at_the_deadline_still_gets_its_settle_time(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The zone is looked at once more after the wait, as before the wait helper."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push("ZMOFF")
+    assert device.state.zone("main").power is False
+
+    async def power_on(zone_id: str, on: bool) -> None:
+        # The answer comes in the same moment the wait runs out.
+        hass.loop.call_soon(telnet.push, "ZMON")
+
+    loop = asyncio.get_running_loop()
+    with (
+        patch.object(device, "async_set_power", power_on),
+        patch.object(command_test, "POWER_WAIT", 0),
+        patch.object(command_test, "POWER_SETTLE", 0.2),
+    ):
+        start = loop.time()
+        assert await command_test.async_power_on(device)
+        elapsed = loop.time() - start
+    assert device.state.zone("main").power is True
+    assert elapsed >= 0.2
+
+
 # A receiver that stops answering ----------------------------------------
 
 

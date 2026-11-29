@@ -67,7 +67,11 @@ class FakeTelnet:
             await self._on_connected()
 
     async def async_stop(self) -> None:
+        # Like the real client: stopping reports the link down.
+        was_connected = self.connected
         self.connected = False
+        if was_connected and self._on_availability is not None:
+            self.set_available(False)
 
     async def async_send(self, command: str) -> None:
         self.sent.append(command)

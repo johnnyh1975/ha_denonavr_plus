@@ -1,8 +1,8 @@
 """What the parts of the zone media player share.
 
 DenonAvrMediaPlayer (media_player.py) is split by topic: the linked player
-(media_player_linked.py) and the media browser, search and play_media
-(media_browser.py). Each derives from MediaPlayerBase, so the attributes and
+(media_player_linked.py), the media browser, search and play_media
+(media_browser.py) and the volume ramp (media_player_ramp.py). Each derives from MediaPlayerBase, so the attributes and
 the calls from one part into another are declared once and type checked.
 """
 

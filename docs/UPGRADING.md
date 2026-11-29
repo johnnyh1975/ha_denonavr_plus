@@ -4,6 +4,17 @@ What you have to do when you update Denon AVR Plus. Versions that need
 nothing from you are not listed. What changed in each version is in the
 [release notes](../release-notes/).
 
+## From 1.6.x to 1.7
+
+- **Debug logging per module**: the receiver client and the media player
+  are split into several modules, each logging under its own name (for
+  example `custom_components.denonavr_plus.avr.refresh` for what the
+  receiver reports, `custom_components.denonavr_plus.media_browser` for
+  the media browser). A `logger:` entry for
+  `custom_components.denonavr_plus.avr.device` or
+  `custom_components.denonavr_plus.media_player` alone no longer shows
+  those messages; log `custom_components.denonavr_plus` to see all.
+
 ## From 1.5.x to 1.6
 
 - **Options as menus**: **Playback** and **Activities** open a short menu

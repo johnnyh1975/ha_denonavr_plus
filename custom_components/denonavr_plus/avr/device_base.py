@@ -1,7 +1,7 @@
 """What the parts of DenonAvrDevice share.
 
-DenonAvrDevice (device.py) is split by topic into mixins: tuner.py,
-http_fallback.py, discovery.py, refresh.py. Each derives from DeviceBase, so
+DenonAvrDevice (device.py) is split by topic into mixins: discovery.py,
+refresh.py, media.py, tuner.py, http_fallback.py. Each derives from DeviceBase, so
 the state and transports they share, and the calls from one part into
 another, are declared once and type checked. The device sets every attribute
 in its __init__; nothing here runs.
@@ -64,6 +64,7 @@ class DeviceBase:
     _available: bool
     _connected_before: bool
     _link_drops: deque[datetime]
+    _stopping: bool
     _http_reachable: bool
     _fallback_sources: list[SourceDescriptor]
 

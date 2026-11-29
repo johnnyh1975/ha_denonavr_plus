@@ -606,7 +606,9 @@ async def async_power_on(device: DenonAvrDevice) -> bool:
     if zone.power:
         return False
     await device.async_set_power("main", True)
-    if await async_wait_for(lambda: bool(zone.power), POWER_WAIT):
+    await async_wait_for(lambda: bool(zone.power), POWER_WAIT)
+    # Looked at once more: power reported as the wait ran out still settles.
+    if zone.power:
         await asyncio.sleep(POWER_SETTLE)
     return True
 

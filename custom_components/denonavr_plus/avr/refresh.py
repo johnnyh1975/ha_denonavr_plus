@@ -234,7 +234,7 @@ class RefreshMixin(DeviceBase):
     def _handle_availability(self, available: bool) -> None:
         """React to the telnet link going up or down."""
 
-        if self._available and not available:
+        if self._available and not available and not self._stopping:
             self._link_drops.append(datetime.now(UTC))
         self._available = available
         if available:
@@ -324,7 +324,7 @@ class RefreshMixin(DeviceBase):
     def _schedule_update(self) -> None:
         """Debounce state notifications so a burst becomes a single update."""
 
-        if self._update_callback is None:
+        if self._update_callback is None or self._stopping:
             return
         loop = asyncio.get_running_loop()
         if self._update_handle is not None:
