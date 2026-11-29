@@ -1,4 +1,4 @@
-"""Tests for receiver_test.py: the receiver test as a flow, from the options."""
+"""Tests for receiver_test/flow.py: the receiver test as a flow, from the options."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.denonavr_plus import receiver_test
+from custom_components.denonavr_plus.receiver_test import flow as receiver_test
 from custom_components.denonavr_plus.avr import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 

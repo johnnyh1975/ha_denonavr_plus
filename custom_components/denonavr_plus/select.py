@@ -22,7 +22,7 @@ from typing import Any, cast
 from . import activities, choices, sound_modes
 from .avr import graphic_eq
 from .avr.speaker_layout import SpeakerLayout
-from .avr.video_config import VideoConfigController
+from .avr.setup_page import SetupPageController
 from .avr.profile import ControlSpec
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .const import DOMAIN
@@ -110,7 +110,7 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
     video = coordinator.device.video_config
     if video.supported:
         entities.extend(
-            DenonAvrVideoSelect(coordinator, control)
+            DenonAvrSetupPageSelect(coordinator, control)
             for control in video.controls()
             if control.get("kind") == "select" and video.present(control["id"])
         )
@@ -129,8 +129,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
     speakers = coordinator.device.speaker_config
     if speakers.supported:
         entities.extend(
-            DenonAvrVideoSelect(
-                coordinator, control, controller_attr="speaker_config", sub_device="speakers"
+            DenonAvrSetupPageSelect(
+                coordinator, control, page=coordinator.device.speaker_config, sub_device="speakers"
             )
             for control in speakers.controls()
             if control.get("kind") == "select" and speakers.present(control["id"])
@@ -722,11 +722,11 @@ class DenonAvrEqChannel(DenonAvrEntity, SelectEntity):
                 return
 
 
-class DenonAvrVideoSelect(DenonAvrEntity, SelectEntity):
-    """A multi-option video setup item, backed by the /ajax video controller.
+class DenonAvrSetupPageSelect(DenonAvrEntity, SelectEntity):
+    """A multi-option item of a setup page (Video, or Speakers for amp assign).
 
     Its options and current value come from the receiver via the config API
-    (device.video_config). A grayed-out item (e.g. Pass Through Source until
+    (avr/setup_page.py). A grayed-out item (e.g. Pass Through Source until
     HDMI Pass Through is on) shows the value its menu shows and refuses a
     change with the reason; its attributes say whether it can be changed now
     and, for the HDMI setup, what the receiver itself has stored.
@@ -739,13 +739,14 @@ class DenonAvrVideoSelect(DenonAvrEntity, SelectEntity):
         self,
         coordinator: DenonAvrCoordinator,
         control: dict[str, Any],
-        controller_attr: str = "video_config",
+        page: SetupPageController | None = None,
         sub_device: str = "video",
     ) -> None:
         super().__init__(coordinator, f"select_{control['id']}", sub_device=sub_device)
         self._id = control["id"]
         self._attr_translation_key = control["id"]
-        self._controller_attr = controller_attr
+        # The setup page that holds it: the Video page unless another is given.
+        self._page = page or coordinator.device.video_config
         # A fixed option set (in the profile grammar) is shown through
         # translated keys; one the receiver supplies (its sources, its amp
         # assign modes) is shown as the receiver names it.
@@ -755,9 +756,8 @@ class DenonAvrVideoSelect(DenonAvrEntity, SelectEntity):
         return option_key(label) if self._fixed else label
 
     @property
-    def _ctrl(self) -> VideoConfigController:
-        # The /ajax config controller backing this select (video or speakers).
-        return cast(VideoConfigController, getattr(self.coordinator.device, self._controller_attr))
+    def _ctrl(self) -> SetupPageController:
+        return self._page
 
     @property
     def available(self) -> bool:
@@ -807,7 +807,7 @@ class DenonAvrInputSettingSelect(DenonAvrEntity, SelectEntity):
         self._attr_translation_placeholders = {"input": item.get("name") or slot}
 
     @property
-    def _video(self) -> VideoConfigController:
+    def _video(self) -> SetupPageController:
         return self.coordinator.device.video_config
 
     @property

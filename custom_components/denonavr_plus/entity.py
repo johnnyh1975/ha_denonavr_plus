@@ -115,19 +115,15 @@ def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _Func
     return cast(_FuncT, wrapper)
 
 
-def _identifier(device: DenonAvrDevice) -> str:
-    """The receiver in unique ids: the MAC, as the stable identifier; then the
-    serial number (also stable), and only as a last resort the host, which
-    can change."""
-
-    info = device.discovery.device
-    return info.mac_address or info.serial_number or device.host
-
-
 def unique_id(device: DenonAvrDevice, key: str) -> str:
-    """The unique id of one of the receiver's entities."""
+    """The unique id of one of the receiver's entities.
 
-    return f"{_identifier(device)}_{key}"
+    It starts with device.identifier: the MAC, as the stable identifier; then
+    the serial number (also stable), and only as a last resort the host,
+    which can change.
+    """
+
+    return f"{device.identifier}_{key}"
 
 
 def add_planned(
@@ -164,7 +160,7 @@ class DenonAvrEntity(CoordinatorEntity[DenonAvrCoordinator]):
         super().__init__(coordinator)
         self._device = coordinator.device
         device_info = self._device.discovery.device
-        identifier = _identifier(self._device)
+        identifier = self._device.identifier
         self._attr_unique_id = unique_id(self._device, key)
         if sub_device:
             # A logical sub-device linked to the main receiver by its registry id

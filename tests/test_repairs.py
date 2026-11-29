@@ -14,13 +14,14 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.denonavr_plus import capabilities, move
+from custom_components.denonavr_plus import move
+from custom_components.denonavr_plus.receiver_test import capability_results as capabilities
 from custom_components.denonavr_plus.avr import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 from custom_components.denonavr_plus.avr.models import DeviceInfo
 from custom_components.denonavr_plus.const import DOMAIN
 
-from .test_capabilities import RESULT
+from .test_receiver_test_capability_results import RESULT
 
 
 MANIFEST_VERSION = json.loads(
@@ -211,7 +212,7 @@ async def test_every_fixable_repair_has_its_flow() -> None:
 
     package = Path(__file__).parents[1] / "custom_components/denonavr_plus"
     keys = set()
-    for path in package.glob("*.py"):
+    for path in package.rglob("*.py"):
         text = path.read_text()
         # The translation key named after each is_fixable=True, as a constant.
         for name in re.findall(r"is_fixable=True,.*?translation_key=([\w.]+)", text, re.S):

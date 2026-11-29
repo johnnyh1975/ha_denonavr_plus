@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any
 from .capability_check import reply_prefix
 from .errors import CommandNotSent
 from .refusals import MAIN_ZONE_GROUPS
+from .waiting import async_wait_for
 
 if TYPE_CHECKING:
     from .device import DenonAvrDevice
@@ -605,11 +606,7 @@ async def async_power_on(device: DenonAvrDevice) -> bool:
     if zone.power:
         return False
     await device.async_set_power("main", True)
-    loop = asyncio.get_running_loop()
-    until = loop.time() + POWER_WAIT
-    while not zone.power and loop.time() < until:
-        await asyncio.sleep(0.1)
-    if zone.power:
+    if await async_wait_for(lambda: bool(zone.power), POWER_WAIT):
         await asyncio.sleep(POWER_SETTLE)
     return True
 

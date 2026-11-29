@@ -27,7 +27,6 @@ from homeassistant.helpers.typing import ConfigType
 from . import (
     activities,
     choices,
-    command_test,
     entity_groups,
     entity_plan,
     layout_repair,
@@ -52,7 +51,8 @@ from .coordinator import (
     connection_options,
     snapshot_store,
 )
-from .capabilities import CapabilityResults, async_run_pending
+from .receiver_test import command_results
+from .receiver_test.capability_results import CapabilityResults, async_run_pending
 from .entity import ZONE_DEVICES
 from .migrations import async_migrate_entry as async_migrate_entry  # Home Assistant looks it up here
 from .services import async_setup_services
@@ -179,7 +179,7 @@ async def _async_run_pending(hass: HomeAssistant, entry: DenonAvrConfigEntry) ->
         # With the test after it, the pointer to GitHub comes once, after both.
         await async_run_pending(hass, entry, report=not test)
     if test and not pending.get(markers.CHECK_PENDING):
-        await command_test.async_run_pending(hass, entry)
+        await command_results.async_run_pending(hass, entry)
 
 
 def _platforms(coordinator: DenonAvrCoordinator) -> list[Platform]:
@@ -199,7 +199,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) ->
     results = CapabilityResults(hass, entry.entry_id)
     await results.async_remove()
     results.async_delete_issues()
-    await command_test.CommandTestResults(hass, entry.entry_id, results.lock).async_remove()
+    await command_results.CommandTestResults(hass, entry.entry_id, results.lock).async_remove()
     await move.store(hass, entry.entry_id).async_remove()
     await markers.async_remove(hass, entry.entry_id)
     for issue in (move.ISSUE_AVAILABLE, move.ISSUE_CHECK):

@@ -620,7 +620,7 @@ async def test_each_input_has_its_4k_8k_format_and_hdcp(
     device = dr.async_get(hass).async_get(item.device_id)
     assert device.name.endswith("Inputs")
     assert entity.endswith("aap_4k_8k_signal_format")
-    with patch("custom_components.denonavr_plus.avr.video_config.VideoConfigController.async_set_item") as write:
+    with patch("custom_components.denonavr_plus.avr.setup_page.SetupPageController.async_set_item") as write:
         await hass.services.async_call(
             "select", "select_option", {"entity_id": entity, "option": "8k_enhanced"}, blocking=True
         )

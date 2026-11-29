@@ -44,8 +44,8 @@ from .const import (
     DOMAIN,
 )
 from .avr.command_test import QUIET
-from .capabilities import OPT_CHECK_PENDING, described
-from .command_test import OPT_TEST_PENDING
+from .receiver_test.capability_results import OPT_CHECK_PENDING, described
+from .receiver_test.command_results import OPT_TEST_PENDING
 from .options_flow import DenonAvrOptionsFlow
 from . import move
 

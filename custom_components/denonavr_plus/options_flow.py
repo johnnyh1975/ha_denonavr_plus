@@ -2,7 +2,7 @@
 
 The menu and the steps for volume, zones, connection, entities, sources and
 sound modes are here; playback and activities have modules of their own,
-the receiver test is in receiver_test.py.
+the receiver test is in receiver_test/flow.py.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from .const import (
     OPT_POLL_INTERVAL,
     OPT_SETUP_REFRESH,
 )
-from .receiver_test import ReceiverTestSteps
+from .receiver_test.flow import ReceiverTestSteps
 from .entity_groups import OPT_ENTITY_GROUPS
 from .coordinator import connection_options
 from . import choices, entity_groups, move, zone_sources

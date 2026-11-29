@@ -1,7 +1,7 @@
 """The command test in Home Assistant: running it and keeping it.
 
 The test itself is avr/command_test.py; it runs as part of the receiver test
-(receiver_test.py) and, chosen when a model not checked yet is added, after
+(flow.py) and, chosen when a model not checked yet is added, after
 the capability check. The result is kept per entry and goes into the
 diagnostics.
 """
@@ -16,15 +16,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .avr.command_test import GROUPS
-from .avr.errors import CommandNotSent
-from . import markers
-from .const import DOMAIN
+from ..avr.command_test import GROUPS
+from ..avr.errors import CommandNotSent
+from .. import markers
+from ..const import DOMAIN
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
+    from ..coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 

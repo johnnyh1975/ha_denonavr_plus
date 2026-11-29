@@ -1,4 +1,4 @@
-"""Tests for capabilities.py: the check kept, its repairs, the check after setup."""
+"""Tests for receiver_test/capability_results.py: the check kept, its repairs, the check after setup."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.denonavr_plus import capabilities
+from custom_components.denonavr_plus.receiver_test import capability_results as capabilities
 from custom_components.denonavr_plus.avr import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 from custom_components.denonavr_plus.avr.models import DeviceInfo

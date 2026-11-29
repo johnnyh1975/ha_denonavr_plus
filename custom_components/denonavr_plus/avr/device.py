@@ -46,7 +46,7 @@ from . import (
     command_test,
     graphic_eq,
     refusals,
-    video_config,
+    setup_page,
 )
 from .speaker_layout import SpeakerLayout
 from .discovery import DiscoveryMixin
@@ -54,7 +54,8 @@ from .http_fallback import HttpFallbackMixin
 from .media import MediaMixin
 from .refresh import RefreshMixin
 from .tuner import TunerMixin
-from .video_config import VideoConfigController
+from .waiting import async_wait_for
+from .setup_page import SetupPageController
 from .const import (
     CHECK_REPLY_FIRST,
     QUEUE_WAIT_MAX,
@@ -148,14 +149,14 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         )
         # Video setup menus that have no telnet token (HDMI setup/CEC, ARC, OSD,
         # 4K signal format, TV format), read/written via the same config API.
-        self._video_config = video_config.VideoConfigController(
+        self._video_config = setup_page.SetupPageController(
             self._webconfig,
             self._profile.grammar.get("video_web", {}),
             self._schedule_update,
         )
         # Speaker-setup settings with no telnet token (amp assign), same /ajax
         # config API, different section.
-        self._speaker_config = video_config.VideoConfigController(
+        self._speaker_config = setup_page.SetupPageController(
             self._webconfig,
             self._profile.grammar.get("speakers_web", {}),
             self._schedule_update,
@@ -397,11 +398,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
 
         zone_id = self._main_zone_id()
         await self.async_set_power(zone_id, True)
-        try:
-            async with asyncio.timeout(POWER_ON_WAIT):
-                while not self._state.zone(zone_id).power:
-                    await asyncio.sleep(0.1)
-        except TimeoutError:
+        if not await async_wait_for(lambda: bool(self._state.zone(zone_id).power), POWER_ON_WAIT):
             _LOGGER.debug("%s did not report the main zone on in time", self._host)
             return
         await asyncio.sleep(POWER_ON_SETTLE)
@@ -463,11 +460,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         await self.async_set_system_power(False)
         await asyncio.sleep(RECOVER_STANDBY_TIME)
         await self.async_set_system_power(True)
-        try:
-            async with asyncio.timeout(RECOVER_ON_WAIT):
-                while not self._state.zone("main").power:
-                    await asyncio.sleep(0.25)
-        except TimeoutError:
+        if not await async_wait_for(
+            lambda: bool(self._state.zone("main").power), RECOVER_ON_WAIT, 0.25
+        ):
             _LOGGER.debug("%s did not report on after the recovery", self._host)
         if source:
             await self.async_select_source("main", source)
@@ -682,13 +677,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         return self._graphic_eq
 
     @property
-    def video_config(self) -> VideoConfigController:
+    def video_config(self) -> SetupPageController:
         """The /ajax video setup subsystem (HDMI setup, OSD, TV/4K format)."""
 
         return self._video_config
 
     @property
-    def speaker_config(self) -> VideoConfigController:
+    def speaker_config(self) -> SetupPageController:
         """The /ajax speaker setup subsystem (amp assign)."""
 
         return self._speaker_config

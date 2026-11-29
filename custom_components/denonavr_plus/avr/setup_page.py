@@ -1,18 +1,20 @@
-"""Video setup config controller for the setup config API (see transport.webconfig).
+"""A setup page of the receiver's setup interface (see transport.webconfig).
 
-The receiver's Video setup menus - HDMI setup (HDMI Control/CEC, ARC, pass
-through, power off/saving, smart menu), on screen display, 4K signal format and
-TV format - have no telnet command token, so they are read and written through
-the same HTTPS config API the graphic EQ uses (``/ajax/video/{get,set}_config``).
-This is the telnet-less fallback, used only because these items are genuinely not
-reachable over telnet.
+One controller per page: the Video page (HDMI setup with HDMI Control/CEC,
+ARC, pass through, power off/saving and smart menu, on screen display, 4K
+signal format, TV format, the settings per input) and the Speakers page
+(amp assign, speaker layout and connections). These menus have no telnet
+command token, so they are read and written through the same config API the
+graphic EQ uses (``/ajax/<page>/{get,set}_config``). This is the telnet-less
+fallback, used only because these items are genuinely not reachable over
+telnet.
 
 The controller is pure orchestration around :class:`WebConfigClient`: it reads
 the availability map (``type=1``) plus each advertised menu, exposes the current
 value / editability / options of every control the profile lists, and writes a
 single field back. It holds no Home Assistant dependency and no protocol
 constants of its own - every id, config type, XML tag and option map comes from
-the profile's ``grammar.video_web`` block. All calls are best effort and no-ops
+the profile's ``grammar.video_web`` or ``grammar.speakers_web`` block. All calls are best effort and no-ops
 when the receiver has no video config API.
 
 Menu ``display`` flags mirror the setup UI: 1 = not available (hidden), 2 = grayed
@@ -100,7 +102,7 @@ def parse_collection(spec: dict[str, Any], root: ET.Element) -> dict[str, dict[s
     return items
 
 
-class VideoConfigController:
+class SetupPageController:
     """Owns the /ajax video setup subsystem: availability, read and write."""
 
     def __init__(

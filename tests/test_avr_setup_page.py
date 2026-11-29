@@ -1,4 +1,4 @@
-"""Tests for avr/video_config.py."""
+"""Tests for avr/setup_page.py."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import pytest
 
 from custom_components.denonavr_plus.avr.errors import SetupWriteError
 from custom_components.denonavr_plus.avr.profile import load_profile
-from custom_components.denonavr_plus.avr.video_config import VideoConfigController
+from custom_components.denonavr_plus.avr.setup_page import SetupPageController
 
 from .setup_api import FakeSetupApi
 from .test_avr_graphic_eq import FakeWebConfig
 
 
-def _controller(webconfig: FakeWebConfig) -> VideoConfigController:
+def _controller(webconfig: FakeWebConfig) -> SetupPageController:
     grammar = load_profile().grammar["video_web"]
-    return VideoConfigController(webconfig, grammar, lambda: None)
+    return SetupPageController(webconfig, grammar, lambda: None)
 
 
 async def test_rejected_write_raises() -> None:
@@ -41,17 +41,17 @@ async def test_accepted_write_does_not_raise() -> None:
 # The whole read path against a fake setup API ---------------------------------
 
 
-def _speakers(api: FakeSetupApi) -> VideoConfigController:
+def _speakers(api: FakeSetupApi) -> SetupPageController:
     grammar = load_profile().grammar["speakers_web"]
-    return VideoConfigController(api, grammar, lambda: None)  # type: ignore[arg-type]
+    return SetupPageController(api, grammar, lambda: None)  # type: ignore[arg-type]
 
 
 def _video(
     api: FakeSetupApi, updates: list[int] | None = None
-) -> VideoConfigController:
+) -> SetupPageController:
     grammar = load_profile().grammar["video_web"]
     sink = updates if updates is not None else []
-    return VideoConfigController(api, grammar, lambda: sink.append(1))  # type: ignore[arg-type]
+    return SetupPageController(api, grammar, lambda: sink.append(1))  # type: ignore[arg-type]
 
 
 async def test_discover_reads_only_the_advertised_menus() -> None:
@@ -155,7 +155,7 @@ async def test_refresh_notifies_only_on_a_change() -> None:
 
 async def test_without_a_grammar_nothing_is_read_or_written() -> None:
     api = FakeSetupApi()
-    video = VideoConfigController(api, {}, lambda: None)  # type: ignore[arg-type]
+    video = SetupPageController(api, {}, lambda: None)  # type: ignore[arg-type]
 
     await video.discover()
     await video.refresh()
@@ -306,7 +306,7 @@ async def test_an_input_setting_is_written_by_its_index_and_read_again() -> None
     api = FakeSetupApi(recorded("AVC-X3900H"))
     updates: list[int] = []
     grammar = {**load_profile().grammar["video_web"], "write_settle_seconds": 0}
-    video = VideoConfigController(api, grammar, lambda: updates.append(1))  # type: ignore[arg-type]
+    video = SetupPageController(api, grammar, lambda: updates.append(1))  # type: ignore[arg-type]
     await video.discover()
     await video.async_set_item("input_signal_format", "1", "4")
     assert api.writes == [("video", 14, '<Format index="1">4</Format>')]

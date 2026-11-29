@@ -23,7 +23,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .errors import SetupWriteError
-from .video_config import VideoConfigController
+from .setup_page import SetupPageController
 
 LAYOUT = "speaker_layout"
 POSITIONS = "speaker_layout_config"
@@ -56,7 +56,7 @@ class SpeakerLayout:
 
     def __init__(
         self,
-        speakers: VideoConfigController,
+        speakers: SetupPageController,
         telnet_value: Callable[[str], Any],
         set_telnet: Callable[[str, Any], Awaitable[None]],
         grammar: dict[str, Any],

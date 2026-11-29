@@ -22,7 +22,7 @@ from .models import AvrState, Discovery, KnownAnswers, SourceDescriptor
 from .parser import TelnetParser
 from .profile import ProtocolProfile
 from .transport import GoformClient, HeosClient, TelnetClient, UpnpClient, WebConfigClient
-from .video_config import VideoConfigController
+from .setup_page import SetupPageController
 
 
 class DeviceBase:
@@ -43,11 +43,11 @@ class DeviceBase:
     _webconfig: WebConfigClient
     _telnet: TelnetClient
     _heos: HeosClient
-    _video_config: VideoConfigController
+    _video_config: SetupPageController
     _graphic_eq: GraphicEqController
     _signal_supported: bool | None
     _signal_handle: asyncio.TimerHandle | None
-    _speaker_config: VideoConfigController
+    _speaker_config: SetupPageController
     _update_callback: Callable[[], None] | None
     _reply_listeners: list[Callable[[str], None]]
     _refused_sources: dict[str, set[str]]

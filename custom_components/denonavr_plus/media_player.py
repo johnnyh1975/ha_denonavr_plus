@@ -70,6 +70,7 @@ from .announcement import Announcement
 from . import volume as _volume
 from .avr.device import FOLLOW_MAIN
 from .avr.errors import CommandNotSent, SourceNotTaken
+from .avr.waiting import async_wait_for
 from .const import DOMAIN
 from .avr.models import NowPlaying, ZoneDescriptor, ZoneSnapshot, ZoneState
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
@@ -822,11 +823,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin,
     async def _apply_turn_on_volume(self, db: float) -> None:
         """Set the turn-on volume once the zone reports that it is on."""
 
-        try:
-            async with asyncio.timeout(TURN_ON_WAIT):
-                while not self._zone_state.power:
-                    await asyncio.sleep(0.25)
-        except TimeoutError:
+        if not await async_wait_for(lambda: bool(self._zone_state.power), TURN_ON_WAIT, 0.25):
             _LOGGER.debug("Zone %s did not report on; turn-on volume skipped", self._zone.id)
             return
         await asyncio.sleep(TURN_ON_SETTLE)

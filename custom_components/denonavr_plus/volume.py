@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .avr import DenonAvrDevice
+from .avr.waiting import async_wait_for
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -136,11 +137,7 @@ async def async_zone_on(
     if zone.power is not False:
         return
     await device.async_set_power(zone_id, True)
-    try:
-        async with asyncio.timeout(wait):
-            while not zone.power:
-                await asyncio.sleep(0.25)
-    except TimeoutError:
+    if not await async_wait_for(lambda: bool(zone.power), wait, 0.25):
         _LOGGER.debug("Zone %s did not report on; going on anyway", zone_id)
         return
     await asyncio.sleep(settle)

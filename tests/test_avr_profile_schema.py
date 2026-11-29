@@ -85,13 +85,13 @@ def test_every_key_the_setup_page_modules_read_is_known() -> None:
 
     avr = Path(profile_module.__file__).parent
     sections = {
-        "video_config.py": ("video_web", "speakers_web"),
+        "setup_page.py": ("video_web", "speakers_web"),
         "speaker_layout.py": ("speakers_web",),
         "graphic_eq.py": ("graphic_eq",),
     }
     grammar = profile_schema.GRAMMAR.keys
     for module, names in sections.items():
         read = set(re.findall(r"grammar\.get\(\"(\w+)\"", (avr / module).read_text(encoding="utf-8")))
-        # video_config.py reads both setup-page sections; each key in one of them.
+        # setup_page.py reads both setup-page sections; each key in one of them.
         known = set().union(*(grammar[name].keys for name in names))  # type: ignore[attr-defined]
         assert read and not read - known, (module, read - known)

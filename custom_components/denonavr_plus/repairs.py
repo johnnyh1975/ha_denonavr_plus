@@ -13,10 +13,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import issue_registry as ir
 
-from . import capabilities, layout_repair, linked_players, move
+from . import layout_repair, linked_players, move
 from .const import DOMAIN
 from .coordinator import DenonAvrConfigEntry
-from .receiver_test import ReceiverTestSteps
+from .receiver_test import capability_results
+from .receiver_test.flow import ReceiverTestSteps
 
 
 class CapabilityCheckRepairFlow(ReceiverTestSteps, RepairsFlow):
@@ -56,7 +57,7 @@ class MoveRepairFlow(ConfirmRepairFlow):
 #: The flow for each fixable repair, by its translation key. Every repair this
 #: integration raises with is_fixable=True has an entry (tests/test_repairs.py).
 FIX_FLOWS: dict[str, Callable[[dict[str, Any]], RepairsFlow]] = {
-    capabilities.ISSUE_CHECK: lambda data: CapabilityCheckRepairFlow(str(data["entry_id"])),
+    capability_results.ISSUE_CHECK: lambda data: CapabilityCheckRepairFlow(str(data["entry_id"])),
     move.ISSUE_AVAILABLE: lambda data: MoveRepairFlow(
         str(data["entry_id"]), str(data["old_entry_id"])
     ),

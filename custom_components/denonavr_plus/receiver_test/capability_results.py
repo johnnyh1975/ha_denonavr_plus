@@ -3,7 +3,7 @@
 The check itself (the queries) is avr/capability_check.py. Here: the result
 is kept per entry, goes into the diagnostics, and a receiver of no described
 generation (avr/generation.py) gets a repair that runs the receiver test
-(receiver_test.py), which starts with the check. For the others the test is
+(flow.py), which starts with the check. For the others the test is
 optional, in the options. When a check ran, a notification
 points to a prefilled device-support issue on GitHub, where the user attaches
 the diagnostics file. Nothing is sent anywhere by the integration itself.
@@ -22,17 +22,17 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .avr.capability_check import KNOWN_MODELS, RELATED_MODELS
-from .avr.errors import CommandNotSent
-from .avr.generation import generation_of
-from . import markers
-from .const import DOMAIN
+from ..avr.capability_check import KNOWN_MODELS, RELATED_MODELS
+from ..avr.errors import CommandNotSent
+from ..avr.generation import generation_of
+from .. import markers
+from ..const import DOMAIN
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .avr.models import DeviceInfo
-    from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
+    from ..avr.models import DeviceInfo
+    from ..coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -184,7 +184,7 @@ class CapabilityResults:
         )
 
     async def _async_notify(self, result: dict[str, Any]) -> None:
-        from .no_sound import async_texts
+        from ..no_sound import async_texts
 
         texts = await async_texts(self._hass)
         model = result.get("model") or "Denon AVR"

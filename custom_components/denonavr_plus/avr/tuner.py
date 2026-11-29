@@ -10,6 +10,7 @@ import asyncio
 import logging
 
 from .device_base import DeviceBase
+from .waiting import async_wait_for
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -107,17 +108,13 @@ class TunerMixin(DeviceBase):
         if not self._state.zone(zone_id).power:
             await self.async_set_power(zone_id, True)
             # A receiver waking up drops what it is sent at once.
-            try:
-                async with asyncio.timeout(TUNER_POWER_WAIT):
-                    while not self._state.zone(zone_id).power:
-                        await asyncio.sleep(0.1)
-            except TimeoutError:
+            if not await async_wait_for(
+                lambda: bool(self._state.zone(zone_id).power), TUNER_POWER_WAIT
+            ):
                 _LOGGER.debug("%s did not report the zone on in time", self._host)
             await asyncio.sleep(TUNER_POWER_SETTLE)
         await self.async_select_source(zone_id, tuners[0])
-        try:
-            async with asyncio.timeout(TUNER_SWITCH_WAIT):
-                while not self.is_tuner(self.zone_source(zone_id)):
-                    await asyncio.sleep(0.1)
-        except TimeoutError:
+        if not await async_wait_for(
+            lambda: self.is_tuner(self.zone_source(zone_id)), TUNER_SWITCH_WAIT
+        ):
             _LOGGER.debug("%s did not switch to the tuner in time", self._host)

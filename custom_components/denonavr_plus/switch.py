@@ -21,7 +21,7 @@ from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 
 from . import choices, clarity, linked_players, volume
 from .avr.models import ZoneDescriptor
-from .avr.video_config import VideoConfigController
+from .avr.setup_page import SetupPageController
 from .avr.profile import ControlSpec
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .avr import refusals
@@ -55,7 +55,7 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
     video = coordinator.device.video_config
     if video.supported:
         entities.extend(
-            DenonAvrVideoSwitch(coordinator, control)
+            DenonAvrSetupPageSwitch(coordinator, control)
             for control in video.controls()
             if control.get("kind") == "switch" and video.present(control["id"])
         )
@@ -214,8 +214,8 @@ class DenonAvrSwitch(DenonAvrEntity, SwitchEntity):
         )
 
 
-class DenonAvrVideoSwitch(DenonAvrEntity, SwitchEntity):
-    """An on/off video setup item, backed by the /ajax video controller.
+class DenonAvrSetupPageSwitch(DenonAvrEntity, SwitchEntity):
+    """An on/off item of the Video setup page (avr/setup_page.py).
 
     Its state comes from the receiver via the config API (device.video_config).
     A grayed-out item (e.g. ARC until HDMI Control is on) shows the value its
@@ -234,7 +234,7 @@ class DenonAvrVideoSwitch(DenonAvrEntity, SwitchEntity):
         self._attr_translation_key = control["id"]
 
     @property
-    def _video(self) -> VideoConfigController:
+    def _video(self) -> SetupPageController:
         return self.coordinator.device.video_config
 
     @property

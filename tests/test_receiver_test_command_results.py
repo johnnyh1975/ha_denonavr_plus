@@ -1,4 +1,4 @@
-"""Tests for command_test.py: the test kept, chosen at setup, and its message."""
+"""Tests for receiver_test/command_results.py: the test kept, chosen at setup, and its message."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.denonavr_plus import capabilities
+from custom_components.denonavr_plus.receiver_test import capability_results as capabilities
 from custom_components.denonavr_plus.avr import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 from custom_components.denonavr_plus.const import DOMAIN
@@ -18,7 +18,7 @@ from custom_components.denonavr_plus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
-from .test_capabilities import RESULT as CHECK_RESULT
+from .test_receiver_test_capability_results import RESULT as CHECK_RESULT
 
 
 RESULT: dict[str, Any] = {
@@ -139,7 +139,7 @@ async def test_no_group_left_only_clears_the_option(
         entry = await _setup(hass, command_test_pending=[])
         # An empty list is not "pending": nothing runs at setup.
         assert entry.runtime_data.markers.get("command_test_pending") == []
-        from custom_components.denonavr_plus import command_test
+        from custom_components.denonavr_plus.receiver_test import command_results as command_test
 
         await command_test.async_run_pending(hass, entry)
     run.assert_not_awaited()

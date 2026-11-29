@@ -17,7 +17,7 @@ from custom_components.denonavr_plus.avr.speaker_layout import (
     SpeakerLayout,
     changes,
 )
-from custom_components.denonavr_plus.avr.video_config import VideoConfigController
+from custom_components.denonavr_plus.avr.setup_page import SetupPageController
 
 from .setup_api import recorded
 
@@ -87,7 +87,7 @@ class Telnet:
 
 async def _layout(receiver: LayoutReceiver, telnet: Telnet) -> SpeakerLayout:
     grammar = {**load_profile().grammar["speakers_web"], "layout_settle_seconds": 0}
-    speakers = VideoConfigController(receiver, grammar, lambda: None)  # type: ignore[arg-type]
+    speakers = SetupPageController(receiver, grammar, lambda: None)  # type: ignore[arg-type]
     await speakers.discover()
     return SpeakerLayout(speakers, telnet.values.get, telnet.set, grammar)
 

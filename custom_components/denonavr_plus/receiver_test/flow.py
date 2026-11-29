@@ -13,7 +13,7 @@ One progress runs from 0 to 100 % over the three steps; each step has its
 own title (step x of 3) and a checklist. Closing the window cancels the
 running step, which puts back what it changed.
 
-The parts themselves are capabilities.py and command_test.py.
+The parts themselves are capability_results.py and command_results.py.
 """
 
 from __future__ import annotations
@@ -29,17 +29,17 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import translation
 from homeassistant.loader import async_get_integration
 
-from .avr.capability_check import QUERIES
-from .avr.command_test import AUDIBLE, QUIET, summary
-from .avr.errors import CommandNotSent
-from .capabilities import report_url
-from .capabilities import summary as check_summary
-from .const import DOMAIN
-from .entity import SUB_DEVICE_NAMES
-from .helpers import control_sub_device
+from ..avr.capability_check import QUERIES
+from ..avr.command_test import AUDIBLE, QUIET, summary
+from ..avr.errors import CommandNotSent
+from .capability_results import report_url
+from .capability_results import summary as check_summary
+from ..const import DOMAIN
+from ..entity import SUB_DEVICE_NAMES
+from ..helpers import control_sub_device
 
 if TYPE_CHECKING:
-    from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
+    from ..coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 

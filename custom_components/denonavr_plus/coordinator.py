@@ -25,9 +25,9 @@ from homeassistant.util import dt as dt_util
 
 from .avr import AvrState, DenonAvrDevice
 from .avr.models import KnownAnswers
-from .capabilities import CapabilityResults
+from .receiver_test.capability_results import CapabilityResults
 from .markers import MOVE_PENDING, Markers
-from .command_test import CommandTestResults
+from .receiver_test.command_results import CommandTestResults
 from .const import (
     CONF_PORT,
     DEFAULT_SETUP_REFRESH,
@@ -160,9 +160,9 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         self._pending_snapshot: dict[str, Any] | None = None
         # The firmware the device card shows (see _follow_firmware).
         self._firmware_shown: tuple[str | None, str | None] | None = None
-        # The last capability check of this receiver (see capabilities.py).
+        # The last capability check of this receiver (see receiver_test/capability_results.py).
         self.capabilities = CapabilityResults(hass, entry.entry_id)
-        # The last command test (see command_test.py); one at a time with the check.
+        # The last command test (see receiver_test/command_results.py); one at a time with the check.
         self.command_test = CommandTestResults(hass, entry.entry_id, self.capabilities.lock)
 
     async def async_setup(self) -> None:
