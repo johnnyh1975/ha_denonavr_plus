@@ -633,6 +633,11 @@ async def test_each_input_has_its_4k_8k_format_and_hdcp(
             "select", "select_option", {"entity_id": tv_audio, "option": "hdcp_2_3"}, blocking=True
         )
     assert err.value.translation_key == "setting_not_taken_menu_grayed"
+    # Refused as grayed before the option is looked at, also when called directly.
+    grayed = hass.data["entity_components"]["select"].get_entity(tv_audio)
+    with pytest.raises(HomeAssistantError) as err:
+        await grayed.async_select_option("not_an_option")
+    assert err.value.translation_key == "setting_not_taken_menu_grayed"
 
 
 async def test_a_speaker_layout_is_only_prepared_by_its_select(

@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
+from custom_components.denonavr_plus.button import DenonAvrSpeakerLayoutApply
 from custom_components.denonavr_plus.select import DenonAvrSpeakerLayoutSelect
 from custom_components.denonavr_plus.setting_entity import (
     ProfileControlEntity,
@@ -34,6 +35,9 @@ def test_each_mechanism_answers_for_its_own_settings() -> None:
     assert SettingEntity.__abstractmethods__ == frozenset({"_writability"})
     for base in (ProfileControlEntity, SetupPageEntity, SetupItemEntity, DenonAvrSpeakerLayoutSelect):
         assert "_writability" not in getattr(base, "__abstractmethods__", frozenset())
+    # A refusal names the setting, the layout's entities too.
+    assert DenonAvrSpeakerLayoutSelect._setting_id == "speaker_layout"
+    assert DenonAvrSpeakerLayoutApply._setting_id == "speaker_layout"
     assert issubclass(DenonAvrSwitch, ProfileControlEntity)
     assert issubclass(DenonAvrSetupPageSwitch, SetupPageEntity)
 

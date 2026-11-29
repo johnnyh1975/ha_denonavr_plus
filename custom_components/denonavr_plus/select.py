@@ -747,6 +747,7 @@ class DenonAvrSetupPageSelect(SetupPageEntity, SelectEntity):
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:
+        self._ensure_settable()
         for wire, label in self._page.options(self._id).items():
             if self._shown(label) == option:
                 await self._async_write(wire)
@@ -788,6 +789,7 @@ class DenonAvrInputSettingSelect(SetupItemEntity, SelectEntity):
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:
+        self._ensure_settable()
         item = self._item() or {}
         wire = next(
             (value for value in item.get("options", []) if self._keys.get(value, f"option_{value}") == option),
@@ -808,6 +810,7 @@ class DenonAvrSpeakerLayoutSelect(SettingEntity, SelectEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _attr_entity_registry_enabled_default = False
     _attr_translation_key = "speaker_layout"
+    _setting_id = "speaker_layout"
 
     def __init__(self, coordinator: DenonAvrCoordinator) -> None:
         super().__init__(coordinator, "select_speaker_layout", sub_device="speakers")

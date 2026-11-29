@@ -164,6 +164,15 @@ async def test_unloading_does_not_count_as_a_drop_or_raise_the_repair_again(
     assert _unstable_issue(hass, loaded_entry) is None
 
 
+async def test_stopping_the_device_schedules_no_update(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The link going down on a stop asks for no update: none would run after the cleanup."""
+    device = loaded_entry.runtime_data.device
+    await device.async_stop()
+    assert device._update_handle is None
+
+
 async def test_receiver_fully_unreachable_only_warns(
     hass: HomeAssistant,
     loaded_entry: MockConfigEntry,

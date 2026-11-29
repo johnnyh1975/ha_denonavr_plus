@@ -255,6 +255,7 @@ class DenonAvrSpeakerLayoutApply(SettingEntity, ButtonEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _attr_entity_registry_enabled_default = False
     _attr_translation_key = "speaker_layout_apply"
+    _setting_id = "speaker_layout"
 
     def __init__(self, coordinator: DenonAvrCoordinator) -> None:
         super().__init__(coordinator, "button_speaker_layout_apply", sub_device="speakers")

@@ -8,9 +8,9 @@ nothing from you are not listed. What changed in each version is in the
 
 - **Debug logging per module**: the receiver client and the media player
   are split into several modules, each logging under its own name (for
-  example `custom_components.denonavr_plus.avr.refresh` for what the
-  receiver reports, `custom_components.denonavr_plus.media_browser` for
-  the media browser). A `logger:` entry for
+  example `custom_components.denonavr_plus.avr.media` for now playing,
+  `custom_components.denonavr_plus.avr.tuner` for the tuner,
+  `custom_components.denonavr_plus.media_browser` for the media browser). A `logger:` entry for
   `custom_components.denonavr_plus.avr.device` or
   `custom_components.denonavr_plus.media_player` alone no longer shows
   those messages; log `custom_components.denonavr_plus` to see all.

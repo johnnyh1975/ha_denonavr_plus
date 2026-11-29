@@ -67,7 +67,9 @@ class Writability:
     names nowhere, REASONS above) is not known here; that stays with the write.
     """
 
-    #: The receiver has the setting (its menu shows it, at least grayed).
+    #: The receiver has the setting: a setup page shows it, at least grayed.
+    #: A telnet control counts as present even while its Audio menu hides it
+    #: (availability of those follows the link, not the menu).
     present: bool = True
     #: The receiver takes a change now.
     settable: bool = True
