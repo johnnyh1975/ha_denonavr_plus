@@ -9,15 +9,15 @@ import pytest
 
 from custom_components.denonavr_plus.avr.errors import SetupWriteError
 from custom_components.denonavr_plus.avr.profile import load_profile
+from custom_components.denonavr_plus.avr.setup_page import SetupPageController
 from custom_components.denonavr_plus.avr.speaker_layout import (
     LAYOUT_CHANGED,
-    LayoutNotSeen,
     PRESET_CHANGED,
+    LayoutNotSeen,
     RestoreRefused,
     SpeakerLayout,
     changes,
 )
-from custom_components.denonavr_plus.avr.setup_page import SetupPageController
 
 from .setup_api import recorded
 
@@ -239,3 +239,15 @@ def test_front_speaker_counts_as_a_change() -> None:
         "after": {"mode": "17", "positions": {"2": "4"}, "front_speaker": "B"},
     }
     assert changes(point) == ["front_speaker"]
+
+
+async def test_the_layout_is_present_once_read_and_not_settable_while_written() -> None:
+    receiver, telnet = LayoutReceiver(), Telnet()
+    grammar = {**load_profile().grammar["speakers_web"], "layout_settle_seconds": 0}
+    speakers = SetupPageController(receiver, grammar, lambda: None)  # type: ignore[arg-type]
+    unread = SpeakerLayout(speakers, telnet.values.get, telnet.set, grammar)
+    assert not unread.writability.present and not unread.writability.settable
+    layout = await _layout(receiver, telnet)
+    assert layout.writability.present and layout.writability.settable
+    async with layout._lock:
+        assert layout.writability.present and not layout.writability.settable

@@ -14,6 +14,8 @@ only with the IP scaler on HDMI).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 #: The main zone is in standby: an AVR-X2000 took no setting then.
 STANDBY = "standby"
 #: The receiver's Audio menu shows the item grayed or hidden now (SSAUDSTS).
@@ -52,6 +54,34 @@ ALL_REASONS = frozenset({STANDBY, MENU_GRAYED, *REASONS.values()})
 #: Settings whose condition holds for one value only: the subwoofer can be
 #: switched off only in two-channel modes, on anywhere.
 ONLY_FOR: dict[str, object] = {"subwoofer_switch": False}
+
+
+@dataclass(frozen=True, slots=True)
+class Writability:
+    """Whether the receiver has a setting and takes a change of it now, and if not, why.
+
+    The one answer every mechanism gives (a telnet control, an item of a
+    setup page, an item of a collection on it, the speaker layout); the
+    entities take their availability, their ``settable`` attribute and their
+    refusal from it. What the receiver keeps only after a try (a context it
+    names nowhere, REASONS above) is not known here; that stays with the write.
+    """
+
+    #: The receiver has the setting (its menu shows it, at least grayed).
+    present: bool = True
+    #: The receiver takes a change now.
+    settable: bool = True
+    #: Why not, a reason of ALL_REASONS; None when it takes one, has none, or
+    #: when this integration is the one busy (the speaker layout being written).
+    reason: str | None = None
+
+    @classmethod
+    def grayed_unless(cls, present: bool, settable: bool) -> Writability:
+        """A menu item: shown grayed while present but not settable."""
+
+        if not present:
+            return cls(present=False, settable=False)
+        return cls(settable=settable, reason=None if settable else MENU_GRAYED)
 
 
 def refusal_reason(

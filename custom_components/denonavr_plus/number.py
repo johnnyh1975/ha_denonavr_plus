@@ -28,8 +28,9 @@ from .avr import DenonAvrDevice, graphic_eq
 from .avr.models import ZoneDescriptor
 from .avr.profile import ControlSpec, range_paths
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
+from .setting_entity import ProfileControlEntity
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
-from .helpers import control_enabled_by_default, control_sub_device, control_zone_shown
+from .helpers import control_zone_shown
 
 # The control kinds that map to a number entity.
 _NUMBER_KINDS = {"level", "attenuation", "minutes", "integer", "centered"}
@@ -105,21 +106,13 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.NUMBER, planned(coordinator, dict(entry.options))))
 
-class DenonAvrNumber(DenonAvrEntity, NumberEntity):
+class DenonAvrNumber(ProfileControlEntity, NumberEntity):
     """A number entity backed by a profile level, attenuation or minutes control."""
 
-    _attr_entity_category = EntityCategory.CONFIG
     _attr_mode = NumberMode.SLIDER
 
     def __init__(self, coordinator: DenonAvrCoordinator, spec: ControlSpec) -> None:
-        # Route to a logical sub-device (Audio/Video/Speakers) by command group.
-        super().__init__(
-            coordinator, f"number_{spec.id}", sub_device=control_sub_device(spec)
-        )
-        self._spec = spec
-        self._http_control = spec.id
-        self._attr_translation_key = spec.id
-        self._attr_entity_registry_enabled_default = control_enabled_by_default(spec)
+        super().__init__(coordinator, spec, "number")
 
         if spec.kind == "minutes":
             self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -153,9 +146,7 @@ class DenonAvrNumber(DenonAvrEntity, NumberEntity):
 
     @receiver_action
     async def async_set_native_value(self, value: float) -> None:
-        await self.coordinator.device.async_set_control_confirmed(
-            self._spec.id, value, turn_on=self._turn_on_for_settings
-        )
+        await self._async_write(value)
 
 
 class DenonAvrChannelTrim(DenonAvrEntity, NumberEntity):

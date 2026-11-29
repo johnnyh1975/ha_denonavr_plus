@@ -15,19 +15,15 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 
 from . import choices, clarity, linked_players, volume
 from .avr.models import ZoneDescriptor
-from .avr.setup_page import SetupPageController
 from .avr.profile import ControlSpec
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
-from .avr import refusals
-from .avr.errors import SettingNotTaken
-from .entity import DenonAvrEntity, add_planned, grayed_attributes, receiver_action, zone_device
-from .helpers import control_enabled_by_default, control_sub_device
+from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
+from .setting_entity import ProfileControlEntity, SetupPageEntity
 from .media_player import TURN_ON_SETTLE, TURN_ON_WAIT
 
 
@@ -176,20 +172,11 @@ class DenonAvrMusicSwitch(DenonAvrEntity, SwitchEntity):
             await device.async_set_power(self._zone.id, False)
 
 
-class DenonAvrSwitch(DenonAvrEntity, SwitchEntity):
+class DenonAvrSwitch(ProfileControlEntity, SwitchEntity):
     """A switch backed by a profile on/off control."""
 
-    _attr_entity_category = EntityCategory.CONFIG
-
     def __init__(self, coordinator: DenonAvrCoordinator, spec: ControlSpec) -> None:
-        # Route to a logical sub-device (Audio/Video/Speakers/EQ) based on the
-        # control's command group, honouring any explicit profile override.
-        sub_device = control_sub_device(spec)
-        super().__init__(coordinator, f"switch_{spec.id}", sub_device=sub_device)
-        self._spec = spec
-        self._http_control = spec.id
-        self._attr_translation_key = spec.id
-        self._attr_entity_registry_enabled_default = control_enabled_by_default(spec)
+        super().__init__(coordinator, spec, "switch")
 
     @property
     def is_on(self) -> bool:
@@ -203,62 +190,34 @@ class DenonAvrSwitch(DenonAvrEntity, SwitchEntity):
 
     @receiver_action
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.coordinator.device.async_set_control_confirmed(
-            self._spec.id, True, turn_on=self._turn_on_for_settings
-        )
+        await self._async_write(True)
 
     @receiver_action
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.device.async_set_control_confirmed(
-            self._spec.id, False, turn_on=self._turn_on_for_settings
-        )
+        await self._async_write(False)
 
 
-class DenonAvrSetupPageSwitch(DenonAvrEntity, SwitchEntity):
+class DenonAvrSetupPageSwitch(SetupPageEntity, SwitchEntity):
     """An on/off item of the Video setup page (avr/setup_page.py).
 
-    Its state comes from the receiver via the config API (device.video_config).
-    A grayed-out item (e.g. ARC until HDMI Control is on) shows the value its
-    menu shows and refuses a change with the reason; its attributes say
-    whether it can be changed now and what the receiver itself has stored.
+    Its state comes from the receiver via the config API (device.video_config);
+    availability, attributes and the refusal of a grayed item come from
+    SetupPageEntity.
     """
 
-    _attr_entity_category = EntityCategory.CONFIG
-    _attr_entity_registry_enabled_default = False
-
     def __init__(self, coordinator: DenonAvrCoordinator, control: dict[str, Any]) -> None:
-        super().__init__(coordinator, f"switch_{control['id']}", sub_device="video")
-        self._id = control["id"]
+        super().__init__(coordinator, f"switch_{control['id']}", control["id"])
         self._on = control["on"]
         self._off = control["off"]
-        self._attr_translation_key = control["id"]
-
-    @property
-    def _video(self) -> SetupPageController:
-        return self.coordinator.device.video_config
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._video.present(self._id)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return grayed_attributes(self._device, self._video, self._id)
 
     @property
     def is_on(self) -> bool:
-        return bool(self._video.value(self._id) == self._on)
-
-    async def _set(self, wire: str) -> None:
-        if not self._video.available(self._id):
-            raise SettingNotTaken(self._id, refusals.MENU_GRAYED)
-        await self._video.async_set(self._id, wire)
+        return bool(self._page.value(self._id) == self._on)
 
     @receiver_action
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self._set(self._on)
+        await self._async_write(self._on)
 
     @receiver_action
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._set(self._off)
-
+        await self._async_write(self._off)

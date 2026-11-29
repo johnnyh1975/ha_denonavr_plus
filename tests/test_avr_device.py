@@ -376,6 +376,11 @@ async def test_a_setting_its_menu_shows_grayed_is_refused_before_it_is_sent(
     assert device.menu_status("bass") is None
     # GraphicEQ is the tenth item, past the digits sent: unknown.
     assert device.menu_status("graphic_eq") is None
+    # The same answer for every entity: settable or not, and why.
+    assert device.writability("dialog_level").settable
+    grayed = device.writability("subwoofer_level")
+    assert grayed.present and not grayed.settable and grayed.reason == "menu_grayed"
+    assert device.writability("bass").settable
     telnet.sent.clear()
     with pytest.raises(SettingNotTaken) as err:
         await device.async_set_control_confirmed("subwoofer_level", 3.0)

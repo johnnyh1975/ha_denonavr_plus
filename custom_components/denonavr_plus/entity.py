@@ -53,15 +53,6 @@ def zone_device(zone: ZoneDescriptor) -> str | None:
     return None if zone.is_main else zone.id
 
 
-def grayed_attributes(device: DenonAvrDevice, controller: Any, control_id: str) -> dict[str, Any]:
-    """Whether a setup item can be changed now and, for the HDMI setup, its own stored value."""
-
-    attributes: dict[str, Any] = {"settable": controller.available(control_id)}
-    if (own := device.own_setting(control_id)) is not None:
-        attributes["own_setting"] = own
-    return attributes
-
-
 def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _FuncT) -> _FuncT:
     """Report an action the receiver did not take as an error in Home Assistant.
 

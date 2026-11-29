@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, cast
 from xml.sax.saxutils import escape
 
 from .errors import SetupWriteError
+from .refusals import Writability
 
 if TYPE_CHECKING:
     from .transport.webconfig import WebConfigClient
@@ -291,6 +292,12 @@ class SetupPageController:
         item = self.collection(collection_id).get(slot)
         return item is not None and item["display"] >= _SELECTABLE
 
+    def item_writability(self, collection_id: str, slot: str) -> Writability:
+        """Whether the receiver lists the item and takes a change of it now."""
+
+        present = slot in self.collection(collection_id)
+        return Writability.grayed_unless(present, self.item_settable(collection_id, slot))
+
     def collection(self, collection_id: str) -> dict[str, dict[str, Any]]:
         """The items of a collection, keyed by index, in the receiver's order."""
 
@@ -401,6 +408,11 @@ class SetupPageController:
 
         field = self._fields.get(control_id)
         return field is not None and field["display"] >= _SELECTABLE
+
+    def writability(self, control_id: str) -> Writability:
+        """Whether the receiver has the control and takes a change of it now."""
+
+        return Writability.grayed_unless(self.present(control_id), self.available(control_id))
 
     def value(self, control_id: str) -> str | None:
         field = self._fields.get(control_id)

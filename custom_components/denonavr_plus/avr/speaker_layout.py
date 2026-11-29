@@ -23,6 +23,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .errors import SetupWriteError
+from .refusals import Writability
 from .setup_page import SetupPageController
 
 LAYOUT = "speaker_layout"
@@ -78,6 +79,14 @@ class SpeakerLayout:
     @property
     def busy(self) -> bool:
         return self._lock.locked()
+
+    @property
+    def writability(self) -> Writability:
+        """Present where the receiver lists a layout; not settable while one is written or put back."""
+
+        if not self.supported:
+            return Writability(present=False, settable=False)
+        return Writability(settable=not self.busy)
 
     @property
     def current(self) -> str | None:

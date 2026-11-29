@@ -984,6 +984,18 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             return {"0": "hidden", "1": "grayed", "2": "settable"}.get(digits[position])
         return None
 
+    def writability(self, control_id: str) -> refusals.Writability:
+        """Whether the receiver takes a change of a telnet control now, as far as it says.
+
+        It says so for the settings of its Audio menu (SSAUDSTS): a grayed or
+        hidden item keeps its value. Standby and the contexts of
+        refusals.REASONS show only on the write (async_set_control_confirmed).
+        """
+
+        if self.menu_status(control_id) in ("hidden", "grayed"):
+            return refusals.Writability(settable=False, reason=refusals.MENU_GRAYED)
+        return refusals.Writability()
+
     def own_setting(self, control_id: str) -> str | None:
         """An HDMI setup item as the receiver stores it (SSHOS), also while its menu is grayed."""
 
@@ -1034,9 +1046,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         and a value the receiver already has is only sent.
         """
 
-        if self.menu_status(control_id) in ("hidden", "grayed"):
+        writability = self.writability(control_id)
+        if not writability.settable:
             # The receiver shows the item grayed now: it would keep the value.
-            raise SettingNotTaken(control_id, refusals.MENU_GRAYED)
+            raise SettingNotTaken(control_id, writability.reason or refusals.MENU_GRAYED)
         spec = self._profile.control(control_id)
         reason = None
         if spec is not None:

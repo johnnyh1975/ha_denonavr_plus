@@ -21,6 +21,8 @@ from . import choices, layout_repair, no_sound
 from .avr.models import ZoneDescriptor
 from .avr.speaker_layout import LayoutNotSeen
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
+from .avr.refusals import Writability
+from .setting_entity import SettingEntity
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
 from .helpers import control_zone_shown
 
@@ -243,7 +245,7 @@ class DenonAvrWhyNoSound(DenonAvrEntity, ButtonEntity):
         await no_sound.async_notify(self.hass, entry.entry_id, self._zone.id, result)
 
 
-class DenonAvrSpeakerLayoutApply(DenonAvrEntity, ButtonEntity):
+class DenonAvrSpeakerLayoutApply(SettingEntity, ButtonEntity):
     """Write the speaker layout prepared in its select (Web Control generation).
 
     The receiver resets the speaker positions and front speaker A/B with a new
@@ -257,10 +259,13 @@ class DenonAvrSpeakerLayoutApply(DenonAvrEntity, ButtonEntity):
     def __init__(self, coordinator: DenonAvrCoordinator) -> None:
         super().__init__(coordinator, "button_speaker_layout_apply", sub_device="speakers")
 
+    def _writability(self) -> Writability:
+        return self.coordinator.device.speaker_layout.writability
+
     @property
     def available(self) -> bool:
-        layout = self.coordinator.device.speaker_layout
-        return super().available and layout.supported and not layout.busy
+        # Not while a layout is written or put back: pressed again, it would wait.
+        return super().available and self._writability().settable
 
     @receiver_action
     async def async_press(self) -> None:

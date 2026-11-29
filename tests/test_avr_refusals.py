@@ -44,3 +44,11 @@ def test_every_reason_has_its_text() -> None:
 def test_the_subwoofer_has_a_condition_only_for_switching_off() -> None:
     assert refusals.refusal_reason("subwoofer_switch", "speaker", True, False) == "two_channel"
     assert refusals.refusal_reason("subwoofer_switch", "speaker", True, True) is None
+
+
+def test_a_menu_item_is_grayed_while_present_but_not_settable() -> None:
+    gone = refusals.Writability.grayed_unless(present=False, settable=False)
+    assert (gone.present, gone.settable, gone.reason) == (False, False, None)
+    grayed = refusals.Writability.grayed_unless(present=True, settable=False)
+    assert (grayed.present, grayed.settable, grayed.reason) == (True, False, refusals.MENU_GRAYED)
+    assert refusals.Writability.grayed_unless(present=True, settable=True) == refusals.Writability()

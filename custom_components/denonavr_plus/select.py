@@ -22,16 +22,14 @@ from typing import Any, cast
 from . import activities, choices, sound_modes
 from .avr import graphic_eq
 from .avr.speaker_layout import SpeakerLayout
+from .avr.refusals import Writability
 from .avr.setup_page import SetupPageController
 from .avr.profile import ControlSpec
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .const import DOMAIN
-from .avr import refusals
-from .avr.errors import SettingNotTaken
-from .entity import DenonAvrEntity, add_planned, grayed_attributes, receiver_action, zone_device
+from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
+from .setting_entity import ProfileControlEntity, SettingEntity, SetupItemEntity, SetupPageEntity
 from .helpers import (
-    control_enabled_by_default,
-    control_sub_device,
     control_zone_shown,
     enum_options,
     option_key,
@@ -148,20 +146,11 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.SELECT, planned(coordinator, dict(entry.options))))
 
-class DenonAvrSelect(DenonAvrEntity, SelectEntity):
+class DenonAvrSelect(ProfileControlEntity, SelectEntity):
     """A select entity backed by a profile enum control."""
 
-    _attr_entity_category = EntityCategory.CONFIG
-
     def __init__(self, coordinator: DenonAvrCoordinator, spec: ControlSpec) -> None:
-        # Route to a logical sub-device (Audio/Video/Speakers) by command group.
-        super().__init__(
-            coordinator, f"select_{spec.id}", sub_device=control_sub_device(spec)
-        )
-        self._spec = spec
-        self._http_control = spec.id
-        self._attr_translation_key = spec.id
-        self._attr_entity_registry_enabled_default = control_enabled_by_default(spec)
+        super().__init__(coordinator, spec, "select")
         discovery = coordinator.device.discovery
         published = next(
             (
@@ -191,9 +180,7 @@ class DenonAvrSelect(DenonAvrEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         value = self._key_to_value.get(option)
         if value is not None:
-            await self.coordinator.device.async_set_control_confirmed(
-                self._spec.id, value, turn_on=self._turn_on_for_settings
-            )
+            await self._async_write(value)
 
 
 class DenonAvrSoundModeGroupSelect(DenonAvrEntity, SelectEntity):
@@ -722,18 +709,13 @@ class DenonAvrEqChannel(DenonAvrEntity, SelectEntity):
                 return
 
 
-class DenonAvrSetupPageSelect(DenonAvrEntity, SelectEntity):
+class DenonAvrSetupPageSelect(SetupPageEntity, SelectEntity):
     """A multi-option item of a setup page (Video, or Speakers for amp assign).
 
     Its options and current value come from the receiver via the config API
-    (avr/setup_page.py). A grayed-out item (e.g. Pass Through Source until
-    HDMI Pass Through is on) shows the value its menu shows and refuses a
-    change with the reason; its attributes say whether it can be changed now
-    and, for the HDMI setup, what the receiver itself has stored.
+    (avr/setup_page.py); availability, attributes and the refusal of a grayed
+    item come from SetupPageEntity.
     """
-
-    _attr_entity_category = EntityCategory.CONFIG
-    _attr_entity_registry_enabled_default = False
 
     def __init__(
         self,
@@ -742,11 +724,9 @@ class DenonAvrSetupPageSelect(DenonAvrEntity, SelectEntity):
         page: SetupPageController | None = None,
         sub_device: str = "video",
     ) -> None:
-        super().__init__(coordinator, f"select_{control['id']}", sub_device=sub_device)
-        self._id = control["id"]
-        self._attr_translation_key = control["id"]
-        # The setup page that holds it: the Video page unless another is given.
-        self._page = page or coordinator.device.video_config
+        super().__init__(
+            coordinator, f"select_{control['id']}", control["id"], page=page, sub_device=sub_device
+        )
         # A fixed option set (in the profile grammar) is shown through
         # translated keys; one the receiver supplies (its sources, its amp
         # assign modes) is shown as the receiver names it.
@@ -756,75 +736,43 @@ class DenonAvrSetupPageSelect(DenonAvrEntity, SelectEntity):
         return option_key(label) if self._fixed else label
 
     @property
-    def _ctrl(self) -> SetupPageController:
-        return self._page
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._ctrl.present(self._id)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return grayed_attributes(self._device, self._ctrl, self._id)
-
-    @property
     def options(self) -> list[str]:
-        return [self._shown(label) for label in self._ctrl.options(self._id).values()]
+        return [self._shown(label) for label in self._page.options(self._id).values()]
 
     @property
     def current_option(self) -> str | None:
-        value = self._ctrl.value(self._id)
-        label = self._ctrl.options(self._id).get(value) if value is not None else None
+        value = self._page.value(self._id)
+        label = self._page.options(self._id).get(value) if value is not None else None
         return None if label is None else self._shown(label)
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:
-        if not self._ctrl.available(self._id):
-            raise SettingNotTaken(self._id, refusals.MENU_GRAYED)
-        for wire, label in self._ctrl.options(self._id).items():
+        for wire, label in self._page.options(self._id).items():
             if self._shown(label) == option:
-                await self._ctrl.async_set(self._id, wire)
+                await self._async_write(wire)
                 return
 
 
-class DenonAvrInputSettingSelect(DenonAvrEntity, SelectEntity):
+class DenonAvrInputSettingSelect(SetupItemEntity, SelectEntity):
     """A setting per input of the Web Control generation: 4K/8K format or HDCP.
 
     One per input the receiver lists (AVC-X3800H/X3900H), named after the
     input as the receiver names it. An input the receiver grays out (TV Audio)
-    shows its value and refuses a change with the reason.
+    shows its value and refuses a change with the reason (SetupItemEntity).
     """
 
-    _attr_entity_category = EntityCategory.CONFIG
-    _attr_entity_registry_enabled_default = False
-
     def __init__(self, coordinator: DenonAvrCoordinator, collection_id: str, slot: str) -> None:
-        super().__init__(coordinator, f"select_{collection_id}_{slot}", sub_device="inputs")
-        self._collection = collection_id
-        self._slot = slot
+        super().__init__(
+            coordinator, f"select_{collection_id}_{slot}", collection_id, slot, sub_device="inputs"
+        )
         self._attr_translation_key = collection_id
-        item = self._video.collection(collection_id).get(slot) or {}
+        item = self._item() or {}
         self._attr_translation_placeholders = {"input": item.get("name") or slot}
 
     @property
-    def _video(self) -> SetupPageController:
-        return self.coordinator.device.video_config
-
-    @property
     def _keys(self) -> dict[str, str]:
-        spec = self._video.collection_spec(self._collection) or {}
+        spec = self._page.collection_spec(self._collection) or {}
         return cast(dict[str, str], spec.get("option_keys", {}))
-
-    def _item(self) -> dict[str, Any] | None:
-        return self._video.collection(self._collection).get(self._slot)
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._item() is not None
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return {"settable": self._video.item_settable(self._collection, self._slot)}
 
     @property
     def options(self) -> list[str]:
@@ -840,18 +788,16 @@ class DenonAvrInputSettingSelect(DenonAvrEntity, SelectEntity):
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:
-        if not self._video.item_settable(self._collection, self._slot):
-            raise SettingNotTaken(self._collection, refusals.MENU_GRAYED)
         item = self._item() or {}
         wire = next(
             (value for value in item.get("options", []) if self._keys.get(value, f"option_{value}") == option),
             None,
         )
         if wire is not None:
-            await self._video.async_set_item(self._collection, self._slot, wire)
+            await self._async_write(wire)
 
 
-class DenonAvrSpeakerLayoutSelect(DenonAvrEntity, SelectEntity):
+class DenonAvrSpeakerLayoutSelect(SettingEntity, SelectEntity):
     """The speaker layout (Web Control generation), prepared here, written by its button.
 
     A new layout makes the receiver reset the speaker positions and front
@@ -870,9 +816,8 @@ class DenonAvrSpeakerLayoutSelect(DenonAvrEntity, SelectEntity):
     def _layout(self) -> SpeakerLayout:
         return self.coordinator.device.speaker_layout
 
-    @property
-    def available(self) -> bool:
-        return super().available and self._layout.supported
+    def _writability(self) -> Writability:
+        return self._layout.writability
 
     @property
     def options(self) -> list[str]:
