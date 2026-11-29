@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import math
 from datetime import datetime
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 from homeassistant.components import media_source
@@ -20,15 +18,12 @@ from homeassistant.components.media_player import (
     ATTR_APP_NAME,
     ATTR_MEDIA_ALBUM_ARTIST,
     ATTR_MEDIA_ALBUM_NAME,
-    ATTR_MEDIA_ANNOUNCE,
     ATTR_MEDIA_ARTIST,
     ATTR_MEDIA_CHANNEL,
     ATTR_MEDIA_CONTENT_ID,
     ATTR_MEDIA_CONTENT_TYPE,
     ATTR_MEDIA_DURATION,
-    ATTR_MEDIA_ENQUEUE,
     ATTR_MEDIA_EPISODE,
-    ATTR_MEDIA_EXTRA,
     ATTR_MEDIA_PLAYLIST,
     ATTR_MEDIA_POSITION,
     ATTR_MEDIA_POSITION_UPDATED_AT,
@@ -39,22 +34,11 @@ from homeassistant.components.media_player import (
     ATTR_MEDIA_SHUFFLE,
     ATTR_MEDIA_TITLE,
     ATTR_MEDIA_TRACK,
-    DATA_COMPONENT as MEDIA_PLAYER_COMPONENT,
-    DOMAIN as MEDIA_PLAYER,
-    BrowseError,
-    BrowseMedia,
-    SearchMedia,
-    SearchMediaQuery,
-    MediaClass,
     MediaPlayerDeviceClass,
-    MediaPlayerEntity,
     MediaPlayerEntityFeature,
     MediaPlayerState,
     MediaType,
     RepeatMode,
-)
-from homeassistant.components.media_player.browse_media import (
-    async_process_play_media_url,
 )
 from homeassistant.const import (
     Platform,
@@ -68,21 +52,15 @@ from homeassistant.const import (
     SERVICE_MEDIA_STOP,
     SERVICE_REPEAT_SET,
     SERVICE_SHUFFLE_SET,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
 )
 from homeassistant.core import (
     CALLBACK_TYPE,
     Context,
-    Event,
-    EventStateChangedData,
     HomeAssistant,
-    State,
     callback,
 )
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import async_call_later
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.trigger import PluggableAction
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -92,22 +70,18 @@ from .announcement import Announcement
 from . import volume as _volume
 from .avr.device import FOLLOW_MAIN
 from .avr.errors import CommandNotSent, SourceNotTaken
-from .avr.transport.heos import HeosClient, HeosCommandError, sendable_url
 from .const import DOMAIN
 from .avr.models import NowPlaying, ZoneDescriptor, ZoneSnapshot, ZoneState
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .device_trigger import turn_on_trigger
-from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
+from .entity import add_planned, receiver_action, zone_device
+from .media_browser import _TUNER_PRESET, MediaBrowserMixin
+from .media_player_base import MediaPlayerBase
+from .media_player_linked import LinkedPlayerMixin
+from .media_player_ramp import VolumeRampMixin
 
 _LOGGER = logging.getLogger(__name__)
 
-# Media ids of the browser's own items: a quick select preset or a source.
-_QUICK_SELECT = "quick_select/"
-_SOURCE = "source/"
-_TUNER_PRESET = "tuner_preset/"
-#: A linked player's media: "linked:<input code>|<the player's own id>".
-#: Input codes may hold a slash (SAT/CBL), never a bar.
-_LINKED = "linked:"
 _TRANSPORT = (
     MediaPlayerEntityFeature.PLAY
     | MediaPlayerEntityFeature.PAUSE
@@ -128,14 +102,6 @@ _LINKED_STATES = {
     MediaPlayerState.BUFFERING,
     MediaPlayerState.IDLE,
 }
-#: Seconds a linked player's search may take before it is left out.
-LINKED_SEARCH_TIMEOUT = 10.0
-#: The linked player's states in which its title and artwork are shown.
-_LINKED_MEDIA_STATES = {
-    MediaPlayerState.PLAYING,
-    MediaPlayerState.PAUSED,
-    MediaPlayerState.BUFFERING,
-}
 
 # HEOS play modes and Home Assistant's repeat modes.
 _REPEAT_FROM_HEOS = {"off": RepeatMode.OFF, "on_all": RepeatMode.ALL, "on_one": RepeatMode.ONE}
@@ -149,10 +115,6 @@ TURN_ON_WAIT = 15.0
 #: it leaves the zone's list for good.
 SOURCE_REFUSAL_GRACE = 10.0
 TURN_ON_SETTLE = 1.0
-#: The shortest time between two steps of a volume ramp. The receiver takes
-#: commands faster, but each answers with MV, and a quicker ramp sounds no
-#: smoother than this.
-RAMP_MIN_INTERVAL = 0.25
 
 # An icon-style picture of the selected input, shown when there is no album art
 # to display. Keyed by the receiver's wire source code (what the state holds);
@@ -227,7 +189,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.MEDIA_PLAYER, planned(coordinator, dict(entry.options))))
 
-class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
+class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin, MediaPlayerBase):
     """A media player representing one zone of the receiver."""
 
     _attr_device_class = MediaPlayerDeviceClass.RECEIVER
@@ -297,120 +259,12 @@ class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
 
     # Linked player (linked_players.py) ------------------------------------
 
-    @callback
-    def _track_linked(self) -> None:
-        """Listen to the linked players, to show the one of the input that plays."""
-
-        players = frozenset(
-            link.entity_id for link in linked_players.links(self._entry_options).values()
-        )
-        if players == self._linked_tracked:
-            return
-        self._untrack_linked()
-        self._linked_tracked = players
-        if players:
-            self._unsub_linked = async_track_state_change_event(
-                self.hass, sorted(players), self._linked_changed
-            )
-
-    @callback
-    def _untrack_linked(self) -> None:
-        if self._unsub_linked is not None:
-            self._unsub_linked()
-            self._unsub_linked = None
-        self._linked_tracked = frozenset()
-
-    @callback
-    def _linked_changed(self, event: Event[EventStateChangedData]) -> None:
-        if event.data["entity_id"] == self._input_link:
-            self.async_write_ha_state()
-
-    @property
-    def _input_link(self) -> str | None:
-        """The player linked to the input this zone plays, while it is on."""
-
-        source = self._source_code
-        if not self._zone_state.power or source is None:
-            return None
-        link = linked_players.links_on_wire(self._entry_options, self._device).get(source)
-        return link.entity_id if link is not None else None
-
-    @property
-    def _linked_entity_id(self) -> str | None:
-        """The linked player that speaks for the zone.
-
-        On a network input the network player speaks while it plays and the
-        linked player does not, or while the linked player is neither playing
-        nor paused: a HEOS favorite or a stream from a phone on that input
-        keeps its own title and transport while Music Assistant is idle or
-        paused.
-        """
-
-        entity_id = self._input_link
-        if entity_id is None or self._source_code not in self._device.profile.netaudio.get(
-            "sources", []
-        ):
-            return entity_id
-        state = self.hass.states.get(entity_id) if self.hass is not None else None
-        if state is not None and state.state in (MediaPlayerState.PLAYING, MediaPlayerState.BUFFERING):
-            return entity_id
-        now = self.coordinator.data.now_playing
-        if now.state == "play":
-            # Something else plays on the input (a HEOS favorite, a phone).
-            return None
-        if state is not None and state.state == MediaPlayerState.PAUSED:
-            return entity_id
-        return None if now.active else entity_id
-
-    @property
-    def _linked(self) -> State | None:
-        """The linked player's state, while it can be reached."""
-
-        entity_id = self._linked_entity_id
-        if entity_id is None or self.hass is None:
-            return None
-        state = self.hass.states.get(entity_id)
-        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-            return None
-        return state
-
-    @property
-    def _linked_media(self) -> State | None:
-        """The linked player's state while it has something to show."""
-
-        state = self._linked
-        return state if state is not None and state.state in _LINKED_MEDIA_STATES else None
-
-    def _linked_attr(self, name: str) -> Any:
-        state = self._linked_media
-        return state.attributes.get(name) if state is not None else None
-
-    async def _async_call_linked(self, service: str, data: dict[str, Any] | None = None) -> bool:
-        """An action on the linked player; False when there is none."""
-
-        state = self._linked
-        if state is None:
-            return False
-        await self.hass.services.async_call(
-            MEDIA_PLAYER,
-            service,
-            {**(data or {}), "entity_id": state.entity_id},
-            blocking=True,
-            context=self._context,
-        )
-        return True
-
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """The linked player of the input that plays, for cards and automations."""
 
         entity_id = self._input_link
         return {"linked_player": entity_id} if entity_id else None
-
-    def _cancel_volume_ramp(self) -> None:
-        if self._ramp_task is not None:
-            self._ramp_task.cancel()
-            self._ramp_task = None
 
     # State ----------------------------------------------------------------
 
@@ -1003,53 +857,6 @@ class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
         for state in left:
             await self._async_pause_left(state)
 
-    def _linked_left_playing(self, whole: bool) -> list[State]:
-        """The linked players that would play on unheard once this zone is off.
-
-        The player of this zone's input, not while another zone stays on
-        with it; with the whole receiver going to standby, those of every
-        zone that is on. None with the option off.
-        """
-
-        if not self._entry_options.get(linked_players.OPT_PAUSE_ON_OFF, True):
-            return []
-        on_wire = linked_players.links_on_wire(self._entry_options, self._device)
-        sources = {
-            zone_id: self._device.zone_source(zone_id)
-            for zone_id, zone in self.coordinator.data.zones.items()
-            if zone.power
-        }
-        own = sources.get(self._zone.id)
-        if whole:
-            heard_on: set[str | None] = set()
-            leaving = set(sources.values())
-        else:
-            heard_on = {source for zone_id, source in sources.items() if zone_id != self._zone.id}
-            leaving = {own}
-        left: list[State] = []
-        for source in leaving - heard_on:
-            link = on_wire.get(source) if source is not None else None
-            state = self.hass.states.get(link.entity_id) if link is not None else None
-            if state is not None and linked_players.is_busy(state) and state not in left:
-                left.append(state)
-        return left
-
-    async def _async_pause_left(self, state: State) -> None:
-        """Pause (or stop) it; a player that refuses or hangs does not fail the turn off."""
-
-        features = MediaPlayerEntityFeature(int(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0)))
-        if features & MediaPlayerEntityFeature.PAUSE:
-            service = SERVICE_MEDIA_PAUSE
-        elif features & MediaPlayerEntityFeature.STOP:
-            service = SERVICE_MEDIA_STOP
-        else:
-            return
-        # Not waited for: a player that hangs or fails must not hold up or
-        # fail the turn off (Home Assistant logs its error).
-        await self.hass.services.async_call(
-            MEDIA_PLAYER, service, {"entity_id": state.entity_id}, blocking=False, context=self._context
-        )
-
     @receiver_action
     async def async_set_volume_level(self, volume: float) -> None:
         self._cancel_volume_ramp()
@@ -1288,475 +1095,10 @@ class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
 
     # Media browser and play_media (main zone) -----------------------------
 
-    async def async_browse_media(
-        self,
-        media_content_type: MediaType | str | None = None,
-        media_content_id: str | None = None,
-    ) -> BrowseMedia:
-        """Quick selects, sources and, where URLs can play, Home Assistant's media."""
-
-        if media_content_id and media_source.is_media_source_id(media_content_id):
-            return await media_source.async_browse_media(
-                self.hass,
-                media_content_id,
-                content_filter=lambda item: item.media_content_type.startswith("audio/"),
-            )
-        if media_content_id and str(media_content_id).startswith(_LINKED):
-            return await self._async_browse_linked(str(media_content_id), media_content_type)
-        names = await self._folder_names()
-        if heos_media.is_heos_id(media_content_id) and self._zone.is_main:
-            heos = self._device.heos
-            if heos is None:
-                raise BrowseError(
-                    translation_domain=DOMAIN,
-                    translation_key="heos_unavailable",
-                    translation_placeholders={"model": self._model},
-                )
-            return await heos_media.async_browse(
-                heos, str(media_content_id), "HEOS", names["more"], names["queue"]
-            )
-        if media_content_id == "quick_select":
-            return self._folder("quick_select", names["quick_select"], self._quick_select_items())
-        if media_content_id == "sources":
-            return self._folder("sources", names["sources"], self._source_items())
-        if media_content_id == "tuner_presets":
-            return self._folder("tuner_presets", names["tuner_presets"], self._tuner_preset_items())
-        children: list[BrowseMedia] = []
-        if self._quick_select_numbers():
-            children.append(self._folder("quick_select", names["quick_select"], None))
-        children.append(self._folder("sources", names["sources"], None))
-        if self._has_tuner_presets:
-            children.append(self._folder("tuner_presets", names["tuner_presets"], None))
-        if self._zone.is_main and self._device.heos is not None:
-            children.append(self._folder(heos_media.ROOT, "HEOS", None))
-        children.extend(self._linked_folders())
-        if self._device.can_play_url and self._zone.is_main:
-            try:
-                media = await media_source.async_browse_media(
-                    self.hass,
-                    None,
-                    content_filter=lambda item: item.media_content_type.startswith("audio/"),
-                )
-            except BrowseError:
-                # No media folder: the receiver's own items still show.
-                pass
-            else:
-                # Home Assistant's media sources (text to speech, radio, ...)
-                # next to the receiver's own folders, not one level down.
-                if (
-                    isinstance(media, media_source.BrowseMediaSource)
-                    and media.domain is None
-                    and media.children
-                ):
-                    children.extend(media.children)
-                else:
-                    children.append(media)
-        return BrowseMedia(
-            media_class=MediaClass.DIRECTORY,
-            media_content_id="",
-            media_content_type="",
-            title=self._device.discovery.device.model_name or "Denon AVR",
-            can_play=False,
-            can_expand=True,
-            children=children,
-            children_media_class=MediaClass.DIRECTORY,
-        )
-
     # The linked players' media ---------------------------------------------
-
-    def _browsable_links(self) -> dict[str, str]:
-        """Input code -> linked player that has a media browser (each player once)."""
-
-        found: dict[str, str] = {}
-        for code, link in linked_players.links(self._entry_options).items():
-            state = self.hass.states.get(link.entity_id)
-            if state is None or link.entity_id in found.values():
-                continue
-            features = int(state.attributes.get(ATTR_SUPPORTED_FEATURES, 0))
-            if features & MediaPlayerEntityFeature.BROWSE_MEDIA:
-                found[code] = link.entity_id
-        return found
-
-    def _linked_folders(self) -> list[BrowseMedia]:
-        """A folder per linked player with a media browser: "Player (Input)"."""
-
-        folders = []
-        for code, entity_id in self._browsable_links().items():
-            state = self.hass.states.get(entity_id)
-            player = str(state.name) if state is not None else entity_id
-            source = choices.source_display(self._device.discovery, self._entry_options, code)
-            if source not in (self.source_list or []):
-                # An input this zone does not offer (Zone 2 and HDMI).
-                continue
-            # The input too, as playing from here switches to it.
-            title = player if player.casefold() == source.casefold() else f"{player} ({source})"
-            folders.append(self._folder(f"{_LINKED}{code}|", title, None))
-        return folders
-
-    def _linked_entity(self, code: str) -> MediaPlayerEntity:
-        """The linked player of an input, as an entity to browse."""
-
-        link = linked_players.links(self._entry_options).get(code)
-        entity = (
-            self.hass.data[MEDIA_PLAYER_COMPONENT].get_entity(link.entity_id)
-            if link is not None
-            else None
-        )
-        if entity is None:
-            raise self._linked_gone(BrowseError, code)
-        return entity
-
-    def _linked_gone(self, kind: type[HomeAssistantError], code: str) -> HomeAssistantError:
-        return kind(
-            translation_domain=DOMAIN,
-            translation_key="linked_player_gone",
-            translation_placeholders={
-                "input": choices.source_display(self._device.discovery, self._entry_options, code)
-            },
-        )
-
-    async def _async_browse_linked(
-        self, content_id: str, content_type: MediaType | str | None
-    ) -> BrowseMedia:
-        """A level of a linked player's own browser, with ids that lead back here."""
-
-        code, _, inner = content_id[len(_LINKED):].partition("|")
-        entity = self._linked_entity(code)
-        if not entity.supported_features & MediaPlayerEntityFeature.BROWSE_MEDIA:
-            raise self._linked_gone(BrowseError, code)
-        try:
-            item = await entity.async_browse_media(
-                (content_type or None) if inner else None, inner or None
-            )
-        except BrowseError:
-            raise
-        except (HomeAssistantError, NotImplementedError) as err:
-            # Shown as this player's error, not as a browser it lacks.
-            raise BrowseError(str(err) or type(err).__name__) from err
-        return self._wrap_linked(code, item)
-
-    def _wrap_linked(self, code: str, item: BrowseMedia) -> BrowseMedia:
-        return BrowseMedia(
-            media_class=item.media_class,
-            media_content_id=f"{_LINKED}{code}|{item.media_content_id}",
-            media_content_type=item.media_content_type,
-            title=item.title,
-            can_play=item.can_play,
-            can_expand=item.can_expand,
-            children=(
-                [self._wrap_linked(code, child) for child in item.children]
-                if item.children is not None
-                else None
-            ),
-            children_media_class=item.children_media_class,
-            thumbnail=item.thumbnail,
-            not_shown=item.not_shown,
-        )
-
-    async def _async_play_linked(
-        self, media_type: MediaType | str, media_id: str, kwargs: dict[str, Any]
-    ) -> None:
-        """Play from a linked player's browser: this zone to its input, then the player."""
-
-        code, _, inner = media_id[len(_LINKED):].partition("|")
-        link = linked_players.links(self._entry_options).get(code)
-        if link is None or self.hass.data[MEDIA_PLAYER_COMPONENT].get_entity(link.entity_id) is None:
-            # Before switching: Home Assistant would only log a missing entity.
-            raise self._linked_gone(ServiceValidationError, code)
-        if not self._zone_state.power or self._source_code != linked_players.wire_code(
-            self._device, code
-        ):
-            # As choosing the input: turns on, and a zone that refuses it says so.
-            await self.async_select_source(
-                choices.source_display(self._device.discovery, self._entry_options, code)
-            )
-        data: dict[str, Any] = {
-            ATTR_MEDIA_CONTENT_TYPE: media_type,
-            ATTR_MEDIA_CONTENT_ID: inner,
-            "entity_id": link.entity_id,
-        }
-        for key in (ATTR_MEDIA_ENQUEUE, ATTR_MEDIA_EXTRA):
-            if (value := kwargs.get(key)) is not None:
-                data[key] = getattr(value, "value", value)
-        await self.hass.services.async_call(
-            MEDIA_PLAYER, "play_media", data, blocking=True, context=self._context
-        )
-
-    async def _folder_names(self) -> dict[str, str]:
-        """The browser's folder names, in the user's language."""
-
-        translations = await async_get_translations(
-            self.hass, self.hass.config.language, "selector", [DOMAIN]
-        )
-        prefix = f"component.{DOMAIN}.selector.browse_folder.options."
-        return {
-            key: translations.get(prefix + key, fallback)
-            for key, fallback in (
-                ("quick_select", "Quick Select"),
-                ("sources", "Sources"),
-                ("tuner_presets", "Tuner presets"),
-                ("more", "More"),
-                ("queue", "Queue"),
-            )
-        }
-
-    @staticmethod
-    def _folder(content_id: str, title: str, children: list[BrowseMedia] | None) -> BrowseMedia:
-        return BrowseMedia(
-            media_class=MediaClass.DIRECTORY,
-            media_content_id=content_id,
-            media_content_type="",
-            title=title,
-            can_play=False,
-            can_expand=True,
-            children=children,
-            children_media_class=MediaClass.MUSIC if children is not None else None,
-        )
-
-    def _quick_select_numbers(self) -> dict[int, str]:
-        """This zone's quick selects: number -> name.
-
-        The main zone's carry the names the receiver reports; another zone's
-        (Z2QUICK) are numbered, as many as the main zone has, when the
-        receiver answered their query.
-        """
-
-        names = self._device.discovery.quick_select_names
-        if self._zone.is_main:
-            return dict(names)
-        spec = self._device.profile.control(f"{self._zone.id}_quick_select")
-        if spec is None or not self._device.discovery.has_control(spec.scope, spec.feature, spec.id):
-            return {}
-        return {number: f"Quick Select {number}" for number in sorted(names)}
 
     # Media classes give each kind its own icon in the browser: a quick select
     # a playlist, an input a channel, a tuner preset music.
-
-    def _quick_select_items(self) -> list[BrowseMedia]:
-        return [
-            BrowseMedia(
-                media_class=MediaClass.PLAYLIST,
-                media_content_id=f"{_QUICK_SELECT}{number}",
-                media_content_type=MediaType.PLAYLIST,
-                title=name,
-                can_play=True,
-                can_expand=False,
-            )
-            for number, name in sorted(self._quick_select_numbers().items())
-        ]
-
-    def _source_items(self) -> list[BrowseMedia]:
-        discovery = self._device.discovery
-        options = self._entry_options
-        return [
-            BrowseMedia(
-                media_class=MediaClass.CHANNEL,
-                media_content_id=f"{_SOURCE}{code}",
-                media_content_type=MediaType.CHANNEL,
-                title=choices.source_display(discovery, options, code),
-                can_play=True,
-                can_expand=False,
-            )
-            for code in choices.source_codes(discovery, options, self._zone.id)
-        ]
-
-    @property
-    def _has_tuner_presets(self) -> bool:
-        """A tuner among this zone's sources, and a known preset numbering."""
-
-        discovery = self._device.discovery
-        return bool(self._device.tuner_preset_codes) and any(
-            self._device.is_tuner(code)
-            for code in choices.source_codes(discovery, self._entry_options, self._zone.id)
-        )
-
-    def _tuner_preset_items(self) -> list[BrowseMedia]:
-        if not self._has_tuner_presets:
-            return []
-        return [
-            BrowseMedia(
-                media_class=MediaClass.MUSIC,
-                media_content_id=f"{_TUNER_PRESET}{code}",
-                media_content_type=MediaType.CHANNEL,
-                title=code,
-                can_play=True,
-                can_expand=False,
-            )
-            for code in self._device.tuner_preset_codes
-        ]
-
-    async def async_search_media(self, query: SearchMediaQuery) -> SearchMedia:
-        """Find quick selects, inputs, HEOS favorites and linked players' media.
-
-        Voice: "play Kino", or "play Queen" from Music Assistant's library
-        when it is linked to the network input. Exact names first, then names
-        that start with the query, then what the linked players found (in
-        their own order), then names that contain the query. Assist plays the
-        first; a linked player's item switches to its input.
-        """
-
-        wanted = query.search_query.casefold().strip()
-        candidates = [*self._quick_select_items(), *self._source_items()]
-        heos = self._device.heos
-        if self._zone.is_main and heos is not None:
-            candidates += [
-                BrowseMedia(
-                    media_class=MediaClass.CHANNEL,
-                    media_content_id=f"heos_favorite/{number}",
-                    media_content_type=MediaType.CHANNEL,
-                    title=name,
-                    can_play=True,
-                    can_expand=False,
-                )
-                for number, name in enumerate(heos.favorites, start=1)
-            ]
-        if query.media_filter_classes:
-            candidates = [
-                item for item in candidates if item.media_class in query.media_filter_classes
-            ]
-
-        def rank(item: BrowseMedia) -> int | None:
-            title = item.title.casefold()
-            if not wanted:
-                return None
-            if title == wanted:
-                return 0
-            if title.startswith(wanted):
-                return 1
-            return 2 if wanted in title else None
-
-        ranked = [(rank(item), index, item) for index, item in enumerate(candidates)]
-        found = sorted((r, i, item) for r, i, item in ranked if r is not None)
-        own = [item for r, _, item in found if r < 2]
-        partial = [item for r, _, item in found if r == 2]
-        linked = await self._async_search_linked(query) if wanted else []
-        return SearchMedia(result=[*own, *linked, *partial])
-
-    async def _async_search_linked(self, query: SearchMediaQuery) -> list[BrowseMedia]:
-        """What the linked players that can search find, with ids that lead back here.
-
-        Only players on inputs this zone offers; a player that fails or takes
-        too long is left out rather than failing the search.
-        """
-
-        targets: list[tuple[str, MediaPlayerEntity]] = []
-        component = self.hass.data[MEDIA_PLAYER_COMPONENT]
-        for code, link in linked_players.links(self._entry_options).items():
-            source = choices.source_display(self._device.discovery, self._entry_options, code)
-            if source not in (self.source_list or []) or any(
-                entity.entity_id == link.entity_id for _, entity in targets
-            ):
-                continue
-            entity = component.get_entity(link.entity_id)
-            if entity is not None and entity.supported_features & MediaPlayerEntityFeature.SEARCH_MEDIA:
-                targets.append((code, entity))
-
-        async def search(entity: MediaPlayerEntity) -> SearchMedia | None:
-            try:
-                async with asyncio.timeout(LINKED_SEARCH_TIMEOUT):
-                    result = await entity.async_search_media(query)
-            except Exception as err:  # noqa: BLE001 -- another integration's player
-                _LOGGER.debug("Search on %s failed: %s", entity.entity_id, err)
-                return None
-            return result if isinstance(result, SearchMedia) else None
-
-        results = await asyncio.gather(*(search(entity) for _, entity in targets))
-        return [
-            self._wrap_linked(code, item)
-            for (code, _), result in zip(targets, results, strict=True)
-            if result is not None
-            for item in result.result
-        ]
-
-    @receiver_action
-    async def async_play_media(
-        self, media_type: MediaType | str, media_id: str, **kwargs: Any
-    ) -> None:
-        """A quick select, a source, a linked player's media, or a URL (also TTS)."""
-
-        if media_id.startswith(_LINKED):
-            await self._async_play_linked(media_type, media_id, kwargs)
-            return
-        if (
-            kwargs.get(ATTR_MEDIA_ANNOUNCE)
-            and self._zone.is_main
-            and self._device.can_play_url
-            and not media_id.startswith((_QUICK_SELECT, _SOURCE, _TUNER_PRESET, *heos_media.PREFIXES))
-        ):
-            await self._async_announce(media_id, kwargs.get(ATTR_MEDIA_EXTRA) or {})
-            return
-        media_id = self._named_media(str(media_type), media_id)
-        await self._ensure_on()
-        if media_id.startswith(heos_media.PREFIXES):
-            heos = self._device.heos if self._zone.is_main else None
-            if heos is None:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN,
-                    translation_key="heos_unavailable",
-                    translation_placeholders={"model": self._model},
-                )
-            await heos_media.async_play(heos, media_id, kwargs.get(ATTR_MEDIA_ENQUEUE))
-            return
-        if media_id.startswith(_QUICK_SELECT):
-            number = media_id[len(_QUICK_SELECT):]
-            if not number.isdigit() or int(number) not in self._quick_select_numbers():
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key="unknown_quick_select",
-                    translation_placeholders={"number": number, "model": self._model},
-                )
-            await self._device.async_select_quick_select(int(number), self._zone.id)
-            return
-        if media_id.startswith(_SOURCE):
-            await self._device.async_select_source(self._zone.id, media_id[len(_SOURCE):])
-            return
-        if media_id.startswith(_TUNER_PRESET):
-            code = media_id[len(_TUNER_PRESET):]
-            if not self._has_tuner_presets or code not in self._device.tuner_preset_codes:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key="unknown_tuner_preset",
-                    translation_placeholders={
-                        "preset": code,
-                        "model": self._device.discovery.device.model_name or "receiver",
-                    },
-                )
-            await self._device.async_tuner_preset(self._zone.id, code)
-            return
-        if not self._device.can_play_url:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="play_url_unsupported",
-                translation_placeholders={"model": self._model},
-            )
-        if not self._zone.is_main:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="play_url_main_zone",
-                translation_placeholders={"model": self._model},
-            )
-        if self._device.heos is None:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="heos_unavailable",
-                translation_placeholders={"model": self._model},
-            )
-        if media_source.is_media_source_id(media_id):
-            item = await media_source.async_resolve_media(self.hass, media_id, self.entity_id)
-            media_id = item.url
-        await self._async_play_url(media_id)
-
-    async def _async_play_url(self, url: str) -> None:
-        """Play a web address over HEOS; one with a control character is refused."""
-
-        url = async_process_play_media_url(self.hass, url)
-        if not sendable_url(url):
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="play_url_invalid",
-                translation_placeholders={"model": self._model},
-            )
-        await self._device.async_play_url(url)
 
     @property
     def _model(self) -> str:
@@ -1810,75 +1152,6 @@ class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
 
     # Volume ramp (action) ------------------------------------------------------
 
-    @receiver_action
-    async def async_volume_ramp(self, volume: float, duration: float) -> None:
-        """Move the volume to `volume` (0-1) over `duration` seconds (denonavr_plus.volume_ramp).
-
-        The steps run in the background, so the action returns at once. A new
-        ramp, a volume command or switching the zone off stops a running one;
-        a duration of 0 sets the volume at once.
-        """
-
-        self._cancel_volume_ramp()
-        target = _volume.raw_from_level(self._device, self._zone.id, volume, self._entry_options)
-        start = self._zone_state.volume_raw
-        if start is None or not self._zone_state.power:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="volume_ramp_zone_off",
-                translation_placeholders={"entity": self.entity_id or self._zone.id},
-            )
-        if duration <= 0 or start == target:
-            await self._device.async_set_volume_raw(self._zone.id, target)
-            return
-        self._ramp_task = self.hass.async_create_background_task(
-            self._ramp_volume(start, target, duration),
-            f"denonavr_plus volume ramp {self._zone.id}",
-        )
-
-    async def _ramp_volume(self, start: float, target: float, duration: float) -> None:
-        """Step from start to target, one device step at a time where time allows."""
-
-        step = self._device.volume_step
-        steps = max(1, round(abs(target - start) / step))
-        steps = min(steps, max(1, int(duration / RAMP_MIN_INTERVAL)))
-        interval = duration / steps
-        sent = before = start
-        try:
-            for number in range(1, steps + 1):
-                await asyncio.sleep(interval)
-                if self._ramp_interrupted(sent, before):
-                    _LOGGER.debug("Zone %s volume ramp stopped; changed elsewhere", self._zone.id)
-                    return
-                raw = (
-                    target
-                    if number == steps
-                    else round((start + (target - start) * number / steps) / step) * step
-                )
-                if raw != sent:
-                    await self._device.async_set_volume_raw(self._zone.id, raw)
-                    before, sent = sent, raw
-        except CommandNotSent:
-            # A background task: the receiver went away; nothing to report to.
-            _LOGGER.debug("Zone %s volume ramp stopped; receiver unreachable", self._zone.id)
-
-    def _ramp_interrupted(self, sent: float, before: float) -> bool:
-        """Whether the zone was switched off or its volume set by something else.
-
-        The power switch, the remote, the volume number, an announcement or
-        the receiver's knob: the reported volume is then neither the last
-        step sent nor, while its echo is still on the way (over HTTP it comes
-        with the next poll), the one before.
-        """
-
-        state = self._zone_state
-        if not state.power:
-            return True
-        reported = state.volume_raw
-        return reported is not None and not any(
-            math.isclose(reported, value, abs_tol=0.01) for value in (sent, before)
-        )
-
     # Snapshot and restore (actions) -------------------------------------------
 
     def take_snapshot(self) -> None:
@@ -1906,82 +1179,6 @@ class DenonAvrMediaPlayer(DenonAvrEntity, MediaPlayerEntity):
             ) from err
 
     # Announcements -----------------------------------------------------------
-
-    @receiver_action
-    async def async_clear_playlist(self) -> None:
-        """Empty the HEOS queue."""
-
-        await self._heos_call(lambda heos: heos.async_clear_queue())
-
-    async def async_get_queue(self) -> list[dict[str, Any]]:
-        """The HEOS queue (denonavr_plus.get_queue)."""
-
-        result: list[dict[str, Any]] = []
-
-        async def read(heos: HeosClient) -> None:
-            result.extend(await heos.async_get_queue())
-
-        await self._heos_call(read)
-        return result
-
-    async def async_remove_from_queue(self, queue_ids: list[int]) -> None:
-        await self._heos_call(lambda heos: heos.async_remove_from_queue(queue_ids))
-
-    async def async_move_queue_item(self, queue_ids: list[int], destination: int) -> None:
-        await self._heos_call(lambda heos: heos.async_move_queue_item(queue_ids, destination))
-
-    async def _heos_call(self, call: Callable[[HeosClient], Awaitable[None]]) -> None:
-        """A HEOS command of the main zone, with its failures as translated errors."""
-
-        if not self._zone.is_main:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="heos_main_zone",
-                translation_placeholders={"model": self._model},
-            )
-        heos = self._device.heos
-        if heos is None:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="heos_unavailable",
-                translation_placeholders={"model": self._model},
-            )
-        try:
-            await call(heos)
-        except (HeosCommandError, ConnectionError, TimeoutError) as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="heos_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-
-    def _named_media(self, media_type: str, media_id: str) -> str:
-        """A favorite or a quick select by name or number, as the HEOS integration takes them.
-
-        `media_content_type: favorite` with `media_content_id: Bayern 3` (or
-        `2`), and `quick_select` with `Kino` (or `1`), become the browser's ids.
-        """
-
-        if media_type == "favorite":
-            heos = self._device.heos
-            favorites = heos.favorites if heos is not None else []
-            number = int(media_id) if media_id.isdigit() else (
-                favorites.index(media_id) + 1 if media_id in favorites else None
-            )
-            if number is None:
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key="unknown_favorite",
-                    translation_placeholders={"favorite": media_id},
-                )
-            return f"heos_favorite/{number}"
-        if media_type == "queue" and media_id.isdigit():
-            return f"heos_queue/{media_id}"
-        if media_type == "quick_select" and not media_id.startswith(_QUICK_SELECT):
-            names = {name: number for number, name in self._quick_select_numbers().items()}
-            number = int(media_id) if media_id.isdigit() else names.get(media_id)
-            return f"{_QUICK_SELECT}{number if number is not None else media_id}"
-        return media_id
 
     async def _async_announce(self, media_id: str, extra: dict[str, Any]) -> None:
         """Play an announcement, then put the zone back as it was.
