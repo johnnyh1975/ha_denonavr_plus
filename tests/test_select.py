@@ -634,6 +634,11 @@ async def test_each_input_has_its_4k_8k_format_and_hdcp(
         )
     assert err.value.translation_key == "setting_not_taken_menu_grayed"
     # Refused as grayed before the option is looked at, also when called directly.
+    # Named once, with its sub-device: "AVC-X3700H shows Inputs TV Audio HDCP grayed out …".
+    assert err.value.translation_placeholders == {
+        "model": "AVC-X3700H",
+        "setting": "Inputs TV Audio HDCP",
+    }
     grayed = hass.data["entity_components"]["select"].get_entity(tv_audio)
     with pytest.raises(HomeAssistantError) as err:
         await grayed.async_select_option("not_an_option")

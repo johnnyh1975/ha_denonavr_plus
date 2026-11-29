@@ -99,11 +99,23 @@ def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _Func
                 translation_key=f"setting_not_taken_{err.reason}",
                 translation_placeholders={
                     "model": model,
-                    "setting": state.name if state is not None else err.control_id,
+                    "setting": _setting_name(state.name, model) if state is not None else err.control_id,
                 },
             ) from err
 
     return cast(_FuncT, wrapper)
+
+
+def _setting_name(name: str, model: str) -> str:
+    """The entity's name as a refusal names it: once, after the model the text names already.
+
+    Entity names start with the device's name, and the devices are named
+    after the model ("AVC-X3700H Inputs"); without this a refusal read
+    "AVC-X3700H shows AVC-X3700H Inputs TV Audio HDCP grayed out". A name the
+    user gave the device or the entity stays as it is.
+    """
+
+    return name.removeprefix(f"{model} ")
 
 
 def unique_id(device: DenonAvrDevice, key: str) -> str:

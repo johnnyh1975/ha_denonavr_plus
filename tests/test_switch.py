@@ -65,7 +65,9 @@ async def test_a_switch_the_receiver_keeps_says_why(
     ):
         await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
     assert err.value.translation_key == "setting_not_taken_standby"
-    assert err.value.translation_placeholders["setting"] == name
+    # Named once: the text names the model already, the setting follows without it.
+    assert name == "AVC-X3700H Audio Dynamic EQ"
+    assert err.value.translation_placeholders == {"model": "AVC-X3700H", "setting": "Audio Dynamic EQ"}
 
 
 async def test_a_switch_the_receiver_has_not_reported_shows_off(
