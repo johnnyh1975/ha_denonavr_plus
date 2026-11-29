@@ -435,7 +435,7 @@ async def test_the_capability_check_stands_in_for_the_setup_probe(
         probes.append(queries)
 
     with (
-        patch("custom_components.denonavr_plus.avr.device.async_probe", probe),
+        patch("custom_components.denonavr_plus.avr.discovery.async_probe", probe),
         patch.object(
             GoformClient,
             "async_get_device_info",
@@ -523,7 +523,7 @@ async def test_a_later_start_takes_the_speakers_from_the_last_one(
     # Saved as the last start would have.
     hass_storage[key]["data"] = loaded_entry.runtime_data.device.discovery_snapshot()
 
-    with patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.3):
+    with patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.3):
         assert await hass.config_entries.async_reload(loaded_entry.entry_id)
         device = loaded_entry.runtime_data.device
         assert sorted(device.discovery.configured_channels) == configured
@@ -649,7 +649,7 @@ async def _restart_from_the_snapshot(
     async def probe(host: str, queries: list[str], *args: Any, **kwargs: Any) -> None:
         probes.extend(queries)
 
-    with patch("custom_components.denonavr_plus.avr.device.async_probe", probe):
+    with patch("custom_components.denonavr_plus.avr.discovery.async_probe", probe):
         assert await hass.config_entries.async_setup(entry.entry_id)
     return probes
 
@@ -662,7 +662,7 @@ async def test_a_start_from_the_snapshot_asks_and_waits_for_nothing(
 
     registry = er.async_get(hass)
     before = {item.unique_id for item in er.async_entries_for_config_entry(registry, loaded_entry.entry_id)}
-    with patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.1):
+    with patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.1):
         probes = await _restart_from_the_snapshot(hass, loaded_entry, hass_storage)
         device = loaded_entry.runtime_data.device
         assert device.fast_start
@@ -687,7 +687,7 @@ async def test_other_capabilities_after_a_start_from_the_snapshot_set_up_again_o
 
     coordinator_module._REBUILT_AFTER_FAST_START.discard(loaded_entry.entry_id)
     with (
-        patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.3),
+        patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.3),
         patch.object(hass.config_entries, "async_schedule_reload") as reload,
     ):
         await _restart_from_the_snapshot(hass, loaded_entry, hass_storage)
@@ -792,13 +792,13 @@ async def test_a_snapshot_without_the_layout_starts_as_before(
 ) -> None:
     """A snapshot from 1.2.x: the setup asks and waits once, then saves the layout."""
     key = f"{DOMAIN}.{loaded_entry.entry_id}.discovery"
-    with patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.1):
+    with patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.1):
         probes = await _restart_from_the_snapshot(hass, loaded_entry, hass_storage, layout=False)
         assert probes
         assert not loaded_entry.runtime_data.device.fast_start
         await asyncio.sleep(0.6)
         await hass.async_block_till_done()
-    from custom_components.denonavr_plus.avr.device import LAYOUT_VERSION
+    from custom_components.denonavr_plus.avr.discovery import LAYOUT_VERSION
 
     assert hass_storage[key]["data"]["layout_version"] == LAYOUT_VERSION
 
@@ -837,7 +837,7 @@ async def test_a_control_answered_at_an_earlier_start_sets_up_nothing_again(
     coordinator_module._REBUILT_AFTER_FAST_START.discard(loaded_entry.entry_id)
     answered = sorted(loaded_entry.runtime_data.device.discovery.answered | {"headphone_eq"})
     with (
-        patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.1),
+        patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.1),
         patch.object(hass.config_entries, "async_schedule_reload") as reload,
     ):
         await _restart_from_the_snapshot(hass, loaded_entry, hass_storage, answered=answered)

@@ -1,0 +1,95 @@
+"""Tests for avr/refresh.py."""
+
+from __future__ import annotations
+
+import asyncio
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+)
+
+from .fakes import FakeTelnet
+
+
+async def test_the_resync_asks_what_the_receivers_answer(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Seen on an AVR-X2000 and an AVR-X2600H: both answer SLP? and Z2MU?, not SLP ?.
+
+    Without them the sleep timer and the zone 2 mute stayed unknown until
+    they changed (tests/fixtures/capability_check).
+    """
+    queries = loaded_entry.runtime_data.device._resync_queries()
+    assert "SLP?" in queries and "SLP ?" not in queries
+    assert "Z2MU?" in queries
+
+
+async def test_a_repeated_signal_line_starts_no_new_query(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An AVR-X2600H repeats its signal lines after every OPSML query.
+
+    Re-reading the sound mode lists on each repeat brought the next repeat:
+    two queries every 3.6 s for as long as the receiver was on.
+    """
+    telnet = FakeTelnet.instances[-1]
+    # The answers to the resync, then a change of signal.
+    telnet.push("SSINFAISSIG 03", "SYSDA DOLBY")
+    telnet.push("SSINFAISSIG 17", "SYSDA PCM")
+    await asyncio.sleep(1.1)
+    assert "OPSMLALL ?" in telnet.sent
+    telnet.sent.clear()
+    telnet.push("SSINFAISSIG 17", "SYSDA PCM")
+    await asyncio.sleep(1.1)
+    assert "OPSMLALL ?" not in telnet.sent
+
+
+@pytest.mark.assumed(
+    "that a speaker preset holds the whole speaker setup comes from "
+    "LaserGuruGuy/denon_avr (AVC-X3900H); neither the AVR-X2600H nor the "
+    "AVR-X2000 answers SPPR ?, a receiver with presets would settle it"
+)
+async def test_a_new_speaker_preset_reads_the_speaker_setup_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Sizes, levels and crossovers belong to the preset: they change with it."""
+    telnet = FakeTelnet.instances[-1]
+    device = loaded_entry.runtime_data.device
+    with patch.object(type(device), "async_refresh_setup", AsyncMock()) as setup:
+        # The answer to the resync is no change.
+        telnet.push("SPPR 1")
+        await asyncio.sleep(0.05)
+        telnet.sent.clear()
+        assert setup.await_count == 0
+        telnet.push("SPPR 2")
+        await asyncio.sleep(1.7)  # the group's debounce
+        assert {"CV?", "SSLEV ?", "SSSPC ?", "SSCFR ?", "SSSDE ?"} <= set(telnet.sent)
+        assert setup.await_count == 1
+        # The same preset again changes nothing.
+        telnet.sent.clear()
+        telnet.push("SPPR 2")
+        await asyncio.sleep(1.7)
+        assert "SSSPC ?" not in telnet.sent
+
+
+async def test_the_answers_to_the_resync_start_no_new_query(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics (0.9.4): in its first five seconds the sound mode
+    list was asked for five times and the full list twice; the first answers
+    after connecting counted as changes."""
+    telnet = FakeTelnet.instances[-1]
+    asked = telnet.sent.count("OPSML ?"), telnet.sent.count("OPSMLALL ?")
+    telnet.push("SSINFAISSIG 12", "SSINFAISFSV NON", "SYSDA Unknown", "SIAUX2", "MSDOLBY AUDIO-DD+DSUR")
+    # The end of the answer to the resync's own OPSMLALL query.
+    telnet.push("OPSMLALL MOV010Stereo", "OPSMLALL END")
+    await asyncio.sleep(1.2)
+    assert (telnet.sent.count("OPSML ?"), telnet.sent.count("OPSMLALL ?")) == asked
+    # A pushed list right after (a change of genre) still brings the OPSML
+    # query: each own query takes one END, not every END for a while.
+    telnet.push("OPSMLALL MUS080Stereo", "OPSMLALL END")
+    await asyncio.sleep(0.05)
+    assert telnet.sent.count("OPSML ?") == asked[0] + 1

@@ -196,7 +196,7 @@ async def test_a_preset_from_standby_waits_for_the_zone(
             "select", "select_option", {"entity_id": select, "option": "12"}, blocking=True
         )
 
-    with patch("custom_components.denonavr_plus.avr.device.TUNER_POWER_SETTLE", 0):
+    with patch("custom_components.denonavr_plus.avr.tuner.TUNER_POWER_SETTLE", 0):
         task = asyncio.ensure_future(choose())
         await asyncio.sleep(0.3)
         assert telnet.sent == ["ZMON"]
@@ -398,7 +398,7 @@ async def test_the_resolution_follows_the_receivers_list(
             "async_get_device_info",
             AsyncMock(return_value=deviceinfo("AVC-X3700H-Deviceinfo-8080.xml")),
         ),
-        patch("custom_components.denonavr_plus.avr.device.async_probe", answering),
+        patch("custom_components.denonavr_plus.avr.discovery.async_probe", answering),
     ):
         entry = MockConfigEntry(
             domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION

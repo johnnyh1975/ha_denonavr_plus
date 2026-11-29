@@ -1029,9 +1029,9 @@ async def test_zone_2_browses_and_plays_its_own_items(
     """Zone 2 has its own quick selects (Z2QUICK), sources and tuner presets; URLs stay on main."""
     from homeassistant.exceptions import ServiceValidationError
 
-    from .test_avr_device import _x2000_entry
+    from .common import x2000_entry
 
-    entry = await _x2000_entry(hass)
+    entry = await x2000_entry(hass)
     device = entry.runtime_data.device
     device.discovery.quick_select_names = {1: "Kino", 2: "Radio"}
     zone2 = entity_id(hass, entry, "media_player_zone2")
@@ -2254,7 +2254,11 @@ class _SearchingPlayer(_BrowsingPlayer):
         self.queries: list[str] = []
 
     async def async_search_media(self, query: Any) -> Any:
-        from homeassistant.components.media_player import BrowseMedia, MediaClass, SearchMedia
+        from homeassistant.components.media_player import (
+            BrowseMedia,
+            MediaClass,
+            SearchMedia,
+        )
 
         self.queries.append(query.search_query)
         if self.fails:

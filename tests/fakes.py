@@ -197,7 +197,7 @@ def receiver_network_patches() -> Iterator[None]:
     with (
         patch("custom_components.denonavr_plus.avr.device.TelnetClient", FakeTelnet),
         patch("custom_components.denonavr_plus.avr.device.HeosClient", FakeHeos),
-        patch("custom_components.denonavr_plus.avr.device.async_probe", AsyncMock()),
+        patch("custom_components.denonavr_plus.avr.discovery.async_probe", AsyncMock()),
         patch.object(
             GoformClient, "async_get_device_info", AsyncMock(return_value=deviceinfo(RECORDING))
         ),

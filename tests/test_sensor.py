@@ -84,7 +84,7 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
 
     with (
         patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)),
-        patch("custom_components.denonavr_plus.avr.device.SIGNAL_SETTLE", 0.01),
+        patch("custom_components.denonavr_plus.avr.refresh.SIGNAL_SETTLE", 0.01),
     ):
         entry = MockConfigEntry(
             domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION

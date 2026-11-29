@@ -1,0 +1,143 @@
+"""The HTTP part of DenonAvrDevice: the safety net poll and telnet's stand-in.
+
+With telnet connected the poll only confirms that the receiver answers
+(which tells a blocked telnet port apart from a receiver that is off). With
+telnet down it keeps power, volume, mute and source of every zone, and on
+receivers that have AppCommand(0300).xml the sound mode, tone and Audyssey,
+so these entities stay usable.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+from . import appcommand
+from .device_base import DeviceBase
+
+# After a command sent over HTTP (telnet down) nothing is pushed back, so the
+# zone status is read again once the receiver has had a moment to apply it.
+_HTTP_COMMAND_SETTLE = 0.5
+
+
+class HttpFallbackMixin(DeviceBase):
+    """The goform poll and the values read over HTTP while telnet is down."""
+
+    async def async_poll(self) -> None:
+        """HTTP reconciliation poll, used by the coordinator as a safety net.
+
+        When telnet is connected this only confirms reachability. When telnet is
+        down it recovers the zones' power, volume, mute and source, so the media
+        players stay usable over HTTP.
+        """
+
+        status = await self._goform.async_get_status(self._zone_status_path(1))
+        self._http_reachable = status is not None
+        if status is None:
+            # HTTP unreachable; rely on the telnet availability signal.
+            return
+        # The volume display mode (Absolute/Relative) is only exposed over HTTP,
+        # so always capture it, even while telnet is the source for everything else.
+        display = status.get("volume_display")
+        if display is not None and display != self._state.volume_display:
+            self._state.volume_display = str(display)
+            self._schedule_update()
+        if not self._telnet.connected:
+            self._apply_http_status(self._main_zone_id(), status)
+            await self._poll_additional_zones()
+            await self._async_read_app_commands()
+            self._schedule_update()
+
+    @property
+    def http_values(self) -> frozenset[str]:
+        """The values read over HTTP while telnet is down (avr/appcommand.py)."""
+
+        return frozenset(self._http_values)
+
+    async def _async_read_app_commands(self) -> None:
+        """Read the sound mode, tone and Audyssey over AppCommand(0300).xml.
+
+        Only while telnet is down, and only on receivers whose level has the
+        page; a receiver that does not answer is simply not read.
+        """
+
+        level = self._discovery.device.comm_api_version
+        if self._telnet.connected or level is None or level < appcommand.STATUS_FROM:
+            return
+        status = await self._goform.async_post(appcommand.STATUS_PATH, appcommand.STATUS_REQUEST)
+        self._apply_http_values(appcommand.STATUS_KEYS, appcommand.parse_status(status))
+        if level >= appcommand.SETUP_FROM:
+            audyssey = await self._goform.async_post(
+                appcommand.SETUP_PATH, appcommand.AUDYSSEY_REQUEST
+            )
+            self._apply_http_values(appcommand.AUDYSSEY_KEYS, appcommand.parse_audyssey(audyssey))
+
+    def _apply_http_values(self, keys: frozenset[str], values: dict[str, object]) -> None:
+        """Take one page's values; a value it no longer reports is no longer known.
+
+        Tone control off the list (Direct, say) leaves bass and treble
+        unknown instead of showing what they were. Telnet may have come back
+        while the page was read: then telnet's values stand.
+        """
+
+        if self._telnet.connected:
+            return
+        for key in keys - values.keys():
+            if key in self._http_values:
+                self._state.values.pop(key, None)
+                self._http_values.discard(key)
+        self._state.values.update(values)
+        self._http_values.update(values)
+
+    def _zone_status_path(self, index: int) -> str:
+        """The StatusLite page of a zone (1 is the main zone)."""
+
+        zones = self._profile.zones
+        if index == 1:
+            return str(
+                zones.get(
+                    "status_lite_main", "/goform/formMainZone_MainZoneXmlStatusLite.xml"
+                )
+            )
+        template = zones.get(
+            "status_lite_additional",
+            "/goform/formZone{index}_Zone{index}XmlStatusLite.xml",
+        )
+        return str(template).format(index=index)
+
+    async def _poll_additional_zones(self) -> None:
+        """Read the status of every zone but the main one over HTTP."""
+
+        for zone in self._discovery.zones:
+            if zone.is_main:
+                continue
+            status = await self._goform.async_get_status(
+                self._zone_status_path(zone.index)
+            )
+            if status is not None:
+                self._apply_http_status(zone.id, status)
+
+    async def _refresh_after_http_command(self) -> None:
+        """Read the zones again after a command sent over HTTP."""
+
+        await asyncio.sleep(_HTTP_COMMAND_SETTLE)
+        status = await self._goform.async_get_status(self._zone_status_path(1))
+        if status is not None:
+            self._apply_http_status(self._main_zone_id(), status)
+        await self._poll_additional_zones()
+        await self._async_read_app_commands()
+        self._schedule_update()
+
+    def _apply_http_status(self, zone_id: str, status: dict[str, object]) -> None:
+        """Apply a parsed StatusLite snapshot to a zone (fallback path)."""
+
+        zone = self._state.zone(zone_id)
+        if "power" in status:
+            zone.power = bool(status["power"])
+        if "muted" in status:
+            zone.muted = bool(status["muted"])
+        if "source" in status:
+            zone.source = str(status["source"])
+        if "volume_db" in status:
+            zone.volume_raw = self._profile.volume_reference + float(
+                status["volume_db"]  # type: ignore[arg-type]
+            )

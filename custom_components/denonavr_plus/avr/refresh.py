@@ -1,0 +1,421 @@
+"""The refresh part of DenonAvrDevice: what comes in, and when to ask again.
+
+Every telnet line goes through _handle_line into the state. Some state the
+receiver does not push on every change (the audio format after a mode
+change, the channel layout after a source change, the signal dependent
+sound mode lists), so a line that may have changed it schedules a debounced
+re-query (the profile's refresh groups). A (re)connection asks everything
+again (the resync); a burst of lines ends in one update notification.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Coroutine
+from datetime import UTC, datetime
+from typing import Any
+from .models import (
+    NowPlaying,
+)
+from .parser import (
+    APP_CONTROL_QUERIES,
+)
+from . import (
+    signal_info,
+)
+from .device_base import DeviceBase
+
+_LOGGER = logging.getLogger(__name__)
+
+#: The profile variant of receivers on port 80 (AVR-X2000 and its time).
+#: Within this many seconds of our own OPSMLALL query its END is its answer:
+#: an AVR-X2600H sends a line every 74 ms, 26 lines and more.
+SOUND_MODES_ANSWER = 6.0
+#: Telnet lines after which the live signal information may have changed:
+#: input, power, the input signal and the decoder.
+SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV")
+#: How long after such a line the signal information is read (the receiver
+#: settles on a new signal first).
+SIGNAL_SETTLE = 3.0
+# Debounce window for collapsing a burst of telnet lines into one notification.
+_UPDATE_DEBOUNCE = 0.1
+
+
+class RefreshMixin(DeviceBase):
+    """Incoming lines, the resync and the re-queries they start."""
+
+    @property
+    def signal_supported(self) -> bool:
+        """Whether the receiver reports live video and channel information."""
+
+        return self._signal_supported is True
+
+    async def async_refresh_signal(self) -> None:
+        """Read the live video and channel information again. Never raises.
+
+        Asked at setup, after a change of input, signal or power (a little
+        later, once the receiver has settled) and with every poll. A receiver
+        that does not answer at setup is not asked again.
+        """
+
+        if self._signal_supported is False:
+            return
+        try:
+            video = signal_info.parse_video(
+                await self._webconfig.async_get("info", signal_info.VIDEO_TYPE)
+            )
+            audio = signal_info.parse_audio(
+                await self._webconfig.async_get("info", signal_info.AUDIO_TYPE)
+            )
+        except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
+            _LOGGER.debug("Signal information of %s not read: %s", self._host, err)
+            return
+        if video is None:
+            if self._signal_supported is None:
+                self._signal_supported = False
+            return
+        self._signal_supported = True
+        values = {**video, **(audio or dict.fromkeys(signal_info.AUDIO_FIELDS))}
+        if values != self._state.signal:
+            self._state.signal = values
+            self._schedule_update()
+
+    def _schedule_signal_refresh(self) -> None:
+        """Read the signal information shortly after a change that may alter it."""
+
+        if not self._signal_supported:
+            return
+        if self._signal_handle is not None:
+            self._signal_handle.cancel()
+        loop = asyncio.get_running_loop()
+        self._signal_handle = loop.call_later(
+            SIGNAL_SETTLE, lambda: self._create_task(self.async_refresh_signal())
+        )
+
+    async def async_refresh_setup(self) -> None:
+        """Read the settings kept on the setup interface again.
+
+        The graphic EQ bands, the video setup and the speaker setup (amp
+        assign) have no telnet push. They are read when the telnet link comes
+        up, after each own write, and when the caller asks (every so many
+        minutes, a connection option). Each read is non-disruptive and a no-op
+        when the receiver does not offer it; a failed read leaves the values.
+        """
+
+        await self._graphic_eq.refresh()
+        await self._video_config.refresh()
+        await self._speaker_config.refresh()
+
+    def _handle_line(self, line: str) -> None:
+        """Feed a received telnet line to the parser and notify on change."""
+
+        for listener in tuple(self._reply_listeners):
+            listener(line)
+        before = self._signal_context()
+        watched = self._watched_values()
+        # The first report of a trigger after connecting answers the resync,
+        # which asked for everything already.
+        first = self._first_report(line)
+        # The receiver repeats signal lines (an AVR-X2600H after every OPSML
+        # query); only a change is worth reading again, or the re-query that
+        # brings the repeat starts the next one.
+        changed = False
+        if self._parser.feed(line, self._state):
+            self._schedule_update()
+            changed = self._signal_context() != before and not first
+            if changed and line.startswith(SIGNAL_TRIGGERS):
+                self._schedule_signal_refresh()
+        # The receiver pushes OPSMLALL (all groups) when the sound mode context
+        # changes, e.g. after a genre group switch, but never pushes OPSML (the
+        # current group's selectable modes). When an OPSMLALL push completes,
+        # re-query OPSML so the per group Sound Mode list follows the change.
+        # The end of the answer to our own OPSMLALL query needs none: whoever
+        # asked for it (the resync, a refresh group) asks for OPSML as well.
+        if line.startswith("OPSMLALL"):
+            remainder = line[len("OPSMLALL") :].strip()
+            if remainder.startswith(self._profile.list_terminator) and not self._own_answer_ends():
+                self._create_task(self._query_current_sound_modes())
+        self._refresh_on_change(watched)
+        # Data driven refresh: any group whose trigger prefix this line matches
+        # gets a coalesced re-query. This keeps state the receiver does not
+        # re-push on every change in sync - the signal dependent sound mode
+        # lists on an audio format change, and the audio information and
+        # channel/speaker layout on a sound mode (MS) or source (SI) change.
+        if not changed:
+            return
+        for group_id, group in self._refresh_groups.items():
+            on = group.get("on")
+            if on and line.startswith(tuple(on)):
+                self._schedule_refresh(group_id)
+
+    def _watched_values(self) -> dict[str, Any]:
+        """The values whose change re-reads a refresh group (its `on_change`)."""
+
+        values = self._state.values
+        return {
+            group_id: values.get(group["on_change"])
+            for group_id, group in self._refresh_groups.items()
+            if group.get("on_change")
+        }
+
+    def _refresh_on_change(self, before: dict[str, Any]) -> None:
+        """Re-read the groups whose watched value this line changed.
+
+        A first report (None before) answers the resync, which asked for
+        everything already.
+        """
+
+        for group_id, value in self._watched_values().items():
+            old = before.get(group_id)
+            if old is None or value == old:
+                continue
+            self._schedule_refresh(group_id)
+            if self._refresh_groups[group_id].get("setup_interface"):
+                self._create_task(self._refresh_setup_quietly())
+
+    def _first_report(self, line: str) -> bool:
+        """Whether the line is the first report of its trigger since connecting."""
+
+        prefixes = {prefix for prefix in SIGNAL_TRIGGERS if line.startswith(prefix)}
+        for group in self._refresh_groups.values():
+            prefixes.update(prefix for prefix in group.get("on", ()) if line.startswith(prefix))
+        if not prefixes or prefixes <= self._seen_triggers:
+            return False
+        self._seen_triggers |= prefixes
+        return True
+
+    def _note_sent(self, command: str) -> None:
+        """Remember when the full sound mode list was asked for."""
+
+        if command == self._profile.introspection_query("sound_mode_list"):
+            if not self._asked_recently():
+                self._sound_modes_pending = 0
+            self._sound_modes_asked_at = asyncio.get_running_loop().time()
+            self._sound_modes_pending += 1
+
+    def _own_answer_ends(self) -> bool:
+        """Whether an OPSMLALL END closes the answer to one of our own queries.
+
+        Each own query takes one END, within SOUND_MODES_ANSWER of the last
+        one; any other END is a push (a genre switch, say).
+        """
+
+        if self._sound_modes_pending and self._asked_recently():
+            self._sound_modes_pending -= 1
+            return True
+        self._sound_modes_pending = 0
+        return False
+
+    def _asked_recently(self) -> bool:
+        """Whether an OPSMLALL list now ending is the answer to our own query."""
+
+        asked = self._sound_modes_asked_at
+        return asked is not None and asyncio.get_running_loop().time() - asked < SOUND_MODES_ANSWER
+
+    def _signal_context(self) -> tuple[Any, ...]:
+        """What the signal and the sound mode lists depend on, to spot a change."""
+
+        state = self._state
+        return (
+            state.system_power,
+            tuple((zone_id, zone.power, zone.source) for zone_id, zone in state.zones.items()),
+            state.values.get("sound_mode"),
+            state.values.get("video_select"),
+            tuple(sorted(state.readonly.items())),
+        )
+
+    def _handle_now_playing(self, snapshot: dict[str, Any]) -> None:
+        """Apply a HEOS now-playing snapshot and notify listeners."""
+
+        self._state.now_playing = NowPlaying(**snapshot)
+        self._schedule_update()
+
+    def _handle_availability(self, available: bool) -> None:
+        """React to the telnet link going up or down."""
+
+        if self._available and not available:
+            self._link_drops.append(datetime.now(UTC))
+        self._available = available
+        if available:
+            # Telnet reports everything again.
+            self._http_values.clear()
+            if self._connected_before:
+                # A firmware update restarts the receiver: the link comes
+                # back with a new version.
+                self._create_task(self._refresh_versions_quietly())
+            self._connected_before = True
+        self._schedule_update()
+
+    async def _resynchronise(self) -> None:
+        """Query the full state after connecting so nothing is stale."""
+
+        self._seen_triggers.clear()
+        for command in self._resync_queries():
+            self._note_sent(command)
+            await self._telnet.async_send(command)
+        # The setup settings may have changed while the link was down.
+        self._create_task(self._refresh_setup_quietly())
+
+    async def _refresh_setup_quietly(self) -> None:
+        """async_refresh_setup as a background task: report, never raise."""
+
+        try:
+            await self.async_refresh_setup()
+        except Exception as err:  # noqa: BLE001 - a background task must not raise
+            _LOGGER.debug("Reading the setup settings of %s failed: %s", self._host, err)
+
+    def _resync_queries(self) -> list[str]:
+        """Build the list of query commands used to resynchronise state."""
+
+        queries: list[str] = []
+
+        def add(query: str | None) -> None:
+            if query and query not in queries:
+                queries.append(query)
+
+        # Introspection first so the source and channel lists (which entities
+        # are built from) arrive as early as possible after connecting.
+        for introspection in self._profile.introspection.values():
+            add(introspection.get("query"))
+        if not self._discovery.quick_select_names:
+            # A receiver that names its quick selects only in blocks.
+            for query in self._profile.introspection.get("quick_select_blocks", {}).get("queries", ()):
+                add(query)
+        # Core controls (main zone) are always present.
+        for spec in self._profile.controls_by_scope("core"):
+            add(spec.query)
+        # Additional zones use the 'Z<index>' query, one per discovered zone.
+        prefix = self._profile.zones.get("additional_prefix", "Z")
+        for zone in self._discovery.zones:
+            if not zone.is_main:
+                add(f"{prefix}{zone.index}?")
+                # Z2? reports power, source and volume, not the mute state.
+                add(f"{prefix}{zone.index}MU?")
+        # Read only audio information.
+        for readonly in self._profile.readonly.values():
+            add(readonly.get("query"))
+        # Which audio menu items are grayed now, and the HDMI setup as stored
+        # (receivers with the setup interface; others do not answer).
+        for status in ("audio_menu_status", "hdmi_setup"):
+            add(self._profile.grammar.get(status, {}).get("query"))
+        # Feature controls, only those the receiver advertises. Some controls
+        # have several queries (a list query and a read query, e.g. channel
+        # calibration via SSLEV plus live trims via CV); send all of them.
+        for control in self._profile.feature_controls():
+            if control.feature and (
+                self._discovery.supports(control.feature)
+                or control.id in self._discovery.answered
+            ):
+                add(control.query)
+                add(control.list_query)
+                add(control.read_query)
+                for _prefix, query in control.variants:
+                    add(query)
+        # Controls without a Deviceinfo name that answered at setup.
+        for answered in self._profile.controls_by_scope("answered"):
+            if answered.id in self._discovery.answered:
+                add(answered.query)
+        # Whether the receiver allows control by apps (diagnostics, a repair).
+        for query in APP_CONTROL_QUERIES:
+            add(query)
+        return queries
+
+    def _schedule_update(self) -> None:
+        """Debounce state notifications so a burst becomes a single update."""
+
+        if self._update_callback is None:
+            return
+        loop = asyncio.get_running_loop()
+        if self._update_handle is not None:
+            self._update_handle.cancel()
+        self._update_handle = loop.call_later(_UPDATE_DEBOUNCE, self._fire_update)
+
+    def _fire_update(self) -> None:
+        self._update_handle = None
+        if self._update_callback is not None:
+            self._update_callback()
+
+    def _current_sound_modes_query(self) -> str | None:
+        """The OPSML query token from the profile, or None if unavailable."""
+
+        return self._profile.introspection_query("current_sound_modes")
+
+    async def _query_current_sound_modes(self) -> None:
+        """Send a single OPSML query to refresh the current-context mode list."""
+
+        query = self._current_sound_modes_query()
+        if query:
+            await self._send(query)
+
+    def _schedule_refresh(self, group_id: str) -> None:
+        """Coalesce a refresh group's re-query into one delayed send.
+
+        The receiver emits a burst of events for a single change (several signal
+        events for one format change; several MS/SI lines for one mode/source
+        switch); a short debounce collapses them into one re-query and lets the
+        receiver settle on the new state before querying. A group is scheduled
+        at most once until its re-query fires.
+        """
+
+        if group_id in self._refresh_scheduled:
+            return
+        group = self._refresh_groups.get(group_id)
+        if not group:
+            return
+        self._refresh_scheduled.add(group_id)
+        queries = list(group.get("queries", []))
+        debounce = float(group.get("debounce", 1.0))
+
+        async def _refresh() -> None:
+            try:
+                await asyncio.sleep(debounce)
+                for query in queries:
+                    await self._send(query)
+            except asyncio.CancelledError:
+                pass
+            finally:
+                self._refresh_scheduled.discard(group_id)
+
+        self._create_task(_refresh())
+
+    async def _refresh_current_sound_modes(self) -> None:
+        """Re-query the current-context mode list after a mode/group change.
+
+        The receiver pushes OPSMLALL (not OPSML) on a change, so the OPSML list
+        must be pulled. A query sent immediately can race the receiver still
+        switching; the OPSMLALL push handler (see _handle_line) re-queries once
+        the switch settles, and a delayed query here is a further safety net.
+        Both are best effort.
+        """
+
+        query = self._current_sound_modes_query()
+        if not query:
+            return
+        await self._send(query)
+        self._schedule_delayed_query(query, 0.8)
+
+    def _create_task(self, coro: Coroutine[Any, Any, Any]) -> None:
+        """Schedule a fire and forget coroutine, keeping a strong reference.
+
+        asyncio holds only a weak reference to bare tasks, so a task started
+        without keeping its reference can be garbage collected before it runs.
+        Tracking it here (and discarding on completion) keeps it alive and lets
+        async_stop cancel anything still pending.
+        """
+
+        task = asyncio.ensure_future(coro)
+        self._pending_tasks.add(task)
+        task.add_done_callback(self._pending_tasks.discard)
+
+    def _schedule_delayed_query(self, query: str, delay: float) -> None:
+        """Fire and forget a telnet query after a short delay."""
+
+        async def _later() -> None:
+            try:
+                await asyncio.sleep(delay)
+                await self._send(query)
+            except asyncio.CancelledError:
+                pass
+
+        self._create_task(_later())

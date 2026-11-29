@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
+from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+)
+
+from custom_components.denonavr_plus.avr.transport import GoformClient
+from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 
 
 def registry_entry(
@@ -59,7 +67,6 @@ async def set_up_and_settle(hass: HomeAssistant, **options: Any) -> MockConfigEn
 
     What the setup flow left to do (check, test) starts only then.
     """
-    import asyncio
     from unittest.mock import patch
 
     from homeassistant.const import CONF_HOST
@@ -73,7 +80,7 @@ async def set_up_and_settle(hass: HomeAssistant, **options: Any) -> MockConfigEn
         minor_version=CONFIG_MINOR_VERSION,
     )
     entry.add_to_hass(hass)
-    with patch("custom_components.denonavr_plus.avr.device.RESYNC_QUIET", 0.05):
+    with patch("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.05):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         if hasattr(entry, "runtime_data"):
@@ -81,3 +88,64 @@ async def set_up_and_settle(hass: HomeAssistant, **options: Any) -> MockConfigEn
                 await entry.runtime_data.start_settled.wait()
     await hass.async_block_till_done()
     return entry
+
+
+#: As an AVR-X2000 answered (tests/fixtures/capability_check/AVR-X2000.json).
+X2000_ANSWERS = {
+    "PSMULTEQ: ?": ["PSMULTEQ:OFF"],
+    "PSDYNEQ ?": ["PSDYNEQ ON"],
+    "PSDYNVOL ?": ["PSDYNVOL MED"],
+    "PSBAS ?": ["PSBAS 50"],
+    "PVBR ?": ["PVBR 00"],
+    "PW?": ["PWON"],
+    "SSFUN ?": ["SSFUNDVD DVD", "SSFUNCD CD"],
+    "SSSOD ?": ["SSSODDVD USE", "SSSODCD USE", "SSSODIRADIO USE"],
+    "SSHOS ?": ["SSHOSCON ON", "SSHOSALS ON", "SSHOSIPM AUT"],
+    "Z2SLP?": ["Z2SLPOFF"],
+    "Z2QUICK ?": ["Z2QUICK0"],
+    "SSQSNZMA ?": [f"SSQSNZMAQS{n} Quick Select {n}" for n in range(1, 5)],
+    "Z2CV?": ["Z2CVFL 50", "Z2CVFR 50"],
+    "CV?": ["CVFL 51", "CVFR 50", "CVC 50", "CVSW 38", "CVSBL 50"],
+    "SSSPC ?": ["SSSPCFRO SMA", "SSSPCCEN SMA", "SSSPCSWF YES", "SSSPCSBK NON"],
+}
+
+
+X2000_PROBES: list[dict[str, Any]] = []
+
+
+async def x2000_answering(
+    host: str, queries: list[str], on_line: Any, is_complete: Any, **kwargs: Any
+) -> None:
+    X2000_PROBES.append({**kwargs, "queries": queries})
+    for query in queries:
+        for line in X2000_ANSWERS.get(query, []):
+            on_line(line)
+
+
+async def x2000_entry(hass: HomeAssistant) -> MockConfigEntry:
+    from homeassistant.const import CONF_PORT
+
+    from .conftest import deviceinfo
+
+    with (
+        patch("custom_components.denonavr_plus.avr.discovery.async_probe", x2000_answering),
+        patch.object(
+            GoformClient,
+            "async_get_device_info",
+            AsyncMock(return_value=deviceinfo("AVR-X2000-Deviceinfo.xml")),
+        ),
+    ):
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_HOST: "192.0.2.11", CONF_PORT: 80},
+            minor_version=CONFIG_MINOR_VERSION,
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry
+
+
+def item_id(entry: MockConfigEntry) -> str:
+    """The identifier the entities of an entry start with."""
+    return entry.runtime_data.device.identifier
