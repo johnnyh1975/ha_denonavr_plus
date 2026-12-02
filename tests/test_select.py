@@ -16,6 +16,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.denonavr_plus import volume
 from custom_components.denonavr_plus.avr.profile import load_profile
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 from custom_components.denonavr_plus.helpers import enum_options, option_key
@@ -715,6 +716,24 @@ async def test_the_power_on_level_is_last_muted_or_a_level(
         "select", "select_option", {"entity_id": select, "option": "level"}, blocking=True
     )
     assert telnet.sent == []
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_a_power_on_level_from_the_volume_keeps_the_main_zone_limit(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry = await power_on_entry(hass, "LAS")
+    hass.config_entries.async_update_entry(entry, options={"main": {volume.OPT_MAX_VOLUME: -40.0}})
+    await hass.async_block_till_done()
+    select = entity_id(hass, entry, "select_power_on_volume")
+    telnet = FakeTelnet.instances[-1]
+    # The volume was turned up on the receiver, above the limit (-34.5 dB).
+    await _push(hass, "ZMON", "MV455")
+    telnet.sent.clear()
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "level"}, blocking=True
+    )
+    assert telnet.sent == ["SSVCTZMAPON 40"]
     await hass.config_entries.async_unload(entry.entry_id)
 
 

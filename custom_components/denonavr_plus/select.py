@@ -20,6 +20,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from typing import Any, cast
 
 from . import activities, choices, sound_modes
+from . import volume as _volume
 from .avr import graphic_eq
 from .avr.speaker_layout import SpeakerLayout
 from .avr.refusals import Writability
@@ -563,6 +564,7 @@ class DenonAvrPowerOnVolume(ProfileControlEntity, SelectEntity):
         elif option == "level" and self.current_option != "level":
             volume = self.coordinator.data.zone("main").volume_raw
             raw = volume if volume is not None else self._device.volume_reference - 40
+            raw = _volume.clamp_raw(self._device, "main", raw, self._entry_options)
             await self._async_write(encode_half_step(raw))
 
 

@@ -184,8 +184,9 @@ async def test_on_a_network_source_the_receivers_network_check_is_asked(
         assert [item["check"] for item in await _why(hass, loaded_entry)] == ["nothing_found"]
         answer["text"] = None
         assert [item["check"] for item in await _why(hass, loaded_entry)] == ["nothing_found"]
-        # On another input it is not asked.
-        await _push(hass, "SIBD")
-        asked.reset_mock()
-        await _why(hass, loaded_entry)
-        assert not any(call.args[:2] == ("network", 7) for call in asked.call_args_list)
+        # On another input it is not asked, nor on a stick or an iPod.
+        for line in ("SIBD", "SIUSB", "SIUSB/IPOD", "SIIPD"):
+            await _push(hass, line)
+            asked.reset_mock()
+            await _why(hass, loaded_entry)
+            assert not any(call.args[:2] == ("network", 7) for call in asked.call_args_list)

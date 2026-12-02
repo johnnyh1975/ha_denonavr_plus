@@ -286,7 +286,12 @@ class DenonAvrPowerOnVolumeLevel(ProfileControlEntity, NumberEntity):
         device = coordinator.device
         self._attr_native_step = device.volume_step or 0.5
         self._attr_native_min_value = -device.volume_reference
-        self._attr_native_max_value = device.volume_absolute_max - device.volume_reference
+
+    @property
+    def native_max_value(self) -> float:
+        """The main zone's limit: the receiver's maximum and the one in the options."""
+        ceiling = _volume.ceiling_raw(self._device, "main", self._entry_options)
+        return ceiling - self._device.volume_reference
 
     @property
     def native_value(self) -> float | None:
@@ -295,7 +300,10 @@ class DenonAvrPowerOnVolumeLevel(ProfileControlEntity, NumberEntity):
 
     @receiver_action
     async def async_set_native_value(self, value: float) -> None:
-        await self._async_write(encode_half_step(value + self._device.volume_reference))
+        raw = _volume.clamp_raw(
+            self._device, "main", value + self._device.volume_reference, self._entry_options
+        )
+        await self._async_write(encode_half_step(raw))
 
 
 class DenonAvrVolume(DenonAvrEntity, NumberEntity):

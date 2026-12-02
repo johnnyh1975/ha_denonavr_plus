@@ -159,6 +159,9 @@ async def test_every_input_chosen_for_zone_2_stays_chosen(
     await hass.config_entries.async_reload(loaded_entry.entry_id)
     await hass.async_block_till_done()
     assert loaded_entry.options["sources"]["zone2"] == []
+    # The choice is marked in the store only, not in the options (since 1.8).
+    assert loaded_entry.runtime_data.markers.get(zone_sources.OPT_ZONE2_SOURCES_ASKED) is True
+    assert zone_sources.OPT_ZONE2_SOURCES_ASKED not in loaded_entry.options
 
 
 async def test_two_sources_cannot_share_a_name(

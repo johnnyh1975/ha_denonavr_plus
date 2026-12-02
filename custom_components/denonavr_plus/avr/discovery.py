@@ -332,14 +332,17 @@ class DiscoveryMixin(DeviceBase):
             self._discovery.device.dts_version = version
 
     async def _read_zone_names(self) -> None:
-        """The names given to the zones on the receiver (setup interface)."""
+        """The names given to the zones on the receiver (setup interface).
+
+        Read at each start, never taken from the last one: a name reset on
+        the receiver must not place a zone (zone_rooms.py).
+        """
 
         page = self._profile.grammar.get("zone_names", {})
         if not page:
             return
         text = await self._webconfig.async_get(page["section"], int(page["type"]))
-        if names := parse_zone_names(text, page.get("zones", {})):
-            self._discovery.zone_names = names
+        self._discovery.zone_names = parse_zone_names(text, page.get("zones", {}))
 
     def _restore_layout(
         self, snapshot: dict[str, Any] | None, known_answers: Sequence[KnownAnswers]
@@ -440,7 +443,6 @@ class DiscoveryMixin(DeviceBase):
             # next start need not wait for it (preload_discovery).
             "configured_channels": sorted(discovery.configured_channels),
             "quick_select_names": {str(number): name for number, name in discovery.quick_select_names.items()},
-            "zone_names": dict(discovery.zone_names),
             # The rest of what the entities are built from, for a start that
             # does not ask first (async_discover with the snapshot).
             "layout_version": LAYOUT_VERSION,
@@ -477,10 +479,6 @@ class DiscoveryMixin(DeviceBase):
         discovery = self._discovery
         if not discovery.configured_channels:
             discovery.configured_channels = set(snapshot["configured_channels"])
-        if not discovery.zone_names:
-            discovery.zone_names = {
-                str(zone): str(name) for zone, name in (snapshot.get("zone_names") or {}).items()
-            }
         if not discovery.quick_select_names:
             discovery.quick_select_names = {
                 int(number): str(name)

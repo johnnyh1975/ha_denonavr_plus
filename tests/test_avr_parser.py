@@ -355,6 +355,21 @@ def test_the_video_lines_the_receiver_sends_by_itself(
     assert set(state.signal) == {"video_input_resolution", "video_output_resolution"}
 
 
+def test_a_repeated_video_line_keeps_what_the_setup_interface_read(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    parser, state = parser_and_state
+    assert parser.feed("SYSDVIN 4K:60Hz", state)
+    # The setup interface, read after the change, spells it its own way.
+    state.signal["video_input_resolution"] = "4K60"
+    # The minute's repeat does not turn it back.
+    assert not parser.feed("SYSDVIN 4K:60Hz", state)
+    assert state.signal["video_input_resolution"] == "4K60"
+    # A new signal does.
+    assert parser.feed("SYSDVIN 1080p:50Hz", state)
+    assert state.signal["video_input_resolution"] == "1080p:50Hz"
+
+
 @pytest.mark.assumed(
     "an AVR-X2600H sent SSINFSIGHDR IHDR10/OHDR10 with an HDR10 picture and "
     "I --- / O --- without one; that the setup interface names HDR10 the same "

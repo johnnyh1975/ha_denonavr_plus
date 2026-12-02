@@ -91,4 +91,4 @@ POWER_ON_MUTE = "MUT"
 def power_on_raw(token: object) -> float | None:
     """The raw volume of a power on level, or None for LAS, MUT or nothing."""
 
-    return decode_half_step(str(token)) if token is not None else None
+    return decode_volume(str(token)) if token is not None else None

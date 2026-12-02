@@ -93,3 +93,61 @@ async def test_the_answers_to_the_resync_start_no_new_query(
     telnet.push("OPSMLALL MUS080Stereo", "OPSMLALL END")
     await asyncio.sleep(0.05)
     assert telnet.sent.count("OPSML ?") == asked[0] + 1
+
+
+async def test_the_network_check_waits_little(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from custom_components.denonavr_plus.avr import refresh
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+
+    device = loaded_entry.runtime_data.device
+    nothing = {"router": None, "internet": None}
+
+    async def slow(section: str, type_id: int, extra: object = None) -> str:
+        await asyncio.sleep(1)
+        return "<Diag><RouterAccess>2</RouterAccess></Diag>"
+
+    with (
+        patch.object(refresh, "NETWORK_CHECK_TIMEOUT", 0.05),
+        patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=slow)) as asked,
+    ):
+        # A receiver that does not answer in time: no finding, and soon.
+        async with asyncio.timeout(0.5):
+            assert await device.async_network_access() == nothing
+        asked.assert_called_once()
+
+
+async def test_a_pushed_hdr_line_reads_the_signal_again(
+    hass: HomeAssistant, receiver_network: object
+) -> None:
+    """The setup interface tells the rest of the video fields (colour, depth)."""
+    from homeassistant.const import CONF_HOST
+
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+    from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
+
+    from .test_avr_signal_info import AUDIO, VIDEO
+
+    async def get(section: str, type_id: int, extra: object = None) -> str | None:
+        return {3: VIDEO, 2: AUDIO}.get(type_id) if section == "info" else None
+
+    with (
+        patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)) as asked,
+        patch("custom_components.denonavr_plus.avr.refresh.SIGNAL_SETTLE", 0.01),
+    ):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        telnet = FakeTelnet.instances[-1]
+        # The first line after connecting is what the receiver had.
+        telnet.push("SSINFSIGHDR I --- ")
+        await asyncio.sleep(0.1)
+        asked.reset_mock()
+        telnet.push("SSINFSIGHDR IHDR10")
+        await asyncio.sleep(0.2)
+        assert any(call.args[:2] == ("info", 3) for call in asked.call_args_list)
+        await hass.config_entries.async_unload(entry.entry_id)

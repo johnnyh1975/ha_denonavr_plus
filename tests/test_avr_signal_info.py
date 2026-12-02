@@ -59,3 +59,23 @@ def test_other_answers_are_no_information() -> None:
     assert signal_info.parse_audio("<Video/>") is None
     assert signal_info.parse_video("<Video/>") == dict.fromkeys(signal_info.VIDEO_FIELDS)
     assert signal_info.parse_audio("<Audio/>") == dict.fromkeys(signal_info.AUDIO_FIELDS)
+
+
+@pytest.mark.assumed(
+    "/ajax/network/get_config?type=7 with <RouterAccess> and <InternetAccess> "
+    "(2 failed, 1 or 3 reached) as Denon Advanced Audio reads it on an AVR-X3700H; "
+    "not yet recorded from a receiver"
+)
+@pytest.mark.parametrize(
+    ("text", "access"),
+    [
+        ("<Diag><RouterAccess>1</RouterAccess><InternetAccess>2</InternetAccess></Diag>",
+         {"router": True, "internet": False}),
+        ("<Diag><RouterAccess> 2 </RouterAccess><InternetAccess>3</InternetAccess></Diag>",
+         {"router": False, "internet": True}),
+        ("<Diag><RouterAccess>0</RouterAccess></Diag>", {"router": None, "internet": None}),
+        (None, {"router": None, "internet": None}),
+    ],
+)
+def test_the_receivers_network_check(text: str | None, access: dict[str, bool | None]) -> None:
+    assert signal_info.parse_network_access(text) == access

@@ -39,6 +39,8 @@ SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV", "SYSDV", "SSINFSI
 #: How long after such a line the signal information is read (the receiver
 #: settles on a new signal first).
 SIGNAL_SETTLE = 3.0
+#: Seconds the network check of "Why no sound?" may take (async_network_access).
+NETWORK_CHECK_TIMEOUT = 3.0
 #: The signal fields the receiver also sends by itself over telnet.
 _PUSHED_SIGNAL = (
     "video_input_resolution",
@@ -93,16 +95,18 @@ class RefreshMixin(DeviceBase):
         """Whether the receiver reaches its router and the internet, as it checks.
 
         Asked when someone asks why there is no sound on a network source;
-        all None where the receiver has no setup interface or does not answer.
+        all None where the receiver has no setup interface or does not answer
+        within NETWORK_CHECK_TIMEOUT, so the answer to the question waits little.
         """
 
+        text: str | None = None
         try:
-            text = await self._webconfig.async_get(
-                signal_info.NETWORK_SECTION, signal_info.NETWORK_TYPE
-            )
+            async with asyncio.timeout(NETWORK_CHECK_TIMEOUT):
+                text = await self._webconfig.async_get(
+                    signal_info.NETWORK_SECTION, signal_info.NETWORK_TYPE
+                )
         except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
             _LOGGER.debug("Network check of %s not read: %s", self._host, err)
-            text = None
         return signal_info.parse_network_access(text)
 
     def _schedule_signal_refresh(self) -> None:

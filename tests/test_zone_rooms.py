@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -83,3 +84,60 @@ async def test_no_area_is_made_and_no_room_is_changed(
     assert _device(hass, entry, "_zone2").area_id is None
     # Kitchen not looked up yet: an area made later is taken at the next start.
     assert "zone2" not in (entry.runtime_data.markers.get(ROOMS_TAKEN) or [])
+
+
+async def _restart_fast(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_storage: dict[str, Any], names: str
+) -> None:
+    """Start again from the snapshot (a fast start), the receiver now naming its zones so."""
+    from custom_components.denonavr_plus.avr.models import KnownAnswers
+    from custom_components.denonavr_plus.coordinator import StartPath
+
+    from .fakes import FakeTelnet
+
+    device = entry.runtime_data.device
+    FakeTelnet.instances[-1].push("SSSPCFRO SMA", "SSSPCCEN LAR", "SSSPC END")
+    await asyncio.sleep(0.2)
+    queries = frozenset(spec.query for spec in device._answer_gated_controls() if spec.query)
+    info = device.discovery.device
+    device.known_answers = KnownAnswers(info.model_name, info.firmware_version, queries, frozenset())
+    snapshot = device.discovery_snapshot()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass_storage[f"{DOMAIN}.{entry.entry_id}.discovery"]["data"] = snapshot
+
+    async def get(section: str, type_id: int, extra: Any = None) -> str | None:
+        if (section, type_id) != ("globals", 6):
+            return None
+        # The setup interface answers after the entities are set up.
+        await asyncio.sleep(0.3)
+        return names
+
+    with patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        coordinator = entry.runtime_data
+        assert coordinator.device.discovery.zone_names == {}
+        assert coordinator.start_path is StartPath.FAST
+        await asyncio.wait_for(coordinator.start_settled.wait(), 10)
+        await hass.async_block_till_done()
+
+
+async def test_a_fast_start_places_the_zones_once_the_names_are_read(
+    hass: HomeAssistant, receiver_network: Any, hass_storage: dict[str, Any]
+) -> None:
+    entry = await _setup(hass, NAMES)
+    assert _device(hass, entry, "_zone2").area_id is None  # no Kitchen yet
+    kitchen = ar.async_get(hass).async_create("Kitchen")
+    await _restart_fast(hass, entry, hass_storage, NAMES)
+    assert _device(hass, entry, "_zone2").area_id == kitchen.id
+
+
+async def test_a_name_reset_on_the_receiver_places_nothing(
+    hass: HomeAssistant, receiver_network: Any, hass_storage: dict[str, Any]
+) -> None:
+    """Review 1.8 (P2-1): the last start's names must not place a zone."""
+    entry = await _setup(hass, NAMES)
+    ar.async_get(hass).async_create("Kitchen")
+    defaults = "<ZoneName><MainZone>MAIN ZONE</MainZone><Zone2>ZONE2</Zone2></ZoneName>"
+    await _restart_fast(hass, entry, hass_storage, defaults)
+    assert _device(hass, entry, "_zone2").area_id is None
+    assert entry.runtime_data.device.discovery.zone_names == {}

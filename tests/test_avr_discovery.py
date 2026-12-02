@@ -608,17 +608,3 @@ def test_the_names_given_to_the_zones() -> None:
     assert parse_zone_names("<x><MainZone>Main Zone</MainZone><Zone2>Zone 2</Zone2></x>", zones) == {}
     assert parse_zone_names("<x><MainZone>", zones) == {}
     assert parse_zone_names(None, zones) == {}
-
-
-async def test_the_zone_names_come_with_the_snapshot(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    device = loaded_entry.runtime_data.device
-    device.discovery.zone_names = {"zone2": "Kitchen"}
-    # A snapshot is taken only with the speakers known.
-    device.discovery.configured_channels = {"FL", "FR"}
-    snapshot = device.discovery_snapshot()
-    assert snapshot["zone_names"] == {"zone2": "Kitchen"}
-    device.discovery.zone_names = {}
-    assert device.preload_discovery(snapshot)
-    assert device.discovery.zone_names == {"zone2": "Kitchen"}

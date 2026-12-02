@@ -9,6 +9,7 @@ from custom_components.denonavr_plus.avr.codec import (
     decode_half_step,
     encode_centered,
     encode_half_step,
+    power_on_raw,
 )
 
 
@@ -60,3 +61,13 @@ def test_decode_volume_reads_99_as_the_minimum(token: str, value: float | None) 
     from custom_components.denonavr_plus.avr.codec import decode_volume
 
     assert decode_volume(token) == value
+
+
+@pytest.mark.parametrize(
+    ("token", "raw"),
+    [("36", 36.0), ("495", 49.5), ("99", 0.0), ("LAS", None), ("MUT", None), (None, None)],
+)
+def test_a_power_on_level_reads_like_the_volume(token: str | None, raw: float | None) -> None:
+    """A level, or None for the last volume, muted or nothing; 99 the minimum."""
+
+    assert power_on_raw(token) == raw

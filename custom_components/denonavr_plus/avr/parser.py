@@ -403,13 +403,21 @@ _PUSHED_VIDEO_KEYS = {
 }
 
 
-def _set_pushed_video(line: str, state: AvrState) -> bool:
-    """Apply a pushed video line to the signal fields. True when it changed one."""
+def _set_pushed_video(line: str, state: AvrState, pushed: dict[str, str | None]) -> bool:
+    """Apply a pushed video line to the signal fields. True when it changed one.
+
+    ``pushed`` holds the last pushed value per field. The receiver repeats the
+    lines every minute; a repeat changes nothing, so a value the setup interface
+    has read since, perhaps spelt differently, stays until the signal changes.
+    """
 
     for prefix, key in _PUSHED_VIDEO_KEYS.items():
         if line.startswith(prefix):
             text = line[len(prefix):].strip()
             value = None if not text or text == "---" else text
+            if key in pushed and pushed[key] == value:
+                return False
+            pushed[key] = value
             if key in state.signal and state.signal[key] == value:
                 return False
             state.signal[key] = value
@@ -429,6 +437,8 @@ class TelnetParser:
             profile.introspection.get("quick_select", {}).get("prefix", "MSQUICK")
         )
         self._discovery = discovery
+        # The last value of each pushed video line (_set_pushed_video).
+        self._pushed_video: dict[str, str | None] = {}
         # How many digits the receiver itself writes a numeric enum value with,
         # where that differs from the profile (an AVC-X3900H reports the volume
         # limit as '70', the AVR-X3600H as '070'): control id -> digits.
@@ -596,7 +606,7 @@ class TelnetParser:
             return self._set_current_sound_mode(line[5:], state)
 
         if line.startswith(_PUSHED_VIDEO):
-            return _set_pushed_video(line, state)
+            return _set_pushed_video(line, state, self._pushed_video)
 
         audio_menu = self._profile.grammar.get("audio_menu_status", {})
         if (prefix := audio_menu.get("prefix")) and line.startswith(prefix):

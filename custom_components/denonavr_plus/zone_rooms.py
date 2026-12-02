@@ -4,12 +4,16 @@ A receiver lets each zone be renamed in its setup ("Kitchen" for Zone 2),
 and its setup interface reports those names (avr/discovery.py). When a
 Home Assistant area of that name, or with it as an alias, exists, the
 zone's device goes into it: the main zone's name places the receiver, Zone
-2's name the Zone 2 device. Only a device without a room, and only once per
+2's name the Zone 2 device. The names are read at each start (after a fast
+start once it has read the setup interface), never from the last start.
+Only a device without a room, and only once per
 zone: a room the user takes away later stays away. No area is created and
 no device is named after the receiver's names (device names stay English).
 """
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -17,7 +21,9 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN
-from .coordinator import DenonAvrCoordinator
+
+if TYPE_CHECKING:
+    from .coordinator import DenonAvrCoordinator
 
 #: Marker: the zones whose room was looked for once already.
 ROOMS_TAKEN = "zone_rooms_taken"

@@ -124,6 +124,11 @@ def _input_signal(
     return readonly["sample_rate"] is not None
 
 
+#: Inputs among the network sources that play from a stick or an iPod; the
+#: router and the internet do not matter to them.
+_LOCAL_SOURCES = frozenset({"USB", "USB/IPOD", "IPD"})
+
+
 async def network_findings(
     coordinator: DenonAvrCoordinator, zone_id: str, source: str | None
 ) -> list[Finding]:
@@ -137,6 +142,7 @@ async def network_findings(
     if (
         source is None
         or source not in device.profile.netaudio.get("sources", [])
+        or source in _LOCAL_SOURCES
         or not coordinator.data.zone(zone_id).power
         or not device.telnet_connected
     ):

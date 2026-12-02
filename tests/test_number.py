@@ -7,8 +7,10 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.denonavr_plus import volume
 from custom_components.denonavr_plus.avr.profile import load_profile
 
 from .common import async_enable, entity_id, power_on_entry, registry_entry
@@ -189,4 +191,22 @@ async def test_the_power_on_level_in_db(hass: HomeAssistant, receiver_network: A
         "number", "set_value", {"entity_id": number, "value": -30.5}, blocking=True
     )
     assert telnet.sent == ["SSVCTZMAPON 495"]
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_the_power_on_level_keeps_the_main_zone_limit(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry = await power_on_entry(hass, "36")
+    hass.config_entries.async_update_entry(
+        entry, options={"main": {volume.OPT_MAX_VOLUME: -20.0}}
+    )
+    await hass.async_block_till_done()
+    number = entity_id(hass, entry, "number_power_on_volume")
+    assert hass.states.get(number).attributes["max"] == -20.0
+    # Above the limit Home Assistant refuses the value, as with the volume itself.
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            "number", "set_value", {"entity_id": number, "value": -10.0}, blocking=True
+        )
     await hass.config_entries.async_unload(entry.entry_id)

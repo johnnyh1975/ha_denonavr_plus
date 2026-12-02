@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 from .avr import AvrState, DenonAvrDevice
 from .avr.models import KnownAnswers
 from .receiver_test.capability_results import CapabilityResults
+from . import zone_rooms
 from .markers import MOVE_PENDING, Markers
 from .receiver_test.command_results import CommandTestResults
 from .const import (
@@ -294,6 +295,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         try:
             if self.start_path is StartPath.FAST:
                 await self.device.async_complete_fast_start()
+                # The zone names come with the setup interface, read only now.
+                zone_rooms.async_take_receiver_rooms(self.hass, self.config_entry, self)
             else:
                 await self.device.async_await_ready()
                 await self.device.async_await_resync()
