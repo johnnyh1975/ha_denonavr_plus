@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from unittest.mock import patch
@@ -78,7 +79,6 @@ def test_refresh_groups_have_triggers_and_queries() -> None:
 
 def test_every_query_is_in_the_protocol_docs() -> None:
     """A query the integration sends must be described in docs/protocol."""
-    import json
     from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent
@@ -178,11 +178,16 @@ def test_center_level_by_receiver_generation() -> None:
     assert profile_variant(profile, "older").control("dialog_level").query == "PSDIL ?"
 
 
-@pytest.mark.assumed(
-    "Denon's 2014 and 2020 documents write MNZST? without a space; an AVR-X2600H "
-    "and an AVR-X3600H left MNZST ? unanswered. An answer to MNZST? would settle it"
-)
 def test_all_zone_stereo_is_asked_without_a_space() -> None:
+    """As Denon's 2014 and 2020 documents write it, and as receivers answer.
+
+    An AVR-X2700H (3.139.175) answered MNZST? and left MNZST ? unanswered, as
+    the AVR-X2600H and the AVR-X3600H did.
+    """
+    checked = Path(__file__).parent / "fixtures" / "capability_check" / "AVR-X2700H-3.139.175.json"
+    queries = json.loads(checked.read_text(encoding="utf-8"))["queries"]
+    assert queries["MNZST?"]["lines"] == ["MNZST OFF"]
+    assert queries["MNZST ?"]["result"] == "no reply"
     assert load_profile().control("all_zone_stereo").query == "MNZST?"
 
 

@@ -300,6 +300,31 @@ def test_replies_recorded_on_an_avr_x2600h(
     assert zone2.source == "NET"
 
 
+def test_replies_recorded_on_an_avr_x2700h(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    """Every answer of an AVR-X2700H (3.139.175) to the capability check.
+
+    Reported by a tester (Discussion #3, 29.11.2026); the names given to
+    inputs are replaced by the receiver's defaults.
+    """
+    parser, state = parser_and_state
+    for answer in _recording("AVR-X2700H-3.139.175.json")["queries"].values():
+        for line in answer["lines"]:
+            parser.feed(line, state)
+    # The volume limit in two digits (SSVCTZMALIM 60), read as on the older ones;
+    # MVMAX follows it (MVMAX 60).
+    assert state.values["volume_limit"] == "060"
+    assert state.zone("main").volume_max_raw == 60.0
+    assert state.values["all_zone_stereo"] is False
+    assert state.values["speaker_preset"] == "1"
+    assert state.values["auto_lip_sync"] is True
+    # The HDMI setup as single lines (SSHOS…), as LaserGuruGuy read them.
+    assert state.values["hdmi_setup_CONARC"] == "OFF"
+    assert state.values["hdmi_setup_PAS"] == "ON"
+    assert state.zone("main").source == "8K"
+
+
 def test_replies_recorded_on_an_avr_x2000() -> None:
     """Every answer of an AVR-X2000 to the capability check."""
     parser = TelnetParser(load_profile(), _parse("AVR-X2000-Deviceinfo.xml"))

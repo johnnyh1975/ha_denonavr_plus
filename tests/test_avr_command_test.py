@@ -961,7 +961,7 @@ async def test_the_graphic_eq_needs_audyssey_off(
 RECORDED = Path(__file__).parent / "fixtures" / "command_test"
 
 
-@pytest.mark.parametrize("model", ["AVR-X2600H", "AVR-X2000"])
+@pytest.mark.parametrize("model", ["AVR-X2600H", "AVR-X2700H", "AVR-X2000"])
 async def test_what_receivers_confirmed_is_what_the_integration_sends(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, model: str
 ) -> None:
@@ -969,18 +969,23 @@ async def test_what_receivers_confirmed_is_what_the_integration_sends(
 
     The integration writes it in the form the receiver echoed, and reads that
     echo back as the value written. The recordings are the command tests of
-    the maintainer's receivers (tests/fixtures/command_test).
+    the maintainer's receivers and of a tester's AVR-X2700H
+    (tests/fixtures/command_test).
     """
     run = json.loads((RECORDED / f"{model}.json").read_text(encoding="utf-8"))
     device = loaded_entry.runtime_data.device
     # The AVR-X2000 answers on port 80 and speaks the older variant.
     profile = profile_for_receiver(load_profile(), 80, 210) if model == "AVR-X2000" else load_profile()
     parser, state = TelnetParser(profile, Discovery()), AvrState()
+    telnet = FakeTelnet.instances[-1]
     checked = []
     for key, item in run["tests"].items():
         spec = profile.control(key)
         if item["result"] != "confirmed" or spec is None or spec.kind not in command_test.KINDS:
             continue
+        # What the receiver answered: the integration writes in its spelling
+        # (the AVR-X2700H gives the volume limit in two digits).
+        telnet.push(*item["lines"])
         sent = f"{spec.prefix}{device._encode_control_value(spec, item['written'])}"
         assert sent in item["lines"], key
         parser.feed(sent, state)

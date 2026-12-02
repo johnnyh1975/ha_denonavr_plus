@@ -218,8 +218,9 @@ async def test_the_network_input_listed_as_network_is_sent_as_net(
 
 
 @pytest.mark.assumed(
-    "the AVC-X3900H answers both ways (LaserGuruGuy's recording); that it takes "
-    "SSVCTZMALIM 60 and OPALSSET OFF is not yet tried on a receiver"
+    "the AVC-X3900H answers both ways (LaserGuruGuy's recording); an AVR-X2700H "
+    "answered SSVCTZMALIM 60 and took SSVCTZMALIM 70 and 60 in its command test "
+    "(tests/fixtures/command_test). OPALSSET OFF is not yet tried on a receiver"
 )
 async def test_a_newer_receiver_is_written_in_its_own_spelling(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
