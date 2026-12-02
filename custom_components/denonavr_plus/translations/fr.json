@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "Le test du récepteur {model} est terminé ; les résultats sont dans le fichier de diagnostic (Paramètres → Appareils et services → Denon AVR Plus → ⋮ → Télécharger les diagnostics). Ouvrez le [ticket prérempli]({url}) et joignez-y le fichier. Ignorez ce message si vous ne souhaitez pas le partager. Ce qui s'entend et se voit peut être testé sous Configurer → Tester le récepteur."
+    },
+    "no_sound_no_router": {
+      "message": "Le récepteur n'atteint aucun routeur : les sources réseau ne peuvent pas jouer. Vérifiez son câble réseau ou son Wi-Fi."
+    },
+    "no_sound_no_internet": {
+      "message": "Le récepteur atteint son routeur mais pas Internet : les services de streaming et la radio Internet ne peuvent pas jouer."
     }
   },
   "issues": {

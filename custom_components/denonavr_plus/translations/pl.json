@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "Test amplitunera {model} zakończony; wyniki są w pliku diagnostycznym (Ustawienia → Urządzenia oraz usługi → Denon AVR Plus → ⋮ → Pobierz dane diagnostyczne). Otwórz [wstępnie wypełnione zgłoszenie]({url}) i dołącz tam plik. Zignoruj ten komunikat, jeśli nie chcesz go udostępniać. To, co słychać i widać, można przetestować w Konfiguruj → Testuj amplituner."
+    },
+    "no_sound_no_router": {
+      "message": "Amplituner nie łączy się z routerem: źródła sieciowe nie mogą grać. Sprawdź kabel sieciowy lub Wi-Fi."
+    },
+    "no_sound_no_internet": {
+      "message": "Amplituner łączy się z routerem, ale nie z internetem: serwisy streamingowe i radio internetowe nie mogą grać."
     }
   },
   "issues": {

@@ -1,6 +1,7 @@
 """Why is there no sound? Checks a zone and says it in plain words.
 
-Uses only what the integration already knows; asks the receiver nothing.
+Uses what the integration already knows; on a network source it also asks
+the receiver's own network check (router and internet reached?).
 Each finding has a message (the exceptions section of the translations,
 `no_sound_<key>`), and some a safe fix: switch the zone on, unmute, send
 HDMI audio to the receiver instead of the TV. Volume, speakers and inputs
@@ -123,6 +124,31 @@ def _input_signal(
     return readonly["sample_rate"] is not None
 
 
+async def network_findings(
+    coordinator: DenonAvrCoordinator, zone_id: str, source: str | None
+) -> list[Finding]:
+    """On a network source of a zone that is on: the receiver's own network check.
+
+    The one check that asks the receiver (its setup interface): whether it
+    reaches its router and the internet. Nothing where it does not say.
+    """
+
+    device = coordinator.device
+    if (
+        source is None
+        or source not in device.profile.netaudio.get("sources", [])
+        or not coordinator.data.zone(zone_id).power
+        or not device.telnet_connected
+    ):
+        return []
+    access = await device.async_network_access()
+    if access["router"] is False:
+        return [Finding("no_router")]
+    if access["internet"] is False:
+        return [Finding("no_internet")]
+    return []
+
+
 async def async_fix(coordinator: DenonAvrCoordinator, zone_id: str, finding: Finding) -> bool:
     """Apply the finding's safe fix; whether there was one."""
 
@@ -182,7 +208,10 @@ async def async_check(
     linked = hass.states.get(link.entity_id) if link is not None else None
     texts = await async_texts(hass, language)
     result: list[dict[str, Any]] = []
-    for finding in findings(coordinator, zone_id, options, linked):
+    found = findings(coordinator, zone_id, options, linked)
+    if network := await network_findings(coordinator, zone_id, code):
+        found = [item for item in found if item.key != "nothing_found"] + network
+    for finding in found:
         fixed = fix and await async_fix(coordinator, zone_id, finding)
         if fixed and finding.fix == FIX_POWER:
             # A receiver still starting up drops what comes next (AVR-X2000).

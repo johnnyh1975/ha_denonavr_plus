@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+import pytest
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -152,3 +153,39 @@ async def test_zone_2_on_the_main_zones_input_is_checked_on_that_input(
         DOMAIN, "why_no_sound", {"entity_id": player}, blocking=True, return_response=True
     )
     assert [item["check"] for item in response[player]["findings"]] == ["no_signal"]  # type: ignore[index]
+
+
+@pytest.mark.assumed(
+    "/ajax/network/get_config?type=7 with <RouterAccess> and <InternetAccess> "
+    "(2 failed, 1 or 3 reached) as Denon Advanced Audio reads it on an AVR-X3700H; "
+    "not yet recorded from a receiver"
+)
+async def test_on_a_network_source_the_receivers_network_check_is_asked(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+
+    answer = {"text": "<Diag><Connection>1</Connection><RouterAccess>1</RouterAccess><InternetAccess>2</InternetAccess></Diag>"}
+
+    async def get(section: str, type_id: int, extra: Any = None) -> str | None:
+        return answer["text"] if (section, type_id) == ("network", 7) else None
+
+    await _push(hass, "PWON", "ZMON", "MUOFF", "MV40", "SINET")
+    with patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)) as asked:
+        found = await _why(hass, loaded_entry)
+        assert [item["check"] for item in found] == ["no_internet"]
+        assert "not the internet" in found[0]["message"]
+        answer["text"] = "<Diag><RouterAccess>2</RouterAccess><InternetAccess>2</InternetAccess></Diag>"
+        assert [item["check"] for item in await _why(hass, loaded_entry)] == ["no_router"]
+        # Both reached, or no answer: nothing to add.
+        answer["text"] = "<Diag><RouterAccess>3</RouterAccess><InternetAccess>1</InternetAccess></Diag>"
+        assert [item["check"] for item in await _why(hass, loaded_entry)] == ["nothing_found"]
+        answer["text"] = None
+        assert [item["check"] for item in await _why(hass, loaded_entry)] == ["nothing_found"]
+        # On another input it is not asked.
+        await _push(hass, "SIBD")
+        asked.reset_mock()
+        await _why(hass, loaded_entry)
+        assert not any(call.args[:2] == ("network", 7) for call in asked.call_args_list)

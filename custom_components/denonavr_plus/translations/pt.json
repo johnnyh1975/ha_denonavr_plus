@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "O teste do recetor {model} terminou; os resultados estão no ficheiro de diagnóstico (Definições → Dispositivos e serviços → Denon AVR Plus → ⋮ → Transferir diagnósticos). Abra o [problema pré-preenchido]({url}) e anexe lá o ficheiro. Ignore esta mensagem se não o quiser partilhar. O que se ouve e vê pode ser testado em Configurar → Testar o recetor."
+    },
+    "no_sound_no_router": {
+      "message": "O recetor não chega a nenhum router: as fontes de rede não podem tocar. Verifique o cabo de rede ou o Wi-Fi."
+    },
+    "no_sound_no_internet": {
+      "message": "O recetor chega ao router mas não à internet: os serviços de streaming e a rádio pela internet não podem tocar."
     }
   },
   "issues": {

@@ -708,14 +708,18 @@ response_variable: queue
 ### Why no sound? (`denonavr_plus.why_no_sound`)
 
 Checks a zone for what may keep it silent and answers in plain words, in Home
-Assistant's language. It uses only what the integration already knows and
-asks the receiver nothing. In this order: no telnet connection (then nothing
+Assistant's language. It uses what the integration already knows; only on a
+network source of a zone that is on it asks the receiver's own network check
+(setup interface), and says when the receiver reaches no router, or its
+router but not the internet (read as Denon Advanced Audio reads it on an
+AVR-X3700H, not yet confirmed here). In this order: no telnet connection (then nothing
 else can be told), the zone off, muted, a volume of −60 dB or below, Zone 2
 following a main zone that is off, an input the zone refused before, HDMI
 audio going to the TV (main zone), speakers B selected, the linked player not
 playing, and no signal on the input (where the receiver reports one: the
 main zone's input, not the network or the tuner; with the linked player
-playing, it points to **Recover audio**). When nothing applies it says so.
+playing, it points to **Recover audio**), last the network check. When
+nothing applies it says so.
 
 With `fix`, it switches the zone on (and waits a few seconds for the
 receiver to start), unmutes and sends HDMI audio to the receiver where that

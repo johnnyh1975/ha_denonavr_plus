@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "La prova del ricevitore {model} è terminata; i risultati sono nel file di diagnostica (Impostazioni → Dispositivi e servizi → Denon AVR Plus → ⋮ → Scarica diagnostica). Apri la [segnalazione precompilata]({url}) e allega lì il file. Ignora questo messaggio se non vuoi condividerlo. Ciò che si sente e si vede si può provare in Configura → Prova il ricevitore."
+    },
+    "no_sound_no_router": {
+      "message": "Il ricevitore non raggiunge alcun router: le sorgenti di rete non possono suonare. Controlla il cavo di rete o il Wi-Fi."
+    },
+    "no_sound_no_internet": {
+      "message": "Il ricevitore raggiunge il router ma non internet: i servizi di streaming e la radio internet non possono suonare."
     }
   },
   "issues": {

@@ -89,6 +89,22 @@ class RefreshMixin(DeviceBase):
             self._state.signal = values
             self._schedule_update()
 
+    async def async_network_access(self) -> dict[str, bool | None]:
+        """Whether the receiver reaches its router and the internet, as it checks.
+
+        Asked when someone asks why there is no sound on a network source;
+        all None where the receiver has no setup interface or does not answer.
+        """
+
+        try:
+            text = await self._webconfig.async_get(
+                signal_info.NETWORK_SECTION, signal_info.NETWORK_TYPE
+            )
+        except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
+            _LOGGER.debug("Network check of %s not read: %s", self._host, err)
+            text = None
+        return signal_info.parse_network_access(text)
+
     def _schedule_signal_refresh(self) -> None:
         """Read the signal information shortly after a change that may alter it."""
 

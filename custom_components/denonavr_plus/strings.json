@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "The receiver test of the {model} has finished; its results are in the diagnostics file (Settings → Devices & services → Denon AVR Plus → ⋮ → Download diagnostics). Open the [prefilled issue]({url}) and attach the file there. Ignore this message if you do not want to share it. What you hear and see can be tested under Configure → Test the receiver."
+    },
+    "no_sound_no_router": {
+      "message": "The receiver reaches no router: network sources cannot play. Check its network cable or Wi-Fi."
+    },
+    "no_sound_no_internet": {
+      "message": "The receiver reaches its router but not the internet: streaming services and internet radio cannot play."
     }
   },
   "issues": {

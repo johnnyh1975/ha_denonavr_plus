@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "Die Receiver-Prüfung des {model} ist abgeschlossen; die Ergebnisse stehen in der Diagnose-Datei (Einstellungen → Geräte & Dienste → Denon AVR Plus → ⋮ → Diagnosedaten herunterladen). Öffne das [vorausgefüllte Issue]({url}) und hänge die Datei dort an. Ignoriere diese Meldung, wenn du sie nicht teilen möchtest. Hörbares und Sichtbares lässt sich unter Konfigurieren → Receiver prüfen testen."
+    },
+    "no_sound_no_router": {
+      "message": "Der Receiver erreicht keinen Router: Netzwerkquellen können nicht spielen. Prüfe sein Netzwerkkabel oder WLAN."
+    },
+    "no_sound_no_internet": {
+      "message": "Der Receiver erreicht seinen Router, aber nicht das Internet: Streamingdienste und Internetradio können nicht spielen."
     }
   },
   "issues": {

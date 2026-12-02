@@ -642,7 +642,7 @@ clarity* works for the switch too.
 | The receiver switches inputs by itself | **Main zone switches to this input when the player starts** is on for a device that plays in the background. | Switch it off for that input under **Configure → Playback**. |
 | Repair *"Linked media player not found"* | The linked player was removed or its integration is gone. | Fix it to unlink, or pick another player under **Configure → Playback**. |
 | New texts are missing or show raw keys after an update | The app keeps the old texts. | Reload the browser page or restart the companion app. |
-| No sound | Many causes: the zone off or muted, HDMI audio to the TV, speakers B, no signal from the device. | Press the zone's **Why no sound?** button: it names the cause and fixes power, mute and HDMI audio. |
+| No sound | Many causes: the zone off or muted, HDMI audio to the TV, speakers B, no signal from the device, no network on a streaming source. | Press the zone's **Why no sound?** button: it names the cause and fixes power, mute and HDMI audio. |
 
 Still stuck? Open an issue on GitHub with your model, its firmware version
 and the diagnostics file (**⋮ → Download diagnostics** on the integration

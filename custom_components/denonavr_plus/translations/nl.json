@@ -1578,6 +1578,12 @@
     },
     "capability_report_message": {
       "message": "De receivertest van de {model} is voltooid; de resultaten staan in het diagnosebestand (Instellingen → Apparaten en diensten → Denon AVR Plus → ⋮ → Diagnostische gegevens downloaden). Open de [vooraf ingevulde issue]({url}) en voeg het bestand daar toe. Negeer deze melding als je het niet wilt delen. Wat je hoort en ziet kun je testen onder Configureren → Receiver testen."
+    },
+    "no_sound_no_router": {
+      "message": "De receiver bereikt geen router: netwerkbronnen kunnen niet spelen. Controleer de netwerkkabel of wifi."
+    },
+    "no_sound_no_internet": {
+      "message": "De receiver bereikt de router maar niet het internet: streamingdiensten en internetradio kunnen niet spelen."
     }
   },
   "issues": {

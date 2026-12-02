@@ -18,6 +18,7 @@ interface (the AVR-X2000) have none of this.
 
 from __future__ import annotations
 
+import re
 from xml.etree import ElementTree as ET
 
 AUDIO_TYPE = 2
@@ -110,3 +111,26 @@ def parse_audio(text: str | None) -> dict[str, str | None] | None:
         "audio_input_channels": _channels(root.find("InputSignal"), INPUT_CHANNELS),
         "audio_active_speakers": _channels(root.find("ActiveSpeaker"), SPEAKER_CHANNELS),
     }
+
+
+#: The setup interface's network check (Network > Diagnostics), as Denon
+#: Advanced Audio reads it on an AVR-X3700H: /ajax/network/get_config?type=7
+#: with <RouterAccess> and <InternetAccess>, "2" for failed, "1" or "3" for
+#: reached. Not yet recorded here.
+NETWORK_SECTION = "network"
+NETWORK_TYPE = 7
+_FAILED = "2"
+_REACHED = ("1", "3")
+
+
+def parse_network_access(text: str | None) -> dict[str, bool | None]:
+    """Whether the receiver reaches its router and the internet; None where it does not say."""
+
+    def value(tag: str) -> bool | None:
+        match = re.search(rf"<{tag}[^>]*>\s*([^<\s]*)\s*</{tag}>", text or "")
+        token = match.group(1) if match else None
+        if token == _FAILED:
+            return False
+        return True if token in _REACHED else None
+
+    return {"router": value("RouterAccess"), "internet": value("InternetAccess")}
