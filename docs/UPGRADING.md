@@ -4,14 +4,26 @@ What you have to do when you update Denon AVR Plus. Versions that need
 nothing from you are not listed. What changed in each version is in the
 [release notes](../release-notes/).
 
+## From 1.7.x to 1.8
+
+- **Going back**: go back to 1.7, not to 1.6. The entry is migrated to
+  version 1.5, which takes the integration's own markers out of the options
+  (they have been in a store of their own since 1.7). 1.6 still loads such
+  an entry, but without them it would set the channel level defaults and
+  Zone 2's inputs once more.
+- **Quick select buttons** of presets the receiver names "Quick Select 1"
+  (its default) are named "Quick Select 1" instead of "Quick Select Quick
+  Select 1", and "Save Quick Select 1". Their entity IDs stay; new
+  installations get the shorter ones.
+
 ## From 1.6.x to 1.7
 
 - **Debug logging per module**: the receiver client and the media player
   are split into several modules, each logging under its own name (for
   example `custom_components.denonavr_plus.avr.media` for now playing,
   `custom_components.denonavr_plus.avr.tuner` for the tuner,
-  `custom_components.denonavr_plus.media_browser` for the media browser). A `logger:` entry for
-  `custom_components.denonavr_plus.avr.device` or
+  `custom_components.denonavr_plus.media_browser` for the media
+  browser). A `logger:` entry for `custom_components.denonavr_plus.avr.device` or
   `custom_components.denonavr_plus.media_player` alone no longer shows
   those messages; log `custom_components.denonavr_plus` to see all.
 

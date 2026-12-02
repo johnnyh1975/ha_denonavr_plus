@@ -86,6 +86,20 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.BUTTON, planned(coordinator, dict(entry.options))))
 
+#: How receivers name their presets by default (Marantz: Smart Select).
+_PRESET_WORDS = ("quick select", "smart select")
+
+
+def _quick_select_key(key: str, name: str) -> str:
+    """The name without "Quick Select" in front where the receiver's name has it.
+
+    A receiver names its presets "Quick Select 1" until they are renamed;
+    the button then read "Quick Select Quick Select 1" (review 1.6, J5).
+    """
+
+    return f"{key}_named" if name.casefold().startswith(_PRESET_WORDS) else key
+
+
 class DenonAvrQuickSelectRecall(DenonAvrEntity, ButtonEntity):
     """Recall one quick select preset of a zone (MSQUICK<n>, Z2QUICK<n>).
 
@@ -99,10 +113,9 @@ class DenonAvrQuickSelectRecall(DenonAvrEntity, ButtonEntity):
         )
         self._zone = zone.id
         self._number = number
-        self._attr_translation_key = "quick_select_recall"
-        self._attr_translation_placeholders = {
-            "name": coordinator.device.discovery.quick_select_names[number]
-        }
+        name = coordinator.device.discovery.quick_select_names[number]
+        self._attr_translation_key = _quick_select_key("quick_select_recall", name)
+        self._attr_translation_placeholders = {"name": name}
         self._attr_entity_registry_enabled_default = zone.is_main
 
     @receiver_action
@@ -123,10 +136,9 @@ class DenonAvrQuickSelectSave(DenonAvrEntity, ButtonEntity):
     def __init__(self, coordinator: DenonAvrCoordinator, number: int) -> None:
         super().__init__(coordinator, f"button_quick_select_save_{number}")
         self._number = number
-        self._attr_translation_key = "quick_select_save"
-        self._attr_translation_placeholders = {
-            "name": coordinator.device.discovery.quick_select_names[number]
-        }
+        name = coordinator.device.discovery.quick_select_names[number]
+        self._attr_translation_key = _quick_select_key("quick_select_save", name)
+        self._attr_translation_placeholders = {"name": name}
 
     @receiver_action
     async def async_press(self) -> None:

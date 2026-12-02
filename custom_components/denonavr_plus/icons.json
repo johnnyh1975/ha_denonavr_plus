@@ -30,6 +30,12 @@
       },
       "quick_select_recall": {
         "default": "mdi:numeric"
+      },
+      "quick_select_recall_named": {
+        "default": "mdi:numeric"
+      },
+      "quick_select_save_named": {
+        "default": "mdi:content-save"
       }
     },
     "number": {

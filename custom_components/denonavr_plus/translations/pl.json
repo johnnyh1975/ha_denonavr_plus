@@ -1351,6 +1351,12 @@
       },
       "speaker_layout_apply": {
         "name": "Zastosuj układ głośników"
+      },
+      "quick_select_recall_named": {
+        "name": "{name}"
+      },
+      "quick_select_save_named": {
+        "name": "Zapisz {name}"
       }
     },
     "remote": {

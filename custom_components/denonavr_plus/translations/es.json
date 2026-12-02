@@ -1351,6 +1351,12 @@
       },
       "speaker_layout_apply": {
         "name": "Aplicar distribución de altavoces"
+      },
+      "quick_select_recall_named": {
+        "name": "{name}"
+      },
+      "quick_select_save_named": {
+        "name": "Guardar {name}"
       }
     },
     "remote": {

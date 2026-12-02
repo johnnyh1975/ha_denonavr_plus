@@ -226,3 +226,23 @@ async def test_each_quick_select_has_a_button_per_zone(
     assert DenonAvrQuickSelectRecall(coordinator, zones["main"], 1).entity_registry_enabled_default
     assert not DenonAvrQuickSelectRecall(coordinator, zones["zone2"], 1).entity_registry_enabled_default
 
+
+
+async def test_a_preset_with_the_receivers_own_name_is_named_once(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Review 1.6, J5: "Quick Select 1" read "Quick Select Quick Select 1"."""
+    from custom_components.denonavr_plus.button import DenonAvrQuickSelectSave
+
+    coordinator = loaded_entry.runtime_data
+    names = coordinator.device.discovery.quick_select_names
+    names.update({1: "Quick Select 1", 2: "Music", 3: "SMART SELECT 3"})
+    main = next(zone for zone in coordinator.device.discovery.zones if zone.is_main)
+    recall = [DenonAvrQuickSelectRecall(coordinator, main, number) for number in (1, 2, 3)]
+    assert [button.translation_key for button in recall] == [
+        "quick_select_recall_named",
+        "quick_select_recall",
+        "quick_select_recall_named",
+    ]
+    assert DenonAvrQuickSelectSave(coordinator, 1).translation_key == "quick_select_save_named"
+    assert DenonAvrQuickSelectSave(coordinator, 2).translation_key == "quick_select_save"
