@@ -22,15 +22,14 @@ async def test_a_marker_change_does_not_touch_the_options(
     from custom_components.denonavr_plus import _apply_channel_defaults
 
     coordinator = loaded_entry.runtime_data
-    coordinator.device.discovery.configured_channels = {"FL", "FR", "C"}
-    # The first time also marks it in the options, once (markers.MIRRORED).
-    _apply_channel_defaults(hass, loaded_entry, coordinator)
-    assert loaded_entry.options[markers.CHANNELS_INITIALIZED] is True
     with patch.object(hass.config_entries, "async_update_entry") as update:
+        coordinator.device.discovery.configured_channels = {"FL", "FR", "C"}
+        _apply_channel_defaults(hass, loaded_entry, coordinator)
         # The receiver reports a speaker less: the defaults follow.
         coordinator.device.discovery.configured_channels = {"FL", "FR"}
         _apply_channel_defaults(hass, loaded_entry, coordinator)
     update.assert_not_called()
+    assert coordinator.markers.get(markers.CHANNELS_INITIALIZED) is True
     assert coordinator.markers.get(markers.CHANNELS_APPLIED) == ["FL", "FR"]
 
 
@@ -89,12 +88,12 @@ async def test_the_markers_go_with_the_entry(
     assert key not in hass_storage
 
 
-async def test_the_markers_set_once_are_in_the_options_too(
+async def test_the_markers_are_no_options_any_more(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    """Going back to 1.6, it finds them and chooses nothing again (review 1.7, F4)."""
+    """1.8: the copies kept for going back to 1.6 are no longer written."""
     assert loaded_entry.runtime_data.markers.get(markers.ZONE2_SOURCES_ASKED) is True
-    assert loaded_entry.options[markers.ZONE2_SOURCES_ASKED] is True
+    assert not set(markers.PERSISTENT) & set(loaded_entry.options)
 
 
 async def test_closed_markers_take_no_more_changes(

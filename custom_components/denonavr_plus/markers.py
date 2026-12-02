@@ -12,15 +12,11 @@ off; the store is saved shortly after, at unload and when Home Assistant
 stops.
 
 Before 1.7 the markers were options. The migration to entry version 1.4
-copies them here and leaves them in the options for one release, so going
-back to 1.6 finds them. The two that are set once and never change back
-(`MIRRORED`: the channel defaults were applied, Zone 2's inputs were chosen)
-are also written to the options when 1.7 sets them first: 1.6 would apply
-the channel defaults or the Zone 2 preselection again without them. They
-are never read from there. The hand-over from the setup flow (`PENDING`)
-still goes through the options (the flow has no entry id to store under
-yet): every setup takes those into the store and removes them from the
-options.
+copied them here and left them in the options for one release, so going
+back to 1.6 found them; the migration to 1.5 (1.8.0) takes them out of the
+options. The hand-over from the setup flow (`PENDING`) still goes through
+the options (the flow has no entry id to store under yet): every setup
+takes those into the store and removes them from the options.
 """
 
 from __future__ import annotations
@@ -43,10 +39,9 @@ CHANNELS_INITIALIZED = "channels_initialized"
 GROUP_ENABLED = "entity_groups_enabled"
 #: Zone 2's inputs were chosen, by the user or the preselection (zone_sources.py).
 ZONE2_SOURCES_ASKED = "zone2_sources_asked"
-#: Markers that were options before 1.7; the migration copies them.
+#: Markers that were options before 1.7; the migrations copy them here and
+#: then take them out of the options.
 PERSISTENT = (CHANNELS_APPLIED, CHANNELS_INITIALIZED, GROUP_ENABLED, ZONE2_SOURCES_ASKED)
-#: Set once, never back: also written to the options, for going back to 1.6.
-MIRRORED = (CHANNELS_INITIALIZED, ZONE2_SOURCES_ASKED)
 
 #: Left by the setup flow for the first start: the capability check, the
 #: command test, taking another integration's entry over.
@@ -124,6 +119,13 @@ async def async_copy_from_options(hass: HomeAssistant, entry: ConfigEntry) -> No
         if key in entry.options and key not in data:
             data[key] = entry.options[key]
     await store.async_save(data)
+
+
+@callback
+def remove_from_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Migration: the markers that were options, out of them (in the store since 1.4)."""
+
+    update_options(hass, entry, remove=PERSISTENT)
 
 
 async def async_remove(hass: HomeAssistant, entry_id: str) -> None:

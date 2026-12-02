@@ -29,6 +29,8 @@ Version history (the entry version, not the release version):
                defaults done, entities a group turned on, Zone 2 inputs
                chosen) live in a store of the entry (markers.py); the
                options keep them for one release, unread.
+  1.5 (1.8.0): the markers are out of the options (copied to the store
+               again first, where the store lacks one).
 
 To add a step: raise CONFIG_VERSION or CONFIG_MINOR_VERSION in const.py,
 register a function under the version it starts from in STEPS, and add a
@@ -105,11 +107,27 @@ async def _markers_out_of_the_options(
 
     They stay in the options as they are, for one release: going back to 1.6
     finds them there and does not apply the channel defaults or the Zone 2
-    preselection again. 1.7 does not read them there (markers.MIRRORED).
+    preselection again. 1.7 does not read them there.
     """
 
     await markers.async_copy_from_options(hass, entry)
     return (1, 4)
+
+
+async def _markers_only_in_the_store(
+    hass: HomeAssistant, entry: DenonAvrConfigEntry
+) -> tuple[int, int]:
+    """1.4 -> 1.5: the markers kept in the options for going back to 1.6 go.
+
+    Copied to the store first where it lacks one (an entry that went back to
+    1.6 and came again, a store that was lost), then removed from the
+    options. 1.6 reads such an entry still, but without them would apply the
+    channel defaults and the Zone 2 preselection once more: go back to 1.7.
+    """
+
+    await markers.async_copy_from_options(hass, entry)
+    markers.remove_from_options(hass, entry)
+    return (1, 5)
 
 
 #: The steps, by the version they start from.
@@ -117,6 +135,7 @@ STEPS: dict[tuple[int, int], Step] = {
     (1, 1): _remove_volume_sensor,
     (1, 2): _store_trim_channels,
     (1, 3): _markers_out_of_the_options,
+    (1, 4): _markers_only_in_the_store,
 }
 
 

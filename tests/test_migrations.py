@@ -154,7 +154,9 @@ async def test_1_2_stores_the_trims_left_on_as_the_speakers(
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert (entry.version, entry.minor_version) == (1, CONFIG_MINOR_VERSION)
-    assert entry.options["channels_configured"] == ["C", "FL"]
+    # Stored as an option by 1.2 -> 1.3, in the markers' store since 1.4.
+    assert entry.runtime_data.markers.get("channels_configured") == ["C", "FL"]
+    assert "channels_configured" not in entry.options
 
 
 async def test_1_2_without_disabled_trims_stores_nothing(
@@ -166,10 +168,10 @@ async def test_1_2_without_disabled_trims_stores_nothing(
     assert "channels_configured" not in entry.options
 
 
-async def test_1_3_moves_the_markers_into_their_store_and_keeps_them_as_options(
+async def test_1_3_moves_the_markers_into_their_store(
     hass: HomeAssistant, receiver_network: Any, hass_storage: dict[str, Any]
 ) -> None:
-    """1.7: the integration's own markers leave the options; 1.6 still finds them there."""
+    """1.7 moved the integration's own markers to a store; 1.8 takes them out of the options."""
     markers = {
         "channels_initialized": True,
         "channels_configured": ["C", "FL", "FR"],
@@ -178,12 +180,41 @@ async def test_1_3_moves_the_markers_into_their_store_and_keeps_them_as_options(
     }
     entry = await _set_up(hass, 1, 3, sources={"zone2": []}, **markers)
     assert entry.state is ConfigEntryState.LOADED
-    assert (entry.version, entry.minor_version) == (1, 4)
+    assert (entry.version, entry.minor_version) == (1, CONFIG_MINOR_VERSION)
     stored = hass_storage[f"{DOMAIN}.{entry.entry_id}.markers"]["data"]
     assert stored["entity_groups_enabled"] == ["aa:bb:cc:dd:ee:ff_number_bass"]
     assert stored["zone2_sources_asked"] is True
     assert stored["channels_initialized"] is True
-    # Kept for going back to 1.6, untouched.
-    assert {key: entry.options[key] for key in markers} == markers
+    assert not set(markers) & set(entry.options)
     # Read from the store: "every input" for Zone 2 was chosen, it stays.
     assert entry.options["sources"]["zone2"] == []
+
+
+async def test_1_4_takes_the_markers_out_of_the_options(
+    hass: HomeAssistant, receiver_network: Any, hass_storage: dict[str, Any]
+) -> None:
+    """1.8: the copies 1.7 kept for going back to 1.6 go; one the store lacks is kept there first."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: HOST},
+        options={
+            "channels_initialized": True,
+            "zone2_sources_asked": True,
+            "entity_groups_enabled": ["from 1.6"],
+            "sources": {"zone2": []},
+        },
+        version=1,
+        minor_version=4,
+    )
+    hass_storage[f"{DOMAIN}.{entry.entry_id}.markers"] = {
+        "version": 1,
+        "key": f"{DOMAIN}.{entry.entry_id}.markers",
+        "data": {"channels_initialized": True, "entity_groups_enabled": ["from 1.7"]},
+    }
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (entry.version, entry.minor_version) == (1, 5)
+    assert entry.options == {"sources": {"zone2": []}}
+    # The one the store lacked comes from the options before they go.
+    assert entry.runtime_data.markers.get("zone2_sources_asked") is True

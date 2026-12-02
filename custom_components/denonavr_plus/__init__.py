@@ -481,9 +481,6 @@ def _apply_channel_defaults(
 
     coordinator.markers.set(markers.CHANNELS_INITIALIZED, True)
     coordinator.markers.set(markers.CHANNELS_APPLIED, sorted(configured))
-    # Once per entry, in the options too (markers.MIRRORED): 1.6 would
-    # apply the first-time defaults again.
-    markers.update_options(hass, entry, changes={markers.CHANNELS_INITIALIZED: True})
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> bool:
