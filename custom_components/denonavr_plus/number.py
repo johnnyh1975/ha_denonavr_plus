@@ -25,12 +25,13 @@ from . import volume as _volume
 from typing import Any, cast
 
 from .avr import DenonAvrDevice, graphic_eq
+from .avr.codec import encode_half_step, power_on_raw
 from .avr.models import ZoneDescriptor
 from .avr.profile import ControlSpec, range_paths
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .setting_entity import ProfileControlEntity
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
-from .helpers import control_zone_shown
+from .helpers import control_zone_shown, power_on_spec
 
 # The control kinds that map to a number entity.
 _NUMBER_KINDS = {"level", "attenuation", "minutes", "integer", "centered"}
@@ -62,6 +63,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[N
 
     if device.has_tuner:
         entities.append(DenonAvrTunerFrequency(coordinator))
+    # The level of the receiver's own power on volume, next to its select.
+    if (power_on := power_on_spec(coordinator)) is not None:
+        entities.append(DenonAvrPowerOnVolumeLevel(coordinator, power_on))
 
     for spec in device.profile.controls.values():
         if spec.kind not in _NUMBER_KINDS:
@@ -263,6 +267,35 @@ class DenonAvrEqBand(DenonAvrEntity, NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         # Stage the edit; press Apply (button) to write the whole curve.
         await self.coordinator.device.graphic_eq.set_band(self._tag, value)
+
+
+class DenonAvrPowerOnVolumeLevel(ProfileControlEntity, NumberEntity):
+    """The level of the receiver's own power on volume, in dB like the volume.
+
+    Unknown while the receiver starts at its last volume or muted (the select
+    beside it); setting a level makes it start at that level.
+    """
+
+    _attr_device_class = NumberDeviceClass.SOUND_PRESSURE
+    _attr_native_unit_of_measurement = UnitOfSoundPressure.DECIBEL
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator: DenonAvrCoordinator, spec: ControlSpec) -> None:
+        super().__init__(coordinator, spec, "number")
+        self._attr_translation_key = "power_on_volume_level"
+        device = coordinator.device
+        self._attr_native_step = device.volume_step or 0.5
+        self._attr_native_min_value = -device.volume_reference
+        self._attr_native_max_value = device.volume_absolute_max - device.volume_reference
+
+    @property
+    def native_value(self) -> float | None:
+        raw = power_on_raw(self.coordinator.data.values.get(self._spec.id))
+        return None if raw is None else raw - self._device.volume_reference
+
+    @receiver_action
+    async def async_set_native_value(self, value: float) -> None:
+        await self._async_write(encode_half_step(value + self._device.volume_reference))
 
 
 class DenonAvrVolume(DenonAvrEntity, NumberEntity):

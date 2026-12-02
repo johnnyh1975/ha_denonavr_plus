@@ -1139,6 +1139,14 @@
           "11_1ch_alt": "11.1ch (variant 2)",
           "5_1ch_front_lcr_bi_amp": "5.1ch Front L/C/R Bi-Amp"
         }
+      },
+      "power_on_volume": {
+        "name": "Inschakelvolume",
+        "state": {
+          "last": "Laatste",
+          "mute": "Gedempt",
+          "level": "Niveau"
+        }
       }
     },
     "switch": {
@@ -1308,6 +1316,9 @@
       },
       "tuner_frequency": {
         "name": "Tunerfrequentie"
+      },
+      "power_on_volume_level": {
+        "name": "Inschakelvolume dB"
       }
     },
     "button": {

@@ -782,6 +782,14 @@
       "labels": ["Full", "-40 dB"],
       "doc": "Attenuation applied when muted: Full or -40 dB. SSVCTZMAMLV (MUT / 040; -20 dB is not offered on this model). Verified live. Core-scoped, no FuncName, parsed explicitly."
     },
+    "power_on_volume": {
+      "group": "volume",
+      "scope": "answered",
+      "kind": "token",
+      "query": "SSVCTZMA ?",
+      "prefix": "SSVCTZMAPON ",
+      "doc": "Power on level of the main zone, the receiver's own setting: LAS (the volume it had), MUT (muted) or a volume on the master-volume scale (two digits, three with a trailing 5 for a half step). Answered as SSVCTZMAPON LAS by an AVR-X2000 and an AVR-X2600H and as SSVCTZMAPON 36 by an AVR-X2700H; in no protocol document. MUT is the menu's Mute, as Denon Advanced Audio lists the levels; writing any of them is not yet tried. A token: the power-on volume select and level number (select.py, number.py) read and write it."
+    },
     "all_zone_stereo": {
       "group": "surround",
       "scope": "core",

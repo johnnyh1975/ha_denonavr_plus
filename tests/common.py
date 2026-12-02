@@ -149,3 +149,23 @@ async def x2000_entry(hass: HomeAssistant) -> MockConfigEntry:
 def item_id(entry: MockConfigEntry) -> str:
     """The identifier the entities of an entry start with."""
     return entry.runtime_data.device.identifier
+
+
+async def power_on_entry(hass: HomeAssistant, answer: str) -> MockConfigEntry:
+    """A receiver that answers its power on level (SSVCTZMAPON), both entities on."""
+
+    async def answering(
+        host: str, queries: list[str], on_line: Any, is_complete: Any, **kwargs: Any
+    ) -> None:
+        if "SSVCTZMA ?" in queries:
+            on_line(f"SSVCTZMAPON {answer}")
+
+    with patch("custom_components.denonavr_plus.avr.discovery.async_probe", answering):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        await async_enable(hass, entry, "select_power_on_volume", "number_power_on_volume")
+    return entry

@@ -1139,6 +1139,14 @@
           "11_1ch_alt": "11.1ch (wariant 2)",
           "5_1ch_front_lcr_bi_amp": "5.1ch Front L/C/R Bi-Amp"
         }
+      },
+      "power_on_volume": {
+        "name": "Głośność po włączeniu",
+        "state": {
+          "last": "Ostatnia",
+          "mute": "Wyciszenie",
+          "level": "Poziom"
+        }
       }
     },
     "switch": {
@@ -1308,6 +1316,9 @@
       },
       "tuner_frequency": {
         "name": "Częstotliwość tunera"
+      },
+      "power_on_volume_level": {
+        "name": "Głośność po włączeniu dB"
       }
     },
     "button": {

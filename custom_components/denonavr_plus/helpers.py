@@ -8,11 +8,14 @@ what the receiver published; a humanised id is only a last resort.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from . import choices
 from .avr.models import Discovery
 from .avr.profile import ControlSpec
+
+if TYPE_CHECKING:
+    from .coordinator import DenonAvrCoordinator
 
 
 def humanize(text: str) -> str:
@@ -71,6 +74,16 @@ def control_enabled_by_default(spec: ControlSpec) -> bool:
     """Return whether an entity for this profile control starts enabled."""
 
     return spec.id in _EVERYDAY_CONTROLS
+
+
+def power_on_spec(coordinator: DenonAvrCoordinator) -> ControlSpec | None:
+    """The power on level control, where the receiver answered it."""
+
+    device = coordinator.device
+    spec = device.profile.control("power_on_volume")
+    if spec is None or not device.discovery.has_control(spec.scope, spec.feature, spec.id):
+        return None
+    return spec
 
 
 def control_zone_shown(spec: ControlSpec, options: dict[str, Any]) -> bool:

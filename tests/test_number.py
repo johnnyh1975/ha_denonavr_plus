@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-import pytest
+import asyncio
+from typing import Any
 
+import pytest
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus.avr.profile import load_profile
 
-from .common import async_enable, entity_id, registry_entry
+from .common import async_enable, entity_id, power_on_entry, registry_entry
 from .fakes import FakeTelnet
 
 
@@ -166,3 +168,25 @@ async def test_bass_without_a_published_range_goes_from_minus_6_to_6_db(
         spec = device.profile.control(control)
         assert spec is not None
         assert resolve_bounds(device, spec) == (-6, 6, 1)
+
+
+@pytest.mark.assumed(
+    "an AVR-X2700H answered SSVCTZMAPON 36 (-44 dB on the master-volume scale); "
+    "writing a level is not yet tried on a receiver"
+)
+async def test_the_power_on_level_in_db(hass: HomeAssistant, receiver_network: Any) -> None:
+    entry = await power_on_entry(hass, "36")
+    number = entity_id(hass, entry, "number_power_on_volume")
+    assert float(hass.states.get(number).state) == -44.0
+    telnet = FakeTelnet.instances[-1]
+    telnet.push("ZMON", "SSVCTZMAPON LAS")
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    # Last volume: no level.
+    assert hass.states.get(number).state == "unknown"
+    telnet.sent.clear()
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": number, "value": -30.5}, blocking=True
+    )
+    assert telnet.sent == ["SSVCTZMAPON 495"]
+    await hass.config_entries.async_unload(entry.entry_id)

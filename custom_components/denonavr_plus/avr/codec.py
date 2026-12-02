@@ -80,3 +80,15 @@ def encode_centered(value: float, center: int, width: int) -> str:
     """Encode a centred value back to its fixed-width wire integer (see above)."""
 
     return str(int(round(value)) + center).zfill(width)
+
+
+#: The receiver's own power on level (SSVCTZMAPON): the volume it had, muted,
+#: or a volume on the master-volume scale.
+POWER_ON_LAST = "LAS"
+POWER_ON_MUTE = "MUT"
+
+
+def power_on_raw(token: object) -> float | None:
+    """The raw volume of a power on level, or None for LAS, MUT or nothing."""
+
+    return decode_half_step(str(token)) if token is not None else None

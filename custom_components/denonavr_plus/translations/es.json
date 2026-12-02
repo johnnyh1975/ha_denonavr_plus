@@ -1139,6 +1139,14 @@
           "11_1ch_alt": "11.1ch (variante 2)",
           "5_1ch_front_lcr_bi_amp": "5.1ch Front L/C/R Bi-Amp"
         }
+      },
+      "power_on_volume": {
+        "name": "Volumen al encender",
+        "state": {
+          "last": "Último",
+          "mute": "Silencio",
+          "level": "Nivel"
+        }
       }
     },
     "switch": {
@@ -1308,6 +1316,9 @@
       },
       "tuner_frequency": {
         "name": "Frecuencia del sintonizador"
+      },
+      "power_on_volume_level": {
+        "name": "Volumen al encender dB"
       }
     },
     "button": {

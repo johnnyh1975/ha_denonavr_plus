@@ -24,12 +24,14 @@ from .avr import graphic_eq
 from .avr.speaker_layout import SpeakerLayout
 from .avr.refusals import Writability
 from .avr.setup_page import SetupPageController
+from .avr.codec import POWER_ON_LAST, POWER_ON_MUTE, encode_half_step, power_on_raw
 from .avr.profile import ControlSpec
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .const import DOMAIN
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
 from .setting_entity import ProfileControlEntity, SettingEntity, SetupItemEntity, SetupPageEntity
 from .helpers import (
+    power_on_spec,
     control_zone_shown,
     enum_options,
     option_key,
@@ -56,6 +58,10 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
         and discovery.has_control(spec.scope, spec.feature, spec.id)
         and control_zone_shown(spec, options)
     ]
+    # The receiver's own power on level, where it answers it (a token, so no
+    # select of the loop above).
+    if (power_on := power_on_spec(coordinator)) is not None:
+        entities.append(DenonAvrPowerOnVolume(coordinator, power_on))
     # Two coupled sound mode selects: one picks the genre group (Movie/Music/
     # Game/Pure), the other lists the modes within the selected group. Both are
     # driven entirely by what the receiver reports. Only created when the
@@ -523,6 +529,41 @@ class DenonAvrSubwooferCount(DenonAvrEntity, SelectEntity):
         token = self._label_to_token.get(option)
         if token:
             await self.coordinator.device.async_set_speaker_size("SWF", token)
+
+
+class DenonAvrPowerOnVolume(ProfileControlEntity, SelectEntity):
+    """The receiver's own power on level of the main zone: last, muted or a level.
+
+    The level itself is the number next to it (number.DenonAvrPowerOnVolumeLevel).
+    Choosing "level" here keeps a level the receiver already has, and otherwise
+    takes the main zone's volume now. Not the integration's own turn on volume
+    (an option per zone), which it sets after switching a zone on.
+    """
+
+    _attr_options = ["last", "mute", "level"]
+
+    def __init__(self, coordinator: DenonAvrCoordinator, spec: ControlSpec) -> None:
+        super().__init__(coordinator, spec, "select")
+
+    @property
+    def current_option(self) -> str | None:
+        token = self.coordinator.data.values.get(self._spec.id)
+        if token == POWER_ON_LAST:
+            return "last"
+        if token == POWER_ON_MUTE:
+            return "mute"
+        return "level" if power_on_raw(token) is not None else None
+
+    @receiver_action
+    async def async_select_option(self, option: str) -> None:
+        if option == "last":
+            await self._async_write(POWER_ON_LAST)
+        elif option == "mute":
+            await self._async_write(POWER_ON_MUTE)
+        elif option == "level" and self.current_option != "level":
+            volume = self.coordinator.data.zone("main").volume_raw
+            raw = volume if volume is not None else self._device.volume_reference - 40
+            await self._async_write(encode_half_step(raw))
 
 
 class DenonAvrQuickSelect(DenonAvrEntity, SelectEntity):

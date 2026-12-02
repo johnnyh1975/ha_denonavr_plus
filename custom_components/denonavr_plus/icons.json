@@ -110,6 +110,9 @@
       },
       "tuner_frequency": {
         "default": "mdi:radio-tower"
+      },
+      "power_on_volume_level": {
+        "default": "mdi:volume-source"
       }
     },
     "remote": {
@@ -315,6 +318,9 @@
       },
       "speaker_layout": {
         "default": "mdi:speaker-multiple"
+      },
+      "power_on_volume": {
+        "default": "mdi:volume-source"
       }
     },
     "sensor": {

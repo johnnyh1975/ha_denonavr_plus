@@ -296,6 +296,7 @@ def test_replies_recorded_on_an_avr_x2600h(
     assert state.values["zone2_channel_level_fl"] == 0.0
     assert state.values["zone2_channel_level_fr"] == 0.0
     assert state.values["headphone_eq"] is False
+    assert state.values["power_on_volume"] == "LAS"
     # Z2NET, not Z2QUICK0 that comes later.
     assert zone2.source == "NET"
 
@@ -318,6 +319,8 @@ def test_replies_recorded_on_an_avr_x2700h(
     assert state.zone("main").volume_max_raw == 60.0
     assert state.values["all_zone_stereo"] is False
     assert state.values["speaker_preset"] == "1"
+    # Its own power on level as a volume; the AVR-X2600H answers LAS.
+    assert state.values["power_on_volume"] == "36"
     assert state.values["auto_lip_sync"] is True
     # The HDMI setup as single lines (SSHOS…), as LaserGuruGuy read them.
     assert state.values["hdmi_setup_CONARC"] == "OFF"
@@ -474,6 +477,8 @@ def test_every_model_dependent_control_has_a_reply_test() -> None:
         "zone2_channel_level_fl",
         "zone2_channel_level_fr",
         "headphone_eq",
+        # And by the AVR-X2700H recording (test_replies_recorded_on_an_avr_x2700h).
+        "power_on_volume",
     }
     assert answered == {control_id for _, control_id, _ in ANSWERED_REPLIES} | recorded
 

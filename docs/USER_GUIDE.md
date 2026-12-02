@@ -210,7 +210,10 @@ Per zone, in dB as the receiver shows it.
 >   mistake. The receiver's own buttons and remote are not limited; for
 >   them, use the receiver's Volume Limit.
 > - Set a **turn-on volume** for zones that are switched on by automations,
->   so the receiver does not start at last night's party level.
+>   so the receiver does not start at last night's party level. It applies
+>   when Home Assistant switches a zone on; for the remote and the receiver's
+>   own button too, set the receiver's **Power On Level** (a select on the
+>   receiver's device, where it offers one).
 > - Leave **Volume scale of the official integration** off, unless you
 >   moved over from the official integration (the move switches it on).
 

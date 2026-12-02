@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-import json
-from pathlib import Path
-
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -21,9 +20,9 @@ from custom_components.denonavr_plus.avr.profile import load_profile
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 from custom_components.denonavr_plus.helpers import enum_options, option_key
 
-from .common import async_enable, entity_id, registry_entry
-from .setup_api import FakeSetupApi, answering_receiver
+from .common import async_enable, entity_id, power_on_entry, registry_entry
 from .fakes import HOST, FakeTelnet
+from .setup_api import FakeSetupApi, answering_receiver
 
 
 async def _push(hass: HomeAssistant, *lines: str) -> None:
@@ -681,3 +680,49 @@ async def test_a_speaker_layout_chosen_while_one_is_written_is_refused(
                 "select", "select_option", {"entity_id": entity, "option": "preamplifier"}, blocking=True
             )
     assert err.value.translation_key == "speaker_layout_busy"
+
+
+@pytest.mark.assumed(
+    "an AVR-X2000 and an AVR-X2600H answered SSVCTZMAPON LAS, an AVR-X2700H "
+    "SSVCTZMAPON 36; MUT and writing any of them come from the receivers' menu "
+    "(Last, Mute, a level) and Denon Advanced Audio, not yet sent to a receiver"
+)
+async def test_the_power_on_level_is_last_muted_or_a_level(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry = await power_on_entry(hass, "LAS")
+    select = entity_id(hass, entry, "select_power_on_volume")
+    assert hass.states.get(select).state == "last"
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "ZMON", "MV455", "SSVCTZMAPON 36")
+    assert hass.states.get(select).state == "level"
+    await _push(hass, "SSVCTZMAPON MUT")
+    assert hass.states.get(select).state == "mute"
+    telnet.sent.clear()
+    for option in ("last", "mute"):
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": select, "option": option}, blocking=True
+        )
+    # A level: the main zone's volume now (-34.5 dB).
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "level"}, blocking=True
+    )
+    assert telnet.sent == ["SSVCTZMAPON LAS", "SSVCTZMAPON MUT", "SSVCTZMAPON 455"]
+    # A level the receiver has already stays.
+    await _push(hass, "SSVCTZMAPON 36")
+    telnet.sent.clear()
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "level"}, blocking=True
+    )
+    assert telnet.sent == []
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_the_power_on_level_is_offered_only_where_answered(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    registry = er.async_get(hass)
+    keys = [item.unique_id for item in er.async_entries_for_config_entry(registry, loaded_entry.entry_id)]
+    assert not any(key.endswith("_power_on_volume") for key in keys)

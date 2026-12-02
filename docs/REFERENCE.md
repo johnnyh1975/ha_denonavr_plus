@@ -426,7 +426,10 @@ AVC‑A10H describes it as 0–15).
   MultEQ, Restorer (Denon; on Marantz M-DAX takes its place), ECO, Front Display dimmer, Video Mode, Picture Mode, HDMI
   Monitor Out, HDMI Audio Out (Amp/TV), HDMI Resolution, Aspect Ratio, Input Mode
   (ARC/eARC/…), Quick Select, Subwoofer Mode (LFE / LFE+Main), Room Size, Volume
-  Scale, Volume Limit, Muting Level, a per speaker group crossover frequency (Hz)
+  Scale, Volume Limit, Muting Level, Power On Level (the receiver's own: Last,
+  Mute or Level, with the level in dB as a number beside it; where the
+  receiver answers it, writing it not yet tried on a receiver), a per speaker
+  group crossover frequency (Hz)
   plus a Crossover Speaker Selection (All / Individual) that gates them against a
   single All Crossover,
   a per speaker group size (Large/Small), the number of subwoofers (None/1/2,
