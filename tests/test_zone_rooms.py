@@ -35,7 +35,7 @@ async def _setup(hass: HomeAssistant, names: str | None) -> MockConfigEntry:
 
 def _device(hass: HomeAssistant, entry: MockConfigEntry, suffix: str = "") -> dr.DeviceEntry:
     identifier = entry.runtime_data.device.identifier + suffix
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, identifier)})
+    device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, identifier), entry.entry_id)
     assert device is not None
     return device
 

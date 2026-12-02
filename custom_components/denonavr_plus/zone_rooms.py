@@ -57,7 +57,7 @@ def async_take_receiver_rooms(
         if zone_id in taken:
             continue
         device_key = identifier if zone_id == "main" else f"{identifier}_{zone_id}"
-        device = devices.async_get_device(identifiers={(DOMAIN, device_key)})
+        device = devices.async_get_device_by_identifier((DOMAIN, device_key), entry.entry_id)
         area = _area_named(areas, name)
         if device is None or area is None:
             continue
