@@ -522,7 +522,10 @@ AVC‑A10H describes it as 0–15).
   input FRL rate on the Video device, the input signal's channels and the active
   speakers on the Audio device. Input resolution and HDR start enabled; they
   are read at setup, with each poll and a few seconds after an input, power or
-  signal change. Not yet confirmed on a receiver.
+  signal change. Resolution and HDR also follow the lines the receiver sends
+  by itself over telnet (`SYSDVIN`, `SYSDVOUT`, `SSINFSIGHDR`; an AVR-X2600H
+  every minute); a new resolution or HDR there reads the other fields again.
+  Seen on an AVR-X2600H and an AVR-X2700H.
 - **Binary sensors**: telnet connectivity, and on receivers with HEOS whether
   HEOS reports a **firmware update** (asked twice a day; HEOS gives no version,
   so the update is installed from the receiver's menu or the HEOS app). The

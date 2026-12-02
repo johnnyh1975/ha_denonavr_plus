@@ -33,11 +33,19 @@ _LOGGER = logging.getLogger(__name__)
 #: an AVR-X2600H sends a line every 74 ms, 26 lines and more.
 SOUND_MODES_ANSWER = 6.0
 #: Telnet lines after which the live signal information may have changed:
-#: input, power, the input signal and the decoder.
-SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV")
+#: input, power, the input signal, the decoder, and the video resolution and
+#: HDR the receiver sends by itself (the rest of the video fields follow them).
+SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV", "SYSDV", "SSINFSIGHDR")
 #: How long after such a line the signal information is read (the receiver
 #: settles on a new signal first).
 SIGNAL_SETTLE = 3.0
+#: The signal fields the receiver also sends by itself over telnet.
+_PUSHED_SIGNAL = (
+    "video_input_resolution",
+    "video_output_resolution",
+    "video_input_hdr",
+    "video_output_hdr",
+)
 # Debounce window for collapsing a burst of telnet lines into one notification.
 _UPDATE_DEBOUNCE = 0.1
 
@@ -223,6 +231,7 @@ class RefreshMixin(DeviceBase):
             state.values.get("sound_mode"),
             state.values.get("video_select"),
             tuple(sorted(state.readonly.items())),
+            tuple(state.signal.get(key) for key in _PUSHED_SIGNAL),
         )
 
     def _handle_now_playing(self, snapshot: dict[str, Any]) -> None:

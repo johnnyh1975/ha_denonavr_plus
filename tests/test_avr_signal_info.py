@@ -29,7 +29,9 @@ AUDIO = """<Audio>
 
 @pytest.mark.assumed(
     "the /ajax/info answers follow TheFab21/ha-denon-marantz-avr (webapi.py); "
-    "an AVR-X2600H answer to get_config?type=3 and type=2 would settle them"
+    "an AVR-X2600H and an AVR-X2700H answered type 3 (their diagnostics give "
+    "resolutions such as 1080p:50Hz and 4K60, and YCbCr 4:2:2), the layout of "
+    "HDR, pixel depth and the type 2 channel lists is not yet seen"
 )
 def test_video_and_channels() -> None:
     video = signal_info.parse_video(VIDEO)

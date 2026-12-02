@@ -104,6 +104,20 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
         await asyncio.sleep(0.2)
         await hass.async_block_till_done()
         assert hass.states.get(resolution).state == "1920x1080p 50Hz"
+
+        # A new resolution the receiver sends by itself, with no input change:
+        # it shows, and the other video fields are read again.
+        # (The first line after connecting is taken as what the receiver had.)
+        telnet.push("SYSDVIN 1920x1080p 50Hz")
+        await asyncio.sleep(0.05)
+        answers[3] = VIDEO.replace("3840x2160p 60Hz", "4K:60Hz").replace("12bit", "10bit")
+        telnet.push("SYSDVIN 4K:60Hz")
+        await asyncio.sleep(0.2)
+        await hass.async_block_till_done()
+        assert hass.states.get(resolution).state == "4K:60Hz"
+        await hass.async_block_till_done()
+        # The pixel depth sensor starts disabled: its value, as the sensor reads it.
+        assert entry.runtime_data.data.signal["video_input_pixel_depth"] == "10bit"
         await hass.config_entries.async_unload(entry.entry_id)
 
 

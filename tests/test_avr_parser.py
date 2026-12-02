@@ -325,6 +325,49 @@ def test_replies_recorded_on_an_avr_x2700h(
     assert state.zone("main").source == "8K"
 
 
+def test_the_video_lines_the_receiver_sends_by_itself(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    """SYSDVIN/SYSDVOUT as an AVR-X2600H and an AVR-X2700H sent them.
+
+    The same words as the setup interface's resolution: "1080p:50Hz" on the
+    AVR-X2600H and "4K60" on the AVR-X2700H, in their diagnostics from both.
+    """
+    parser, state = parser_and_state
+    assert parser.feed("SYSDVIN 4K:60Hz", state)
+    assert parser.feed("SYSDVOUT 1080p:50Hz", state)
+    assert state.signal["video_input_resolution"] == "4K:60Hz"
+    assert state.signal["video_output_resolution"] == "1080p:50Hz"
+    # Sent every minute: the same value again is no change.
+    assert not parser.feed("SYSDVIN 4K:60Hz", state)
+    assert parser.feed("SYSDVIN 4K60", state)
+    assert state.signal["video_input_resolution"] == "4K60"
+    # No signal, and the end of the answer, which sets nothing.
+    assert parser.feed("SYSDVIN  --- ", state)
+    assert state.signal["video_input_resolution"] is None
+    assert not parser.feed("SYSDV END", state)
+    # The colour lines have codes not yet known: they set nothing.
+    assert not parser.feed("SSINFSIGCOS 99", state)
+    assert not parser.feed("SSINFSIGPIX 22", state)
+    assert set(state.signal) == {"video_input_resolution", "video_output_resolution"}
+
+
+@pytest.mark.assumed(
+    "an AVR-X2600H sent SSINFSIGHDR IHDR10/OHDR10 with an HDR10 picture and "
+    "I --- / O --- without one; that the setup interface names HDR10 the same "
+    "way is TheFab21's reading, not yet seen next to the telnet line"
+)
+def test_the_hdr_lines_the_receiver_sends_by_itself(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    parser, state = parser_and_state
+    assert parser.feed("SSINFSIGHDR IHDR10", state)
+    assert parser.feed("SSINFSIGHDR OHDR10", state)
+    assert (state.signal["video_input_hdr"], state.signal["video_output_hdr"]) == ("HDR10", "HDR10")
+    assert parser.feed("SSINFSIGHDR I --- ", state)
+    assert state.signal["video_input_hdr"] is None
+
+
 def test_replies_recorded_on_an_avr_x2000() -> None:
     """Every answer of an AVR-X2000 to the capability check."""
     parser = TelnetParser(load_profile(), _parse("AVR-X2000-Deviceinfo.xml"))

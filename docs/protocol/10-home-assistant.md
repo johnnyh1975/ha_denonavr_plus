@@ -97,7 +97,7 @@ The open findings of this analysis, with the roadmap item they belong to.
 | Official entity unique ids `{model}-{serial}-{zone}` | Key for taking over entity ids | 18 |
 | Quick Select numbers beyond the advertised count | A Marantz became unstable after an out-of-range recall | 13, 30 |
 | Live sound mode list and video signal via `/ajax/control` and `/ajax/info` | Better sound mode handling, video sensors | 30, 39 (To test on 10443) |
-| Telnet `SYSDVIN`, `SYSDVOUT`, `SSINFAISFOR` | Signal sensors without HTTP | 39 (To test) |
+| Telnet `SYSDVIN`, `SYSDVOUT`, `SSINFSIGHDR`, `SSINFAISFOR` | Resolution and HDR follow the lines the receiver sends by itself; the sensors still need the setup interface | 39, 182 |
 
 How the integration handles the findings that are settled:
 

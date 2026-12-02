@@ -61,12 +61,19 @@ Picture writes only take effect with an active HDMI video signal
 
 ## Signal status
 
-The receiver reports the current video signal in three undocumented places:
-telnet `SYSDVIN ?` / `SYSDVOUT ?` (format such as `1080p60`), and the setup
-interface's `/ajax/info/get_config?type=3` (resolution, HDR format, color
-space, pixel depth, FRL rate, ALLM, QFT for input and output). Both come
-from community projects on newer models; AVR-X2600H To test. They are the
-candidates for roadmap item 39 (video signal sensors). See the
+The receiver reports the current video signal in undocumented places:
+telnet `SYSDVIN ?` / `SYSDVOUT ?`, and the setup interface's
+`/ajax/info/get_config?type=3` (resolution, HDR format, color space, pixel
+depth, FRL rate, ALLM, QFT for input and output). Both give the resolution
+in the same words: `1080p:50Hz` or `4K:60Hz` on an AVR-X2600H, `4K60` on an
+AVR-X2700H, `---` without a signal.
+
+The receiver also sends these lines by itself, an AVR-X2600H every minute
+and in standby too: `SYSDVIN`, `SYSDVOUT`, `SYSDV END`, `SSINFSIGHDR I…` and
+`SSINFSIGHDR O…` (`IHDR10`, `I --- `), `SSINFSIGCOS` and `SSINFSIGPIX` (two
+digits, `00`–`99`, meaning not yet known). An AVR-X2700H sends
+`SSINFSIGGMS` and `SSINFSIGFRL I ---` too. The integration takes
+resolution and HDR from them for its video sensors (package 182). See the
 [command reference](03-command-reference.md#undocumented-tokens-on-current-receivers)
 and the [network page](02-network-and-protocols.md#setup-config-api-https-10443-http-11080).
 

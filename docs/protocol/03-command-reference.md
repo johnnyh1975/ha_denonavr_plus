@@ -95,7 +95,7 @@ AVR-X2000.
 | `NSFRN ?` | Friendly name, e.g. `NSFRN Denon AVC-X4700H` | denon_avr_parameter (AVC-X4700H) |
 | `SYSMI ?` | Active sound mode as display text | marantz-denon-mqtt, denon_avr_parameter |
 | `SYSDA ?` | Incoming audio format as text (`PCM`, `FLAC`, …) | same |
-| `SYSDVIN ?`, `SYSDVOUT ?` | Video input and output format, e.g. `1080p60` | denon_avr_parameter |
+| `SYSDVIN ?`, `SYSDVOUT ?` | Video input and output resolution, as the setup interface names it (`1080p:50Hz` on an AVR-X2600H, `4K60` on an AVR-X2700H, `---` without a signal); also sent by the receiver itself, with `SSINFSIGHDR I…`/`O…` for HDR ([video](07-video-hdmi.md#signal-status)) | denon_avr_parameter; seen on the AVR-X2600H and the AVR-X2700H |
 | `SSINFAISFOR ?` | Input channel layout as `front/surround/.LFE`, e.g. `2/0/.0` | denon_avr_parameter |
 | `SSOUTFAISFOR ?` | Answers with the `CV…` lines of the active output channels, ending in `CVEND` | denon_avr_parameter |
 | `SSINFAISFSV ?` | Sampling frequency (`441` = 44.1 kHz) according to one marantz-denon-mqtt document, "speaker setup flag" according to another | marantz-denon-mqtt (contradictory) |
@@ -114,8 +114,8 @@ AVR-X2000.
 | `SSSWM ?` | Subwoofer mode `LFE` or `L+M` (LFE + Main) | this integration; read and written on the AVR-X3600H |
 | `SSVCTZMA ?` | Main zone volume settings, one line each: `SSVCTZMADIS` scale `REL`/`ABS`, `SSVCTZMALIM` limit `OFF`/`060`/`070`/`080` (the AVR-X2700H and the AVC-X3900H answer and take two digits, `60`), `SSVCTZMAMLV` muting level `MUT`/`040`, `SSVCTZMAPON` power-on volume (`LAS` for the last one, or a volume such as `36`). `MVMAX` follows the limit (`MVMAX 60` with the limit at `60`, AVR-X2700H) | this integration; read and written on the AVR-X3600H and the AVR-X2700H |
 
-The `SYSDVIN`/`SYSDVOUT` and `SSINFAISFOR` replies are candidates for the
-video and input-signal sensors (roadmap item 39).
+The integration reads `SYSDVIN`/`SYSDVOUT` and `SSINFSIGHDR` for its video
+sensors, `SSINFAISFOR` for the audio format.
 
 Denon's own app sends further tokens that no document here lists, among
 them `NSARA ?` and `NSHEA ?` (whether control by the remote app or the

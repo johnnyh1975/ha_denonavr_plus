@@ -387,6 +387,36 @@ def _range_from_tone(tone: ET.Element, prefix: str) -> dict[str, float] | None:
 _ZONE_SETTINGS = ("QUICK", "SMART", "SLP", "STBY", "HPF", "CS", "CV", "PS", "HDA")
 
 
+#: Video lines the receiver sends by itself (an AVR-X2600H every minute, also
+#: in standby): resolution in and out, and HDR in and out. They carry what the
+#: setup interface's /ajax/info reports, in the same words ("4K:60Hz" on an
+#: AVR-X2600H, "4K60" on an AVR-X2700H), so they keep the same signal fields
+#: current between two reads of it. Their own value, no other key, keeps
+#: "SYSDV END" and the colour lines (SSINFSIGCOS/PIX, codes not yet known)
+#: out.
+_PUSHED_VIDEO = ("SYSDVIN", "SYSDVOUT", "SSINFSIGHDR ")
+_PUSHED_VIDEO_KEYS = {
+    "SYSDVIN": "video_input_resolution",
+    "SYSDVOUT": "video_output_resolution",
+    "SSINFSIGHDR I": "video_input_hdr",
+    "SSINFSIGHDR O": "video_output_hdr",
+}
+
+
+def _set_pushed_video(line: str, state: AvrState) -> bool:
+    """Apply a pushed video line to the signal fields. True when it changed one."""
+
+    for prefix, key in _PUSHED_VIDEO_KEYS.items():
+        if line.startswith(prefix):
+            text = line[len(prefix):].strip()
+            value = None if not text or text == "---" else text
+            if key in state.signal and state.signal[key] == value:
+                return False
+            state.signal[key] = value
+            return True
+    return False
+
+
 class TelnetParser:
     """Stateful parser that applies telnet lines to a Discovery and AvrState."""
 
@@ -564,6 +594,9 @@ class TelnetParser:
             return self._set_sound_mode_list(line[8:], state=state)
         if line.startswith("OPSML"):
             return self._set_current_sound_mode(line[5:], state)
+
+        if line.startswith(_PUSHED_VIDEO):
+            return _set_pushed_video(line, state)
 
         audio_menu = self._profile.grammar.get("audio_menu_status", {})
         if (prefix := audio_menu.get("prefix")) and line.startswith(prefix):
