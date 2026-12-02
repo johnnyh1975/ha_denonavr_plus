@@ -341,7 +341,8 @@ Zone 3) keep a room of their own. Where the receiver's setup interface names
 a zone (its Zone Rename, such as *Kitchen*) and a Home Assistant area has that
 name or alias, the zone's device goes into it while it has no room: the main
 zone places the receiver. Once per zone; no area is created, and the
-receiver's names never name a device. The names are read as Denon Advanced
+receiver's names never name a device. The names are read at every start,
+so a name cleared on the receiver places nothing. The names are read as Denon Advanced
 Audio reads them on an AVR-X3700H, not yet confirmed here. The lists below are grouped by
 entity type; each entity lands on the sub‑device its setting belongs to.
 Select options follow what the receiver lists in its device description:
@@ -432,7 +433,8 @@ AVC‑A10H describes it as 0–15).
   Monitor Out, HDMI Audio Out (Amp/TV), HDMI Resolution, Aspect Ratio, Input Mode
   (ARC/eARC/…), Quick Select, Subwoofer Mode (LFE / LFE+Main), Room Size, Volume
   Scale, Volume Limit, Muting Level, Power On Level (the receiver's own: Last,
-  Mute or Level, with the level in dB as a number beside it; where the
+  Mute or Level, with the level in dB as a number beside it, up to the main
+  zone's volume limit; where the
   receiver answers it, writing it not yet tried on a receiver), a per speaker
   group crossover frequency (Hz)
   plus a Crossover Speaker Selection (All / Individual) that gates them against a
@@ -709,8 +711,8 @@ response_variable: queue
 
 Checks a zone for what may keep it silent and answers in plain words, in Home
 Assistant's language. It uses what the integration already knows; only on a
-network source of a zone that is on it asks the receiver's own network check
-(setup interface), and says when the receiver reaches no router, or its
+network source of a zone that is on (not USB or iPod) it asks the receiver's
+own network check (setup interface, waiting at most 3 seconds), and says when the receiver reaches no router, or its
 router but not the internet (read as Denon Advanced Audio reads it on an
 AVR-X3700H, not yet confirmed here). In this order: no telnet connection (then nothing
 else can be told), the zone off, muted, a volume of −60 dB or below, Zone 2
