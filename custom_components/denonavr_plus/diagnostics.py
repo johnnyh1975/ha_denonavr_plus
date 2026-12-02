@@ -61,6 +61,8 @@ async def async_get_config_entry_diagnostics(
         "device": async_redact_data(asdict(discovery.device), TO_REDACT),
         "features": sorted(discovery.features),
         "zones": [asdict(zone) for zone in discovery.zones],
+        # The names given to the zones on the receiver, for their rooms (zone_rooms.py).
+        "zone_names": dict(discovery.zone_names),
         "sources": [asdict(source) for source in discovery.sources],
         "channels": [asdict(channel) for channel in discovery.channels],
         "feature_names": discovery.feature_names,

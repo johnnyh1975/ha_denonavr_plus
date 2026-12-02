@@ -244,6 +244,7 @@ GRAMMAR = Struct(
         "level_reference": NUMBER,
         "volume_max_fallback": NUMBER,
         "information": Struct({"section": STR, "type": INT, "dts_path": STR}),
+        "zone_names": Struct({"section": STR, "type": INT, "zones": MapOf(STR)}),
         "hdmi_setup": Struct({"query": STR, "prefix": STR, "items": MapOf(STR)}),
         "audio_menu_status": Struct(
             {"query": STR, "prefix": STR, "items": STRINGS, "controls": MapOf(STRINGS)}

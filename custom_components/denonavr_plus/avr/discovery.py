@@ -68,6 +68,32 @@ RESYNC_QUIET = 1.0
 LAYOUT_VERSION = 2
 
 
+#: Zone names the receiver gives by default, as words without spaces.
+_DEFAULT_ZONE_NAMES = frozenset({"main", "mainzone", "zone1", "zone2", "zone3", "zone4"})
+
+
+def parse_zone_names(text: str | None, zones: dict[str, str]) -> dict[str, str]:
+    """The names given to the zones, by zone id, from the setup interface's answer.
+
+    A name the receiver gives by default (Main Zone, Zone2) is no name given,
+    and is left out.
+    """
+
+    if not text:
+        return {}
+    try:
+        root = ET.fromstring(text)  # noqa: S314 - the receiver on the local network
+    except ET.ParseError:
+        return {}
+    names: dict[str, str] = {}
+    for element in root.iter():
+        zone = zones.get(element.tag)
+        name = " ".join((element.text or "").split())
+        if zone and name and name.replace(" ", "").lower() not in _DEFAULT_ZONE_NAMES:
+            names[zone] = name
+    return names
+
+
 class DiscoveryMixin(DeviceBase):
     """Identity, capabilities, the snapshot and the wait for the first answers."""
 
@@ -285,6 +311,7 @@ class DiscoveryMixin(DeviceBase):
         self._discovery.features |= self._video_config.feature_flags()
         await self._speaker_config.discover()
         await self._read_dts_version()
+        await self._read_zone_names()
         await self.async_refresh_signal()
 
     async def _read_dts_version(self) -> None:
@@ -303,6 +330,16 @@ class DiscoveryMixin(DeviceBase):
         version = (root.findtext(page.get("dts_path", "Firmware/DTSVersion")) or "").strip()
         if version:
             self._discovery.device.dts_version = version
+
+    async def _read_zone_names(self) -> None:
+        """The names given to the zones on the receiver (setup interface)."""
+
+        page = self._profile.grammar.get("zone_names", {})
+        if not page:
+            return
+        text = await self._webconfig.async_get(page["section"], int(page["type"]))
+        if names := parse_zone_names(text, page.get("zones", {})):
+            self._discovery.zone_names = names
 
     def _restore_layout(
         self, snapshot: dict[str, Any] | None, known_answers: Sequence[KnownAnswers]
@@ -403,6 +440,7 @@ class DiscoveryMixin(DeviceBase):
             # next start need not wait for it (preload_discovery).
             "configured_channels": sorted(discovery.configured_channels),
             "quick_select_names": {str(number): name for number, name in discovery.quick_select_names.items()},
+            "zone_names": dict(discovery.zone_names),
             # The rest of what the entities are built from, for a start that
             # does not ask first (async_discover with the snapshot).
             "layout_version": LAYOUT_VERSION,
@@ -439,6 +477,10 @@ class DiscoveryMixin(DeviceBase):
         discovery = self._discovery
         if not discovery.configured_channels:
             discovery.configured_channels = set(snapshot["configured_channels"])
+        if not discovery.zone_names:
+            discovery.zone_names = {
+                str(zone): str(name) for zone, name in (snapshot.get("zone_names") or {}).items()
+            }
         if not discovery.quick_select_names:
             discovery.quick_select_names = {
                 int(number): str(name)

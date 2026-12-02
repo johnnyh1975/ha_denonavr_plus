@@ -33,6 +33,7 @@ from . import (
     markers,
     linked_players,
     move,
+    zone_rooms,
     zone_sources,
 )
 from .avr.profile import load_profile
@@ -131,6 +132,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
         entity_groups.async_apply(
             hass, entry, coordinator.device.discovery.configured_channels
         )
+    # Before the sub-devices follow: the receiver's room may come from its
+    # own name for the main zone.
+    zone_rooms.async_take_receiver_rooms(hass, entry, coordinator)
     _sub_devices_follow_room(hass, entry, coordinator)
     if not coordinator.started_offline:
         # Started from the stored data, the entry reloads once the receiver

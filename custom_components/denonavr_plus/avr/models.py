@@ -185,6 +185,9 @@ class Discovery:
     zones: list[ZoneDescriptor] = field(default_factory=list)
     # Quick select presets discovered from the receiver (SSQSNZMA): number -> name.
     quick_select_names: dict[int, str] = field(default_factory=dict)
+    # The names given to the zones on the receiver, by zone id, where one is
+    # not the default (the setup interface's Zone Rename).
+    zone_names: dict[str, str] = field(default_factory=dict)
     # Raw SSSPC speaker configuration (group code -> set of reported values) and
     # the derived set of configured channel codes. Both come from the receiver.
     speaker_config: dict[str, set[str]] = field(default_factory=dict)

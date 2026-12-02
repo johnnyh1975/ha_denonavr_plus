@@ -107,7 +107,9 @@ services → Discovered**; select **Add** there. Otherwise add it by hand:
 
 > **Recommended:** give the **receiver** its room and **Zone 2** the room it
 > plays in. Leave the sub-devices empty: they follow the receiver's room,
-> also when you move it later.
+> also when you move it later. If you renamed the zones in the receiver's
+> setup (Zone Rename) to the names of your rooms, the receiver and Zone 2
+> go into those rooms by themselves, once.
 
 If the receiver is already set up in the official Denon integration or in
 Denon AVR, you are asked first whether to take it over: see

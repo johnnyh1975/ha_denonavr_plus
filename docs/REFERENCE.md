@@ -337,7 +337,12 @@ the output/connectivity settings (video mode, HDMI setup, on‑screen display, T
 signal format). The sub‑devices are in the receiver's room: one without a room
 takes it, and when the receiver moves, those that were in its room move along. A
 sub‑device you put in another room stays there, and the zone devices (Zone 2,
-Zone 3) keep a room of their own. The lists below are grouped by
+Zone 3) keep a room of their own. Where the receiver's setup interface names
+a zone (its Zone Rename, such as *Kitchen*) and a Home Assistant area has that
+name or alias, the zone's device goes into it while it has no room: the main
+zone places the receiver. Once per zone; no area is created, and the
+receiver's names never name a device. The names are read as Denon Advanced
+Audio reads them on an AVR-X3700H, not yet confirmed here. The lists below are grouped by
 entity type; each entity lands on the sub‑device its setting belongs to.
 Select options follow what the receiver lists in its device description:
 an AVR‑X2600H offers no Manual for MultEQ, Video Mode Bypass and the 8K

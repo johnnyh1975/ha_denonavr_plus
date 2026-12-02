@@ -588,3 +588,37 @@ async def _legacy_answering(
     for query in queries:
         for line in LEGACY_ANSWERS.get(query, []):
             on_line(line)
+
+
+@pytest.mark.assumed(
+    "/ajax/globals/get_config?type=6 with <MainZone> and <Zone2> as Denon Advanced "
+    "Audio reads it on an AVR-X3700H; not yet recorded from a receiver"
+)
+def test_the_names_given_to_the_zones() -> None:
+    from custom_components.denonavr_plus.avr.discovery import parse_zone_names
+    from custom_components.denonavr_plus.avr.profile import load_profile
+
+    zones = load_profile().grammar["zone_names"]["zones"]
+    text = (
+        "<ZoneName><MainZone>  Living   Room </MainZone><Zone2>Kitchen</Zone2>"
+        "<Zone3>ZONE3</Zone3><Other>Garden</Other></ZoneName>"
+    )
+    assert parse_zone_names(text, zones) == {"main": "Living Room", "zone2": "Kitchen"}
+    # The receiver's own names are no names given.
+    assert parse_zone_names("<x><MainZone>Main Zone</MainZone><Zone2>Zone 2</Zone2></x>", zones) == {}
+    assert parse_zone_names("<x><MainZone>", zones) == {}
+    assert parse_zone_names(None, zones) == {}
+
+
+async def test_the_zone_names_come_with_the_snapshot(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    device.discovery.zone_names = {"zone2": "Kitchen"}
+    # A snapshot is taken only with the speakers known.
+    device.discovery.configured_channels = {"FL", "FR"}
+    snapshot = device.discovery_snapshot()
+    assert snapshot["zone_names"] == {"zone2": "Kitchen"}
+    device.discovery.zone_names = {}
+    assert device.preload_discovery(snapshot)
+    assert device.discovery.zone_names == {"zone2": "Kitchen"}
