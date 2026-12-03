@@ -167,12 +167,14 @@
         "data": {
           "zones": "Zones shown",
           "main_off_standby": "Main zone off puts the receiver in standby",
-          "settings_turn_on": "Turn the receiver on for a setting"
+          "settings_turn_on": "Turn the receiver on for a setting",
+          "source_in_standby": "Choose the input in standby"
         },
         "data_description": {
           "zones": "A zone that is not selected has no media player, volume or source sensor; its entities are removed.",
           "main_off_standby": "Turning the main zone off from Home Assistant puts the whole receiver in standby, so no other zone keeps playing. Without it, only the main zone turns off.",
-          "settings_turn_on": "A setting of the main zone changed from Home Assistant while the receiver is in standby turns the main zone on first, because the receiver takes no setting in standby. Without it, the setting reports that the receiver is in standby."
+          "settings_turn_on": "A setting of the main zone changed from Home Assistant while the receiver is in standby turns the main zone on first, because the receiver takes no setting in standby. Without it, the setting reports that the receiver is in standby.",
+          "source_in_standby": "Choosing an input for the main zone from Home Assistant while it is off leaves the receiver in standby, as the remote does; the receiver turns on with that input. An AVR-X2700H takes an input in standby; for other models it is not confirmed yet. Without it, choosing an input turns the main zone on."
         }
       },
       "sources": {

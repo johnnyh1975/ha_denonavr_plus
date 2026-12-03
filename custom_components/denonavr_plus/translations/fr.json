@@ -167,12 +167,14 @@
         "data": {
           "zones": "Zones affichées",
           "main_off_standby": "Éteindre la zone principale met l'ampli-tuner en veille",
-          "settings_turn_on": "Allumer l'ampli-tuner pour un réglage"
+          "settings_turn_on": "Allumer l'ampli-tuner pour un réglage",
+          "source_in_standby": "Choisir l'entrée en veille"
         },
         "data_description": {
           "zones": "Une zone non sélectionnée n'a ni lecteur multimédia, ni volume, ni capteur de source ; ses entités sont supprimées.",
           "main_off_standby": "Éteindre la zone principale depuis Home Assistant met tout l'ampli-tuner en veille, aucune autre zone ne continue de jouer. Sans cette option, seule la zone principale s'éteint.",
-          "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille."
+          "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille.",
+          "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale."
         }
       },
       "sources": {

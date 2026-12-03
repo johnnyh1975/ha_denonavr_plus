@@ -935,7 +935,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin,
                     "options": ", ".join(self.source_list),
                 },
             )
-        await self._ensure_on()
+        if code is None or not self._input_in_standby:
+            await self._ensure_on()
         if quick is not None:
             await self._device.async_select_quick_select(quick)
             return
@@ -948,6 +949,19 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin,
         except SourceNotTaken:
             self._hide_source_later(code)
             raise
+
+    @property
+    def _input_in_standby(self) -> bool:
+        """The main zone is off and takes an input without turning on (option).
+
+        Only inputs: a quick select or a HEOS favorite plays, so it turns on.
+        """
+
+        return (
+            self._zone.is_main
+            and not self._zone_state.power
+            and bool(self._entry_options.get(choices.OPT_SOURCE_IN_STANDBY, False))
+        )
 
     @property
     def _model_name(self) -> str:

@@ -40,6 +40,7 @@ from . import choices, entity_groups, move, zone_sources
 from .choices import (
     OPT_MAIN_OFF_STANDBY,
     OPT_SETTINGS_TURN_ON,
+    OPT_SOURCE_IN_STANDBY,
     OPT_SOURCE_SHORTCUTS,
     OPT_SOUND_MODE_NAMES,
     OPT_SOUND_MODES,
@@ -241,6 +242,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
             values: dict[str, Any] = {
                 OPT_MAIN_OFF_STANDBY: bool(user_input.get(OPT_MAIN_OFF_STANDBY, False)),
                 OPT_SETTINGS_TURN_ON: bool(user_input.get(OPT_SETTINGS_TURN_ON, False)),
+                OPT_SOURCE_IN_STANDBY: bool(user_input.get(OPT_SOURCE_IN_STANDBY, False)),
             }
             if additional:
                 values[OPT_ZONES] = list(user_input[OPT_ZONES])
@@ -262,6 +264,11 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         ] = BooleanSelector()
         fields[
             vol.Required(OPT_SETTINGS_TURN_ON, default=bool(options.get(OPT_SETTINGS_TURN_ON, False)))
+        ] = BooleanSelector()
+        fields[
+            vol.Required(
+                OPT_SOURCE_IN_STANDBY, default=bool(options.get(OPT_SOURCE_IN_STANDBY, False))
+            )
         ] = BooleanSelector()
         return self.async_show_form(step_id="zones", data_schema=vol.Schema(fields))
 

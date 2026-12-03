@@ -624,6 +624,34 @@ async def test_choosing_a_source_turns_the_zone_on_first(
     assert telnet.sent[0] == "ZMON" and telnet.sent[-1] == "SICD"
 
 
+async def test_an_input_in_standby_leaves_the_receiver_in_standby(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """With the option, as the remote does; an AVR-X2700H takes SIGAME in
+    standby and answers SI? with SIGAME, PW? with PWSTANDBY."""
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "source_in_standby": True}
+    )
+    await hass.async_block_till_done()
+    await _push(hass, "PWSTANDBY", "ZMOFF")
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    await hass.services.async_call(
+        "media_player", "select_source", {"entity_id": main, "source": "CD"}, blocking=True
+    )
+    assert telnet.sent == ["SICD"]
+    # A quick select plays, so it still turns the zone on.
+    loaded_entry.runtime_data.device.discovery.quick_select_names = {3: "Radio"}
+    telnet.sent.clear()
+    with patch("custom_components.denonavr_plus.media_player.TURN_ON_WAIT", 0.05):
+        await hass.services.async_call(
+            "media_player", "select_source", {"entity_id": main, "source": "Radio"},
+            blocking=True,
+        )
+    assert telnet.sent[0] == "ZMON" and telnet.sent[-1] == "MSQUICK3"
+
+
 async def test_quick_selects_sit_in_the_source_menu(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

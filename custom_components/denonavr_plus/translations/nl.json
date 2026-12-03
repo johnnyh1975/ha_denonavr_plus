@@ -167,12 +167,14 @@
         "data": {
           "zones": "Getoonde zones",
           "main_off_standby": "Hoofdzone uit zet de receiver op stand-by",
-          "settings_turn_on": "Receiver inschakelen voor een instelling"
+          "settings_turn_on": "Receiver inschakelen voor een instelling",
+          "source_in_standby": "Ingang kiezen in stand-by"
         },
         "data_description": {
           "zones": "Een niet gekozen zone heeft geen mediaspeler, volume of bronsensor; de entiteiten ervan worden verwijderd.",
           "main_off_standby": "Zet Home Assistant de hoofdzone uit, dan gaat de hele receiver op stand-by en speelt geen andere zone door. Zonder deze optie gaat alleen de hoofdzone uit.",
-          "settings_turn_on": "Een instelling van de hoofdzone die Home Assistant in stand-by wijzigt, schakelt eerst de hoofdzone in, omdat de receiver in stand-by geen instelling overneemt. Zonder deze optie meldt de instelling dat de receiver in stand-by staat."
+          "settings_turn_on": "Een instelling van de hoofdzone die Home Assistant in stand-by wijzigt, schakelt eerst de hoofdzone in, omdat de receiver in stand-by geen instelling overneemt. Zonder deze optie meldt de instelling dat de receiver in stand-by staat.",
+          "source_in_standby": "Een ingang die je in Home Assistant kiest voor de uitgeschakelde hoofdzone laat de receiver in stand-by, zoals met de afstandsbediening; hij gaat daarna aan met die ingang. Een AVR-X2700H neemt een ingang aan in stand-by; voor andere modellen is dat nog niet bevestigd. Zonder deze optie zet het kiezen van een ingang de hoofdzone aan."
         }
       },
       "sources": {

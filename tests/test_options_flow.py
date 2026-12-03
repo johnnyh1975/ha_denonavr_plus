@@ -282,6 +282,7 @@ async def test_zones_can_be_switched_off(
     assert loaded_entry.options["zones"] == []
     assert loaded_entry.options["main_off_standby"] is True
     assert loaded_entry.options["settings_turn_on"] is False
+    assert loaded_entry.options["source_in_standby"] is False
     # A change of zones reloads the entry; let it finish inside the test, or
     # it runs during teardown without the fake receiver.
     await hass.async_block_till_done()
@@ -351,10 +352,13 @@ async def test_a_receiver_with_one_zone_gets_the_power_settings(
         assert [str(key) for key in result["data_schema"].schema] == [
             "main_off_standby",
             "settings_turn_on",
+            "source_in_standby",
         ]
         result = await hass.config_entries.options.async_configure(
-            result["flow_id"], {"main_off_standby": False, "settings_turn_on": True}
+            result["flow_id"],
+            {"main_off_standby": False, "settings_turn_on": True, "source_in_standby": True},
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded_entry.options["settings_turn_on"] is True
+    assert loaded_entry.options["source_in_standby"] is True
     assert "zones" not in loaded_entry.options

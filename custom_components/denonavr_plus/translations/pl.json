@@ -167,12 +167,14 @@
         "data": {
           "zones": "Wyświetlane strefy",
           "main_off_standby": "Wyłączenie strefy głównej przełącza amplituner w czuwanie",
-          "settings_turn_on": "Włącz amplituner dla ustawienia"
+          "settings_turn_on": "Włącz amplituner dla ustawienia",
+          "source_in_standby": "Wybór wejścia w trybie czuwania"
         },
         "data_description": {
           "zones": "Strefa, która nie jest wybrana, nie ma odtwarzacza, głośności ani czujnika źródła; jej encje są usuwane.",
           "main_off_standby": "Wyłączenie strefy głównej z Home Assistant przełącza cały amplituner w tryb czuwania, więc żadna inna strefa nie gra dalej. Bez tej opcji wyłącza się tylko strefa główna.",
-          "settings_turn_on": "Ustawienie strefy głównej zmienione z Home Assistant w trybie czuwania najpierw włącza strefę główną, bo w trybie czuwania amplituner nie przyjmuje ustawień. Bez tej opcji ustawienie zgłasza, że amplituner jest w trybie czuwania."
+          "settings_turn_on": "Ustawienie strefy głównej zmienione z Home Assistant w trybie czuwania najpierw włącza strefę główną, bo w trybie czuwania amplituner nie przyjmuje ustawień. Bez tej opcji ustawienie zgłasza, że amplituner jest w trybie czuwania.",
+          "source_in_standby": "Wybranie w Home Assistant wejścia dla wyłączonej strefy głównej pozostawia amplituner w trybie czuwania, jak pilot; włączy się potem z tym wejściem. AVR-X2700H przyjmuje wejście w trybie czuwania; dla innych modeli nie jest to jeszcze potwierdzone. Bez tej opcji wybór wejścia włącza strefę główną."
         }
       },
       "sources": {

@@ -224,7 +224,9 @@ Per zone, in dB as the receiver shows it.
 Which additional zones get a device with its entities, whether turning
 the main zone off puts the whole receiver in standby, and whether a setting
 changed while the receiver is in standby turns it on first (the receiver
-takes no setting in standby; without this, the setting says so). Switch off
+takes no setting in standby; without this, the setting says so), and whether
+choosing an input for the main zone in standby leaves it in standby, as the
+remote does (an AVR-X2700H takes the input so). Switch off
 a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
 
@@ -367,7 +369,7 @@ Good practice for your own:
 
 - **No waiting for the receiver to wake up** before choosing the input:
   selecting a source or a sound mode on a zone in standby turns it on
-  first.
+  first (unless **Choose the input in standby** is on).
 - **Use quick selects for scenes** (`select.select_option` on the quick
   select): one command, and the receiver applies input, sound mode and
   volume as you stored them.

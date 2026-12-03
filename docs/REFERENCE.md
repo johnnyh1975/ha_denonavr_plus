@@ -84,8 +84,12 @@ standby turns the main zone on first and waits until it has started (a few
 seconds); a value the receiver already has turns nothing on. Without it, the
 setting reports that the receiver is in standby. Speaker sizes, distances,
 crossovers, channel levels, the graphic EQ and the video setup go over the
-setup interface and do not turn the receiver on. A receiver with one
-zone shows only these two switches.
+setup interface and do not turn the receiver on.
+**Choose the input in standby** (default off): an input chosen for the main
+zone while it is off is sent without turning it on (`SICD` alone), as the
+remote does; the receiver turns on with that input later. An AVR-X2700H
+takes an input so; for other models it is not confirmed yet. Quick selects and HEOS favorites still turn the main zone on, since
+they play. A receiver with one zone shows only these three switches.
 
 **Sources** (needs the receiver connected, it reads its sources): per zone,
 which sources the media player offers, then a name for each in Home

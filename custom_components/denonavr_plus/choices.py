@@ -36,6 +36,10 @@ OPT_MAIN_OFF_STANDBY = "main_off_standby"
 #: A main-zone setting while the receiver is in standby turns the main zone
 #: on first (default off): the receiver takes no setting in standby.
 OPT_SETTINGS_TURN_ON = "settings_turn_on"
+#: Choosing an input for the main zone in standby leaves it in standby
+#: (default off), as the remote does. An AVR-X2700H takes the input so
+#: (SIGAME in standby: SI? -> SIGAME, PW? -> PWSTANDBY).
+OPT_SOURCE_IN_STANDBY = "source_in_standby"
 
 MAIN_ZONE = "main"
 
