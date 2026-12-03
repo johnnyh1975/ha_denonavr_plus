@@ -344,10 +344,11 @@ sub‑device you put in another room stays there, and the zone devices (Zone 2,
 Zone 3) keep a room of their own. Where the receiver's setup interface names
 a zone (its Zone Rename, such as *Kitchen*) and a Home Assistant area has that
 name or alias, the zone's device goes into it while it has no room: the main
-zone places the receiver. Once per zone; no area is created, and the
-receiver's names never name a device. The names are read at every start,
-so a name cleared on the receiver places nothing. The names are read as Denon Advanced
-Audio reads them on an AVR-X3700H, not yet confirmed here. The lists below are grouped by
+zone places the receiver. Case, spacing and umlauts aside: the receiver's
+keyboard has none, so *Kueche* finds the area *Küche*. Once per zone; no area
+is created, and the receiver's names never name a device. The names are read
+at every start, so a name cleared on the receiver places nothing (confirmed
+on an AVR-X2600H). The lists below are grouped by
 entity type; each entity lands on the sub‑device its setting belongs to.
 Select options follow what the receiver lists in its device description:
 an AVR‑X2600H offers no Manual for MultEQ, Video Mode Bypass and the 8K

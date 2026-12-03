@@ -13,6 +13,7 @@ no device is named after the receiver's names (device names stay English).
 
 from __future__ import annotations
 
+import unicodedata
 from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
@@ -29,13 +30,29 @@ if TYPE_CHECKING:
 ROOMS_TAKEN = "zone_rooms_taken"
 
 
-def _area_named(areas: ar.AreaRegistry, name: str) -> ar.AreaEntry | None:
-    """The area with this name or alias, case and spacing aside."""
+#: German umlauts as a receiver's keyboard, which has none, spells them.
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
-    wanted = " ".join(name.split()).casefold()
+
+def _plain(name: str) -> str:
+    """A name as a receiver could spell it: ASCII, one case, single spaces.
+
+    An AVR-X2600H names a zone "Kueche" for the area "Küche"; other accents
+    are dropped ("Séjour" -> "sejour").
+    """
+
+    text = " ".join(name.split()).casefold().translate(_UMLAUTS)
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+def _area_named(areas: ar.AreaRegistry, name: str) -> ar.AreaEntry | None:
+    """The area with this name or alias, case, spacing and umlauts aside."""
+
+    wanted = _plain(name)
     for area in areas.async_list_areas():
         names = {area.name, *area.aliases}
-        if any(" ".join(item.split()).casefold() == wanted for item in names):
+        if any(_plain(item) == wanted for item in names):
             return area
     return None
 

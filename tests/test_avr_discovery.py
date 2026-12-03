@@ -590,11 +590,10 @@ async def _legacy_answering(
             on_line(line)
 
 
-@pytest.mark.assumed(
-    "/ajax/globals/get_config?type=6 with <MainZone> and <Zone2> as Denon Advanced "
-    "Audio reads it on an AVR-X3700H; not yet recorded from a receiver"
-)
 def test_the_names_given_to_the_zones() -> None:
+    """/ajax/globals/get_config?type=6, as Denon Advanced Audio reads it on an
+    AVR-X3700H. An AVR-X2600H (3.139.175) gave its zone names so, read by this
+    parser: main "Wohnen", zone2 "Kueche" (diagnostics, 1.8.0b1)."""
     from custom_components.denonavr_plus.avr.discovery import parse_zone_names
     from custom_components.denonavr_plus.avr.profile import load_profile
 

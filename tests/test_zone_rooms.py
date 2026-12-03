@@ -60,6 +60,20 @@ async def test_a_zone_goes_into_the_room_the_receiver_names(
     assert _device(hass, entry, "_zone2").area_id is None
 
 
+async def test_a_name_without_umlauts_finds_its_room(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """The receiver's keyboard has no umlauts: an AVR-X2600H names Zone 2
+    "Kueche" (diagnostics, 1.8.0b1)."""
+    areas = ar.async_get(hass)
+    kitchen = areas.async_create("Küche")
+    lounge = areas.async_create("Séjour")
+    names = "<ZoneName><MainZone>sejour</MainZone><Zone2>Kueche</Zone2></ZoneName>"
+    entry = await _setup(hass, names)
+    assert _device(hass, entry, "_zone2").area_id == kitchen.id
+    assert _device(hass, entry).area_id == lounge.id
+
+
 async def test_no_area_is_made_and_no_room_is_changed(
     hass: HomeAssistant, receiver_network: Any
 ) -> None:
