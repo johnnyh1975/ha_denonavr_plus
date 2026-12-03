@@ -626,3 +626,11 @@ async def test_the_check_chosen_at_setup_waits_until_the_start_is_settled(
         assert calls == ["start"]
         assert await hass.config_entries.async_unload(entry.entry_id)
     coordinator_module._REBUILT_AFTER_FAST_START.discard(entry.entry_id)
+
+
+async def test_the_setup_notes_its_own_time(loaded_entry: MockConfigEntry) -> None:
+    """Home Assistant's setup time also counts other integrations starting at
+    once; the diagnostics show the integration's own part next to it."""
+    timings = loaded_entry.runtime_data.device.setup_timings
+    assert {"first_refresh", "platforms", "entry_setup"} <= set(timings)
+    assert timings["entry_setup"] >= timings["platforms"] >= 0

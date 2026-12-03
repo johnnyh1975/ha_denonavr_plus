@@ -8,6 +8,7 @@ coordinator (stored as the entry runtime data) owns the device connection.
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
@@ -85,9 +86,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     # async_setup starts the telnet transport; if anything after that fails we
     # must stop it, otherwise the reconnecting task would leak (unload is not
     # called for a failed setup and runtime_data is never assigned).
+    started = time.monotonic()
     try:
         await coordinator.async_setup()
+        first_refresh = time.monotonic()
         await coordinator.async_config_entry_first_refresh()
+        _took(coordinator, "first_refresh", first_refresh)
     except ConnectionError as err:
         await coordinator.async_shutdown()
         raise ConfigEntryNotReady(
@@ -119,7 +123,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     if not coordinator.started_offline:
         # Before the entities: Zone 2's input list is what they show.
         zone_sources.async_preselect(hass, entry)
+    platforms = time.monotonic()
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(coordinator))
+    # Next to Home Assistant's own setup time, which also counts the waits
+    # for other integrations starting at the same time.
+    _took(coordinator, "platforms", platforms)
+    _took(coordinator, "entry_setup", started)
     # Entities the options leave out go, those of a capability not reported
     # at this start stay (entity_plan.py).
     entity_plan.async_remove_unplanned(hass, entry, coordinator)
@@ -184,6 +193,12 @@ async def _async_run_pending(hass: HomeAssistant, entry: DenonAvrConfigEntry) ->
         await async_run_pending(hass, entry, report=not test)
     if test and not pending.get(markers.CHECK_PENDING):
         await command_results.async_run_pending(hass, entry)
+
+
+def _took(coordinator: DenonAvrCoordinator, name: str, started: float) -> None:
+    """Note a setup phase in milliseconds for the diagnostics."""
+
+    coordinator.device.setup_timings[name] = round((time.monotonic() - started) * 1000)
 
 
 def _platforms(coordinator: DenonAvrCoordinator) -> list[Platform]:

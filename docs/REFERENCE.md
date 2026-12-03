@@ -922,8 +922,10 @@ integration compares what it reports with what the entities were built from.
 If the receiver reports other capabilities (a firmware update, another
 speaker group, a new menu, quick selects that came after its first answers),
 the integration sets itself up once more, at most once until Home Assistant
-restarts. The diagnostics show how long each part took (`setup_timings_ms`)
-and how the start went (`start_path`): `fast` from the last start, `preloaded`
+restarts. The diagnostics show how long each part took (`setup_timings_ms`;
+`entry_setup` is the integration's whole setup, `platforms` the part creating
+the entities; Home Assistant's own setup time also counts waiting for other
+integrations starting at the same time) and how the start went (`start_path`): `fast` from the last start, `preloaded`
 with part of it, `full` asking everything, `offline` while the receiver did
 not answer.
 
