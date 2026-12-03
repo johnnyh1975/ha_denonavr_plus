@@ -111,6 +111,8 @@ services → Discovered**; select **Add** there. Otherwise add it by hand:
 > setup (Zone Rename) to the names of your rooms, the receiver and Zone 2
 > go into those rooms by themselves, once.
 
+![Zone 2 in the room its name on the receiver gives](images/guide/zone-in-its-room.png)
+
 If the receiver is already set up in the official Denon integration or in
 Denon AVR, you are asked first whether to take it over: see
 [section 8](#8-move-over-from-another-denon-integration).
@@ -137,6 +139,8 @@ there but hidden. Show a single one from its device page (*+N disabled
 entities*), or a whole group at once from the options (see
 [Entities](#entities)). The full list is under
 [Enabled and disabled entities](REFERENCE.md#enabled-and-disabled-entities).
+
+![The video signal sensors on the Video sub-device](images/guide/video-sensors.png)
 
 Two things work differently from what you might expect:
 
@@ -219,6 +223,8 @@ Per zone, in dB as the receiver shows it.
 > - Leave **Volume scale of the official integration** off, unless you
 >   moved over from the official integration (the move switches it on).
 
+![The receiver's Power On Level, as a select and a level in dB](images/guide/power-on-level.png)
+
 ### Zones and power
 
 Which additional zones get a device with its entities, whether turning
@@ -229,6 +235,8 @@ choosing an input for the main zone in standby leaves it in standby, as the
 remote does (an AVR-X2700H takes the input so). Switch off
 a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
+
+![Zones and power](images/guide/options-zones.png)
 
 ### Sources and sound modes
 
@@ -628,6 +636,11 @@ clarity* works for the switch too.
 > only the few you change by voice.
 
 ## 11. Troubleshooting
+
+For a silent zone, start with its **Why no sound?** button: it names the
+cause in a notification and fixes what it can (power, mute, HDMI audio).
+
+![Why no sound? names the cause](images/guide/why-no-sound.png)
 
 | What you see | Likely cause | What to do |
 |---|---|---|

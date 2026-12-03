@@ -44,6 +44,9 @@ the devices on its inputs, and live updates over the local network.
 - **Voices you can follow.** A *Speech clarity* switch raises dialogue
   (Dialogue Enhancer, or the center level, and Dynamic Volume) and puts back
   exactly what it changed.
+- **It tells you why it is silent.** A *Why no sound?* button per zone
+  names the cause in plain words (zone off, muted, HDMI audio to the TV, no
+  signal, no internet on a streaming source) and fixes what it can.
 - **Ask it.** Assist and AI conversation agents can start an activity, set
   the sound mode and say why a zone is silent.
 - **Instant and robust.** Changes arrive the moment they happen. When the
@@ -52,6 +55,11 @@ the devices on its inputs, and live updates over the local network.
   with its entity IDs and history, and hands it back with one click.
 - **Your language, stable entity IDs.** Eight languages; entity IDs stay
   English, so examples and automations work everywhere.
+
+<p>
+<img src="https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/why-no-sound.png" alt="Why no sound? names the cause" width="49%">
+<img src="https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/zone-in-its-room.png" alt="Zone 2 in the room its name on the receiver gives" width="49%">
+</p>
 
 ## Compared with the official integration
 
