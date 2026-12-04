@@ -64,8 +64,8 @@ it is submitted.
   - **Turn-on volume**: set when Home Assistant switches the zone on, once the
     zone reports that it is on.
   - **Volume step**: dB per volume up or down from Home Assistant (the
-    buttons of the media player card), 0.5 to 5 dB. Empty: the receiver's own
-    step of 0.5 dB.
+    buttons of the media player card, and Assist's *turn up the volume*
+    without a number), 0.5 to 5 dB. Empty: the receiver's own step of 0.5 dB.
   - **Announcement volume** (main zone): the volume announcements play at.
     Empty: the volume as it is.
 

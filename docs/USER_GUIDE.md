@@ -542,6 +542,12 @@ of its source list. What they understand depends on the names you give.
 | **Alexa** | On, off, volume, input | Alexa knows only a fixed set of input names, such as HDMI 1 to HDMI 10, TV, CD, Phono, Tuner, Game, Blu-ray, DVD, Media Player, Satellite and AUX 1 to AUX 7. Give inputs such names under **Sources** if Alexa should switch them. |
 | **Apple Home** (HomeKit Bridge) | On, off and the input in the Home app and by Siri; volume through the Remote in Control Center | Add each zone in **accessory mode**, one HomeKit Bridge entry per media player; in a shared bridge it shows as a plain switch. |
 
+**Louder and quieter by voice.** *Turn up the volume* without a number moves
+the zone one volume step, like the button on the media player card. That is
+the receiver's own 0.5 dB unless you set **Volume step** under **Configure →
+Volume**; 2 dB is easy to hear. A number (*set the volume to 30 percent*)
+sets the volume directly and does not use the step.
+
 **Activities, sound modes, speech clarity and *Why no sound?* by voice.** An
 LLM agent (with the Assist API) can start an activity, set the sound mode
 and say why a zone is silent as soon as the zone is exposed. The built-in
