@@ -97,14 +97,16 @@
           "entities": "Entitäten",
           "tests_start": "Receiver prüfen",
           "move_back": "Umzug rückgängig machen",
-          "quiet": "Rücksichtsmodus"
+          "quiet": "Rücksichtsmodus",
+          "sound_rules": "Klang nach Signal"
         },
         "menu_option_descriptions": {
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
           "move_back": "Die Entitäten an die alte Integration zurückgeben",
           "playback": "Verknüpfte Player an Eingängen, Wiedergabe nach Eingangssignal",
           "activities": "Eine Auswahl, die Eingang, Klangmodus, Lautstärke und mehr setzt",
-          "quiet": "Eine niedrigere Grenze und klarere Sprache, solange jemand schläft oder telefoniert"
+          "quiet": "Eine niedrigere Grenze und klarere Sprache, solange jemand schläft oder telefoniert",
+          "sound_rules": "Ein Klangmodus für Stereo, Mehrkanal, Atmos und DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Binärsensoren, Helfer, Schalter oder Zeitpläne, etwa Kinderzimmer belegt oder jemand telefoniert. Leer: Nur der Schalter schaltet ihn ein.",
           "quiet_max_volume": "Die höchste Lautstärke in diesen Zonen, solange der Rücksichtsmodus an ist, in dB wie am Receiver. Danach wird nicht wieder lauter gestellt.",
           "quiet_clarity": "Schaltet die Sprachverständlichkeit mit dem Rücksichtsmodus ein und danach wieder aus, wenn der Rücksichtsmodus sie eingeschaltet hat."
+        }
+      },
+      "sound_rules": {
+        "title": "Klang nach Signal",
+        "description": "Wechselt die Art des Signals an der Hauptzone, schaltet der Receiver auf den dafür gewählten Klangmodus. Ein von Hand gewählter Modus gilt, bis sich das Signal wieder ändert. Leer: Diese Art ändert nichts.",
+        "data": {
+          "sound_for_stereo": "Stereo",
+          "sound_for_multichannel": "Mehrkanal",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Nicht auf diesen Eingängen"
+        },
+        "data_description": {
+          "sound_for_stereo": "Zwei Kanäle: PCM, analog, Streaming in Stereo.",
+          "sound_for_multichannel": "Mehr als zwei Kanäle, oder Dolby bzw. DTS ohne Atmos oder DTS:X.",
+          "sound_for_atmos": "Ein Dolby-Atmos-Signal.",
+          "sound_for_dts_x": "Ein DTS:X-Signal.",
+          "sound_rules_skip": "Eingänge, auf denen der Klangmodus bleibt, etwa ein Plattenspieler."
         }
       }
     },

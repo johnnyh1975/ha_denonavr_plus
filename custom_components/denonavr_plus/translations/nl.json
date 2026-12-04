@@ -97,14 +97,16 @@
           "entities": "Entiteiten",
           "tests_start": "Receiver testen",
           "move_back": "Verhuizing ongedaan maken",
-          "quiet": "Stille modus"
+          "quiet": "Stille modus",
+          "sound_rules": "Geluid naar signaal"
         },
         "menu_option_descriptions": {
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
           "move_back": "De entiteiten teruggeven aan de oude integratie",
           "playback": "Gekoppelde spelers aan ingangen, afspelen volgens het ingangssignaal",
           "activities": "Eén keuze die ingang, geluidsmodus, volume en meer instelt",
-          "quiet": "Een lagere grens en duidelijkere stemmen terwijl iemand slaapt of belt"
+          "quiet": "Een lagere grens en duidelijkere stemmen terwijl iemand slaapt of belt",
+          "sound_rules": "Een geluidsmodus voor stereo, meerkanaals, Atmos en DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Binaire sensoren, helpers, schakelaars of schema's, zoals een bezette kinderkamer of iemand aan de telefoon. Leeg: alleen de schakelaar zet hem aan.",
           "quiet_max_volume": "Het hoogste volume in deze zones zolang hij aan is, in dB zoals de receiver het toont. Daarna wordt het niet weer verhoogd.",
           "quiet_clarity": "Zet spraakhelderheid aan met de stille modus en daarna weer uit, als de stille modus hem aanzette."
+        }
+      },
+      "sound_rules": {
+        "title": "Geluid naar signaal",
+        "description": "Verandert het soort signaal op de hoofdzone, dan schakelt de receiver naar de daarvoor gekozen geluidsmodus. Een met de hand gekozen modus blijft tot het signaal weer verandert. Leeg: dat soort verandert niets.",
+        "data": {
+          "sound_for_stereo": "Stereo",
+          "sound_for_multichannel": "Meerkanaals",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Niet op deze ingangen"
+        },
+        "data_description": {
+          "sound_for_stereo": "Twee kanalen: PCM, analoog, streaming in stereo.",
+          "sound_for_multichannel": "Meer dan twee kanalen, of Dolby of DTS zonder Atmos of DTS:X.",
+          "sound_for_atmos": "Een Dolby Atmos-signaal.",
+          "sound_for_dts_x": "Een DTS:X-signaal.",
+          "sound_rules_skip": "Ingangen waar de geluidsmodus blijft zoals hij is, zoals een platenspeler."
         }
       }
     },

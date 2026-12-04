@@ -38,7 +38,8 @@ from .const import (
 from .receiver_test.flow import ReceiverTestSteps
 from .entity_groups import OPT_ENTITY_GROUPS
 from .coordinator import connection_options
-from . import choices, clarity, entity_groups, move, quiet, zone_sources
+from . import choices, clarity, entity_groups, move, quiet, sound_rules, zone_sources
+from .activities import zone_entity_id
 from .choices import (
     OPT_MAIN_OFF_STANDBY,
     OPT_SETTINGS_TURN_ON,
@@ -89,7 +90,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         if discovery is not None:
             options.append("sources")
             if self._known_sound_modes(discovery):
-                options.append("sound_modes")
+                options += ["sound_modes", "sound_rules"]
             options += ["playback", "activities"]
         options.append("connection")
         if self._entity_groups_offered():
@@ -537,6 +538,51 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 }
             ),
         )
+
+    async def async_step_sound_rules(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """A sound mode per kind of signal (sound_rules.py), and inputs left out."""
+
+        discovery = self._discovery()
+        if discovery is None:
+            return self.async_abort(reason="not_connected")
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            values: dict[str, Any] = {
+                sound_rules.option_key(kind): user_input.get(sound_rules.option_key(kind)) or None
+                for kind in sound_rules.KINDS
+            }
+            values[sound_rules.OPT_SOUND_RULES_SKIP] = list(
+                user_input.get(sound_rules.OPT_SOUND_RULES_SKIP, [])
+            )
+            return self._save(values)
+        coordinator = self.config_entry.runtime_data
+        player = zone_entity_id(self.hass, coordinator, "media_player", "media_player_main")
+        state = self.hass.states.get(player) if player else None
+        modes = list(state.attributes.get("sound_mode_list") or []) if state else []
+        modes = modes or self._known_sound_modes(discovery)
+        mode_selector = SelectSelector(
+            SelectSelectorConfig(options=modes, mode=SelectSelectorMode.DROPDOWN, custom_value=True)
+        )
+        fields: dict[Any, Any] = {
+            vol.Optional(
+                sound_rules.option_key(kind),
+                description={"suggested_value": options.get(sound_rules.option_key(kind))},
+            ): mode_selector
+            for kind in sound_rules.KINDS
+        }
+        inputs = [
+            SelectOptionDict(value=code, label=choices.source_display(discovery, options, code))
+            for code in choices.source_codes(discovery, options, "main")
+        ]
+        fields[
+            vol.Optional(
+                sound_rules.OPT_SOUND_RULES_SKIP,
+                default=list(options.get(sound_rules.OPT_SOUND_RULES_SKIP) or []),
+            )
+        ] = SelectSelector(SelectSelectorConfig(options=inputs, multiple=True))
+        return self.async_show_form(step_id="sound_rules", data_schema=vol.Schema(fields))
 
     async def async_step_sound_mode_names(
         self, user_input: dict[str, Any] | None = None

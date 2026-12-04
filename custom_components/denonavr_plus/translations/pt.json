@@ -97,14 +97,16 @@
           "entities": "Entidades",
           "tests_start": "Testar o recetor",
           "move_back": "Anular a mudança",
-          "quiet": "Modo silencioso"
+          "quiet": "Modo silencioso",
+          "sound_rules": "Som conforme o sinal"
         },
         "menu_option_descriptions": {
           "tests_start": "Três passos, cerca de seis minutos; tudo é reposto.",
           "move_back": "Devolver as entidades à integração antiga",
           "playback": "Leitores associados às entradas, reprodução pelo sinal de entrada",
           "activities": "Uma escolha que define entrada, modo de som, volume e mais",
-          "quiet": "Um limite mais baixo e vozes mais claras enquanto alguém dorme ou está ao telefone"
+          "quiet": "Um limite mais baixo e vozes mais claras enquanto alguém dorme ou está ao telefone",
+          "sound_rules": "Um modo de som para estéreo, multicanal, Atmos e DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Sensores binários, auxiliares, interruptores ou agendas, como o quarto de uma criança ocupado ou alguém ao telefone. Vazio: só o interruptor o liga.",
           "quiet_max_volume": "O volume mais alto nestas zonas enquanto ativo, em dB como o recetor mostra. Depois não volta a ser subido.",
           "quiet_clarity": "Liga a clareza de voz com o modo silencioso e desliga-a depois, se foi ele que a ligou."
+        }
+      },
+      "sound_rules": {
+        "title": "Som conforme o sinal",
+        "description": "Quando o tipo de sinal da zona principal muda, o recetor muda para o modo de som escolhido para ele. Um modo escolhido à mão mantém-se até a próxima mudança de sinal. Vazio: esse tipo não muda nada.",
+        "data": {
+          "sound_for_stereo": "Estéreo",
+          "sound_for_multichannel": "Multicanal",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Não nestas entradas"
+        },
+        "data_description": {
+          "sound_for_stereo": "Dois canais: PCM, analógico, streaming em estéreo.",
+          "sound_for_multichannel": "Mais de dois canais, ou Dolby ou DTS sem Atmos nem DTS:X.",
+          "sound_for_atmos": "Um sinal Dolby Atmos.",
+          "sound_for_dts_x": "Um sinal DTS:X.",
+          "sound_rules_skip": "Entradas onde o modo de som fica como está, como um gira-discos."
         }
       }
     },

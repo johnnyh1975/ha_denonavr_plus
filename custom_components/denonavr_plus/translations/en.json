@@ -97,14 +97,16 @@
           "entities": "Entities",
           "tests_start": "Test the receiver",
           "move_back": "Undo the move",
-          "quiet": "Quiet mode"
+          "quiet": "Quiet mode",
+          "sound_rules": "Sound by signal"
         },
         "menu_option_descriptions": {
           "tests_start": "Three steps, about six minutes; everything is put back.",
           "move_back": "Give the entities back to the old integration",
           "playback": "Linked players on inputs, playing by input signal",
           "activities": "One choice that sets input, sound mode, volume and more",
-          "quiet": "A lower limit and clearer speech while someone sleeps or is on the phone"
+          "quiet": "A lower limit and clearer speech while someone sleeps or is on the phone",
+          "sound_rules": "A sound mode for stereo, multichannel, Atmos and DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Binary sensors, helpers, switches or schedules, such as a child's room occupied or someone on the phone. Empty: only the switch turns it on.",
           "quiet_max_volume": "The highest volume in these zones while quiet mode is on, in dB as the receiver shows it. The volume is not raised back afterwards.",
           "quiet_clarity": "Switches speech clarity on with quiet mode and off again afterwards, if quiet mode switched it on."
+        }
+      },
+      "sound_rules": {
+        "title": "Sound by signal",
+        "description": "When the kind of signal on the main zone changes, the receiver switches to the sound mode chosen for it. A mode chosen by hand holds until the signal changes again. Empty: that kind changes nothing.",
+        "data": {
+          "sound_for_stereo": "Stereo",
+          "sound_for_multichannel": "Multichannel",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Not on these inputs"
+        },
+        "data_description": {
+          "sound_for_stereo": "Two channels: PCM, analog, streaming in stereo.",
+          "sound_for_multichannel": "More than two channels, or Dolby or DTS without Atmos or DTS:X.",
+          "sound_for_atmos": "A Dolby Atmos signal.",
+          "sound_for_dts_x": "A DTS:X signal.",
+          "sound_rules_skip": "Inputs where the sound mode stays as it is, such as a turntable."
         }
       }
     },

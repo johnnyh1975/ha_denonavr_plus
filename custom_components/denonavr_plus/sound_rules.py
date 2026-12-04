@@ -1,0 +1,145 @@
+"""The main zone's sound mode by the signal that comes in (100).
+
+Configure → Sound by signal names a sound mode for each kind of signal:
+stereo, multichannel, Dolby Atmos and DTS:X. When the signal on the main
+zone changes to another kind, the receiver switches to that kind's sound
+mode, through the main zone's own action. Nothing happens while the kind
+stays the same, so a sound mode chosen by hand holds until the next change;
+a kind without a mode set, an input left out, an announcement and the time
+before the start has settled change nothing.
+
+The kind comes from the decoder the receiver reports (SYSDA) and, where it
+reports them, the input channels (setup interface): Atmos and DTS:X by name,
+else more than two input channels or a Dolby or DTS decoder is multichannel,
+the rest stereo. No signal (PCM ZERO, nothing) is no kind: the next signal
+counts as a change.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.components.media_player import (
+    ATTR_SOUND_MODE,
+    DOMAIN as MEDIA_PLAYER,
+    SERVICE_SELECT_SOUND_MODE,
+)
+from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.core import Context, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+
+from .activities import zone_entity_id
+from .linked_players import wire_code
+
+if TYPE_CHECKING:
+    from .avr.models import AvrState
+    from .coordinator import DenonAvrConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
+
+STEREO = "stereo"
+MULTICHANNEL = "multichannel"
+ATMOS = "atmos"
+DTS_X = "dts_x"
+#: The kinds, in the order the options show them.
+KINDS = (STEREO, MULTICHANNEL, ATMOS, DTS_X)
+#: Options: the sound mode per kind (KIND_KEY + kind) and the inputs left out.
+KIND_KEY = "sound_for_"
+OPT_SOUND_RULES_SKIP = "sound_rules_skip"
+
+#: How a receiver says there is no signal.
+_NO_SIGNAL = frozenset({"", "PCM ZERO", "U", "---", "NONE"})
+MAIN_ZONE = "main"
+
+
+def option_key(kind: str) -> str:
+    return f"{KIND_KEY}{kind}"
+
+
+def rules(options: dict[str, Any]) -> dict[str, str]:
+    """The sound mode chosen for each kind that has one."""
+
+    found: dict[str, str] = {}
+    for kind in KINDS:
+        value = options.get(option_key(kind))
+        if isinstance(value, str) and value:
+            found[kind] = value
+    return found
+
+
+def kind_of(state: AvrState) -> str | None:
+    """The kind of the signal on the main zone, or None without a signal."""
+
+    decoder = " ".join(str(state.readonly.get("decoder") or "").split()).upper()
+    if decoder in _NO_SIGNAL:
+        return None
+    if "ATMOS" in decoder:
+        return ATMOS
+    if "DTS:X" in decoder or "DTS X" in decoder or "DTSX" in decoder:
+        return DTS_X
+    channels = (state.signal or {}).get("audio_input_channels")
+    if channels:
+        return MULTICHANNEL if len(str(channels).split()) > 2 else STEREO
+    if "DOLBY" in decoder or "DTS" in decoder or "AURO" in decoder:
+        return MULTICHANNEL
+    return STEREO
+
+
+class SoundRules:
+    """Switches the main zone's sound mode when the kind of signal changes."""
+
+    def __init__(self, hass: HomeAssistant, entry: DenonAvrConfigEntry) -> None:
+        self._hass = hass
+        self._entry = entry
+        self._last: str | None = None
+
+    @callback
+    def async_start(self) -> Callable[[], None]:
+        """Start watching; what plays at the start is no change."""
+
+        self._last = kind_of(self._entry.runtime_data.device.state)
+        return self._entry.runtime_data.async_add_listener(self._updated)
+
+    @callback
+    def _updated(self) -> None:
+        coordinator = self._entry.runtime_data
+        device = coordinator.device
+        kind = kind_of(device.state)
+        last, self._last = self._last, kind
+        if kind is None or kind == last:
+            return
+        options = dict(self._entry.options)
+        mode = rules(options).get(kind)
+        zone = coordinator.data.zone(MAIN_ZONE)
+        skipped = {wire_code(device, str(code)) for code in options.get(OPT_SOUND_RULES_SKIP) or []}
+        if (
+            mode is None
+            or not zone.power
+            or MAIN_ZONE in coordinator.announcing
+            or device.zone_source(MAIN_ZONE) in skipped
+            or not coordinator.start_settled.is_set()
+            # The receiver test switches sound modes itself.
+            or coordinator.capabilities.lock.locked()
+        ):
+            return
+        target = zone_entity_id(self._hass, coordinator, "media_player", f"media_player_{MAIN_ZONE}")
+        if target is None:
+            return
+        _LOGGER.info("The signal is %s now; sound mode %s", kind, mode)
+        self._entry.async_create_background_task(
+            self._hass, self._async_select(target, mode), f"denonavr_plus sound rule {kind}"
+        )
+
+    async def _async_select(self, entity_id: str, mode: str) -> None:
+        try:
+            await self._hass.services.async_call(
+                MEDIA_PLAYER,
+                SERVICE_SELECT_SOUND_MODE,
+                {ATTR_ENTITY_ID: entity_id, ATTR_SOUND_MODE: mode},
+                blocking=True,
+                context=Context(),
+            )
+        except HomeAssistantError as err:
+            _LOGGER.warning("Could not set the sound mode %s for the signal: %s", mode, err)

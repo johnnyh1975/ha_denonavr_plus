@@ -37,6 +37,7 @@ from . import (
     linked_players,
     move,
     quiet,
+    sound_rules,
     tv_follow,
     zone_rooms,
     zone_sources,
@@ -149,6 +150,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(input_volume.InputVolume(hass, entry).async_start())
     # Quiet mode: a lower limit and clearer speech while chosen entities are on.
     entry.async_on_unload(coordinator.quiet.async_start())
+    # The main zone's sound mode by the kind of signal, where chosen.
+    entry.async_on_unload(sound_rules.SoundRules(hass, entry).async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:

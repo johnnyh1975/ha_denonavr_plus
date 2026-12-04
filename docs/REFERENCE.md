@@ -165,6 +165,19 @@ offers the modes of the current group only (every mode, when the receiver
 lists no groups); the media player takes every mode the receiver has listed
 and its tokens.
 
+**Sound by signal** (needs the receiver connected): a sound mode for each kind
+of signal on the main zone: **Stereo** (two channels: PCM, analog, streaming),
+**Multichannel** (more than two input channels, or Dolby or DTS without Atmos
+or DTS:X), **Dolby Atmos** and **DTS:X**; and inputs where nothing changes
+(a turntable, say). When the kind changes, the main zone switches to that
+kind's mode through its own action; while it stays the same nothing
+happens, so a mode chosen by hand holds until the next change. No signal is
+no kind, so the next signal counts as a change. A kind left empty, the main
+zone off, an announcement, the receiver test and the time before the start
+has settled change nothing. The kind comes from the decoder the receiver
+reports (`SYSDA`) and, where the setup interface reports them, the input
+channels; how receivers name Atmos and DTS:X there is not confirmed yet.
+
 **Playback** (needs the receiver connected, it reads its inputs): a menu
 with **Link a player to an input** and **How playback is shown**.
 

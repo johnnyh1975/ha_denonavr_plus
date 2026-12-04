@@ -97,14 +97,16 @@
           "entities": "Entités",
           "tests_start": "Tester le récepteur",
           "move_back": "Annuler le transfert",
-          "quiet": "Mode silencieux"
+          "quiet": "Mode silencieux",
+          "sound_rules": "Son selon le signal"
         },
         "menu_option_descriptions": {
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
           "move_back": "Rendre les entités à l'ancienne intégration",
           "playback": "Lecteurs liés aux entrées, lecture selon le signal d'entrée",
           "activities": "Un choix qui règle entrée, mode son, volume et plus",
-          "quiet": "Une limite plus basse et des voix plus claires pendant que quelqu'un dort ou téléphone"
+          "quiet": "Une limite plus basse et des voix plus claires pendant que quelqu'un dort ou téléphone",
+          "sound_rules": "Un mode sonore pour stéréo, multicanal, Atmos et DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Capteurs binaires, entrées, interrupteurs ou plannings, comme une chambre d'enfant occupée ou quelqu'un au téléphone. Vide : seul l'interrupteur l'allume.",
           "quiet_max_volume": "Le volume le plus haut dans ces zones pendant le mode, en dB comme l'ampli l'affiche. Il n'est pas remonté ensuite.",
           "quiet_clarity": "Allume la clarté des voix avec le mode silencieux et l'éteint ensuite, si c'est lui qui l'a allumée."
+        }
+      },
+      "sound_rules": {
+        "title": "Son selon le signal",
+        "description": "Quand le type de signal de la zone principale change, l'ampli passe au mode sonore choisi pour lui. Un mode choisi à la main reste jusqu'au prochain changement de signal. Vide : ce type ne change rien.",
+        "data": {
+          "sound_for_stereo": "Stéréo",
+          "sound_for_multichannel": "Multicanal",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Pas sur ces entrées"
+        },
+        "data_description": {
+          "sound_for_stereo": "Deux canaux : PCM, analogique, streaming en stéréo.",
+          "sound_for_multichannel": "Plus de deux canaux, ou Dolby ou DTS sans Atmos ni DTS:X.",
+          "sound_for_atmos": "Un signal Dolby Atmos.",
+          "sound_for_dts_x": "Un signal DTS:X.",
+          "sound_rules_skip": "Entrées où le mode sonore reste tel quel, comme une platine vinyle."
         }
       }
     },

@@ -97,14 +97,16 @@
           "entities": "Entità",
           "tests_start": "Prova il ricevitore",
           "move_back": "Annulla il trasferimento",
-          "quiet": "Modalità silenziosa"
+          "quiet": "Modalità silenziosa",
+          "sound_rules": "Suono secondo il segnale"
         },
         "menu_option_descriptions": {
           "tests_start": "Tre passi, circa sei minuti; tutto viene ripristinato.",
           "move_back": "Restituire le entità alla vecchia integrazione",
           "playback": "Lettori collegati agli ingressi, riproduzione in base al segnale",
           "activities": "Una scelta che imposta ingresso, modalità audio, volume e altro",
-          "quiet": "Un limite più basso e voci più chiare mentre qualcuno dorme o è al telefono"
+          "quiet": "Un limite più basso e voci più chiare mentre qualcuno dorme o è al telefono",
+          "sound_rules": "Una modalità audio per stereo, multicanale, Atmos e DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Sensori binari, aiutanti, interruttori o programmazioni, come la cameretta occupata o qualcuno al telefono. Vuoto: la accende solo l'interruttore.",
           "quiet_max_volume": "Il volume massimo in queste zone durante la modalità, in dB come lo mostra il ricevitore. Dopo non viene rialzato.",
           "quiet_clarity": "Accende la chiarezza del parlato con la modalità silenziosa e la spegne dopo, se l'aveva accesa lei."
+        }
+      },
+      "sound_rules": {
+        "title": "Suono secondo il segnale",
+        "description": "Quando cambia il tipo di segnale sulla zona principale, il ricevitore passa alla modalità audio scelta per esso. Una modalità scelta a mano resta fino al prossimo cambio di segnale. Vuoto: quel tipo non cambia nulla.",
+        "data": {
+          "sound_for_stereo": "Stereo",
+          "sound_for_multichannel": "Multicanale",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Non su questi ingressi"
+        },
+        "data_description": {
+          "sound_for_stereo": "Due canali: PCM, analogico, streaming in stereo.",
+          "sound_for_multichannel": "Più di due canali, o Dolby o DTS senza Atmos né DTS:X.",
+          "sound_for_atmos": "Un segnale Dolby Atmos.",
+          "sound_for_dts_x": "Un segnale DTS:X.",
+          "sound_rules_skip": "Ingressi in cui la modalità audio resta com'è, come un giradischi."
         }
       }
     },

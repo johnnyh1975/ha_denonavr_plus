@@ -97,14 +97,16 @@
           "entities": "Encje",
           "tests_start": "Testuj amplituner",
           "move_back": "Cofnij przeniesienie",
-          "quiet": "Tryb cichy"
+          "quiet": "Tryb cichy",
+          "sound_rules": "Dźwięk według sygnału"
         },
         "menu_option_descriptions": {
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
           "move_back": "Oddaj encje starej integracji",
           "playback": "Odtwarzacze powiązane z wejściami, odtwarzanie według sygnału wejściowego",
           "activities": "Jeden wybór, który ustawia wejście, tryb dźwięku, głośność i więcej",
-          "quiet": "Niższy limit i wyraźniejsza mowa, gdy ktoś śpi lub rozmawia przez telefon"
+          "quiet": "Niższy limit i wyraźniejsza mowa, gdy ktoś śpi lub rozmawia przez telefon",
+          "sound_rules": "Tryb dźwięku dla stereo, wielokanałowego, Atmos i DTS:X"
         }
       },
       "volume": {
@@ -426,6 +428,24 @@
           "quiet_when": "Czujniki binarne, pomocniki, przełączniki lub harmonogramy, np. zajęty pokój dziecka lub ktoś przy telefonie. Puste: włącza go tylko przełącznik.",
           "quiet_max_volume": "Najwyższa głośność w tych strefach w trybie cichym, w dB jak na amplitunerze. Potem nie jest podnoszona z powrotem.",
           "quiet_clarity": "Włącza wyrazistość mowy razem z trybem cichym i wyłącza ją potem, jeśli to on ją włączył."
+        }
+      },
+      "sound_rules": {
+        "title": "Dźwięk według sygnału",
+        "description": "Gdy zmienia się rodzaj sygnału w strefie głównej, amplituner przełącza się na tryb dźwięku wybrany dla niego. Tryb wybrany ręcznie obowiązuje do następnej zmiany sygnału. Puste: ten rodzaj niczego nie zmienia.",
+        "data": {
+          "sound_for_stereo": "Stereo",
+          "sound_for_multichannel": "Wielokanałowy",
+          "sound_for_atmos": "Dolby Atmos",
+          "sound_for_dts_x": "DTS:X",
+          "sound_rules_skip": "Nie na tych wejściach"
+        },
+        "data_description": {
+          "sound_for_stereo": "Dwa kanały: PCM, analogowy, streaming w stereo.",
+          "sound_for_multichannel": "Więcej niż dwa kanały albo Dolby lub DTS bez Atmos i DTS:X.",
+          "sound_for_atmos": "Sygnał Dolby Atmos.",
+          "sound_for_dts_x": "Sygnał DTS:X.",
+          "sound_rules_skip": "Wejścia, na których tryb dźwięku pozostaje bez zmian, np. gramofon."
         }
       }
     },
