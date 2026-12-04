@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Ligar pedido enquanto o recetor não responde"
+      "turn_on": "Ligar pedido enquanto o recetor não responde",
+      "input_changed": "Entrada alterada",
+      "sound_mode_changed": "Modo de som alterado",
+      "audio_format_changed": "Formato de áudio alterado",
+      "video_format_changed": "Formato de vídeo alterado"
+    },
+    "extra_fields": {
+      "to": "Só para um valor que contenha"
     }
   }
 }

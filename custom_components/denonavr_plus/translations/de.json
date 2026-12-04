@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Einschalten angefordert, während der Receiver nicht antwortet"
+      "turn_on": "Einschalten angefordert, während der Receiver nicht antwortet",
+      "input_changed": "Eingang gewechselt",
+      "sound_mode_changed": "Klangmodus gewechselt",
+      "audio_format_changed": "Audioformat gewechselt",
+      "video_format_changed": "Videoformat gewechselt"
+    },
+    "extra_fields": {
+      "to": "Nur zu einem Wert, der enthält"
     }
   }
 }

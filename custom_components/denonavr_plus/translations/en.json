@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Turn on requested while the receiver does not answer"
+      "turn_on": "Turn on requested while the receiver does not answer",
+      "input_changed": "Input changed",
+      "sound_mode_changed": "Sound mode changed",
+      "audio_format_changed": "Audio format changed",
+      "video_format_changed": "Video format changed"
+    },
+    "extra_fields": {
+      "to": "Only to a value containing"
     }
   }
 }

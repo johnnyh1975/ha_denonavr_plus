@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Żądanie włączenia, gdy amplituner nie odpowiada"
+      "turn_on": "Żądanie włączenia, gdy amplituner nie odpowiada",
+      "input_changed": "Zmiana wejścia",
+      "sound_mode_changed": "Zmiana trybu dźwięku",
+      "audio_format_changed": "Zmiana formatu audio",
+      "video_format_changed": "Zmiana formatu wideo"
+    },
+    "extra_fields": {
+      "to": "Tylko na wartość zawierającą"
     }
   }
 }

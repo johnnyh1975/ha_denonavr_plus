@@ -27,6 +27,7 @@ from .avr import AvrState, DenonAvrDevice
 from .avr.models import KnownAnswers
 from .receiver_test.capability_results import CapabilityResults
 from . import zone_rooms
+from .changes import ChangeWatch
 from .markers import MOVE_PENDING, Markers
 from .receiver_test.command_results import CommandTestResults
 from .const import (
@@ -129,6 +130,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # Zones playing an announcement: their input changes are no one's
         # choice (linked_players.py leaves the players alone then).
         self.announcing: set[str] = set()
+        # Input, sound mode and signal format changes as events (changes.py).
+        self.changes = ChangeWatch(self)
         # The zones that got an activity select at setup (activities.py).
         self.activity_zones: frozenset[str] = frozenset()
         # The activity last started on each zone, however it was started.
@@ -408,6 +411,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         self._check_playback_error()
         self._check_app_control()
         self._follow_firmware()
+        self.changes.check()
         self._keep_snapshot()
         # Not async_set_updated_data: that also moves the next poll a full
         # interval on, so a receiver that reports more often than the poll

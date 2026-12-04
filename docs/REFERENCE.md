@@ -12,7 +12,7 @@ step, with screenshots and recommendations. Back to the [README](../README.md).
 - [What you get](#what-you-get): every entity, which start
   [enabled or disabled](#enabled-and-disabled-entities), the
   [graphic equalizer card](#graphic-equalizer-card)
-- [Actions](#actions) and the [device trigger](#device-trigger-turn-on-requested)
+- [Actions](#actions), the [device triggers](#device-triggers-changes) for changes and the [device trigger](#device-trigger-turn-on-requested) for turning on
 - [Blueprints and an example dashboard](#blueprints-and-an-example-dashboard)
 - [With Music Assistant and the HEOS integration](#with-music-assistant-and-the-heos-integration)
 - [Notes and limitations](#notes-and-limitations)
@@ -870,6 +870,41 @@ target:
   entity_id: remote.avr_x3600h_remote
 data:
   command: [setup_menu_on, down, enter]
+```
+
+## Device triggers: changes
+
+The receiver device offers **Input changed**, **Sound mode changed**, **Audio
+format changed** and **Video format changed**; each zone's device offers **Input
+changed** for its zone. Each fires when the value changes, not when the
+integration starts or reconnects, and an announcement's switch to the network
+input and back does not count. Optionally a trigger waits for a value containing
+a text, ignoring case: *Audio format changed* to `atmos`, *Video format changed*
+to `HDR`, *Input changed* to the input's code or its name (`CD` or `Apple TV`).
+
+| Trigger | The value | Example |
+|---|---|---|
+| Input changed | the input's code; `trigger.to_name` is its name | `MPLAY`, *Apple TV* |
+| Sound mode changed | the sound mode as the receiver reports it | `DOLBY SURROUND` |
+| Audio format changed | the decoder (`SYSDA`); none without a signal | `DOLBY ATMOS`, `PCM` |
+| Video format changed | the input's resolution, with HDR (setup interface or telnet) | `3840x2160p 60Hz HDR10` |
+
+`trigger.from` and `trigger.to` hold the value before and after. The same
+changes go to the event bus as `denonavr_plus_changed` (data: `device_id`,
+`zone`, `kind` (`input`, `sound_mode`, `audio_format`, `video_format`),
+`from`, `to`, and `to_name` for an input).
+
+```yaml
+triggers:
+  - trigger: device
+    domain: denonavr_plus
+    device_id: <the receiver's device>
+    type: audio_format_changed
+    to: atmos
+actions:
+  - action: light.turn_off
+    target:
+      area_id: living_room
 ```
 
 ## Device trigger: turn on requested

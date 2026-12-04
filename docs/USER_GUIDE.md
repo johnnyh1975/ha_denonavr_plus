@@ -395,6 +395,11 @@ Good practice for your own:
   automation. To react to such a switch, trigger on the event
   `denonavr_plus_input_followed` (see the
   [reference](REFERENCE.md#event-input-followed)).
+- **React to what plays** with the device triggers **Input changed**,
+  **Sound mode changed**, **Audio format changed** and **Video format
+  changed** (for example: Dolby Atmos starts, so dim the lights). Each can
+  wait for a value containing a text, such as `atmos` or `HDR` (see
+  [Device triggers](REFERENCE.md#device-triggers-changes)).
 - **Receiver without network standby?** Build an automation on the device
   trigger **Turn on requested while the receiver does not answer** that
   switches it on by infrared or HDMI-CEC (see

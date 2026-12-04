@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -80,8 +81,13 @@ async def test_the_receiver_offers_the_trigger(
     triggers = await async_get_device_automations(
         hass, DeviceAutomationType.TRIGGER, device.id
     )
-    assert [t for t in triggers if t["domain"] == DOMAIN] == [
-        device_trigger.turn_on_trigger(device.id) | {"metadata": {}}
+    ours = [t for t in triggers if t["domain"] == DOMAIN]
+    assert ours[0] == device_trigger.turn_on_trigger(device.id) | {"metadata": {}}
+    assert [t["type"] for t in ours[1:]] == [
+        "input_changed",
+        "sound_mode_changed",
+        "audio_format_changed",
+        "video_format_changed",
     ]
     # Zone 2 has a device of its own and offers it too; the setup sub-devices
     # (Audio, Video …) do not.
@@ -91,8 +97,10 @@ async def test_the_receiver_offers_the_trigger(
         if d.via_device_id == device.id
     ]
     zone2 = next(d for d in subs if d.name.endswith("Zone 2"))
+    # A zone has its input; the sound mode and the signal are the receiver's.
     assert await device_trigger.async_get_triggers(hass, zone2.id) == [
-        device_trigger.turn_on_trigger(zone2.id)
+        device_trigger.turn_on_trigger(zone2.id),
+        {"platform": "device", "domain": DOMAIN, "device_id": zone2.id, "type": "input_changed"},
     ]
     audio = next(d for d in subs if d.name.endswith("Audio"))
     assert await device_trigger.async_get_triggers(hass, audio.id) == []
@@ -178,3 +186,42 @@ async def test_an_unreachable_receiver_only_offers_on_and_off(
     telnet.sent.clear()
     await hass.services.async_call("media_player", "turn_off", {"entity_id": main}, blocking=True)
     assert telnet.sent == []
+
+
+async def test_a_change_trigger_runs_for_the_wanted_value(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await asyncio.wait_for(loaded_entry.runtime_data.start_settled.wait(), 10)
+    device = _receiver_device(hass, loaded_entry)
+    capabilities = await device_trigger.async_get_trigger_capabilities(
+        hass, {"type": "audio_format_changed"}
+    )
+    assert "to" in capabilities["extra_fields"].schema
+    calls = async_mock_service(hass, "test", "dim")
+    assert await async_setup_component(
+        hass,
+        automation.DOMAIN,
+        {
+            automation.DOMAIN: {
+                "trigger": {
+                    "platform": "device",
+                    "domain": DOMAIN,
+                    "device_id": device.id,
+                    "type": "audio_format_changed",
+                    "to": "atmos",
+                },
+                "action": {
+                    "service": "test.dim",
+                    "data": {"format": "{{ trigger.to }}", "before": "{{ trigger.from }}"},
+                },
+            }
+        },
+    )
+    telnet = FakeTelnet.instances[-1]
+    for line in ("SYSDA PCM", "SYSDA DOLBY DIGITAL", "SYSDA DOLBY ATMOS"):
+        telnet.push(line)
+        await asyncio.sleep(0.15)
+        await hass.async_block_till_done()
+    assert [call.data for call in calls] == [
+        {"format": "DOLBY ATMOS", "before": "DOLBY DIGITAL"}
+    ]

@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Inschakelen gevraagd terwijl de receiver niet antwoordt"
+      "turn_on": "Inschakelen gevraagd terwijl de receiver niet antwoordt",
+      "input_changed": "Ingang gewisseld",
+      "sound_mode_changed": "Geluidsmodus gewisseld",
+      "audio_format_changed": "Audioformaat gewisseld",
+      "video_format_changed": "Videoformaat gewisseld"
+    },
+    "extra_fields": {
+      "to": "Alleen naar een waarde die bevat"
     }
   }
 }

@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Accensione richiesta mentre il sintoamplificatore non risponde"
+      "turn_on": "Accensione richiesta mentre il sintoamplificatore non risponde",
+      "input_changed": "Ingresso cambiato",
+      "sound_mode_changed": "Modalità audio cambiata",
+      "audio_format_changed": "Formato audio cambiato",
+      "video_format_changed": "Formato video cambiato"
+    },
+    "extra_fields": {
+      "to": "Solo verso un valore che contiene"
     }
   }
 }

@@ -1862,7 +1862,14 @@
   },
   "device_automation": {
     "trigger_type": {
-      "turn_on": "Allumage demandé alors que l'ampli-tuner ne répond pas"
+      "turn_on": "Allumage demandé alors que l'ampli-tuner ne répond pas",
+      "input_changed": "Entrée changée",
+      "sound_mode_changed": "Mode sonore changé",
+      "audio_format_changed": "Format audio changé",
+      "video_format_changed": "Format vidéo changé"
+    },
+    "extra_fields": {
+      "to": "Seulement vers une valeur contenant"
     }
   }
 }
