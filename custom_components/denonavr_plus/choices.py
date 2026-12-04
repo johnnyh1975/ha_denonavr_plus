@@ -43,6 +43,10 @@ OPT_SOURCE_IN_STANDBY = "source_in_standby"
 #: The TV on the main zone's HDMI output (a media player, optional): "Why
 #: no sound?" says when it plays through its own speakers on TV Audio.
 OPT_TELEVISION = "television"
+#: The main zone's input for the TV (optional, tv_follow.py): when the TV
+#: turns on, the main zone turns on and switches there; when the TV turns
+#: off while the main zone plays that input, the main zone turns off.
+OPT_TV_INPUT = "tv_input"
 
 MAIN_ZONE = "main"
 

@@ -28,6 +28,8 @@ Denon AVR Plus with the official integration.
 | limit the volume, or set the turn-on volume | **Configure → Volume** ([Volume](#volume)) |
 | show the speaker, video or EQ settings | **Configure → Entities** ([Entities](#entities)) |
 | recall a quick select from a dashboard or Apple Home | the *Quick Select* buttons on the receiver's device |
+| turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
+| turn a zone off when the Apple TV has stopped for a while | **Configure → Playback**, the input's *Turn off after this many minutes without playing* ([Playback](#playback)) |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
 | find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |
@@ -236,7 +238,10 @@ choosing an input for the main zone in standby leaves it in standby, as the
 remote does (an AVR-X2700H takes the input so), and which TV is on the
 main zone's HDMI output: on TV Audio, *Why no sound?* then notices a TV
 playing through its own speakers and, for an LG webOS TV, sends its sound to
-the receiver. Switch off
+the receiver. With the TV chosen, **Input for the TV** makes the main zone
+follow it: on and to that input when the TV turns on, off when the TV turns
+off while the main zone still plays that input (music on another input keeps
+playing). Switch off
 a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
 
@@ -290,8 +295,12 @@ Per input, the **main zone can switch to the input when the player
 starts** (it turns on if needed, and linked players that no zone plays
 then pause; switching by remote to another linked input does the same),
 **switch the player on and off with the input** (on when a zone switches to
-the input, off when every zone that played it is off) and **keep the player
-at full volume**, since you set the volume on the receiver. An input you
+the input, off when every zone that played it is off), **keep the player
+at full volume**, since you set the volume on the receiver, and **turn off
+after this many minutes without playing** (the zone turns off once the player
+has been paused, idle or off that long; turning the volume starts the wait
+over). The main zone follows the player only once it has played for 3
+seconds, so a chime or a short announcement does not switch the receiver. An input you
 renamed after its device gets that device's player suggested; the network
 input gets Music Assistant's player of the receiver. **Pause the linked player when the zone is switched off**
 (on by default) keeps a player from playing on to a receiver you switched

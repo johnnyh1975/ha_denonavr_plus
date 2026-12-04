@@ -169,14 +169,16 @@
           "main_off_standby": "Spegnere la zona principale mette il sintoamplificatore in standby",
           "settings_turn_on": "Accendi il sintoamplificatore per un'impostazione",
           "source_in_standby": "Scegliere l'ingresso in standby",
-          "television": "Televisore"
+          "television": "Televisore",
+          "tv_input": "Ingresso per il televisore"
         },
         "data_description": {
           "zones": "Una zona non selezionata non ha lettore multimediale, volume né sensore della sorgente; le sue entità vengono rimosse.",
           "main_off_standby": "Spegnendo la zona principale da Home Assistant, tutto il sintoamplificatore va in standby e nessun'altra zona continua a suonare. Senza questa opzione si spegne solo la zona principale.",
           "settings_turn_on": "Un'impostazione della zona principale cambiata da Home Assistant con il sintoamplificatore in standby accende prima la zona principale, perché in standby il sintoamplificatore non accetta impostazioni. Senza questa opzione, l'impostazione segnala che il sintoamplificatore è in standby.",
           "source_in_standby": "Scegliere da Home Assistant un ingresso per la zona principale spenta lascia il ricevitore in standby, come con il telecomando; poi si accende con quell'ingresso. Un AVR-X2700H accetta un ingresso in standby; per gli altri modelli non è ancora confermato. Senza questa opzione, scegliere un ingresso accende la zona principale.",
-          "television": "Il televisore sull'uscita HDMI della zona principale. Su TV Audio, «Perché non c'è audio?» indica allora quando suona dai propri altoparlanti e, con un televisore LG webOS, passa il suo audio al ricevitore (ARC)."
+          "television": "Il televisore sull'uscita HDMI della zona principale. Su TV Audio, «Perché non c'è audio?» indica allora quando suona dai propri altoparlanti e, con un televisore LG webOS, passa il suo audio al ricevitore (ARC).",
+          "tv_input": "Con un televisore scelto: quando si accende, la zona principale si accende e passa a questo ingresso; quando si spegne mentre la zona principale riproduce questo ingresso, la zona principale si spegne. La musica su un altro ingresso continua. Vuoto: la zona principale non segue il televisore."
         }
       },
       "sources": {

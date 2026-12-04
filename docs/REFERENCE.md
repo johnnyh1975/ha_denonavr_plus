@@ -94,7 +94,16 @@ on TV Audio, *Why no sound?* then says when it plays through its own speakers,
 and with an LG webOS TV its fix switches the TV's sound to the receiver (ARC,
 `webostv.select_sound_output`). Other TVs do not report where their sound
 goes. If TV Audio comes over an optical cable rather than HDMI ARC, leave the
-fix to the TV's menu: it would choose ARC. A receiver with one zone shows only these switches and the television.
+fix to the TV's menu: it would choose ARC. **Input for the TV** (optional,
+with a television chosen): when the TV turns on, the main zone turns on and
+switches to this input; when the TV turns off while the main zone plays this
+input, the main zone turns off. Music on another input keeps playing. Both go
+through the main zone's own actions (turn-on volume, logbook with the TV as
+the cause). Only a switch of the TV counts: a TV that appears as Home
+Assistant starts, or comes back from unavailable, switches nothing, nor does
+one during an announcement. For where HDMI-CEC does not do this, or is off. A
+receiver with one zone shows only these switches, the television and its
+input.
 
 **Sources** (needs the receiver connected, it reads its sources): per zone,
 which sources the media player offers, then a name for each in Home

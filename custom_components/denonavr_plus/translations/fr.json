@@ -169,14 +169,16 @@
           "main_off_standby": "Éteindre la zone principale met l'ampli-tuner en veille",
           "settings_turn_on": "Allumer l'ampli-tuner pour un réglage",
           "source_in_standby": "Choisir l'entrée en veille",
-          "television": "Téléviseur"
+          "television": "Téléviseur",
+          "tv_input": "Entrée pour le téléviseur"
         },
         "data_description": {
           "zones": "Une zone non sélectionnée n'a ni lecteur multimédia, ni volume, ni capteur de source ; ses entités sont supprimées.",
           "main_off_standby": "Éteindre la zone principale depuis Home Assistant met tout l'ampli-tuner en veille, aucune autre zone ne continue de jouer. Sans cette option, seule la zone principale s'éteint.",
           "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille.",
           "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale.",
-          "television": "Le téléviseur sur la sortie HDMI de la zone principale. Sur TV Audio, « Pourquoi pas de son ? » indique alors quand il joue sur ses propres haut-parleurs et, avec un téléviseur LG webOS, envoie son son vers l'ampli (ARC)."
+          "television": "Le téléviseur sur la sortie HDMI de la zone principale. Sur TV Audio, « Pourquoi pas de son ? » indique alors quand il joue sur ses propres haut-parleurs et, avec un téléviseur LG webOS, envoie son son vers l'ampli (ARC).",
+          "tv_input": "Avec un téléviseur choisi : quand il s'allume, la zone principale s'allume et passe sur cette entrée ; quand il s'éteint pendant que la zone principale lit cette entrée, la zone principale s'éteint. La musique sur une autre entrée continue. Vide : la zone principale ne suit pas le téléviseur."
         }
       },
       "sources": {

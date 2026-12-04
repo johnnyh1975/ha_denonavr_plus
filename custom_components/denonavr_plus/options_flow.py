@@ -44,6 +44,7 @@ from .choices import (
     OPT_SETTINGS_TURN_ON,
     OPT_SOURCE_IN_STANDBY,
     OPT_TELEVISION,
+    OPT_TV_INPUT,
     OPT_SOURCE_SHORTCUTS,
     OPT_SOUND_MODE_NAMES,
     OPT_SOUND_MODES,
@@ -247,6 +248,12 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 OPT_SETTINGS_TURN_ON: bool(user_input.get(OPT_SETTINGS_TURN_ON, False)),
                 OPT_SOURCE_IN_STANDBY: bool(user_input.get(OPT_SOURCE_IN_STANDBY, False)),
                 OPT_TELEVISION: user_input.get(OPT_TELEVISION) or None,
+                # Kept when the form could not offer the inputs (offline).
+                OPT_TV_INPUT: (
+                    user_input.get(OPT_TV_INPUT) or None
+                    if discovery is not None
+                    else options.get(OPT_TV_INPUT)
+                ),
             }
             if additional:
                 values[OPT_ZONES] = list(user_input[OPT_ZONES])
@@ -279,6 +286,15 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         ] = EntitySelector(
             EntitySelectorConfig(domain="media_player", exclude_entities=self._own_players())
         )
+        if discovery is not None:
+            listed = dict(options)
+            inputs = [
+                SelectOptionDict(value=code, label=choices.source_display(discovery, listed, code))
+                for code in choices.source_codes(discovery, listed, "main")
+            ]
+            fields[
+                vol.Optional(OPT_TV_INPUT, description={"suggested_value": options.get(OPT_TV_INPUT)})
+            ] = SelectSelector(SelectSelectorConfig(options=inputs, mode=SelectSelectorMode.DROPDOWN))
         return self.async_show_form(step_id="zones", data_schema=vol.Schema(fields))
 
     # Entities ----------------------------------------------------------------

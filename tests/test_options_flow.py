@@ -354,7 +354,11 @@ async def test_a_receiver_with_one_zone_gets_the_power_settings(
             "settings_turn_on",
             "source_in_standby",
             "television",
+            "tv_input",
         ]
+        tv_input = next(key for key in result["data_schema"].schema if str(key) == "tv_input")
+        offered = [option["value"] for option in result["data_schema"].schema[tv_input].config["options"]]
+        assert "TV AUDIO" in offered
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
             {
@@ -362,10 +366,32 @@ async def test_a_receiver_with_one_zone_gets_the_power_settings(
                 "settings_turn_on": True,
                 "source_in_standby": True,
                 "television": "media_player.lg_tv",
+                "tv_input": "TV AUDIO",
             },
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded_entry.options["settings_turn_on"] is True
     assert loaded_entry.options["source_in_standby"] is True
     assert loaded_entry.options["television"] == "media_player.lg_tv"
+    assert loaded_entry.options["tv_input"] == "TV AUDIO"
     assert "zones" not in loaded_entry.options
+
+
+async def test_the_tv_input_is_kept_when_the_zones_step_cannot_list_inputs(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Offline the form has no inputs to offer; saving must not clear the TV's input."""
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "tv_input": "TV AUDIO"}
+    )
+    with patch(
+        "custom_components.denonavr_plus.options_flow.DenonAvrOptionsFlow._discovery",
+        return_value=None,
+    ):
+        result = await options_step(hass, loaded_entry, "zones")
+        assert "tv_input" not in [str(key) for key in result["data_schema"].schema]
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {"main_off_standby": False, "settings_turn_on": False, "source_in_standby": False, "zones": ["zone2"]},
+        )
+    assert loaded_entry.options["tv_input"] == "TV AUDIO"

@@ -169,14 +169,16 @@
           "main_off_standby": "Hauptzone aus schaltet den Receiver in Standby",
           "settings_turn_on": "Receiver für eine Einstellung einschalten",
           "source_in_standby": "Eingang im Standby wählen",
-          "television": "Fernseher"
+          "television": "Fernseher",
+          "tv_input": "Eingang für den Fernseher"
         },
         "data_description": {
           "zones": "Eine nicht gewählte Zone hat keinen Media Player, keine Lautstärke und keinen Quellen-Sensor; ihre Entitäten werden entfernt.",
           "main_off_standby": "Schaltet Home Assistant die Hauptzone aus, geht der ganze Receiver in Standby, und keine andere Zone spielt weiter. Ohne diese Option schaltet nur die Hauptzone aus.",
           "settings_turn_on": "Eine Einstellung der Hauptzone, die Home Assistant im Standby ändert, schaltet zuerst die Hauptzone ein, weil der Receiver im Standby keine Einstellung übernimmt. Ohne diese Option meldet die Einstellung, dass der Receiver im Standby ist.",
           "source_in_standby": "Ein Eingang, der in Home Assistant für die ausgeschaltete Hauptzone gewählt wird, lässt den Receiver im Standby, wie bei der Fernbedienung; er schaltet später mit diesem Eingang ein. Ein AVR-X2700H nimmt einen Eingang im Standby an; für andere Modelle ist das noch nicht bestätigt. Ohne diese Option schaltet die Wahl eines Eingangs die Hauptzone ein.",
-          "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. Auf TV Audio sagt „Warum kein Ton?“ dann, wenn er über seine eigenen Lautsprecher spielt, und bei einem LG-Fernseher mit webOS schaltet es seinen Ton auf den Receiver (ARC)."
+          "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. Auf TV Audio sagt „Warum kein Ton?“ dann, wenn er über seine eigenen Lautsprecher spielt, und bei einem LG-Fernseher mit webOS schaltet es seinen Ton auf den Receiver (ARC).",
+          "tv_input": "Mit gewähltem Fernseher: Geht er an, schaltet sich die Hauptzone ein und wechselt auf diesen Eingang; geht er aus, während die Hauptzone diesen Eingang spielt, schaltet sich die Hauptzone aus. Musik auf einem anderen Eingang spielt weiter. Leer: Die Hauptzone folgt dem Fernseher nicht."
         }
       },
       "sources": {
