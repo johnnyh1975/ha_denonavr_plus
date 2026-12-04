@@ -181,6 +181,10 @@ async def test_the_browser_offers_sources_and_home_assistant_media(
     ids = [child.media_content_id for child in root.children or []]
     assert "sources" in ids
     assert any(content_id.startswith("media-source://") for content_id in ids)
+    # Folders without a picture show the integration's logo (brand/).
+    logo = "/api/brands/integration/denonavr_plus/logo.png"
+    assert root.thumbnail == logo
+    assert next(c for c in root.children or [] if c.media_content_id == "sources").thumbnail == logo
     sources = await entity.async_browse_media(None, "sources")
     assert isinstance(sources, BrowseMedia)
     assert any(

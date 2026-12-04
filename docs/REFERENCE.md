@@ -447,7 +447,8 @@ AVC‑A10H describes it as 0–15).
   current input without following. Only the main zone leads.
 - **Media browser and `play_media`** on every zone: quick selects (zone 2
   its own, numbered), sources and tuner presets (by number: the receiver gives
-  no preset names) to pick, each kind with its own icon. On receivers with
+  no preset names) to pick, each kind with its own icon; folders without a
+  picture show the integration's logo. On receivers with
   HEOS the main zone also plays any URL and Home Assistant's own media sources
   (text to speech, radio, …), shown on the first level (HEOS `play_stream`,
   not yet tried on a receiver); another zone hears them by joining the main

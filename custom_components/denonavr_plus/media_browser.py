@@ -45,6 +45,11 @@ from .media_player_base import MediaPlayerBase
 
 _LOGGER = logging.getLogger(__name__)
 
+#: The integration's logo (brand/ in this folder, served by Home Assistant's
+#: brands view) for folders without a picture of their own, as Home
+#: Assistant's own HEOS and MusicCast folders show theirs.
+LOGO = f"/api/brands/integration/{DOMAIN}/logo.png"
+
 # Media ids of the browser's own items: a quick select preset or a source.
 _QUICK_SELECT = "quick_select/"
 _SOURCE = "source/"
@@ -131,6 +136,7 @@ class MediaBrowserMixin(MediaPlayerBase):
             can_expand=True,
             children=children,
             children_media_class=MediaClass.DIRECTORY,
+            thumbnail=LOGO,
         )
 
     def _browsable_links(self) -> dict[str, str]:
@@ -280,6 +286,7 @@ class MediaBrowserMixin(MediaPlayerBase):
             can_expand=True,
             children=children,
             children_media_class=MediaClass.MUSIC if children is not None else None,
+            thumbnail=LOGO,
         )
 
     def _quick_select_numbers(self) -> dict[int, str]:
