@@ -65,7 +65,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.helpers.trigger import PluggableAction
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import activities, artwork, choices, heos_media, linked_players, markers, no_sound, sound_modes
+from . import activities, artwork, choices, heos_media, linked_players, markers, no_sound, picture_check, sound_modes
 from .announcement import Announcement
 from . import volume as _volume
 from .avr.device import FOLLOW_MAIN
@@ -1124,6 +1124,13 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin,
 
         return await no_sound.async_check(
             self.hass, self.coordinator, self._zone.id, self._entry_options, fix=fix, language=language
+        )
+
+    async def async_picture_check(self, language: str | None = None) -> list[dict[str, Any]]:
+        """Whether the picture leaves the receiver as it arrives (one video path)."""
+
+        return await picture_check.async_check(
+            self.hass, self.coordinator, self._entry_options, language=language
         )
 
     @property

@@ -102,6 +102,11 @@ why_no_sound:
       default: false
       selector:
         boolean:
+picture_check:
+  target:
+    entity:
+      integration: denonavr_plus
+      domain: media_player
 start_activity:
   target:
     entity:

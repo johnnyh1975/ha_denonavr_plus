@@ -409,6 +409,20 @@ _PUSHED_VIDEO_KEYS = {
 _DTS_VERSION = "SSINFFRMDTS"
 
 
+#: The HDMI diagnosis: what the connected TV takes, one field a line and an
+#: END (AVR-X2600H: "SYHDMIDIAGMAXRES 1080P", "SYHDMIDIAGHDR NO" …).
+_HDMI_DIAGNOSIS = "SYHDMIDIAG"
+
+
+def _set_hdmi_sink(text: str, state: AvrState) -> bool:
+    """One field of the HDMI diagnosis; nothing an entity shows, so never True."""
+
+    name, _, value = text.strip().partition(" ")
+    if name and name != "END" and value.strip():
+        state.hdmi_sink[name] = value.strip()
+    return False
+
+
 def _set_pushed_video(line: str, state: AvrState, pushed: dict[str, str | None]) -> bool:
     """Apply a pushed video line to the signal fields. True when it changed one.
 
@@ -625,6 +639,8 @@ class TelnetParser:
             return _set_pushed_video(line, state, self._pushed_video)
         if line.startswith(_DTS_VERSION):
             return self._set_dts_version(line[len(_DTS_VERSION):])
+        if line.startswith(_HDMI_DIAGNOSIS):
+            return _set_hdmi_sink(line[len(_HDMI_DIAGNOSIS):], state)
 
         audio_menu = self._profile.grammar.get("audio_menu_status", {})
         if (prefix := audio_menu.get("prefix")) and line.startswith(prefix):

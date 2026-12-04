@@ -34,6 +34,11 @@
     "enabled": false,
     "category": "config"
   },
+  "button_picture_check": {
+    "entity_id": "button.avc_x3700h_picture_check",
+    "enabled": true,
+    "category": "diagnostic"
+  },
   "button_recover_audio": {
     "entity_id": "button.avc_x3700h_recover_audio",
     "enabled": false,

@@ -36,6 +36,9 @@
       },
       "quick_select_save_named": {
         "default": "mdi:content-save"
+      },
+      "picture_check": {
+        "default": "mdi:television-classic"
       }
     },
     "number": {
@@ -572,6 +575,9 @@
     },
     "start_activity": {
       "service": "mdi:play-box-multiple"
+    },
+    "picture_check": {
+      "service": "mdi:television-play"
     }
   }
 }

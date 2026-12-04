@@ -1359,6 +1359,9 @@
       },
       "quick_select_save_named": {
         "name": "Save {name}"
+      },
+      "picture_check": {
+        "name": "Picture check"
       }
     },
     "remote": {
@@ -1592,6 +1595,45 @@
     },
     "no_sound_no_internet": {
       "message": "The receiver reaches its router but not the internet: streaming services and internet radio cannot play."
+    },
+    "picture_check_title": {
+      "message": "Picture check"
+    },
+    "picture_check_not_connected": {
+      "message": "The receiver is reached only over its web interface; the picture information comes over the control connection."
+    },
+    "picture_check_zone_off": {
+      "message": "The main zone is off: there is no picture to check."
+    },
+    "picture_check_no_information": {
+      "message": "The receiver gives no picture information (it has no setup interface, or does not send its video lines)."
+    },
+    "picture_check_no_picture": {
+      "message": "No picture arrives at {input}."
+    },
+    "picture_check_resolution_setting": {
+      "message": "The picture arrives as {input} and leaves as {output}: the receiver's HDMI output resolution is set to {setting}. Set it to Auto."
+    },
+    "picture_check_resolution_tv": {
+      "message": "The picture arrives as {input} and leaves as {output}: the TV reports it takes at most {tv}. Check the TV's HDMI input (often an \"enhanced\" or \"4K\" signal format) and the HDMI cable."
+    },
+    "picture_check_resolution_lower": {
+      "message": "The picture arrives as {input} and leaves as {output}. Check the 4K signal format (Enhanced) on the receiver and the TV, the HDMI output resolution and the cable."
+    },
+    "picture_check_dolby_vision_tv": {
+      "message": "Dolby Vision arrives, but leaves as {output}: the TV reports it does not take Dolby Vision."
+    },
+    "picture_check_dolby_vision_lost": {
+      "message": "Dolby Vision arrives, but leaves as {output}. Check the 4K signal format (Enhanced) on the receiver and the TV."
+    },
+    "picture_check_hdr_tv": {
+      "message": "{input} arrives, but the picture leaves without HDR: the TV reports it takes no HDR."
+    },
+    "picture_check_hdr_lost": {
+      "message": "{input} arrives, but the picture leaves without HDR. Check the 4K signal format (Enhanced) on the receiver and the TV, and the cable."
+    },
+    "picture_check_as_it_arrives": {
+      "message": "The picture leaves the receiver as it arrives from {input}: {picture}."
     }
   },
   "issues": {
@@ -1858,6 +1900,10 @@
           "description": "The name of the activity, as in the options; case does not matter."
         }
       }
+    },
+    "picture_check": {
+      "name": "Picture check",
+      "description": "Checks whether the picture leaves the receiver as it arrives (resolution, HDR, Dolby Vision) and says in plain words what makes it worse. Changes nothing."
     }
   },
   "device_automation": {

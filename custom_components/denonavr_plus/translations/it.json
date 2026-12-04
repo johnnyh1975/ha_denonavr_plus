@@ -1359,6 +1359,9 @@
       },
       "quick_select_save_named": {
         "name": "Salva {name}"
+      },
+      "picture_check": {
+        "name": "Controllo immagine"
       }
     },
     "remote": {
@@ -1592,6 +1595,45 @@
     },
     "no_sound_no_internet": {
       "message": "Il ricevitore raggiunge il router ma non internet: i servizi di streaming e la radio internet non possono suonare."
+    },
+    "picture_check_title": {
+      "message": "Controllo immagine"
+    },
+    "picture_check_not_connected": {
+      "message": "Il ricevitore risponde solo tramite l'interfaccia web; le informazioni sull'immagine arrivano dalla connessione di controllo."
+    },
+    "picture_check_zone_off": {
+      "message": "La zona principale è spenta: non c'è un'immagine da controllare."
+    },
+    "picture_check_no_information": {
+      "message": "Il ricevitore non fornisce informazioni sull'immagine (non ha l'interfaccia di configurazione o non invia le sue righe video)."
+    },
+    "picture_check_no_picture": {
+      "message": "Nessuna immagine arriva a {input}."
+    },
+    "picture_check_resolution_setting": {
+      "message": "L'immagine arriva come {input} ed esce come {output}: la risoluzione di uscita HDMI del ricevitore è impostata su {setting}. Impostala su Auto."
+    },
+    "picture_check_resolution_tv": {
+      "message": "L'immagine arriva come {input} ed esce come {output}: il televisore segnala di accettare al massimo {tv}. Controlla l'ingresso HDMI del televisore (spesso un formato di segnale «avanzato» o «4K») e il cavo HDMI."
+    },
+    "picture_check_resolution_lower": {
+      "message": "L'immagine arriva come {input} ed esce come {output}. Controlla il formato di segnale 4K (Avanzato) sul ricevitore e sul televisore, la risoluzione di uscita HDMI e il cavo."
+    },
+    "picture_check_dolby_vision_tv": {
+      "message": "Arriva Dolby Vision, ma esce come {output}: il televisore segnala di non accettare Dolby Vision."
+    },
+    "picture_check_dolby_vision_lost": {
+      "message": "Arriva Dolby Vision, ma esce come {output}. Controlla il formato di segnale 4K (Avanzato) sul ricevitore e sul televisore."
+    },
+    "picture_check_hdr_tv": {
+      "message": "Arriva {input}, ma l'immagine esce senza HDR: il televisore segnala di non accettare HDR."
+    },
+    "picture_check_hdr_lost": {
+      "message": "Arriva {input}, ma l'immagine esce senza HDR. Controlla il formato di segnale 4K (Avanzato) sul ricevitore e sul televisore e il cavo."
+    },
+    "picture_check_as_it_arrives": {
+      "message": "L'immagine esce dal ricevitore così come arriva da {input}: {picture}."
     }
   },
   "issues": {
@@ -1858,6 +1900,10 @@
           "description": "Il nome dell'attività, come nelle opzioni; maiuscole e minuscole non contano."
         }
       }
+    },
+    "picture_check": {
+      "name": "Controllo immagine",
+      "description": "Controlla se l'immagine esce dal ricevitore così come arriva (risoluzione, HDR, Dolby Vision) e dice chiaramente cosa la peggiora. Non cambia nulla."
     }
   },
   "device_automation": {

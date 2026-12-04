@@ -381,6 +381,10 @@ class AvrState:
     # Live video and channel information from the setup interface, keyed as
     # avr/signal_info.py names it; empty on receivers without it.
     signal: dict[str, str | None] = field(default_factory=dict)
+    # What the HDMI sink (the TV) takes, from the HDMI diagnosis the receiver
+    # sends by itself (SYHDMIDIAG<field> <value>), keyed by field: MAXRES,
+    # HDR, DVN (Dolby Vision), HDCP22 … Empty until it sends one.
+    hdmi_sink: dict[str, str] = field(default_factory=dict)
     channel_levels: dict[str, float] = field(default_factory=dict)
     channel_trims: dict[str, float] = field(default_factory=dict)
     channel_distances: dict[str, float] = field(default_factory=dict)

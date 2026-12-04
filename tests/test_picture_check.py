@@ -1,0 +1,112 @@
+"""Tests for picture_check.py: does the picture leave as it arrives?"""
+
+from __future__ import annotations
+
+import pytest
+from homeassistant.components import persistent_notification
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.denonavr_plus import picture_check
+
+from .common import entity_id
+from .common_media import _push
+
+
+@pytest.mark.parametrize(
+    ("text", "lines"),
+    [
+        ("3840x2160p 60Hz", 2160),
+        ("1920x1080i 50Hz", 1080),
+        ("4K:60Hz", 2160),
+        ("4K60", 2160),
+        ("8K", 4320),
+        ("1080p:50Hz", 1080),
+        ("1080P", 1080),
+        ("720p", 720),
+        ("---", None),
+        (None, None),
+    ],
+)
+def test_the_lines_of_a_resolution(text: str | None, lines: int | None) -> None:
+    assert picture_check.lines(text) == lines
+
+
+async def _check(
+    hass: HomeAssistant, entry: MockConfigEntry, signal: dict[str, str | None], sink: dict[str, str] | None = None
+) -> list[str]:
+    state = entry.runtime_data.device.state
+    state.signal.clear()
+    state.signal.update(signal)
+    state.hdmi_sink.clear()
+    state.hdmi_sink.update(sink or {})
+    found = picture_check.findings(entry.runtime_data, dict(entry.options))
+    return [finding.key for finding in found]
+
+
+UHD = "3840x2160p 60Hz"
+FHD = "1920x1080p 60Hz"
+
+
+@pytest.mark.assumed(
+    "SYHDMIDIAG<field> <value> as the TV's abilities (MAXRES, HDR, DVN): read from "
+    "the names on an AVR-X2600H with the zone off; a recording with the TV on settles it"
+)
+async def test_what_makes_the_picture_worse(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _push(hass, "ZMON", "SIGAME")
+    values = loaded_entry.runtime_data.device.state.values
+    values.pop(picture_check.RESOLUTION_CONTROL, None)
+    full = {"video_input_resolution": UHD, "video_output_resolution": UHD}
+    assert await _check(hass, loaded_entry, full) == ["as_it_arrives"]
+    lower = {"video_input_resolution": UHD, "video_output_resolution": FHD}
+    assert await _check(hass, loaded_entry, lower) == ["resolution_lower"]
+    assert await _check(hass, loaded_entry, lower, {"MAXRES": "1080P"}) == ["resolution_tv"]
+    values[picture_check.RESOLUTION_CONTROL] = "10P"
+    assert await _check(hass, loaded_entry, lower, {"MAXRES": "1080P"}) == ["resolution_setting"]
+    values[picture_check.RESOLUTION_CONTROL] = "AUTO"
+    hdr = full | {"video_input_hdr": "HDR10", "video_output_hdr": "SDR"}
+    assert await _check(hass, loaded_entry, hdr) == ["hdr_lost"]
+    assert await _check(hass, loaded_entry, hdr, {"HDR": "NO"}) == ["hdr_tv"]
+    vision = full | {"video_input_hdr": "Dolby Vision", "video_output_hdr": "HDR10"}
+    assert await _check(hass, loaded_entry, vision) == ["dolby_vision_lost"]
+    assert await _check(hass, loaded_entry, vision, {"DVN": "NO"}) == ["dolby_vision_tv"]
+    both = lower | {"video_input_hdr": "HDR10", "video_output_hdr": "---"}
+    assert await _check(hass, loaded_entry, both) == ["resolution_lower", "hdr_lost"]
+    assert await _check(hass, loaded_entry, {"video_input_resolution": None}) == ["no_picture"]
+    assert await _check(hass, loaded_entry, {}) == ["no_information"]
+    await _push(hass, "ZMOFF")
+    assert await _check(hass, loaded_entry, full) == ["zone_off"]
+
+
+async def test_the_button_and_the_action_tell_it(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _push(hass, "ZMON", "SIGAME")
+    state = loaded_entry.runtime_data.device.state
+    state.values[picture_check.RESOLUTION_CONTROL] = "AUTO"
+    state.signal.update(
+        video_input_resolution=UHD, video_output_resolution=FHD, video_input_hdr="HDR10"
+    )
+    state.hdmi_sink.update(MAXRES="1080P")
+    response = await hass.services.async_call(
+        "denonavr_plus",
+        "picture_check",
+        {"entity_id": entity_id(hass, loaded_entry, "media_player_main")},
+        blocking=True,
+        return_response=True,
+    )
+    findings = next(iter(response.values()))["findings"]  # type: ignore[union-attr]
+    assert [item["check"] for item in findings] == ["resolution_tv", "hdr_lost"]
+    assert "at most 1080P" in findings[0]["message"]
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": entity_id(hass, loaded_entry, "button_picture_check")},
+        blocking=True,
+    )
+    shown = persistent_notification._async_get_or_create_notifications(hass)
+    notice = next(item for key, item in shown.items() if "picture_check" in key)
+    assert notice["title"] == "Picture check"
+    assert "1080P" in notice["message"]

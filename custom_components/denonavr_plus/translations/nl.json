@@ -1359,6 +1359,9 @@
       },
       "quick_select_save_named": {
         "name": "{name} opslaan"
+      },
+      "picture_check": {
+        "name": "Beeldcontrole"
       }
     },
     "remote": {
@@ -1592,6 +1595,45 @@
     },
     "no_sound_no_internet": {
       "message": "De receiver bereikt de router maar niet het internet: streamingdiensten en internetradio kunnen niet spelen."
+    },
+    "picture_check_title": {
+      "message": "Beeldcontrole"
+    },
+    "picture_check_not_connected": {
+      "message": "De receiver is alleen via zijn webinterface bereikbaar; de beeldgegevens komen via de besturingsverbinding."
+    },
+    "picture_check_zone_off": {
+      "message": "De hoofdzone staat uit: er is geen beeld om te controleren."
+    },
+    "picture_check_no_information": {
+      "message": "De receiver geeft geen beeldgegevens (geen setup-interface, of hij stuurt zijn videoregels niet)."
+    },
+    "picture_check_no_picture": {
+      "message": "Er komt geen beeld binnen op {input}."
+    },
+    "picture_check_resolution_setting": {
+      "message": "Het beeld komt binnen als {input} en gaat eruit als {output}: de HDMI-uitgangsresolutie van de receiver staat op {setting}. Zet die op Auto."
+    },
+    "picture_check_resolution_tv": {
+      "message": "Het beeld komt binnen als {input} en gaat eruit als {output}: de tv meldt dat hij hoogstens {tv} aanneemt. Controleer de HDMI-ingang van de tv (vaak een signaalformaat 'verbeterd' of '4K') en de HDMI-kabel."
+    },
+    "picture_check_resolution_lower": {
+      "message": "Het beeld komt binnen als {input} en gaat eruit als {output}. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv, de HDMI-uitgangsresolutie en de kabel."
+    },
+    "picture_check_dolby_vision_tv": {
+      "message": "Dolby Vision komt binnen, maar gaat eruit als {output}: de tv meldt dat hij geen Dolby Vision aanneemt."
+    },
+    "picture_check_dolby_vision_lost": {
+      "message": "Dolby Vision komt binnen, maar gaat eruit als {output}. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv."
+    },
+    "picture_check_hdr_tv": {
+      "message": "{input} komt binnen, maar het beeld gaat eruit zonder HDR: de tv meldt dat hij geen HDR aanneemt."
+    },
+    "picture_check_hdr_lost": {
+      "message": "{input} komt binnen, maar het beeld gaat eruit zonder HDR. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv, en de kabel."
+    },
+    "picture_check_as_it_arrives": {
+      "message": "Het beeld verlaat de receiver zoals het van {input} binnenkomt: {picture}."
     }
   },
   "issues": {
@@ -1858,6 +1900,10 @@
           "description": "De naam van de activiteit, zoals in de opties; hoofdletters maken niet uit."
         }
       }
+    },
+    "picture_check": {
+      "name": "Beeldcontrole",
+      "description": "Controleert of het beeld de receiver verlaat zoals het binnenkomt (resolutie, HDR, Dolby Vision) en zegt duidelijk wat het slechter maakt. Verandert niets."
     }
   },
   "device_automation": {

@@ -85,6 +85,7 @@ async def async_get_config_entry_diagnostics(
             "values": state.values,
             "readonly": state.readonly,
             "signal": state.signal,
+            "hdmi_sink": state.hdmi_sink,
             "channel_levels": state.channel_levels,
             "channel_trims": state.channel_trims,
         },

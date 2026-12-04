@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import choices, layout_repair, no_sound
+from . import choices, layout_repair, no_sound, picture_check
 from .avr.models import ZoneDescriptor
 from .avr.speaker_layout import LayoutNotSeen
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
@@ -73,6 +73,7 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[B
         for zone in device.discovery.zones
         if choices.zone_enabled(options, zone.id)
     )
+    entities.append(DenonAvrPictureCheck(coordinator))
     return entities
 
 
@@ -255,6 +256,23 @@ class DenonAvrWhyNoSound(DenonAvrEntity, ButtonEntity):
         entry = self.coordinator.config_entry
         assert entry is not None
         await no_sound.async_notify(self.hass, entry.entry_id, self._zone.id, result)
+
+
+class DenonAvrPictureCheck(DenonAvrEntity, ButtonEntity):
+    """Picture check: posts whether the picture leaves as it arrives (picture_check.py)."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "picture_check"
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "button_picture_check")
+
+    @receiver_action
+    async def async_press(self) -> None:
+        result = await picture_check.async_check(self.hass, self.coordinator, self._entry_options)
+        entry = self.coordinator.config_entry
+        assert entry is not None
+        await picture_check.async_notify(self.hass, entry.entry_id, result)
 
 
 class DenonAvrSpeakerLayoutApply(SettingEntity, ButtonEntity):

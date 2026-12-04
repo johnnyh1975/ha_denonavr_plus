@@ -29,6 +29,7 @@ Denon AVR Plus with the official integration.
 | show the speaker, video or EQ settings | **Configure → Entities** ([Entities](#entities)) |
 | recall a quick select from a dashboard or Apple Home | the *Quick Select* buttons on the receiver's device |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
+| find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |
 | check that my model works | **Configure → Test the receiver** ([section 7](#7-test-a-receiver-model)) |
 
@@ -662,6 +663,7 @@ cause in a notification and fixes what it can (power, mute, HDMI audio).
 | The receiver switches inputs by itself | **Main zone switches to this input when the player starts** is on for a device that plays in the background. | Switch it off for that input under **Configure → Playback**. |
 | Repair *"Linked media player not found"* | The linked player was removed or its integration is gone. | Fix it to unlink, or pick another player under **Configure → Playback**. |
 | New texts are missing or show raw keys after an update | The app keeps the old texts. | Reload the browser page or restart the companion app. |
+| No 4K, HDR or Dolby Vision on the TV | The receiver's HDMI output resolution, the 4K signal format on the receiver or the TV, the TV's HDMI input, or the cable. | Press **Picture check** on the receiver: it compares what arrives with what leaves and names the cause where it can. |
 | No sound | Many causes: the zone off or muted, HDMI audio to the TV, speakers B, no signal from the device, no network on a streaming source. | Press the zone's **Why no sound?** button: it names the cause and fixes power, mute and HDMI audio. |
 
 Still stuck? Open an issue on GitHub with your model, its firmware version

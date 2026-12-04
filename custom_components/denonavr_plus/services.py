@@ -51,6 +51,7 @@ SERVICE_RESTORE = "restore"
 ATTR_PRESET = "preset"
 SERVICE_VOLUME_RAMP = "volume_ramp"
 SERVICE_WHY_NO_SOUND = "why_no_sound"
+SERVICE_PICTURE_CHECK = "picture_check"
 SERVICE_START_ACTIVITY = "start_activity"
 ATTR_ACTIVITY = "activity"
 ATTR_FIX = "fix"
@@ -183,6 +184,11 @@ async def _async_why_no_sound(entity: DenonAvrEntity, call: ServiceCall) -> Serv
     return {"findings": found}
 
 
+async def _async_picture_check(entity: DenonAvrEntity, call: ServiceCall) -> ServiceResponse:
+    found = await entity.async_picture_check()  # type: ignore[attr-defined]
+    return {"findings": found}
+
+
 _START_ACTIVITY_SCHEMA: VolDictType = {vol.Required(ATTR_ACTIVITY): cv.string}
 
 
@@ -234,6 +240,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entity_domain=MEDIA_PLAYER_DOMAIN,
         schema=_WHY_NO_SOUND_SCHEMA,
         func=_async_why_no_sound,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_PICTURE_CHECK,
+        entity_domain=MEDIA_PLAYER_DOMAIN,
+        schema={},
+        func=_async_picture_check,
         supports_response=SupportsResponse.OPTIONAL,
     )
     service.async_register_platform_entity_service(

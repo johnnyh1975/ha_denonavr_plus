@@ -1359,6 +1359,9 @@
       },
       "quick_select_save_named": {
         "name": "Guardar {name}"
+      },
+      "picture_check": {
+        "name": "Comprobación de imagen"
       }
     },
     "remote": {
@@ -1592,6 +1595,45 @@
     },
     "no_sound_no_internet": {
       "message": "El receptor llega a su router pero no a internet: los servicios de streaming y la radio por internet no pueden sonar."
+    },
+    "picture_check_title": {
+      "message": "Comprobación de imagen"
+    },
+    "picture_check_not_connected": {
+      "message": "El receptor solo responde por su interfaz web; la información de imagen llega por la conexión de control."
+    },
+    "picture_check_zone_off": {
+      "message": "La zona principal está apagada: no hay imagen que comprobar."
+    },
+    "picture_check_no_information": {
+      "message": "El receptor no da información de imagen (no tiene interfaz de configuración o no envía sus líneas de vídeo)."
+    },
+    "picture_check_no_picture": {
+      "message": "No llega imagen a {input}."
+    },
+    "picture_check_resolution_setting": {
+      "message": "La imagen llega como {input} y sale como {output}: la resolución de salida HDMI del receptor está en {setting}. Ponla en Auto."
+    },
+    "picture_check_resolution_tv": {
+      "message": "La imagen llega como {input} y sale como {output}: el televisor indica que acepta como máximo {tv}. Revisa la entrada HDMI del televisor (a menudo un formato de señal «mejorado» o «4K») y el cable HDMI."
+    },
+    "picture_check_resolution_lower": {
+      "message": "La imagen llega como {input} y sale como {output}. Revisa el formato de señal 4K (Mejorado) en el receptor y el televisor, la resolución de salida HDMI y el cable."
+    },
+    "picture_check_dolby_vision_tv": {
+      "message": "Llega Dolby Vision, pero sale como {output}: el televisor indica que no acepta Dolby Vision."
+    },
+    "picture_check_dolby_vision_lost": {
+      "message": "Llega Dolby Vision, pero sale como {output}. Revisa el formato de señal 4K (Mejorado) en el receptor y el televisor."
+    },
+    "picture_check_hdr_tv": {
+      "message": "Llega {input}, pero la imagen sale sin HDR: el televisor indica que no acepta HDR."
+    },
+    "picture_check_hdr_lost": {
+      "message": "Llega {input}, pero la imagen sale sin HDR. Revisa el formato de señal 4K (Mejorado) en el receptor y el televisor, y el cable."
+    },
+    "picture_check_as_it_arrives": {
+      "message": "La imagen sale del receptor tal como llega de {input}: {picture}."
     }
   },
   "issues": {
@@ -1858,6 +1900,10 @@
           "description": "El nombre de la actividad, como en las opciones; da igual mayúsculas o minúsculas."
         }
       }
+    },
+    "picture_check": {
+      "name": "Comprobación de imagen",
+      "description": "Comprueba si la imagen sale del receptor tal como llega (resolución, HDR, Dolby Vision) y explica con claridad qué la empeora. No cambia nada."
     }
   },
   "device_automation": {

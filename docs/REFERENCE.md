@@ -516,6 +516,8 @@ AVC‑A10H describes it as 0–15).
   Anything else is *on*.
 - **Why no sound?** per zone (a button): see the action below; the button
   fixes what it safely can and posts what it found as a notification.
+- **Picture check** on the receiver (a button): see the action below; the
+  button posts what it found as a notification.
 - **Activity** per zone with activities (a select, enabled; see Options →
   Activities): choosing one starts it. It shows the activity last started
   on the zone, here, by the action or by voice, while the zone is on and on
@@ -750,6 +752,33 @@ response_variable: result
 
 The response lists the findings: `check` (a key such as `muted`), `message`
 and `fixed`.
+
+### Picture check (`denonavr_plus.picture_check`)
+
+Checks whether the picture leaves the receiver as it arrives, and says in
+plain words what makes it worse. It compares the main zone's video input and
+output, as the video sensors show them (the setup interface, or the lines the
+receiver sends over telnet): a lower resolution, HDR lost, Dolby Vision lost.
+Where it can tell why, it says so: the receiver's HDMI output resolution set
+below the input, or the TV reporting that it takes no more. The TV's abilities
+come from the HDMI diagnosis the receiver sends by itself (`SYHDMIDIAG…`, seen
+on an AVR-X2600H; what each line means is read from its name, not yet
+confirmed). Otherwise it names what to check: the 4K signal format
+(*Enhanced*) on the receiver and the TV, the output resolution and the cable.
+When the picture comes out as it goes in, it says so. It needs the main zone
+on and a receiver that reports its video (the video sensors); it changes
+nothing. A receiver has one video path, so any of its media players gives the
+same answer.
+
+```yaml
+action: denonavr_plus.picture_check
+target:
+  entity_id: media_player.avr_x2600h
+response_variable: result
+```
+
+The response lists the findings: `check` (a key such as `hdr_tv`) and
+`message`. The HDMI diagnosis is in the diagnostics as `hdmi_sink`.
 
 ### Start activity (`denonavr_plus.start_activity`)
 

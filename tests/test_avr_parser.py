@@ -977,3 +977,14 @@ def test_the_dts_version_comes_over_telnet(
     assert device.firmware_text == "3.139.175 (DTS 3.90.50.82)"
     assert not parser.feed("SSINFFRMDTS 3.90.50.82", state)
     assert not parser.feed("SSINFFRM END", state)
+
+
+@pytest.mark.assumed(
+    "SYHDMIDIAG<field> <value> as what the TV takes; seen on an AVR-X2600H with the "
+    "main zone off (diagnostics, 1.8.0b2), its meaning read from the names"
+)
+def test_the_hdmi_diagnosis_is_kept(parser_and_state: tuple[TelnetParser, AvrState]) -> None:
+    parser, state = parser_and_state
+    for line in ("SYHDMIDIAGERR NO", "SYHDMIDIAGMAXRES 1080P", "SYHDMIDIAGHDR NO", "SYHDMIDIAG END"):
+        assert not parser.feed(line, state)
+    assert state.hdmi_sink == {"ERR": "NO", "MAXRES": "1080P", "HDR": "NO"}
