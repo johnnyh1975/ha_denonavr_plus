@@ -248,7 +248,6 @@ async def test_the_favorites_sensor_lists_heos_favorites_and_quick_selects(
     await async_enable(hass, loaded_entry, "sensor_favorites")
     device = loaded_entry.runtime_data.device
     device.discovery.quick_select_names = {2: "Music", 1: "Film", 3: ""}
-    quick = ["Film", "Music", ""]
     assert device.heos is not None
     device.heos.favorites = ["Radio Bob", "", "Jazz FM"]
     loaded_entry.runtime_data.async_update_listeners()
@@ -256,6 +255,6 @@ async def test_the_favorites_sensor_lists_heos_favorites_and_quick_selects(
     state = hass.states.get(entity_id(hass, loaded_entry, "sensor_favorites"))
     favorites = ["Radio Bob", "Jazz FM"]
     assert state.attributes["heos_favorites"] == favorites
-    assert quick
-    assert state.attributes["quick_selects"] == [name for name in quick if name]
-    assert int(state.state) == len(favorites) + len([name for name in quick if name])
+    # In their order, unnamed ones left out.
+    assert state.attributes["quick_selects"] == ["Film", "Music"]
+    assert int(state.state) == 4

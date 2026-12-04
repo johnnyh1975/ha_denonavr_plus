@@ -179,6 +179,18 @@ async def test_a_volume_for_a_while_is_not_remembered(
 
 
 @pytest.mark.usefixtures("no_grace")
+async def test_an_activitys_limit_is_not_remembered(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
+) -> None:
+    """Brought down to a running activity's highest volume: not the input's own."""
+    await _per_input(hass, loaded_entry)
+    loaded_entry.runtime_data.activity_limits["main"] = ["Film", "CD", True]
+    await _push(hass, "MV20")
+    loaded_entry.runtime_data.activity_limits.clear()
+    assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["CD"] == 40.0
+
+
+@pytest.mark.usefixtures("no_grace")
 async def test_zone2_following_the_main_zone_keeps_its_volume(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
 ) -> None:

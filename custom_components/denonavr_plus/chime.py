@@ -67,8 +67,12 @@ def url(hass: HomeAssistant, options: dict[str, Any]) -> str | None:
         return None
 
 
-async def async_wait_played(coordinator: DenonAvrCoordinator) -> None:
-    """Until HEOS has played the chime (or the longest it may take)."""
+async def async_wait_played(coordinator: DenonAvrCoordinator, was_playing: bool) -> None:
+    """Until HEOS has played the chime (or the longest it may take).
+
+    With HEOS playing before the chime, the first play still is the old
+    stream: the chime starts after the stop between the two.
+    """
 
     def state() -> str | None:
         return coordinator.data.now_playing.state
@@ -79,6 +83,8 @@ async def async_wait_played(coordinator: DenonAvrCoordinator) -> None:
 
     try:
         async with asyncio.timeout(CHIME_START_WAIT):
+            if was_playing:
+                await until(lambda now: now != "play")
             await until(lambda now: now == "play")
         async with asyncio.timeout(CHIME_MAX_LENGTH):
             await until(lambda now: now != "play")

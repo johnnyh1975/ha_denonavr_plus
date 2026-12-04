@@ -70,6 +70,47 @@ async def test_the_announcement_plays_after_the_chime(
     assert heos.calls[-1] == ("url", "http://example.com/tts.mp3")
 
 
+async def test_with_music_playing_the_chime_is_not_cut_off(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The stop between the music and the chime is not the chime's end."""
+    hass.config.internal_url = "http://homeassistant.local:8123"
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={"main": {chime.OPT_ANNOUNCE_CHIME: True}}
+    )
+    await hass.async_block_till_done()
+    await _push(hass, "PWON", "ZMON", "SINET", "MV50")
+    heos = FakeHeos.instances[-1]
+    heos.on_update(_heos_state("play"))
+    await hass.async_block_till_done()
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    with patch.object(chime, "CHIME_POLL", 0.01):
+        task = hass.async_create_task(
+            hass.services.async_call(
+                "media_player",
+                "play_media",
+                {
+                    "entity_id": main,
+                    "media_content_type": "music",
+                    "media_content_id": "http://example.com/tts.mp3",
+                    "announce": True,
+                },
+                blocking=True,
+            )
+        )
+        await asyncio.sleep(0.1)
+        assert heos.calls[-1][1].startswith("http://homeassistant.local:8123" + chime.CHIME_PATH)
+        # The music stops, the chime starts.
+        heos.on_update(_heos_state("stop"))
+        await asyncio.sleep(0.05)
+        assert heos.calls[-1][1].startswith("http://homeassistant.local:8123" + chime.CHIME_PATH)
+        heos.on_update(_heos_state("play"))
+        await asyncio.sleep(0.05)
+        heos.on_update(_heos_state("stop"))
+        await task
+    assert heos.calls[-1] == ("url", "http://example.com/tts.mp3")
+
+
 async def test_a_chime_without_a_clear_end_does_not_hold_the_announcement(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
@@ -77,7 +118,7 @@ async def test_a_chime_without_a_clear_end_does_not_hold_the_announcement(
         patch.object(chime, "CHIME_POLL", 0.01),
         patch.object(chime, "CHIME_START_WAIT", 0.05),
     ):
-        await chime.async_wait_played(loaded_entry.runtime_data)
+        await chime.async_wait_played(loaded_entry.runtime_data, False)
 
 
 async def test_the_chime_is_served_once(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:

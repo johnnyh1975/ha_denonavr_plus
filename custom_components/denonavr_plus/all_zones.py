@@ -19,6 +19,7 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 from . import choices
 from .activities import zone_entity_id
@@ -53,6 +54,30 @@ def _players_on(
     return found
 
 
+async def _async_each(
+    hass: HomeAssistant,
+    players: list[str],
+    service: str,
+    data: dict[str, object],
+    context: Context | None,
+) -> None:
+    """The service for every player in turn; one that fails stops none of the others.
+
+    The first error is raised once all have had their turn.
+    """
+
+    first: HomeAssistantError | None = None
+    for player in players:
+        try:
+            await hass.services.async_call(
+                MEDIA_PLAYER, service, {ATTR_ENTITY_ID: player, **data}, blocking=True, context=context
+            )
+        except HomeAssistantError as err:
+            first = first or err
+    if first is not None:
+        raise first
+
+
 async def async_mute_all(
     hass: HomeAssistant,
     coordinator: DenonAvrCoordinator,
@@ -61,14 +86,8 @@ async def async_mute_all(
 ) -> None:
     """Mute every zone that is on."""
 
-    for player in _players_on(hass, coordinator, options):
-        await hass.services.async_call(
-            MEDIA_PLAYER,
-            SERVICE_VOLUME_MUTE,
-            {ATTR_ENTITY_ID: player, ATTR_MEDIA_VOLUME_MUTED: True},
-            blocking=True,
-            context=context,
-        )
+    players = _players_on(hass, coordinator, options)
+    await _async_each(hass, players, SERVICE_VOLUME_MUTE, {ATTR_MEDIA_VOLUME_MUTED: True}, context)
 
 
 async def async_off_all(
@@ -79,7 +98,4 @@ async def async_off_all(
 ) -> None:
     """Turn every zone that is on off, the main zone last."""
 
-    for player in _players_on(hass, coordinator, options):
-        await hass.services.async_call(
-            MEDIA_PLAYER, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: player}, blocking=True, context=context
-        )
+    await _async_each(hass, _players_on(hass, coordinator, options), SERVICE_TURN_OFF, {}, context)

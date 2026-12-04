@@ -607,8 +607,9 @@ class DenonAvrQuickSelect(DenonAvrEntity, SelectEntity):
 class DenonAvrActivitySelect(DenonAvrEntity, RestoreEntity, SelectEntity):
     """Start an activity of a zone; shows the one started while it lasts.
 
-    The activity lasts while the zone is on and on the activity's input; the
-    name survives a restart of Home Assistant.
+    The activity lasts while the zone is on and on the activity's input
+    (activities.ActivityLimit); it survives a restart of Home Assistant if
+    the zone is still on that input.
     """
 
     def __init__(self, coordinator: DenonAvrCoordinator, zone: Any) -> None:
@@ -620,8 +621,12 @@ class DenonAvrActivitySelect(DenonAvrEntity, RestoreEntity, SelectEntity):
         await super().async_added_to_hass()
         started = self.coordinator.started_activities
         last = await self.async_get_last_state()
-        if self._zone.id not in started and last is not None and last.state in self.options:
-            started[self._zone.id] = last.state
+        if self._zone.id not in started and last is not None:
+            # Still running if the zone is still on its input; it ends
+            # (activities.ActivityLimit) like one started now.
+            activity = next((item for item in self._activities if item.name == last.state), None)
+            if activity is not None and self._on_input(activity):
+                started[self._zone.id] = activity.name
 
     @property
     def _activities(self) -> list[activities.Activity]:
@@ -636,11 +641,11 @@ class DenonAvrActivitySelect(DenonAvrEntity, RestoreEntity, SelectEntity):
     def current_option(self) -> str | None:
         name = self.coordinator.started_activities.get(self._zone.id)
         started = next((item for item in self._activities if item.name == name), None)
+        return started.name if started is not None and self._on_input(started) else None
+
+    def _on_input(self, activity: activities.Activity) -> bool:
         zone = self.coordinator.data.zone(self._zone.id)
-        if started is None or not zone.power:
-            return None
-        wire = activities.wire_source(self.coordinator.device, started.source)
-        return started.name if zone.source == wire else None
+        return bool(zone.power) and zone.source == activities.wire_source(self.coordinator.device, activity.source)
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:

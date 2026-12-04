@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import asyncio
+from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import all_zones
+from custom_components.denonavr_plus.avr.errors import CommandNotSent
 
 from .fakes import FakeTelnet
 
@@ -50,3 +54,20 @@ async def test_one_zone_shown_has_no_buttons(
 ) -> None:
     assert all_zones.zones_shown(loaded_entry.runtime_data, {"zones": []}) == ["main"]
     assert all_zones.zones_shown(loaded_entry.runtime_data, {}) == ["zone2", "main"]
+
+
+async def test_a_zone_that_fails_stops_none_of_the_others(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Zone 2 refuses: the main zone still goes off, and the press says it failed."""
+    telnet = await _push(hass, "PWON", "ZMON", "Z2ON")
+    send = FakeTelnet.async_send
+
+    async def refusing(self: FakeTelnet, command: str) -> None:
+        if command == "Z2OFF":
+            raise CommandNotSent("unreachable")
+        await send(self, command)
+
+    with patch.object(FakeTelnet, "async_send", refusing), pytest.raises(HomeAssistantError):
+        await _press(hass, "button.avc_x3700h_all_zones_off")
+    assert "ZMOFF" in telnet.sent

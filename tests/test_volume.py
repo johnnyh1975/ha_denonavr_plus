@@ -64,3 +64,16 @@ def test_a_temporary_limit_holds_until_taken_away(device: DenonAvrDevice) -> Non
     assert volume.ceiling_raw(device, "zone2", {}) == device.volume_effective_max("zone2")
     volume.set_temporary_ceiling(device, "main", None)
     assert volume.ceiling_raw(device, "main", {}) == device.volume_effective_max("main")
+
+
+def test_temporary_limits_of_two_owners_hold_side_by_side(device: DenonAvrDevice) -> None:
+    """Quiet mode and an activity: the lower holds; ending one leaves the other."""
+    quiet = device.volume_reference - 30
+    activity = device.volume_reference - 20
+    volume.set_temporary_ceiling(device, "main", quiet)
+    volume.set_temporary_ceiling(device, "main", activity, "activity")
+    assert volume.ceiling_raw(device, "main", {}) == quiet
+    volume.set_temporary_ceiling(device, "main", None)
+    assert volume.ceiling_raw(device, "main", {}) == activity
+    volume.set_temporary_ceiling(device, "main", None, "activity")
+    assert volume.ceiling_raw(device, "main", {}) == device.volume_effective_max("main")

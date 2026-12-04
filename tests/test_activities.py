@@ -226,6 +226,83 @@ async def test_an_activitys_limit_holds_while_it_runs(
     assert telnet.sent == []
 
 
+async def test_an_announcement_ends_no_activity(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An announcement borrows the zone's input; Film and its limit stay."""
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    coordinator = loaded_entry.runtime_data
+    await _push(hass, "PWON", "ZMON", "SICD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    await _push(hass, "SIDVD")
+    coordinator.announcing.add("main")
+    await _push(hass, "SINET", "MV45")
+    coordinator.announcing.discard("main")
+    await _push(hass, "SIDVD", "MV40")
+    assert coordinator.started_activities == {"main": "Film"}
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "MV60")
+    assert telnet.sent[-1] == "MV50"
+
+
+async def test_an_activity_ends_for_good(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Back on DVD by hand after another input is no Film any more."""
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    coordinator = loaded_entry.runtime_data
+    await _push(hass, "PWON", "ZMON", "SICD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    await _push(hass, "SIDVD")
+    await _push(hass, "ZMOFF")
+    assert coordinator.started_activities == {}
+    await _push(hass, "ZMON", "SIDVD")
+    assert coordinator.started_activities == {}
+    assert coordinator.activity_limits == {}
+
+
+async def test_a_restored_activity_gets_its_limit_back(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """After a restart the select restores Film (select.py); its limit holds again."""
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    coordinator = loaded_entry.runtime_data
+    await _push(hass, "PWON", "ZMON", "SIDVD", "MV40")
+    assert coordinator.activity_limits == {}
+    coordinator.started_activities["main"] = "Film"
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "MV60")
+    assert telnet.sent[-1] == "MV50"
+    assert coordinator.activity_limits["main"][0] == "Film"
+
+
+async def test_a_changed_limit_holds_for_the_running_activity(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    await _push(hass, "PWON", "ZMON", "SIDVD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -40.0})
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "MV45")
+    assert telnet.sent[-1] == "MV40"
+
+
+async def test_a_deleted_activity_ends(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _with_activities(
+        hass, loaded_entry, {**FILM, "max_volume_db": -30.0}, {"name": "Music", "zone": "main", "source": "CD"}
+    )
+    coordinator = loaded_entry.runtime_data
+    await _push(hass, "PWON", "ZMON", "SIDVD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    await _with_activities(hass, loaded_entry, {"name": "Music", "zone": "main", "source": "CD"})
+    await _push(hass, "MV45")
+    assert coordinator.started_activities == {}
+    assert coordinator.activity_limits == {}
+
+
 async def test_an_activity_without_a_limit_ends_the_one_before(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

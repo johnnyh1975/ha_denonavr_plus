@@ -301,15 +301,22 @@ def _limit(coordinator: DenonAvrCoordinator, activity: Activity) -> None:
 
 
 class ActivityLimit:
-    """Ends an activity's limit when the activity ends, and keeps the zone below it.
+    """Ends an activity when it ends, and keeps its zone below its highest volume.
 
-    An activity ends when its zone turns off, leaves its input (once it had
-    reported it), or another activity starts. While it runs, a zone above the
-    limit (the receiver's knob, the remote) is brought down to it.
+    An activity lasts while its zone is on and on the activity's input: it
+    ends when the zone turns off, leaves the input (once it had reported
+    it), or another activity starts. Announcements, which borrow the zone
+    for a while, end nothing. After a restart or a reload the activity the
+    select restored gets its limit back once the zone reports its input, and
+    a changed highest volume applies to a running activity. While it runs, a
+    zone above the limit (the receiver's knob, the remote) is brought down
+    to it.
     """
 
     def __init__(self, coordinator: DenonAvrCoordinator) -> None:
         self._coordinator = coordinator
+        # Per zone, the activity whose input the zone has reported.
+        self._seen: dict[str, str] = {}
         # Per zone, the reported volume a bring-down was sent for.
         self._brought_down: dict[str, float] = {}
 
@@ -320,14 +327,19 @@ class ActivityLimit:
         def stop() -> None:
             unsub()
             for zone_id in list(self._coordinator.activity_limits):
-                self._end(zone_id)
+                self._end_limit(zone_id)
 
         return stop
 
-    def _end(self, zone_id: str) -> None:
+    def _end_limit(self, zone_id: str) -> None:
         self._coordinator.activity_limits.pop(zone_id, None)
         self._brought_down.pop(zone_id, None)
         _volume.set_temporary_ceiling(self._coordinator.device, zone_id, None, LIMIT_OWNER)
+
+    def _end(self, zone_id: str) -> None:
+        self._coordinator.started_activities.pop(zone_id, None)
+        self._seen.pop(zone_id, None)
+        self._end_limit(zone_id)
 
     @callback
     def _updated(self) -> None:
@@ -335,28 +347,52 @@ class ActivityLimit:
         device = coordinator.device
         entry = coordinator.config_entry
         options = dict(entry.options) if entry is not None else {}
-        for zone_id, limit in list(coordinator.activity_limits.items()):
-            name, wire, seen = limit
+        for zone_id in [zone for zone in coordinator.activity_limits if zone not in coordinator.started_activities]:
+            self._end_limit(zone_id)
+        for zone_id, name in list(coordinator.started_activities.items()):
             zone = coordinator.data.zone(zone_id)
-            on_input = bool(zone.power) and device.zone_source(zone_id) == wire
-            if on_input:
-                limit[2] = seen = True
-            if coordinator.started_activities.get(zone_id) != name or (seen and not on_input):
+            if zone_id in coordinator.announcing or zone.power is None:
+                # Borrowed for an announcement, or not reported yet.
+                continue
+            activity = next((item for item in activities(options, zone_id) if item.name == name), None)
+            if activity is None:
+                # Deleted from the options.
                 self._end(zone_id)
                 continue
-            if zone_id in coordinator.announcing or not seen:
+            if zone.power and device.zone_source(zone_id) == wire_source(device, activity.source):
+                self._seen[zone_id] = name
+            elif not zone.power or self._seen.get(zone_id) == name:
+                self._end(zone_id)
                 continue
-            ceiling = _volume.ceiling_raw(device, zone_id, options)
-            volume = zone.volume_raw
-            if volume is None or volume <= ceiling:
-                self._brought_down.pop(zone_id, None)
+            else:
+                # Not on its input yet: it was just started.
                 continue
-            if self._brought_down.get(zone_id) == volume:
-                continue
-            self._brought_down[zone_id] = volume
-            coordinator.hass.async_create_background_task(
-                self._async_set(zone_id, ceiling), f"denonavr_plus activity limit {zone_id}"
-            )
+            self._hold(zone_id, activity)
+
+    def _hold(self, zone_id: str, activity: Activity) -> None:
+        """The activity's limit as the options say now; brings the zone down to it."""
+
+        coordinator = self._coordinator
+        device = coordinator.device
+        if activity.max_volume_db is None:
+            self._end_limit(zone_id)
+            return
+        _limit(coordinator, activity)
+        coordinator.activity_limits[zone_id][2] = True
+        entry = coordinator.config_entry
+        ceiling = _volume.ceiling_raw(device, zone_id, dict(entry.options) if entry is not None else {})
+        volume = coordinator.data.zone(zone_id).volume_raw
+        if volume is None or volume <= ceiling:
+            self._brought_down.pop(zone_id, None)
+            return
+        if self._brought_down.get(zone_id) == volume:
+            return
+        self._brought_down[zone_id] = volume
+        if entry is None:
+            return
+        entry.async_create_background_task(
+            coordinator.hass, self._async_set(zone_id, ceiling), f"denonavr_plus activity limit {zone_id}"
+        )
 
     async def _async_set(self, zone_id: str, raw: float) -> None:
         try:

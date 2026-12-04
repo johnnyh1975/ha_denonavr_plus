@@ -1236,8 +1236,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
                 url = item.url
             if self._zone.is_main and (bell := chime.url(self.hass, self._entry_options)):
                 # The chime first (138), the announcement once it has played.
+                was_playing = self.coordinator.data.now_playing.state == "play"
                 await self._async_play_url(bell)
-                await chime.async_wait_played(self.coordinator)
+                await chime.async_wait_played(self.coordinator, was_playing)
             await self._async_play_url(url)
 
         await self._announcement.async_play(

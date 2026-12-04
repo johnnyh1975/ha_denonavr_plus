@@ -12,7 +12,7 @@ right after the input wins. An input chosen while the zone turns on (the
 turn-on volume applies there), an announcement, Zone 2 following the main
 zone (SOURCE) and an activity with its own volume (coordinator.volume_held)
 change nothing. A volume that holds only for a while (a duck, quiet mode's
-limit) is not remembered. The volumes are kept in the entry's store and
+limit, the highest volume of a running activity) is not remembered. The volumes are kept in the entry's store and
 survive restarts; the zone's volume limit applies.
 """
 
@@ -90,12 +90,14 @@ class InputVolume:
         }
 
     def _temporary(self, zone_id: str) -> bool:
-        """The zone's volume holds only for a while: ducked, or kept down by quiet mode."""
+        """The zone's volume holds only for a while: ducked, or kept down by quiet mode or an activity."""
 
         coordinator = self._entry.runtime_data
         quiet = coordinator.quiet
-        return zone_id in coordinator.ducked or (
-            quiet is not None and quiet.active and zone_id in quiet.zones
+        return (
+            zone_id in coordinator.ducked
+            or zone_id in coordinator.activity_limits
+            or (quiet is not None and quiet.active and zone_id in quiet.zones)
         )
 
     @callback

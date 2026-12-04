@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -572,6 +572,37 @@ async def test_each_zone_with_activities_gets_a_select_to_start_them(
     await hass.async_block_till_done()
     assert hass.states.get(select).state == "unknown"
 
+
+
+@pytest.mark.parametrize(("source", "restored"), [("SIDVD", "Film"), ("SICD", "unknown")])
+async def test_the_activity_select_restores_an_activity_still_on_its_input(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, source: str, restored: str
+) -> None:
+    """After a restart: Film again while the zone is on DVD; ended otherwise."""
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
+
+    from custom_components.denonavr_plus import activities
+
+    hass.config_entries.async_update_entry(
+        loaded_entry,
+        options={activities.OPT_ACTIVITIES: [{"name": "Film", "zone": "main", "source": "DVD"}]},
+    )
+    await hass.async_block_till_done()
+    select = entity_id(hass, loaded_entry, "select_activity_main")
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    mock_restore_cache(hass, [State(select, "Film")])
+    start = FakeTelnet.async_start
+
+    async def reporting(self: FakeTelnet) -> None:
+        await start(self)
+        self.push("PWON", "ZMON", source)
+
+    with patch.object(FakeTelnet, "async_start", reporting):
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+    assert hass.states.get(select).state == restored
+    expected = {"main": "Film"} if restored == "Film" else {}
+    assert loaded_entry.runtime_data.started_activities == expected
 
 
 async def test_the_activity_select_shows_an_activity_started_by_the_action(

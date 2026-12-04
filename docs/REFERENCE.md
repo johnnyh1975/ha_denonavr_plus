@@ -70,7 +70,8 @@ it is submitted.
     is remembered instead. An input chosen while the zone turns on keeps the
     turn-on volume; an announcement, Zone 2 following the main zone (SOURCE)
     and an activity with its own volume change nothing. A volume that holds
-    only for a while (a duck, quiet mode's limit) is not remembered. The
+    only for a while (a duck, quiet mode's limit, an activity's highest
+    volume while it runs) is not remembered. The
     volumes are kept with the entry and survive restarts.
   - **Volume step**: dB per volume up or down from Home Assistant (the
     buttons of the media player card, and Assist's *turn up the volume*
@@ -82,7 +83,10 @@ it is submitted.
     Assistant's pre-announce. The chime is the integration's own (two tones
     made for it), served by Home Assistant at `/denonavr_plus/chime.wav`;
     the receiver needs to reach Home Assistant's local URL (Settings →
-    System → Network). **Own chime (URL)** plays a sound of your own instead.
+    System → Network). **Own chime (URL)** plays a sound of your own instead;
+    the announcement waits for at most 10 seconds of it, and for at most 5
+    seconds for a chime that does not start (a URL the receiver cannot
+    fetch).
 
 **Zones and power**: which additional zones (zone 2, zone 3) get entities. Each such zone
 is a device of its own (`AVR-X2600H Zone 2`) with its media player, volume,
@@ -312,7 +316,9 @@ zone's and are asked only for it; Zone 2 offers its own inputs.
 - **Highest volume while it runs** in dB (optional): while the activity runs,
   until its zone turns off, leaves its input or another activity starts,
   Home Assistant sets no volume above it and brings the zone down when the
-  receiver's knob or remote raises it.
+  receiver's knob or remote raises it. An announcement in between ends
+  nothing; a changed value holds at once; after a restart the limit holds
+  again if the zone is still on the activity's input.
 - **HDMI output** (main zone, receivers with the HDMI output select):
   Auto, Monitor 1 or Monitor 2.
 - **Audio delay** in ms (main zone, receivers with the audio delay), in the
@@ -607,7 +613,9 @@ AVC‑A10H describes it as 0–15).
 - **Mute all zones** and **All zones off** on the receiver (buttons, with more
   than one zone): every zone that is on is muted, or turned off (the main zone
   last), each through its own media player, so limits, the logbook and
-  *Main zone off = standby* apply. For a goodnight by voice or a dashboard.
+  *Main zone off = standby* apply. A zone that fails stops none of the
+  others; the press then reports the error. For a goodnight by voice or a
+  dashboard.
 - **Why no sound?** per zone (a button): see the action below; the button
   fixes what it safely can and posts what it found as a notification.
 - **Picture check** on the receiver (a button): see the action below; the
@@ -615,8 +623,10 @@ AVC‑A10H describes it as 0–15).
 - **Activity** per zone with activities (a select, enabled; see Options →
   Activities): choosing one starts it. It shows the activity last started
   on the zone, here, by the action or by voice, while the zone is on and on
-  its input, and nothing while the zone is off or on another input. The
-  name survives a restart of Home Assistant.
+  its input. Once the zone turns off or leaves the input, the activity has
+  ended and the select shows nothing, also when the zone later comes back
+  to that input; an announcement ends nothing. After a restart of Home
+  Assistant the activity is still shown if the zone is still on its input.
 - **Speech clarity** (a switch, enabled), where the receiver has a Dialogue
   Enhancer, Center Level Adjust or Dynamic Volume: on, it sets the Dialogue
   Enhancer to medium where the receiver has one, otherwise raises the center
@@ -980,8 +990,10 @@ data:
 ### Setup report (`denonavr_plus.setup_report`)
 
 Returns the receiver's speaker and room setup as it reports it: speaker
-sizes, crossovers, distances and levels per channel, and the Audyssey, tone
-and subwoofer settings (`report`), with a readable Markdown text (`text`)
+sizes, crossovers, distances and levels per channel (the calibrated
+levels; the channel adjust only on receivers that report no others), and
+the Audyssey, tone and subwoofer settings (`report`), with a readable
+Markdown text (`text`)
 for a notification or a note. The diagnostics file carries the same report.
 Call it with a response:
 
@@ -997,8 +1009,13 @@ The integration also keeps the last report. While Home Assistant watches
 at the receiver. What changed while it did not watch (Home Assistant off, the
 receiver restarting after a firmware update or a reset) is compared once the
 receiver has answered again, and a repair *The receiver's setup changed*
-lists the differences (up to 20); only values known before and after count.
-Ignore the repair to dismiss it.
+lists the differences (up to 20). Only values known before and after count,
+and only the setup itself: speakers, crossovers, distances, levels, MultEQ,
+the Dirac filter, the subwoofer mode, LPF for LFE and the room size. Tone,
+Dynamic EQ and Dynamic Volume change with the input on some receivers and
+are not compared. Ignore the repair to dismiss it; later changes raise it
+again. The differences are listed with the receiver's own codes and in
+English.
 
 ### Snapshot and restore (`denonavr_plus.snapshot`, `denonavr_plus.restore`)
 

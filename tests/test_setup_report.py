@@ -107,3 +107,31 @@ async def test_many_changes_are_cut_short(hass: HomeAssistant, loaded_entry: Moc
     watch._raise([f"Settings / item {n}: 0 → 1" for n in range(25)])
     issue = ir.async_get(hass).async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id))
     assert "… 5 more" in issue.translation_placeholders["changes"]
+
+
+def test_only_the_setup_itself_is_compared() -> None:
+    """Tone and the like follow the input on some receivers: listed, not compared."""
+    before = {"settings": {"multeq": "AUDYSSEY", "bass": 0, "dynamic_volume": "MED"}}
+    after = {"settings": {"multeq": "AUDYSSEY", "bass": 3, "dynamic_volume": "OFF"}}
+    assert setup_report.differences(before, after) == []
+    assert "- bass: 3" in setup_report.text(after)
+
+
+async def test_levels_are_the_calibrated_ones(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """Audyssey's levels (SSLEV), not the channel adjust (CV)."""
+    await _push(hass, "SSLEVFL 53", "CVFL 50")
+    found = setup_report.report(loaded_entry.runtime_data.device)["levels_db"]
+    assert list(found.values()) == [3.0]
+
+
+async def test_new_changes_come_back_after_an_ignored_repair(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    watch = setup_report.SetupWatch(hass, loaded_entry)
+    issue_id = setup_report.issue_id(loaded_entry.entry_id)
+    watch._raise(["Settings / multeq: AUDYSSEY → OFF"])
+    ir.async_ignore_issue(hass, DOMAIN, issue_id, True)
+    watch._raise(["Distances / Center: 3.0 → 3.5"])
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
+    assert issue is not None and issue.dismissed_version is None
+    assert "Center" in issue.translation_placeholders["changes"]

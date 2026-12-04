@@ -10,7 +10,10 @@ Assistant watches (telnet connected), changes are taken in quietly: they
 come from you, here or at the receiver. What changed while it did not watch
 (Home Assistant off, the receiver restarting after a firmware update or a
 reset) is compared once the receiver has answered again, and a repair lists
-the differences. Only values known before and after are compared.
+the differences. Only values known before and after are compared, and only
+the setup itself: the speakers and COMPARED_SETTINGS. Tone, Dynamic EQ and
+the like change with the input on some receivers, and Home Assistant itself
+changes some at a start (quiet mode's speech clarity).
 """
 
 from __future__ import annotations
@@ -48,6 +51,8 @@ SETTINGS = (
     "subwoofer_mode",
     "room_size",
 )
+#: The settings that belong to the setup, compared after a time not watched.
+COMPARED_SETTINGS = ("multeq", "dirac_filter", "subwoofer_mode", "lpf_for_lfe", "room_size")
 #: The parts of the report and their headings in the text.
 PARTS = {
     "speaker_sizes": "Speakers",
@@ -68,7 +73,9 @@ def report(device: DenonAvrDevice) -> dict[str, dict[str, Any]]:
 
     state = device.state
     names = {channel.code: channel.name for channel in device.discovery.channels}
-    levels = state.channel_trims or state.channel_levels
+    # The calibrated levels (SSLEV); the channel adjust (CV) only where the
+    # receiver reports no others.
+    levels = state.channel_levels or state.channel_trims
     return {
         "speaker_sizes": dict(sorted(state.speaker_sizes.items())),
         "crossovers_hz": dict(sorted(state.crossovers.items())),
@@ -101,6 +108,8 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
         if not isinstance(old, dict) or not isinstance(new, dict):
             continue
         for key in old.keys() & new.keys():
+            if part == "settings" and key not in COMPARED_SETTINGS:
+                continue
             if old[key] != new[key]:
                 found.append(f"{PARTS[part]} / {key}: {old[key]} → {new[key]}")
     return sorted(found)
@@ -175,6 +184,8 @@ class SetupWatch:
         if len(changed) > MAX_LISTED:
             listed.append(f"… {len(changed) - MAX_LISTED} more")
         _LOGGER.info("The receiver's setup changed while not watched: %s", "; ".join(listed))
+        # A new issue: one ignored before would hide these changes.
+        ir.async_delete_issue(self._hass, DOMAIN, issue_id(self._entry.entry_id))
         ir.async_create_issue(
             self._hass,
             DOMAIN,
