@@ -43,6 +43,7 @@ from homeassistant.const import (
     SERVICE_TURN_ON,
     SERVICE_VOLUME_MUTE,
     SERVICE_VOLUME_SET,
+    STATE_STANDBY,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
@@ -583,7 +584,7 @@ class LinkedPlayers:
             return
         for entity_id in now.keys() - self._powered.keys():
             state = self._hass.states.get(entity_id)
-            if state is not None and state.state in (MediaPlayerState.OFF, MediaPlayerState.STANDBY):
+            if state is not None and state.state in (MediaPlayerState.OFF, STATE_STANDBY):
                 if _features(state) & MediaPlayerEntityFeature.TURN_ON:
                     self._call_later(entity_id, SERVICE_TURN_ON)
         for entity_id in self._powered.keys() - now.keys():

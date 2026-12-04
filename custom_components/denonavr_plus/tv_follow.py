@@ -28,6 +28,7 @@ from homeassistant.const import (
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
+    STATE_STANDBY,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
@@ -45,7 +46,7 @@ _LOGGER = logging.getLogger(__name__)
 
 MAIN_ZONE = "main"
 #: A TV in one of these is off.
-_OFF = (MediaPlayerState.OFF, MediaPlayerState.STANDBY)
+_OFF = (MediaPlayerState.OFF, STATE_STANDBY)
 #: These say nothing about the TV: no switch from or to them.
 _GONE = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 

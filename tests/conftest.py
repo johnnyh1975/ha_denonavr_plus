@@ -7,15 +7,41 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
+import sys
+
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowManager
+from homeassistant.helpers import deprecation
 
-from .fakes import HOST, deviceinfo, receiver_network_patches  # noqa: F401 -- deviceinfo for the tests
-from .flow_translations import problems
 
 FIXTURES = Path(__file__).parent / "fixtures"
 DENONAVR_FIXTURES = FIXTURES / "denonavr"
+
+_report_deprecated = deprecation._print_deprecation_warning_internal
+
+
+def _fail_on_deprecated_use(obj_name: str, *args: Any, **kwargs: Any) -> None:
+    """Fail when the integration uses something Home Assistant deprecated.
+
+    A deprecated name works on the supported minimum and is gone a few
+    versions later: MediaPlayerState.STANDBY was removed in 2026.12, and
+    the integration then failed to load. Set here, before the integration
+    is imported, so module-level uses are caught too.
+    """
+    frame = sys._getframe(1)
+    while frame is not None:
+        if "custom_components/denonavr_plus" in frame.f_code.co_filename.replace("\\", "/"):
+            raise AssertionError(f"Denon AVR Plus uses {obj_name}, which Home Assistant deprecated")
+        frame = frame.f_back
+    _report_deprecated(obj_name, *args, **kwargs)
+
+
+deprecation._print_deprecation_warning_internal = _fail_on_deprecated_use
+
+# The integration is imported from here on.
+from .fakes import HOST, deviceinfo, receiver_network_patches  # noqa: E402, F401 -- deviceinfo for the tests
+from .flow_translations import problems  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

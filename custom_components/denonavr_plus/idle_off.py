@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER, MediaPlayerState
-from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF
+from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF, STATE_STANDBY
 from homeassistant.core import CALLBACK_TYPE, Context, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -39,7 +39,7 @@ _STOPPED = (
     MediaPlayerState.PAUSED,
     MediaPlayerState.IDLE,
     MediaPlayerState.OFF,
-    MediaPlayerState.STANDBY,
+    STATE_STANDBY,
 )
 
 
