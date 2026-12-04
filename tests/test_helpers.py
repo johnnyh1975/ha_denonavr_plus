@@ -156,3 +156,35 @@ def test_the_receivers_own_names_for_the_options() -> None:
         spec, ["No Input", "Auto", "HDMI", "Digital", "Analog", "7.1CH IN", "ARC"]
     )[0]
     assert "earc" not in keys and "none" in keys
+
+
+def test_no_module_imports_the_names_deprecated_in_ha_2026_12() -> None:
+    """HA 2026.12 logs a warning for UNDEFINED and UndefinedType asking users to
+    report it; they may only be imported for type checking."""
+    import ast
+    from pathlib import Path
+
+    deprecated = {"UNDEFINED", "UndefinedType"}
+    package = Path(helpers.__file__).parent
+    found = []
+    for path in package.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        guarded: set[int] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.unparse(node.test):
+                guarded.update(id(child) for child in ast.walk(node))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module == "homeassistant.helpers.typing"
+                and id(node) not in guarded
+                and deprecated & {alias.name for alias in node.names}
+            ):
+                found.append(f"{path.name}:{node.lineno}")
+    assert not found
+
+
+def test_the_not_set_sentinel_is_home_assistants() -> None:
+    from homeassistant.helpers import typing as ha_typing
+
+    assert helpers.UNDEFINED is vars(ha_typing).get("Undefined", ha_typing.UNDEFINED)

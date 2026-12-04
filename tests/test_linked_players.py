@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
 
@@ -16,9 +17,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
+    async_fire_time_changed,
     async_mock_service,
 )
 
@@ -32,6 +35,24 @@ APPLE_TV = "media_player.apple_tv"
 STREAMER = "media_player.streamer"
 #: pause, volume set, volume mute, stop, play
 FEATURES = 1 | 4 | 8 | 4096 | 16384
+
+
+@pytest.fixture(autouse=True)
+def _follow_at_once(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Follow without the start wait, except in the tests of the wait itself."""
+    if "real_follow_wait" in request.fixturenames:
+        return
+
+    def at_once(hass: HomeAssistant, _delay: float, action: Any) -> Any:
+        hass.loop.call_soon(action, None)
+        return lambda: None
+
+    monkeypatch.setattr(linked_players, "async_call_later", at_once)
+
+
+@pytest.fixture
+def real_follow_wait() -> None:
+    """Keep the start wait (FOLLOW_AFTER) as it is."""
 
 
 async def _settle(hass: HomeAssistant) -> None:
@@ -93,6 +114,51 @@ async def test_the_receiver_follows_a_player_that_starts(
     hass.states.async_set(APPLE_TV, "playing", {"supported_features": FEATURES})
     await hass.async_block_till_done()
     assert telnet.sent == []
+
+
+async def _after(hass: HomeAssistant, seconds: float) -> None:
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=seconds))
+    await hass.async_block_till_done()
+
+
+async def test_a_chime_on_a_linked_speaker_does_not_switch_the_receiver(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, real_follow_wait: None
+) -> None:
+    """A doorbell chime or a short announcement: playing for a second, then idle."""
+    telnet = FakeTelnet.instances[-1]
+    telnet.push("PWON", "ZMON", "SICD")
+    await _settle(hass)
+    hass.states.async_set(APPLE_TV, "idle", {"supported_features": FEATURES})
+    _options(loaded_entry, DVD=_player(APPLE_TV, follow=True))
+    await hass.async_block_till_done()
+    telnet.sent.clear()
+    hass.states.async_set(APPLE_TV, "playing", {"supported_features": FEATURES})
+    await _after(hass, 1)
+    hass.states.async_set(APPLE_TV, "idle", {"supported_features": FEATURES})
+    await _after(hass, linked_players.FOLLOW_AFTER + 5)
+    assert "SIDVD" not in telnet.sent
+
+
+async def test_the_receiver_follows_a_player_that_keeps_playing(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, real_follow_wait: None
+) -> None:
+    """Buffering and a short drop during the wait do not start it over."""
+    telnet = FakeTelnet.instances[-1]
+    telnet.push("PWON", "ZMON", "SICD")
+    await _settle(hass)
+    hass.states.async_set(APPLE_TV, "idle", {"supported_features": FEATURES})
+    _options(loaded_entry, DVD=_player(APPLE_TV, follow=True))
+    await hass.async_block_till_done()
+    telnet.sent.clear()
+    hass.states.async_set(APPLE_TV, "playing", {"supported_features": FEATURES})
+    await _after(hass, 1)
+    hass.states.async_set(APPLE_TV, "buffering", {"supported_features": FEATURES})
+    hass.states.async_set(APPLE_TV, "unavailable")
+    hass.states.async_set(APPLE_TV, "playing", {"supported_features": FEATURES})
+    await _after(hass, 1)
+    assert "SIDVD" not in telnet.sent
+    await _after(hass, linked_players.FOLLOW_AFTER)
+    assert telnet.sent[-1] == "SIDVD"
 
 
 async def test_a_player_that_only_appears_playing_is_not_followed(

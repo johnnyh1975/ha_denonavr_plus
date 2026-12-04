@@ -10,12 +10,23 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.helpers import typing as ha_typing
+
 from . import choices
 from .avr.models import Discovery
 from .avr.profile import ControlSpec
 
 if TYPE_CHECKING:
     from .coordinator import DenonAvrCoordinator
+
+
+#: Home Assistant's "not set" sentinel. HA 2026.12 renamed it to Undefined
+#: and logs a warning, asking users to report it, whenever the old name
+#: UNDEFINED is used (gone in 2027.12); HA before 2026.12 only has UNDEFINED.
+#: Read from the module so neither version warns. Rule: no module imports
+#: UNDEFINED or UndefinedType from homeassistant.helpers.typing at run time
+#: (test_helpers checks every module).
+UNDEFINED: Any = vars(ha_typing).get("Undefined") or ha_typing.UNDEFINED
 
 
 def humanize(text: str) -> str:

@@ -36,14 +36,16 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.storage import Store
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 
 from . import markers
 from .const import DOMAIN
+from .helpers import UNDEFINED
 from .move_check import Finding, Replacements, findings
 from .volume import OPT_OFFICIAL_SCALE
 
 if TYPE_CHECKING:
+    from homeassistant.helpers.typing import UndefinedType
+
     from .coordinator import DenonAvrConfigEntry
 
 _LOGGER = logging.getLogger(__name__)

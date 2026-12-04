@@ -18,7 +18,6 @@ from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
     DeviceInfo,
 )
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import choices
@@ -170,16 +169,21 @@ class DenonAvrEntity(CoordinatorEntity[DenonAvrCoordinator]):
             # (via_device_id); the deprecated via_device identifier tuple is
             # removed in HA 2027.8.0. The main device is registered up front in
             # __init__ so its id is available here.
+            # The link goes in with the other fields: HA 2026.12 made DeviceInfo
+            # a dataclass and warns when a field is set by key afterwards.
             suffix = SUB_DEVICE_NAMES.get(sub_device, sub_device)
-            info = DeviceInfo(
+            link: DeviceInfo = (
+                {"via_device_id": coordinator.main_device_id}
+                if coordinator.main_device_id
+                else {}
+            )
+            self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{identifier}_{sub_device}")},
                 manufacturer=device_info.manufacturer or "Denon",
                 model=device_info.model_name,
                 name=f"{device_info.model_name or 'Denon AVR'} {suffix}",
+                **link,
             )
-            if coordinator.main_device_id:
-                info["via_device_id"] = coordinator.main_device_id
-            self._attr_device_info = info
             return
         # Expose the MAC as a device connection (the standard HA convention for
         # network devices) so the device registry can de-duplicate it.
@@ -229,7 +233,8 @@ class DenonAvrEntity(CoordinatorEntity[DenonAvrCoordinator]):
         name = self._name_internal(
             None, self.platform_data.default_language_platform_translations
         )
-        return None if name is UNDEFINED else name
+        # A name, or None for none and for HA's "not set" sentinel.
+        return name if isinstance(name, str) else None
 
     #: The profile control an entity shows, if any (select, switch, number):
     #: available without telnet once its value was read over HTTP.

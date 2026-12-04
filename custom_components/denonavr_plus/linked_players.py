@@ -60,7 +60,7 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.start import async_at_started
 
 from . import choices, markers
@@ -99,6 +99,11 @@ FULL_LEVEL = 0.999
 FOLLOW_ZONE = "main"
 #: How long a follow may take to reach its input (power on, settle, switch).
 FOLLOW_SETTLE = 30.0
+#: How long a player plays before the receiver follows it: a chime, a
+#: doorbell or a short announcement on a speaker wired to the receiver does
+#: not switch it on (from ha-audio-control 2.1.0). Buffering and a short drop
+#: in between do not restart the wait; a pause or a stop ends it.
+FOLLOW_AFTER = 3.0
 #: The main zone's input before the receiver has reported it.
 UNKNOWN = "?"
 
@@ -290,6 +295,9 @@ class LinkedPlayers:
         # A follow on its way: its input, the player's context (for the
         # pauses that come of it) and when it began.
         self._follow_target: tuple[str, Context, float] | None = None
+        # Players that started and must keep playing for FOLLOW_AFTER
+        # before the receiver follows: what cancels each wait.
+        self._starting: dict[str, CALLBACK_TYPE] = {}
 
     # Setup -----------------------------------------------------------------
 
@@ -315,6 +323,9 @@ class LinkedPlayers:
         def stop() -> None:
             for unsub in unsubs:
                 unsub()
+            for cancel in self._starting.values():
+                cancel()
+            self._starting.clear()
             if self._unsub_states is not None:
                 self._unsub_states()
                 self._unsub_states = None
@@ -456,20 +467,56 @@ class LinkedPlayers:
         self._remember(entity_id, new)
         if entity_id in self._full_volume_active:
             self._keep_full_volume(new, event.data["old_state"])
+        if new is None or (new.state not in _BUSY and new.state not in _GONE):
+            # Paused, stopped or off before the wait was over: no start.
+            self._cancel_start(entity_id)
         if new is None or new.state != MediaPlayerState.PLAYING:
             return
         if event.data["old_state"] is None or before in (None, MediaPlayerState.PLAYING):
             # The player just appeared or came up playing (Home Assistant
             # starting), is back after a short drop, or only the title changed.
             return
-        code = next(
+        code = self._follow_code(entity_id)
+        if code is None or entity_id in self._starting:
+            # Not followed, or already waiting (playing again after buffering).
+            return
+        if not self._entry.runtime_data.announcing:
+            # Not for an announcement's stream: Music Assistant's HEOS
+            # player may report it as playing.
+            self._wait_then_follow(entity_id, event.context)
+
+    def _follow_code(self, entity_id: str) -> str | None:
+        """The input whose zone follows this player, if any."""
+
+        return next(
             (code for code, link in self._links.items() if link.entity_id == entity_id and link.follow),
             None,
         )
-        if code is not None and not self._entry.runtime_data.announcing:
-            # Not for an announcement's stream: Music Assistant's HEOS
-            # player may report it as playing.
-            self._follow(code, entity_id, event.context)
+
+    @callback
+    def _wait_then_follow(self, entity_id: str, context: Context) -> None:
+        """Follow the player once it has kept playing for FOLLOW_AFTER."""
+
+        @callback
+        def waited(_now: Any) -> None:
+            self._starting.pop(entity_id, None)
+            state = self._hass.states.get(entity_id)
+            code = self._follow_code(entity_id)
+            if (
+                state is None
+                or state.state not in _BUSY
+                or code is None
+                or self._entry.runtime_data.announcing
+            ):
+                return
+            self._follow(code, entity_id, context)
+
+        self._starting[entity_id] = async_call_later(self._hass, FOLLOW_AFTER, waited)
+
+    @callback
+    def _cancel_start(self, entity_id: str) -> None:
+        if (cancel := self._starting.pop(entity_id, None)) is not None:
+            cancel()
 
     # Switched with the input ---------------------------------------------------
 

@@ -257,7 +257,7 @@
         },
         "data_description": {
           "player": "Titel, Cover, Position und Zustand erscheinen auf jeder Zone, die diesen Eingang spielt; Wiedergabe, Pause, Springen und Spulen gehen an ihn.",
-          "follow": "Startet der Player, schaltet sich die Hauptzone bei Bedarf ein und wechselt hierher. Verknüpfte Player, die keine Zone spielt, werden dann angehalten, auch wenn die Hauptzone von Hand oder per Fernbedienung auf einen anderen Eingang mit verknüpftem Player wechselt. Ein Player, der binnen 5 Sekunden nach einem Wechsel startet, wird stattdessen angehalten.",
+          "follow": "Startet der Player, schaltet sich die Hauptzone bei Bedarf ein und wechselt hierher. Verknüpfte Player, die keine Zone spielt, werden dann angehalten, auch wenn die Hauptzone von Hand oder per Fernbedienung auf einen anderen Eingang mit verknüpftem Player wechselt. Ein Player, der binnen 5 Sekunden nach einem Wechsel startet, wird stattdessen angehalten. Ein Start zählt erst nach 3 Sekunden Wiedergabe, damit ein Gong oder eine kurze Durchsage nicht umschaltet.",
           "full_volume": "Die Lautstärke wird am Receiver eingestellt. Solange eine eingeschaltete Zone diesen Eingang spielt, wird der Player deshalb auf volle Lautstärke gesetzt und die Stummschaltung aufgehoben, und erneut, sobald sich seine Lautstärke ändert. Nicht für ein Gerät mit eigenen Lautsprechern wie einen Fernseher: Es würde dort mit voller Lautstärke spielen.",
           "power": "Wechselt eine Zone auf diesen Eingang, wird der Player eingeschaltet, wenn er aus ist; werden alle Zonen ausgeschaltet, die ihn spielten, wird auch der Player ausgeschaltet. Wechselt eine Zone nur den Eingang, bleibt er an."
         }

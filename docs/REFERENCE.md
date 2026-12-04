@@ -169,7 +169,11 @@ with **Link a player to an input** and **How playback is shown**.
     own action, so the turn-on volume and the volume limit apply. Nothing
     happens while a zone already plays the input, when the player comes back
     after being unavailable, when it is already playing as Home Assistant
-    starts, or while the main zone's player is unavailable. A second player
+    starts, or while the main zone's player is unavailable. A start counts
+    only once the player has kept playing for 3 seconds, so a chime, a
+    doorbell or a short announcement on a speaker wired to the receiver does
+    not switch it; buffering or a short drop in between does not start the
+    wait over, a pause or a stop ends it. A second player
     that starts within 5 seconds of a switch is paused instead, so two players
     cannot take turns. The logbook shows the switch as caused by the player,
     and the event `denonavr_plus_input_followed` tells automations (data:

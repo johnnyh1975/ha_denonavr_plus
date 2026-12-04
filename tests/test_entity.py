@@ -182,3 +182,32 @@ async def test_settings_read_over_http_stay_available_without_telnet(
     assert hass.states.get(entity_id(hass, loaded_entry, "switch_dynamic_eq")).state == "on"
     compression = entity_id(hass, loaded_entry, "select_dynamic_compression")
     assert hass.states.get(compression).state == STATE_UNAVAILABLE
+
+
+class _SetOnce(dict):  # type: ignore[type-arg]
+    """A device info that, like HA 2026.12's dataclass, takes no later field."""
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        raise AssertionError(f"device info field set afterwards: {key}")
+
+
+async def test_sub_devices_link_to_the_receiver_without_setting_a_field_later(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """HA 2026.12 warns when via_device_id is set by key after construction."""
+    from unittest.mock import patch
+
+    from homeassistant.helpers import device_registry as dr
+
+    with patch("custom_components.denonavr_plus.entity.DeviceInfo", _SetOnce):
+        entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: HOST})
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    main = [device for device in devices if device.via_device_id is None]
+    subs = [device for device in devices if device.via_device_id is not None]
+    assert len(main) == 1
+    assert subs
+    assert {device.via_device_id for device in subs} == {main[0].id}
+    assert any(device.name and device.name.endswith("Audio") for device in subs)
