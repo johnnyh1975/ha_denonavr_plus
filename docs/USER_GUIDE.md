@@ -264,6 +264,8 @@ the receiver, and speech clarity comes on if you chose it. The **Quiet mode**
 switch on the receiver turns it on by hand, also by voice with an alias such
 as *night mode*.
 
+![Quiet mode](images/guide/options-quiet.png)
+
 ### Sources and sound modes
 
 Per zone, which inputs the media player offers and how they are called;

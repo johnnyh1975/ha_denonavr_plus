@@ -345,7 +345,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     options=list(zones),
                     multiple=True,
                     mode=SelectSelectorMode.LIST,
-                    translation_key="zone",
+                    translation_key="activity_zone",
                 )
             ),
             vol.Optional(quiet.OPT_QUIET_WHEN, default=list(current.when)): EntitySelector(

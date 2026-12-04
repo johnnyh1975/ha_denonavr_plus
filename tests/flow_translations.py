@@ -23,6 +23,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.components.repairs import RepairsFlow
 from homeassistant.data_entry_flow import FlowResultType, section
+from homeassistant.helpers.selector import SelectSelector
 
 BASE = Path(__file__).parent.parent / "custom_components" / "denonavr_plus"
 
@@ -138,11 +139,31 @@ def _fields(
         if isinstance(value, section):
             inner_base = (*base, "sections", name)
             paths += [((*inner_base, "name"), True), ((*inner_base, "description"), False)]
-            for inner in value.schema.schema:
+            for inner, selector in value.schema.schema.items():
                 paths += [
                     ((*inner_base, "data", str(inner)), True),
                     ((*inner_base, "data_description", str(inner)), False),
+                    *_options(selector),
                 ]
         else:
-            paths += [((*base, "data", name), True), ((*base, "data_description", name), False)]
+            paths += [
+                ((*base, "data", name), True),
+                ((*base, "data_description", name), False),
+                *_options(value),
+            ]
     return paths
+
+
+def _options(selector: Any) -> list[tuple[tuple[str, ...], bool]]:
+    """A translated select's options: without a text the frontend shows the bare value."""
+
+    if not isinstance(selector, SelectSelector):
+        return []
+    key = selector.config.get("translation_key")
+    if not key:
+        return []
+    return [
+        (("selector", key, "options", option), True)
+        for option in selector.config.get("options", [])
+        if isinstance(option, str)
+    ]
