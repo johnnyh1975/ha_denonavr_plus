@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Beeldcontrole",
       "description": "Controleert of het beeld de receiver verlaat zoals het binnenkomt (resolutie, HDR, Dolby Vision) en zegt duidelijk wat het slechter maakt. Verandert niets."
+    },
+    "duck": {
+      "name": "Dempen",
+      "description": "Zet een ingeschakelde zone even een aantal dB zachter, voor de deurbel, een gesprek of een omroep elders, zonder de ingang te wijzigen. Een uitgeschakelde zone blijft ongemoeid.",
+      "fields": {
+        "db": {
+          "name": "Zachter met",
+          "description": "dB zachter, gerekend vanaf het volume vóór het eerste dempen."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Seconden tot het volume vanzelf terugkomt; leeg: tot Herstellen."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Herstellen",
+      "description": "Brengt een gedempte zone met een korte overgang terug naar het volume van daarvoor. Is het volume intussen veranderd, dan blijft het zo.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Seconden voor de weg terug; 0 zet het meteen."
+        }
+      }
     }
   },
   "device_automation": {

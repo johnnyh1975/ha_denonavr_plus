@@ -30,6 +30,7 @@ Denon AVR Plus with the official integration.
 | recall a quick select from a dashboard or Apple Home | the *Quick Select* buttons on the receiver's device |
 | turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
 | turn a zone off when the Apple TV has stopped for a while | **Configure → Playback**, the input's *Turn off after this many minutes without playing* ([Playback](#playback)) |
+| turn the receiver down for the doorbell or a call, and back after | the actions *Duck* and *Unduck* ([Reference](REFERENCE.md#duck-and-unduck-denonavr_plusduck-denonavr_plusunduck)) |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
 | find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |

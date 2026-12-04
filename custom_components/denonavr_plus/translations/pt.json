@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Verificação de imagem",
       "description": "Verifica se a imagem sai do recetor tal como chega (resolução, HDR, Dolby Vision) e diz claramente o que a piora. Não altera nada."
+    },
+    "duck": {
+      "name": "Atenuar",
+      "description": "Baixa alguns dB uma zona ligada por um momento, para a campainha, uma chamada ou um aviso noutro sítio, sem mudar a entrada. Uma zona desligada não é tocada.",
+      "fields": {
+        "db": {
+          "name": "Baixar",
+          "description": "dB a baixar, contados a partir do volume antes da primeira atenuação."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Segundos até o volume voltar sozinho; vazio: até Restaurar."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Restaurar",
+      "description": "Devolve uma zona atenuada ao volume anterior com uma rampa curta. Se o volume foi mudado entretanto, fica como está.",
+      "fields": {
+        "duration": {
+          "name": "Duração",
+          "description": "Segundos do regresso; 0 define-o de imediato."
+        }
+      }
     }
   },
   "device_automation": {

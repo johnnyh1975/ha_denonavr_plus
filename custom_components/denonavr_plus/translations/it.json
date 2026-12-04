@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Controllo immagine",
       "description": "Controlla se l'immagine esce dal ricevitore così come arriva (risoluzione, HDR, Dolby Vision) e dice chiaramente cosa la peggiora. Non cambia nulla."
+    },
+    "duck": {
+      "name": "Attenua",
+      "description": "Abbassa di alcuni dB una zona accesa per un momento, per il campanello, una chiamata o un annuncio altrove, senza cambiare ingresso. Una zona spenta non viene toccata.",
+      "fields": {
+        "db": {
+          "name": "Abbassa di",
+          "description": "dB di riduzione, contati dal volume prima della prima attenuazione."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Secondi prima che il volume torni da solo; vuoto: fino a Ripristina."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Ripristina",
+      "description": "Riporta una zona attenuata al volume di prima con una breve rampa. Se il volume è stato cambiato nel frattempo, resta così.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Secondi per il ritorno; 0 lo imposta subito."
+        }
+      }
     }
   },
   "device_automation": {

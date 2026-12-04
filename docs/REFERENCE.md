@@ -888,6 +888,33 @@ data:
   duration: 120
 ```
 
+### Duck and unduck (`denonavr_plus.duck`, `denonavr_plus.unduck`)
+
+`duck` lowers a zone that is on by some dB, for the doorbell, a phone call
+or an announcement on another speaker, without changing its input. `unduck`
+brings it back to the volume before the duck, over a short ramp; with a
+`duration` on `duck` that happens on its own. Ducking again while ducked
+counts from the volume before the first duck and moves the end. If the volume
+was set in between (the remote, a slider), `unduck` leaves it as set. A zone
+that is off is left alone by both. The duck lives in memory until Home
+Assistant restarts; the zone's maximum volume applies.
+
+| Action | Field | Required | Description |
+|---|---|---|---|
+| `duck` | `db` | no | dB to lower by, 1 to 60; 20 if left out. |
+| `duck` | `duration` | no | Seconds until it comes back on its own, 1 to 3600; without it, until `unduck`. |
+| `unduck` | `duration` | no | Seconds the way back takes, 0 to 60; 2 if left out. |
+
+```yaml
+# The doorbell rang: 25 dB lower for 30 seconds.
+action: denonavr_plus.duck
+target:
+  entity_id: media_player.avr_x2600h
+data:
+  db: 25
+  duration: 30
+```
+
 ### Snapshot and restore (`denonavr_plus.snapshot`, `denonavr_plus.restore`)
 
 `snapshot` keeps what a zone does now (power, input, volume, mute);

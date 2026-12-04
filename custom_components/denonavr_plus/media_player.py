@@ -79,7 +79,7 @@ from .entity import add_planned, receiver_action, zone_device
 from .media_browser import _TUNER_PRESET, MediaBrowserMixin
 from .media_player_base import MediaPlayerBase
 from .media_player_linked import LinkedPlayerMixin
-from .media_player_ramp import VolumeRampMixin
+from .media_player_duck import DuckMixin
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -190,7 +190,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.MEDIA_PLAYER, planned(coordinator, dict(entry.options))))
 
-class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin, MediaPlayerBase):
+class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, MediaPlayerBase):
     """A media player representing one zone of the receiver."""
 
     _attr_device_class = MediaPlayerDeviceClass.RECEIVER
@@ -246,6 +246,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, VolumeRampMixin,
                 )
             )
         self.async_on_remove(self._cancel_volume_ramp)
+        self.async_on_remove(self._cancel_duck_end)
         self.async_on_remove(self._untrack_linked)
         self.async_on_remove(self._announcement.cancel)
         self._track_linked()

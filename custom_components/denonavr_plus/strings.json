@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Picture check",
       "description": "Checks whether the picture leaves the receiver as it arrives (resolution, HDR, Dolby Vision) and says in plain words what makes it worse. Changes nothing."
+    },
+    "duck": {
+      "name": "Duck",
+      "description": "Lowers a zone that is on by some dB for a moment, for the doorbell, a call or an announcement elsewhere, without changing the input. A zone that is off is left alone.",
+      "fields": {
+        "db": {
+          "name": "Lower by",
+          "description": "dB to lower by, counted from the volume before the first duck."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds until the volume comes back on its own; empty: until Unduck."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Unduck",
+      "description": "Brings a ducked zone back to its volume before the duck, with a short ramp. If the volume was set in between, it stays as set.",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds the way back takes; 0 sets it at once."
+        }
+      }
     }
   },
   "device_automation": {

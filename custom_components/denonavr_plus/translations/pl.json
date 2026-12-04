@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Kontrola obrazu",
       "description": "Sprawdza, czy obraz opuszcza amplituner tak, jak przychodzi (rozdzielczość, HDR, Dolby Vision), i mówi wprost, co go pogarsza. Niczego nie zmienia."
+    },
+    "duck": {
+      "name": "Przycisz",
+      "description": "Na chwilę przycisza włączoną strefę o kilka dB, na dzwonek, rozmowę lub komunikat gdzie indziej, bez zmiany wejścia. Wyłączona strefa pozostaje bez zmian.",
+      "fields": {
+        "db": {
+          "name": "Przycisz o",
+          "description": "dB przyciszenia, liczone od głośności sprzed pierwszego przyciszenia."
+        },
+        "duration": {
+          "name": "Czas",
+          "description": "Sekundy, po których głośność wraca sama; puste: do Przywróć."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Przywróć",
+      "description": "Przywraca przyciszoną strefę do głośności sprzed przyciszenia, z krótkim przejściem. Jeśli głośność zmieniono w międzyczasie, zostaje bez zmian.",
+      "fields": {
+        "duration": {
+          "name": "Czas",
+          "description": "Sekundy powrotu; 0 ustawia od razu."
+        }
+      }
     }
   },
   "device_automation": {

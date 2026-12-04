@@ -578,6 +578,12 @@
     },
     "picture_check": {
       "service": "mdi:television-play"
+    },
+    "duck": {
+      "service": "mdi:volume-low"
+    },
+    "unduck": {
+      "service": "mdi:volume-high"
     }
   }
 }

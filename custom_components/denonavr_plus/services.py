@@ -14,6 +14,9 @@ and change the HEOS queue, as the HEOS integration's actions do.
 `denonavr_plus.volume_ramp` moves a zone's volume to a level over a few
 seconds, in the receiver's own steps, as a wake-up or a fade-out would.
 
+`denonavr_plus.duck` lowers a zone by some dB for a moment (the doorbell, a
+call) and `denonavr_plus.unduck` brings it back (media_player_duck.py).
+
 `denonavr_plus.snapshot` keeps what a zone does (power, input, volume,
 mute) and `denonavr_plus.restore` puts it back, as announcements do on their
 own.
@@ -34,6 +37,7 @@ from homeassistant.util.json import JsonValueType
 from .avr.const import MAX_MESSAGE_LENGTH
 from .avr.errors import CommandNotSent
 from .const import DOMAIN
+from .media_player_duck import DEFAULT_DUCK_DB, DEFAULT_UNDUCK_SECONDS
 
 if TYPE_CHECKING:
     from .entity import DenonAvrEntity
@@ -50,6 +54,8 @@ SERVICE_SNAPSHOT = "snapshot"
 SERVICE_RESTORE = "restore"
 ATTR_PRESET = "preset"
 SERVICE_VOLUME_RAMP = "volume_ramp"
+SERVICE_DUCK = "duck"
+SERVICE_UNDUCK = "unduck"
 SERVICE_WHY_NO_SOUND = "why_no_sound"
 SERVICE_PICTURE_CHECK = "picture_check"
 SERVICE_START_ACTIVITY = "start_activity"
@@ -57,6 +63,9 @@ ATTR_ACTIVITY = "activity"
 ATTR_FIX = "fix"
 ATTR_VOLUME_LEVEL = "volume_level"
 ATTR_DURATION = "duration"
+ATTR_DB = "db"
+#: The most a duck lowers by, in dB.
+MAX_DUCK_DB = 60
 #: The longest ramp, in seconds: long enough for a wake-up.
 MAX_RAMP_DURATION = 3600
 #: Presets 1-56, as the receivers count them (A1-G8 on older ones).
@@ -75,6 +84,18 @@ _VOLUME_RAMP_SCHEMA: VolDictType = {
     vol.Required(ATTR_VOLUME_LEVEL): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),
     vol.Optional(ATTR_DURATION, default=10): vol.All(
         vol.Coerce(float), vol.Range(min=0, max=MAX_RAMP_DURATION)
+    ),
+}
+
+_DUCK_SCHEMA: VolDictType = {
+    vol.Optional(ATTR_DB, default=DEFAULT_DUCK_DB): vol.All(
+        vol.Coerce(float), vol.Range(min=1, max=MAX_DUCK_DB)
+    ),
+    vol.Optional(ATTR_DURATION): vol.All(vol.Coerce(float), vol.Range(min=1, max=MAX_RAMP_DURATION)),
+}
+_UNDUCK_SCHEMA: VolDictType = {
+    vol.Optional(ATTR_DURATION, default=DEFAULT_UNDUCK_SECONDS): vol.All(
+        vol.Coerce(float), vol.Range(min=0, max=60)
     ),
 }
 
@@ -176,6 +197,16 @@ async def _async_volume_ramp(entity: DenonAvrEntity, call: ServiceCall) -> None:
     )
 
 
+async def _async_duck(entity: DenonAvrEntity, call: ServiceCall) -> None:
+    await entity.async_duck(  # type: ignore[attr-defined]
+        call.data[ATTR_DB], call.data.get(ATTR_DURATION)
+    )
+
+
+async def _async_unduck(entity: DenonAvrEntity, call: ServiceCall) -> None:
+    await entity.async_unduck(call.data[ATTR_DURATION])  # type: ignore[attr-defined]
+
+
 _WHY_NO_SOUND_SCHEMA: VolDictType = {vol.Optional(ATTR_FIX, default=False): cv.boolean}
 
 
@@ -232,6 +263,22 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entity_domain=MEDIA_PLAYER_DOMAIN,
         schema=_VOLUME_RAMP_SCHEMA,
         func=_async_volume_ramp,
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_DUCK,
+        entity_domain=MEDIA_PLAYER_DOMAIN,
+        schema=_DUCK_SCHEMA,
+        func=_async_duck,
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_UNDUCK,
+        entity_domain=MEDIA_PLAYER_DOMAIN,
+        schema=_UNDUCK_SCHEMA,
+        func=_async_unduck,
     )
     service.async_register_platform_entity_service(
         hass,

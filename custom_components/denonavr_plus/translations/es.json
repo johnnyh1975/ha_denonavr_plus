@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Comprobación de imagen",
       "description": "Comprueba si la imagen sale del receptor tal como llega (resolución, HDR, Dolby Vision) y explica con claridad qué la empeora. No cambia nada."
+    },
+    "duck": {
+      "name": "Atenuar",
+      "description": "Baja unos dB una zona encendida por un momento, para el timbre, una llamada o un aviso en otro lugar, sin cambiar la entrada. Una zona apagada no se toca.",
+      "fields": {
+        "db": {
+          "name": "Bajar",
+          "description": "dB que se baja, contados desde el volumen antes de la primera atenuación."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos hasta que el volumen vuelve solo; vacío: hasta Restaurar."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Restaurar",
+      "description": "Devuelve una zona atenuada a su volumen anterior con una rampa corta. Si el volumen se cambió entretanto, se queda como está.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos de la vuelta; 0 lo pone al instante."
+        }
+      }
     }
   },
   "device_automation": {

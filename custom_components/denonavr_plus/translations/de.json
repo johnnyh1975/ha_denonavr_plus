@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Bild-Check",
       "description": "Prüft, ob das Bild den Receiver so verlässt, wie es ankommt (Auflösung, HDR, Dolby Vision), und sagt in Klartext, was es verschlechtert. Ändert nichts."
+    },
+    "duck": {
+      "name": "Absenken",
+      "description": "Senkt eine eingeschaltete Zone kurz um einige dB ab, etwa für die Türklingel, einen Anruf oder eine Durchsage anderswo, ohne den Eingang zu wechseln. Eine ausgeschaltete Zone bleibt unberührt.",
+      "fields": {
+        "db": {
+          "name": "Absenken um",
+          "description": "dB, um die abgesenkt wird, gerechnet von der Lautstärke vor dem ersten Absenken."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden, bis die Lautstärke von selbst zurückkommt; leer: bis Zurückregeln."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Zurückregeln",
+      "description": "Bringt eine abgesenkte Zone mit einer kurzen Rampe auf die Lautstärke vor dem Absenken zurück. Wurde die Lautstärke inzwischen verstellt, bleibt sie so.",
+      "fields": {
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden für den Weg zurück; 0 setzt sie sofort."
+        }
+      }
     }
   },
   "device_automation": {

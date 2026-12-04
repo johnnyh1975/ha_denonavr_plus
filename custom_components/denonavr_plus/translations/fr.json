@@ -1928,6 +1928,30 @@
     "picture_check": {
       "name": "Contrôle de l'image",
       "description": "Vérifie si l'image sort de l'ampli telle qu'elle arrive (résolution, HDR, Dolby Vision) et dit clairement ce qui la dégrade. Ne change rien."
+    },
+    "duck": {
+      "name": "Atténuer",
+      "description": "Baisse une zone allumée de quelques dB un instant, pour la sonnette, un appel ou une annonce ailleurs, sans changer d'entrée. Une zone éteinte n'est pas touchée.",
+      "fields": {
+        "db": {
+          "name": "Baisser de",
+          "description": "dB de baisse, comptés depuis le volume avant la première atténuation."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Secondes avant que le volume ne revienne seul ; vide : jusqu'à Rétablir."
+        }
+      }
+    },
+    "unduck": {
+      "name": "Rétablir",
+      "description": "Ramène une zone atténuée à son volume d'avant avec une courte rampe. Si le volume a été changé entre-temps, il reste ainsi.",
+      "fields": {
+        "duration": {
+          "name": "Durée",
+          "description": "Secondes du retour ; 0 le règle aussitôt."
+        }
+      }
     }
   },
   "device_automation": {
