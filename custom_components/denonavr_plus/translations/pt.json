@@ -1838,6 +1838,10 @@
           "restoring": "A repor a disposição das colunas e as definições. Pode demorar até um minuto."
         }
       }
+    },
+    "setup_changed": {
+      "title": "A configuração do {model} mudou",
+      "description": "Enquanto o Home Assistant não estava a observar (estava desligado ou o recetor reiniciou, por exemplo após uma atualização de firmware), estas definições do recetor mudaram:\n\n{changes}\n\nSe não foste tu a mudá-las, verifica a configuração das colunas ou executa o Audyssey de novo. Ignora esta mensagem para a fechar."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Segundos do regresso; 0 define-o de imediato."
         }
       }
+    },
+    "setup_report": {
+      "name": "Relatório de configuração",
+      "description": "Devolve a configuração de colunas e sala tal como o recetor a indica: colunas, frequências de corte, distâncias, níveis e as definições de Audyssey, tonalidade e subwoofer, com um texto legível."
     }
   },
   "device_automation": {

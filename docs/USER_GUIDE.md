@@ -34,6 +34,7 @@ Denon AVR Plus with the official integration.
 | keep it quiet while the children sleep or someone is on the phone | **Configure → Quiet mode**, and the *Quiet mode* switch ([Quiet mode](#quiet-mode)) |
 | switch to Dolby Surround for Atmos and to Stereo for music by itself | **Configure → Sound by signal** ([Reference](REFERENCE.md#options)) |
 | mute or turn off every zone at once | the *Mute all zones* and *All zones off* buttons on the receiver |
+| see the speaker and Audyssey setup at a glance, or know when a firmware update reset it | the action *Setup report*, and the repair it raises ([Reference](REFERENCE.md#setup-report-denonavr_plussetup_report)) |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
 | find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |

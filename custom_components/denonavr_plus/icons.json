@@ -602,6 +602,9 @@
     },
     "unduck": {
       "service": "mdi:volume-high"
+    },
+    "setup_report": {
+      "service": "mdi:clipboard-text-outline"
     }
   }
 }

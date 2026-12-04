@@ -1838,6 +1838,10 @@
           "restoring": "Luidsprekerindeling en instellingen worden teruggezet. Dit kan tot een minuut duren."
         }
       }
+    },
+    "setup_changed": {
+      "title": "De instelling van de {model} is veranderd",
+      "description": "Terwijl Home Assistant niet meekeek (het stond uit, of de receiver startte opnieuw, bijvoorbeeld na een firmware-update), veranderden deze instellingen van de receiver:\n\n{changes}\n\nAls jij ze niet veranderde, controleer de luidsprekerinstelling of voer Audyssey opnieuw uit. Negeer dit bericht om het te sluiten."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Seconden voor de weg terug; 0 zet het meteen."
         }
       }
+    },
+    "setup_report": {
+      "name": "Instelrapport",
+      "description": "Geeft de luidspreker- en ruimte-instelling van de receiver zoals hij die meldt: luidsprekers, kantelfrequenties, afstanden, niveaus en de Audyssey-, toon- en subwooferinstellingen, met een leesbare tekst."
     }
   },
   "device_automation": {

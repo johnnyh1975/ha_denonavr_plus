@@ -38,6 +38,7 @@ from . import (
     linked_players,
     move,
     quiet,
+    setup_report,
     sound_rules,
     tv_follow,
     zone_rooms,
@@ -155,6 +156,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(coordinator.quiet.async_start())
     # The main zone's sound mode by the kind of signal, where chosen.
     entry.async_on_unload(sound_rules.SoundRules(hass, entry).async_start())
+    # The setup report kept, and what changed while no one watched (114).
+    entry.async_on_unload(setup_report.SetupWatch(hass, entry).async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:
@@ -247,6 +250,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) ->
     ir.async_delete_issue(hass, DOMAIN, f"app_control_off_{entry.entry_id}")
     ir.async_delete_issue(hass, DOMAIN, linked_players.issue_id(entry.entry_id))
     ir.async_delete_issue(hass, DOMAIN, layout_repair.issue_id(entry.entry_id))
+    ir.async_delete_issue(hass, DOMAIN, setup_report.issue_id(entry.entry_id))
 
 
 def _shown_zones(entry: DenonAvrConfigEntry, coordinator: DenonAvrCoordinator) -> frozenset[str]:

@@ -17,6 +17,9 @@ seconds, in the receiver's own steps, as a wake-up or a fade-out would.
 `denonavr_plus.duck` lowers a zone by some dB for a moment (the doorbell, a
 call) and `denonavr_plus.unduck` brings it back (media_player_duck.py).
 
+`denonavr_plus.setup_report` returns the speaker and room setup
+(setup_report.py).
+
 `denonavr_plus.snapshot` keeps what a zone does (power, input, volume,
 mute) and `denonavr_plus.restore` puts it back, as announcements do on their
 own.
@@ -56,6 +59,7 @@ ATTR_PRESET = "preset"
 SERVICE_VOLUME_RAMP = "volume_ramp"
 SERVICE_DUCK = "duck"
 SERVICE_UNDUCK = "unduck"
+SERVICE_SETUP_REPORT = "setup_report"
 SERVICE_WHY_NO_SOUND = "why_no_sound"
 SERVICE_PICTURE_CHECK = "picture_check"
 SERVICE_START_ACTIVITY = "start_activity"
@@ -207,6 +211,10 @@ async def _async_unduck(entity: DenonAvrEntity, call: ServiceCall) -> None:
     await entity.async_unduck(call.data[ATTR_DURATION])  # type: ignore[attr-defined]
 
 
+async def _async_setup_report(entity: DenonAvrEntity, call: ServiceCall) -> ServiceResponse:
+    return await entity.async_setup_report()  # type: ignore[attr-defined,no-any-return]
+
+
 _WHY_NO_SOUND_SCHEMA: VolDictType = {vol.Optional(ATTR_FIX, default=False): cv.boolean}
 
 
@@ -279,6 +287,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entity_domain=MEDIA_PLAYER_DOMAIN,
         schema=_UNDUCK_SCHEMA,
         func=_async_unduck,
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_SETUP_REPORT,
+        entity_domain=MEDIA_PLAYER_DOMAIN,
+        schema={},
+        func=_async_setup_report,
+        supports_response=SupportsResponse.ONLY,
     )
     service.async_register_platform_entity_service(
         hass,

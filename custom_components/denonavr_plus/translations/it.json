@@ -1838,6 +1838,10 @@
           "restoring": "Ripristino della configurazione dei diffusori e delle impostazioni. Può richiedere fino a un minuto."
         }
       }
+    },
+    "setup_changed": {
+      "title": "La configurazione del {model} è cambiata",
+      "description": "Mentre Home Assistant non osservava (era spento, o il ricevitore si è riavviato, ad esempio dopo un aggiornamento firmware), queste impostazioni del ricevitore sono cambiate:\n\n{changes}\n\nSe non le hai cambiate tu, controlla la configurazione dei diffusori o esegui di nuovo Audyssey. Ignora questo messaggio per chiuderlo."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Secondi per il ritorno; 0 lo imposta subito."
         }
       }
+    },
+    "setup_report": {
+      "name": "Rapporto di configurazione",
+      "description": "Restituisce la configurazione di diffusori e stanza come la riporta il ricevitore: diffusori, frequenze di crossover, distanze, livelli e impostazioni Audyssey, tono e subwoofer, con un testo leggibile."
     }
   },
   "device_automation": {

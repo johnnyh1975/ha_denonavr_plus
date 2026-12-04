@@ -80,7 +80,7 @@ from .media_browser import _TUNER_PRESET, MediaBrowserMixin
 from .media_player_base import MediaPlayerBase
 from .media_player_linked import LinkedPlayerMixin
 from .media_player_duck import DuckMixin
-from . import chime
+from . import chime, setup_report
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1130,6 +1130,12 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
         return await no_sound.async_check(
             self.hass, self.coordinator, self._zone.id, self._entry_options, fix=fix, language=language
         )
+
+    async def async_setup_report(self) -> dict[str, Any]:
+        """The receiver's speaker and room setup, with a readable text (104)."""
+
+        found = setup_report.report(self._device)
+        return {"report": found, "text": setup_report.text(found)}
 
     async def async_picture_check(self, language: str | None = None) -> list[dict[str, Any]]:
         """Whether the picture leaves the receiver as it arrives (one video path)."""

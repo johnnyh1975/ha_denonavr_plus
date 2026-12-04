@@ -1,0 +1,109 @@
+"""Tests for setup_report.py: the setup as a report, and what changed unwatched."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+import pytest
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.denonavr_plus import setup_report
+from custom_components.denonavr_plus.const import DOMAIN
+
+from .fakes import FakeTelnet
+
+PLAYER = "media_player.avc_x3700h"
+
+
+class _Later:
+    def __init__(self) -> None:
+        self.due: list[list[Any]] = []
+
+    def call_later(self, _hass: HomeAssistant, _delay: float, action: Any) -> Any:
+        entry = [action, True]
+        self.due.append(entry)
+
+        def cancel() -> None:
+            entry[1] = False
+
+        return cancel
+
+    async def run(self, hass: HomeAssistant) -> None:
+        for entry in [entry for entry in self.due if entry[1]]:
+            entry[1] = False
+            entry[0](None)
+        await hass.async_block_till_done()
+
+
+@pytest.fixture
+def later(monkeypatch: pytest.MonkeyPatch) -> _Later:
+    fake = _Later()
+    monkeypatch.setattr(setup_report, "async_call_later", fake.call_later)
+    return fake
+
+
+async def _push(hass: HomeAssistant, *lines: str) -> None:
+    FakeTelnet.instances[-1].push(*lines)
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+
+
+def test_text_and_differences() -> None:
+    before = {"settings": {"multeq": "AUDYSSEY", "bass": 0}, "distances": {"Center": 3.0}}
+    after = {"settings": {"multeq": "OFF", "bass": 0, "treble": 1}, "distances": {"Center": 3.5}}
+    assert setup_report.differences(before, after) == [
+        "Distances / Center: 3.0 → 3.5",
+        "Settings / multeq: AUDYSSEY → OFF",
+    ]
+    assert setup_report.differences({"settings": "broken"}, after) == []
+    assert "**Settings**" in setup_report.text(after)
+    assert "- multeq: OFF" in setup_report.text(after)
+    assert setup_report.text({}) == "The receiver has not reported its setup yet."
+
+
+async def test_the_action_returns_the_report(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    await _push(hass, "PSMULTEQ:AUDYSSEY", "PSBAS 50")
+    result = await hass.services.async_call(
+        DOMAIN, "setup_report", {"entity_id": PLAYER}, blocking=True, return_response=True
+    )
+    found = result[PLAYER]
+    assert "multeq" in found["report"]["settings"]
+    assert "**Settings**" in found["text"]
+
+
+async def test_a_change_while_not_watched_is_named(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
+) -> None:
+    coordinator = loaded_entry.runtime_data
+    await asyncio.wait_for(coordinator.start_settled.wait(), 10)
+    await _push(hass, "PSMULTEQ:AUDYSSEY")
+    await later.run(hass)  # the start's comparison: nothing kept before
+    assert coordinator.markers.get(setup_report.MARKER)["settings"]["multeq"] is not None
+    # Changed while watched: taken in quietly.
+    await _push(hass, "PSMULTEQ:BYP.LR")
+    issues = ir.async_get(hass)
+    assert issues.async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id)) is None
+    kept = coordinator.markers.get(setup_report.MARKER)["settings"]["multeq"]
+    # Telnet drops, the receiver restarts with Audyssey off, and comes back.
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = False
+    telnet.set_available(False)
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+    telnet.connected = True
+    telnet.set_available(True)
+    await _push(hass, "PSMULTEQ:OFF")
+    await later.run(hass)
+    issue = issues.async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id))
+    assert issue is not None
+    assert f"{kept} →" in issue.translation_placeholders["changes"]
+
+
+async def test_many_changes_are_cut_short(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    watch = setup_report.SetupWatch(hass, loaded_entry)
+    watch._raise([f"Settings / item {n}: 0 → 1" for n in range(25)])
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id))
+    assert "… 5 more" in issue.translation_placeholders["changes"]

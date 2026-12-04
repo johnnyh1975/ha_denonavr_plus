@@ -1838,6 +1838,10 @@
           "restoring": "Przywracanie układu głośników i ustawień. Może to potrwać do minuty."
         }
       }
+    },
+    "setup_changed": {
+      "title": "Konfiguracja {model} się zmieniła",
+      "description": "Gdy Home Assistant nie obserwował (był wyłączony albo amplituner uruchomił się ponownie, np. po aktualizacji firmware), zmieniły się te ustawienia amplitunera:\n\n{changes}\n\nJeśli ich nie zmieniałeś, sprawdź konfigurację głośników lub uruchom ponownie Audyssey. Zignoruj tę wiadomość, aby ją zamknąć."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Sekundy powrotu; 0 ustawia od razu."
         }
       }
+    },
+    "setup_report": {
+      "name": "Raport konfiguracji",
+      "description": "Zwraca konfigurację głośników i pomieszczenia zgłaszaną przez amplituner: głośniki, częstotliwości podziału, odległości, poziomy oraz ustawienia Audyssey, barwy i subwoofera, z czytelnym tekstem."
     }
   },
   "device_automation": {

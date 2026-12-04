@@ -1838,6 +1838,10 @@
           "restoring": "Restauration de la configuration des enceintes et de ses réglages. Cela peut prendre jusqu'à une minute."
         }
       }
+    },
+    "setup_changed": {
+      "title": "La configuration du {model} a changé",
+      "description": "Pendant que Home Assistant ne surveillait pas (il était éteint, ou l'ampli a redémarré, par exemple après une mise à jour), ces réglages de l'ampli ont changé :\n\n{changes}\n\nSi vous ne les avez pas changés, vérifiez la configuration des enceintes ou relancez Audyssey. Ignorez ce message pour le fermer."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Secondes du retour ; 0 le règle aussitôt."
         }
       }
+    },
+    "setup_report": {
+      "name": "Rapport de configuration",
+      "description": "Renvoie la configuration des enceintes et de la pièce telle que l'ampli l'indique : enceintes, fréquences de coupure, distances, niveaux et réglages Audyssey, tonalité et caisson, avec un texte lisible."
     }
   },
   "device_automation": {

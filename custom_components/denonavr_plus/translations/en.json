@@ -1838,6 +1838,10 @@
           "restoring": "Putting back the speaker layout and settings. This can take up to a minute."
         }
       }
+    },
+    "setup_changed": {
+      "title": "The {model}'s setup changed",
+      "description": "While Home Assistant was not watching (it was off, or the receiver restarted, for example after a firmware update), these settings of the receiver changed:\n\n{changes}\n\nIf you did not change them, check the speaker setup or run Audyssey again. Ignore this message to dismiss it."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Seconds the way back takes; 0 sets it at once."
         }
       }
+    },
+    "setup_report": {
+      "name": "Setup report",
+      "description": "Returns the receiver's speaker and room setup as it reports it: speakers, crossovers, distances, levels, and the Audyssey, tone and subwoofer settings, with a readable text."
     }
   },
   "device_automation": {

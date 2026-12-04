@@ -1838,6 +1838,10 @@
           "restoring": "Restaurando la configuración de altavoces y sus ajustes. Puede tardar hasta un minuto."
         }
       }
+    },
+    "setup_changed": {
+      "title": "La configuración del {model} ha cambiado",
+      "description": "Mientras Home Assistant no estaba atento (estaba apagado o el receptor se reinició, por ejemplo tras una actualización de firmware), cambiaron estos ajustes del receptor:\n\n{changes}\n\nSi no los cambiaste, revisa la configuración de altavoces o vuelve a ejecutar Audyssey. Ignora este mensaje para descartarlo."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Segundos de la vuelta; 0 lo pone al instante."
         }
       }
+    },
+    "setup_report": {
+      "name": "Informe de configuración",
+      "description": "Devuelve la configuración de altavoces y sala tal como la informa el receptor: altavoces, frecuencias de cruce, distancias, niveles y los ajustes de Audyssey, tono y subwoofer, con un texto legible."
     }
   },
   "device_automation": {

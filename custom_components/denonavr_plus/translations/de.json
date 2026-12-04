@@ -1838,6 +1838,10 @@
           "restoring": "Lautsprecher-Layout und Einstellungen werden zurückgestellt. Das kann bis zu einer Minute dauern."
         }
       }
+    },
+    "setup_changed": {
+      "title": "Die Einrichtung des {model} hat sich geändert",
+      "description": "Während Home Assistant nicht zusah (es war aus, oder der Receiver startete neu, etwa nach einem Firmware-Update), haben sich diese Einstellungen des Receivers geändert:\n\n{changes}\n\nWenn du sie nicht geändert hast, prüfe die Lautsprechereinrichtung oder führe Audyssey erneut aus. Ignoriere diese Meldung, um sie zu schließen."
     }
   },
   "selector": {
@@ -2012,6 +2016,10 @@
           "description": "Sekunden für den Weg zurück; 0 setzt sie sofort."
         }
       }
+    },
+    "setup_report": {
+      "name": "Einrichtungsbericht",
+      "description": "Gibt die Lautsprecher- und Raumeinrichtung des Receivers zurück, wie er sie meldet: Lautsprecher, Übergangsfrequenzen, Abstände, Pegel sowie Audyssey-, Klang- und Subwoofer-Einstellungen, mit lesbarem Text."
     }
   },
   "device_automation": {

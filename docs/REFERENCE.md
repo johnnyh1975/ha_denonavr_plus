@@ -973,6 +973,29 @@ data:
   duration: 30
 ```
 
+### Setup report (`denonavr_plus.setup_report`)
+
+Returns the receiver's speaker and room setup as it reports it: speaker
+sizes, crossovers, distances and levels per channel, and the Audyssey, tone
+and subwoofer settings (`report`), with a readable Markdown text (`text`)
+for a notification or a note. The diagnostics file carries the same report.
+Call it with a response:
+
+```yaml
+action: denonavr_plus.setup_report
+target:
+  entity_id: media_player.avr_x2600h
+response_variable: setup
+```
+
+The integration also keeps the last report. While Home Assistant watches
+(telnet connected), changes are taken in quietly: they come from you, here or
+at the receiver. What changed while it did not watch (Home Assistant off, the
+receiver restarting after a firmware update or a reset) is compared once the
+receiver has answered again, and a repair *The receiver's setup changed*
+lists the differences (up to 20); only values known before and after count.
+Ignore the repair to dismiss it.
+
 ### Snapshot and restore (`denonavr_plus.snapshot`, `denonavr_plus.restore`)
 
 `snapshot` keeps what a zone does now (power, input, volume, mute);

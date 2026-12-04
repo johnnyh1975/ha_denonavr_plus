@@ -85,6 +85,11 @@ unduck:
           step: 1
           unit_of_measurement: s
           mode: box
+setup_report:
+  target:
+    entity:
+      integration: denonavr_plus
+      domain: media_player
 snapshot:
   target:
     entity:

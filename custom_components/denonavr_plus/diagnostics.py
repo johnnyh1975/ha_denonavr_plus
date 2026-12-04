@@ -15,7 +15,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import ATTR_SUPPORTED_FEATURES, CONF_HOST
 from homeassistant.core import HomeAssistant
 
-from . import linked_players, markers
+from . import linked_players, markers, setup_report
 
 from .avr.device import DenonAvrDevice
 from .avr.generation import generation_of
@@ -58,6 +58,8 @@ async def async_get_config_entry_diagnostics(
         # When the telnet link went down (UTC, oldest first): many in a short
         # time mean another program takes the one session over, or the network.
         "telnet_link_drops": [drop.isoformat() for drop in device.link_drops],
+        # The speaker and room setup as the receiver reports it (setup_report.py).
+        "setup_report": setup_report.report(device),
         "device": async_redact_data(asdict(discovery.device), TO_REDACT),
         "features": sorted(discovery.features),
         "zones": [asdict(zone) for zone in discovery.zones],
