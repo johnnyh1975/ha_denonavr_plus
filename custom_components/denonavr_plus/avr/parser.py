@@ -403,6 +403,12 @@ _PUSHED_VIDEO_KEYS = {
 }
 
 
+#: The DTS decoder version, sent by the receiver with SSINFFRMAVR and
+#: SSINFFRM END after the setup interface was read (AVR-X2600H 3.139.175:
+#: "SSINFFRMDTS 3.90.50.82"); the device card shows it with the firmware.
+_DTS_VERSION = "SSINFFRMDTS"
+
+
 def _set_pushed_video(line: str, state: AvrState, pushed: dict[str, str | None]) -> bool:
     """Apply a pushed video line to the signal fields. True when it changed one.
 
@@ -495,6 +501,16 @@ class TelnetParser:
             key=lambda item: len(item[1].get("prefix", "")),
             reverse=True,
         )
+
+    def _set_dts_version(self, text: str) -> bool:
+        """The DTS decoder version from telnet; True when it changed."""
+
+        version = text.strip()
+        device = self._discovery.device
+        if not version or version == "---" or device.dts_version == version:
+            return False
+        device.dts_version = version
+        return True
 
     def feed(self, line: str, state: AvrState) -> bool:
         """Apply a single telnet line to the state. Return True if it changed."""
@@ -607,6 +623,8 @@ class TelnetParser:
 
         if line.startswith(_PUSHED_VIDEO):
             return _set_pushed_video(line, state, self._pushed_video)
+        if line.startswith(_DTS_VERSION):
+            return self._set_dts_version(line[len(_DTS_VERSION):])
 
         audio_menu = self._profile.grammar.get("audio_menu_status", {})
         if (prefix := audio_menu.get("prefix")) and line.startswith(prefix):

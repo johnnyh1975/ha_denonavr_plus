@@ -46,7 +46,7 @@ class DeviceInfo:
     network_module_version: str | None = None
     firmware_revision: str | None = None
     # The DTS decoder version, from the setup interface's information page
-    # (general, type 12); None without the setup interface.
+    # (general, type 12) or the telnet line SSINFFRMDTS; None until either.
     dts_version: str | None = None
     zone_count: int = 1
 

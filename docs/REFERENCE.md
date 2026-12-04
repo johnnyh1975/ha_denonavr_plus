@@ -553,7 +553,8 @@ AVC‑A10H describes it as 0–15).
   nothing. After an update the receiver restarts; when the integration
   connects again it reads the version anew, and the device page shows it.
 - **Device page**: the firmware, with the DTS decoder's version where the
-  setup interface reports it (for example `3.139.174 (DTS 4.30.10.15)`), as
+  setup interface or the receiver over telnet (`SSINFFRMDTS`, an AVR-X2600H
+  sends it) reports it (for example `3.139.174 (DTS 4.30.10.15)`), as
   hardware the HEOS network module, and as model ID the interface level
   (`CommApiVers 0301`), which names the receiver's generation.
 - **Recover audio** (a button, starts disabled): standby and back on with the

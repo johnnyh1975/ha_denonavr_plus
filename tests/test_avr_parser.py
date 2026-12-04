@@ -962,3 +962,18 @@ def test_the_audio_menu_status_and_the_stored_hdmi_setup() -> None:
     assert parser.feed("SSHOS END", state)
     # An item this profile does not know is not claimed.
     assert not parser.feed("SSHOSIPM 1", state)
+
+
+def test_the_dts_version_comes_over_telnet(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    """An AVR-X2600H sends it after the setup interface was read
+    (diagnostics, 1.8.0b2); its information page has no DTS version."""
+    parser, state = parser_and_state
+    device = parser._discovery.device
+    device.firmware_version = "3.139.175"
+    assert not parser.feed("SSINFFRMAVR 7400-9162-3071-9031", state)
+    assert parser.feed("SSINFFRMDTS 3.90.50.82", state)
+    assert device.firmware_text == "3.139.175 (DTS 3.90.50.82)"
+    assert not parser.feed("SSINFFRMDTS 3.90.50.82", state)
+    assert not parser.feed("SSINFFRM END", state)
