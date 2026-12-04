@@ -191,12 +191,13 @@ class DenonAvrSelect(ProfileControlEntity, SelectEntity):
 
 
 class DenonAvrSoundModeGroupSelect(DenonAvrEntity, SelectEntity):
-    """Selects which sound mode genre group to browse (Movie/Music/Game/Pure).
+    """The sound mode group (Movie/Music/Game/Pure), like the remote's keys.
 
-    The groups and their names come from the receiver. This select follows the
-    receiver's active group by default; picking a different group lets the user
-    browse that group's modes in the companion sound mode select, without
-    changing anything on the receiver until a mode is actually chosen.
+    The groups and their names come from the receiver, and the select shows
+    the active one (SSSMG). Picking one sends the group's command
+    (MSMOVIE, MSMUSIC, MSGAME, MSPURE DIRECT; plain MSPURE does nothing), and
+    the receiver goes to the mode last used in that group, as with the
+    remote; the sound mode select then lists that group's modes.
     """
 
     def __init__(self, coordinator: DenonAvrCoordinator) -> None:
