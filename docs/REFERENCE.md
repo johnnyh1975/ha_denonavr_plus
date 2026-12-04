@@ -582,6 +582,10 @@ AVC‑A10H describes it as 0–15).
   music, the game, TV and cable inputs game and TV, the disc players film.
   These are the receiver's input codes, so a renamed input keeps its meaning.
   Anything else is *on*.
+- **Mute all zones** and **All zones off** on the receiver (buttons, with more
+  than one zone): every zone that is on is muted, or turned off (the main zone
+  last), each through its own media player, so limits, the logbook and
+  *Main zone off = standby* apply. For a goodnight by voice or a dashboard.
 - **Why no sound?** per zone (a button): see the action below; the button
   fixes what it safely can and posts what it found as a notification.
 - **Picture check** on the receiver (a button): see the action below; the

@@ -33,6 +33,7 @@ Denon AVR Plus with the official integration.
 | turn the receiver down for the doorbell or a call, and back after | the actions *Duck* and *Unduck* ([Reference](REFERENCE.md#duck-and-unduck-denonavr_plusduck-denonavr_plusunduck)) |
 | keep it quiet while the children sleep or someone is on the phone | **Configure → Quiet mode**, and the *Quiet mode* switch ([Quiet mode](#quiet-mode)) |
 | switch to Dolby Surround for Atmos and to Stereo for music by itself | **Configure → Sound by signal** ([Reference](REFERENCE.md#options)) |
+| mute or turn off every zone at once | the *Mute all zones* and *All zones off* buttons on the receiver |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
 | find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |

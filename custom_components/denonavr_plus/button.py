@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import choices, layout_repair, no_sound, picture_check
+from . import all_zones, choices, layout_repair, no_sound, picture_check
 from .avr.models import ZoneDescriptor
 from .avr.speaker_layout import LayoutNotSeen
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
@@ -76,6 +76,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[B
     if device.signal_supported:
         # Only where the receiver reports its video (the video sensors).
         entities.append(DenonAvrPictureCheck(coordinator))
+    if len(all_zones.zones_shown(coordinator, options)) > 1:
+        entities.append(DenonAvrAllZones(coordinator, "mute"))
+        entities.append(DenonAvrAllZones(coordinator, "off"))
     return entities
 
 
@@ -275,6 +278,19 @@ class DenonAvrPictureCheck(DenonAvrEntity, ButtonEntity):
         entry = self.coordinator.config_entry
         assert entry is not None
         await picture_check.async_notify(self.hass, entry.entry_id, result)
+
+
+class DenonAvrAllZones(DenonAvrEntity, ButtonEntity):
+    """All zones muted, or all zones off, at once (all_zones.py)."""
+
+    def __init__(self, coordinator: DenonAvrCoordinator, what: str) -> None:
+        super().__init__(coordinator, f"button_all_zones_{what}")
+        self._what = what
+        self._attr_translation_key = f"all_zones_{what}"
+
+    async def async_press(self) -> None:
+        action = all_zones.async_mute_all if self._what == "mute" else all_zones.async_off_all
+        await action(self.hass, self.coordinator, self._entry_options, self._context)
 
 
 class DenonAvrSpeakerLayoutApply(SettingEntity, ButtonEntity):

@@ -39,6 +39,12 @@
       },
       "picture_check": {
         "default": "mdi:television-classic"
+      },
+      "all_zones_mute": {
+        "default": "mdi:volume-off"
+      },
+      "all_zones_off": {
+        "default": "mdi:power"
       }
     },
     "number": {

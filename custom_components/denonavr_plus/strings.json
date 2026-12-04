@@ -1415,6 +1415,12 @@
       },
       "picture_check": {
         "name": "Picture check"
+      },
+      "all_zones_mute": {
+        "name": "Mute all zones"
+      },
+      "all_zones_off": {
+        "name": "All zones off"
       }
     },
     "remote": {

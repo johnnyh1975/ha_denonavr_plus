@@ -9,6 +9,16 @@
     "enabled": false,
     "category": "diagnostic"
   },
+  "button_all_zones_mute": {
+    "entity_id": "button.avc_x3700h_mute_all_zones",
+    "enabled": true,
+    "category": null
+  },
+  "button_all_zones_off": {
+    "entity_id": "button.avc_x3700h_all_zones_off",
+    "enabled": true,
+    "category": null
+  },
   "button_channel_level_reset": {
     "entity_id": "button.avc_x3700h_speakers_reset_channel_levels",
     "enabled": false,

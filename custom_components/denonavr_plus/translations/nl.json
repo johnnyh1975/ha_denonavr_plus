@@ -1415,6 +1415,12 @@
       },
       "picture_check": {
         "name": "Beeldcontrole"
+      },
+      "all_zones_mute": {
+        "name": "Alle zones dempen"
+      },
+      "all_zones_off": {
+        "name": "Alle zones uit"
       }
     },
     "remote": {
