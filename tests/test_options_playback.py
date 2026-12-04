@@ -170,7 +170,12 @@ async def test_the_network_input_has_no_full_volume(
     """Music Assistant's player may have the receiver itself as its volume."""
     result = await _input(hass, loaded_entry, "NETWORK")
     assert result["step_id"] == "linked_input"
-    assert [str(field) for field in result["data_schema"].schema] == ["player", "follow", "power"]
+    assert [str(field) for field in result["data_schema"].schema] == [
+        "player",
+        "follow",
+        "power",
+        "off_after",
+    ]
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"player": "media_player.music_assistant", "follow": True}
     )
@@ -233,3 +238,18 @@ async def test_a_player_named_like_the_input_is_suggested(
     other = registry.async_get_or_create("media_player", "music_assistant", "ma_other", suggested_object_id="ma_other")
     hass.states.async_set(other.entity_id, "idle", {"friendly_name": f"{model} (AirPlay)"})
     assert await suggested("NETWORK") is None
+
+
+async def test_a_time_to_turn_off_is_stored_with_the_link(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    result = await _input(hass, loaded_entry, "NETWORK")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"player": "media_player.music_assistant", "follow": False, "off_after": 30},
+    )
+    assert loaded_entry.options["linked_players"]["NETWORK"]["off_after"] == 30
+    # The step shows it again.
+    result = await _input(hass, loaded_entry, "NETWORK")
+    field = next(f for f in result["data_schema"].schema if str(f) == "off_after")
+    assert field.description == {"suggested_value": 30}

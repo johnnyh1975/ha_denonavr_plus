@@ -198,6 +198,15 @@ with **Link a player to an input** and **How playback is shown**.
     receiver first reports after a start or reload, nor during an
     announcement. Only for players that can be switched on or off (or are in
     standby).
+  - **Turn off after this many minutes without playing** (empty: never, up
+    to 240): when the player has stopped (paused, idle or off) and a zone
+    that is on still plays the input, that zone turns off after the minutes
+    set, through its own action, so the logbook shows it. A player that plays
+    again, or the zone switched off or to another input, ends the wait; it
+    starts again once the player stops. A change of the zone's volume starts
+    the wait over, as someone is there. An unavailable player starts no wait,
+    and during an announcement nothing starts or ends. The wait is kept in
+    memory: after a restart of Home Assistant or a reload it starts over.
   - **Keep the player at full volume** (default off): the volume is set on the
     receiver, so while a zone that is on plays the input, the player is set to
     100 % and unmuted: when the zone switches to the input, when the option is

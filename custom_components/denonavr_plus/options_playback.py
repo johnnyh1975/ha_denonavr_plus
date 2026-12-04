@@ -13,6 +13,9 @@ from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
     BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -23,6 +26,7 @@ from . import choices, linked_players
 from .linked_players import (
     KEY_FOLLOW,
     KEY_FULL_VOLUME,
+    KEY_OFF_AFTER,
     KEY_POWER,
     KEY_PLAYER,
     OPT_LINKED_PLAYERS,
@@ -198,6 +202,7 @@ class PlaybackSteps(OptionsFlowBase):
                     # Not on the network input: see linked_players._full_volume_now.
                     bool(user_input.get(KEY_FULL_VOLUME, False)) and not self._is_network(code),
                     bool(user_input.get(KEY_POWER, False)),
+                    int(user_input.get(KEY_OFF_AFTER) or 0),
                 )
                 if player
                 else None
@@ -225,6 +230,21 @@ class PlaybackSteps(OptionsFlowBase):
                 vol.Required(
                     KEY_POWER, default=current.power if current else False
                 ): BooleanSelector(),
+                # Minutes; empty or 0 turns nothing off.
+                vol.Optional(
+                    KEY_OFF_AFTER,
+                    description={
+                        "suggested_value": current.off_after if current and current.off_after else None
+                    },
+                ): NumberSelector(
+                    NumberSelectorConfig(
+                        min=0,
+                        max=240,
+                        step=5,
+                        mode=NumberSelectorMode.BOX,
+                        unit_of_measurement="min",
+                    )
+                ),
             }
         )
         if not self._is_network(code):

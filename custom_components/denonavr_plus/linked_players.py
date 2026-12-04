@@ -77,6 +77,8 @@ KEY_FULL_VOLUME = "full_volume"
 #: Switch the player on when a zone switches to its input, and off when the
 #: zones that played it are switched off.
 KEY_POWER = "power"
+#: Minutes after the player stopped before its zone turns off; 0 or absent: never.
+KEY_OFF_AFTER = "off_after"
 #: Option: a zone on an input with a signal is "playing", without one "idle"
 #: (instead of "on"). Off by default: not yet tried on a receiver.
 OPT_SIGNAL_STATE = "signal_state"
@@ -120,14 +122,20 @@ class Link:
     follow: bool = False
     full_volume: bool = False
     power: bool = False
+    #: Minutes after the player stopped before the zone on its input turns
+    #: off (idle_off.py); 0: never.
+    off_after: int = 0
 
     def stored(self) -> dict[str, Any]:
-        return {
+        stored: dict[str, Any] = {
             KEY_PLAYER: self.entity_id,
             KEY_FOLLOW: self.follow,
             KEY_FULL_VOLUME: self.full_volume,
             KEY_POWER: self.power,
         }
+        if self.off_after:
+            stored[KEY_OFF_AFTER] = self.off_after
+        return stored
 
 
 def links(options: dict[str, Any]) -> dict[str, Link]:
@@ -145,8 +153,18 @@ def links(options: dict[str, Any]) -> dict[str, Link]:
             bool(value.get(KEY_FOLLOW, False)),
             bool(value.get(KEY_FULL_VOLUME, False)),
             bool(value.get(KEY_POWER, False)),
+            _minutes(value.get(KEY_OFF_AFTER)),
         )
     return found
+
+
+def _minutes(value: Any) -> int:
+    """Whole minutes from a stored value; anything else is 0 (never)."""
+
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError):
+        return 0
 
 
 def stored_links(options: dict[str, Any]) -> dict[str, Any]:

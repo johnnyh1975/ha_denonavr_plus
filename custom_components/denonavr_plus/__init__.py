@@ -30,6 +30,7 @@ from . import (
     choices,
     entity_groups,
     entity_plan,
+    idle_off,
     layout_repair,
     markers,
     linked_players,
@@ -135,6 +136,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     coordinator.platforms_ready.set()
     # Renamed and removed linked players, following one, keeping it at full volume.
     entry.async_on_unload(linked_players.LinkedPlayers(hass, entry).async_start())
+    # Zones that turn off after their linked player has been quiet a while.
+    entry.async_on_unload(idle_off.IdleOff(hass, entry).async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:
