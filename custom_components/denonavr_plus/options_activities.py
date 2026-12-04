@@ -198,6 +198,12 @@ class ActivitySteps(OptionsFlowBase):
                 description={"suggested_value": current.get(activities.KEY_VOLUME)},
             )
         ] = DB_SELECTOR
+        fields[
+            vol.Optional(
+                activities.KEY_MAX_VOLUME,
+                description={"suggested_value": current.get(activities.KEY_MAX_VOLUME)},
+            )
+        ] = DB_SELECTOR
         coordinator = self.config_entry.runtime_data
         spec = coordinator.device.profile.control(activities.HDMI_OUTPUT_CONTROL)
         # Offered where the receiver has the HDMI output select.

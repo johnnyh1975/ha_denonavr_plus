@@ -406,7 +406,8 @@
           "audio_delay": "Audio delay",
           "clarity": "Speech clarity",
           "wake_player": "Switch on the linked player",
-          "wake_entity": "Also switch on"
+          "wake_entity": "Also switch on",
+          "max_volume_db": "Highest volume while it runs"
         },
         "data_description": {
           "sound_mode": "Empty: the sound mode stays as it is.",
@@ -415,7 +416,8 @@
           "audio_delay": "For lip sync with this activity's picture. Empty: the delay stays as it is. Auto Lip Sync on the receiver may override it.",
           "clarity": "Switch the speech clarity switch on or off, or leave it.",
           "wake_player": "Switches on the media player linked to the input (Configure → Playback), such as a streaming box.",
-          "wake_entity": "Another device to switch on, such as the TV when the input's linked player is a streaming box."
+          "wake_entity": "Another device to switch on, such as the TV when the input's linked player is a streaming box.",
+          "max_volume_db": "While the activity runs (until its zone turns off, leaves its input or another activity starts), Home Assistant sets no volume above this, and brings the zone down when the receiver's knob raises it. In dB as the receiver shows it. Empty: no limit of its own."
         }
       },
       "quiet": {

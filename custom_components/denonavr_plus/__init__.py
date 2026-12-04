@@ -158,6 +158,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(sound_rules.SoundRules(hass, entry).async_start())
     # The setup report kept, and what changed while no one watched (114).
     entry.async_on_unload(setup_report.SetupWatch(hass, entry).async_start())
+    # An activity's own highest volume, while it runs.
+    entry.async_on_unload(activities.ActivityLimit(coordinator).async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:

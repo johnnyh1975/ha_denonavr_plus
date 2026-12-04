@@ -406,7 +406,8 @@
           "audio_delay": "Ritardo audio",
           "clarity": "Chiarezza dei dialoghi",
           "wake_player": "Accendi il lettore collegato",
-          "wake_entity": "Accendi anche"
+          "wake_entity": "Accendi anche",
+          "max_volume_db": "Volume massimo durante l'attività"
         },
         "data_description": {
           "sound_mode": "Vuoto: la modalità audio resta com'è.",
@@ -415,7 +416,8 @@
           "audio_delay": "Per sincronizzare l'audio con l'immagine di questa attività. Vuoto: il ritardo resta com'è. L'Auto Lip Sync del ricevitore può prevalere.",
           "clarity": "Accendere o spegnere l'interruttore della chiarezza dei dialoghi, o lasciarlo.",
           "wake_player": "Accende il lettore multimediale collegato all'ingresso (Configura → Riproduzione), come un box di streaming.",
-          "wake_entity": "Un altro dispositivo da accendere, come il televisore quando il lettore collegato all'ingresso è un box di streaming."
+          "wake_entity": "Un altro dispositivo da accendere, come il televisore quando il lettore collegato all'ingresso è un box di streaming.",
+          "max_volume_db": "Durante l'attività (finché la sua zona si spegne, lascia il suo ingresso o parte un'altra attività), Home Assistant non imposta un volume più alto e abbassa la zona se la manopola del ricevitore la alza. In dB come lo mostra il ricevitore. Vuoto: nessun limite proprio."
         }
       },
       "quiet": {

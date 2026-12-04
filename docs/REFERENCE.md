@@ -309,6 +309,10 @@ zone's and are asked only for it; Zone 2 offers its own inputs.
 - **Sound mode** (main zone): from the main zone's list as it shows, or typed.
 - **Volume** in dB as the receiver shows it, kept below the zone's maximum
   volume. Empty: the turn-on volume or the volume as it was.
+- **Highest volume while it runs** in dB (optional): while the activity runs,
+  until its zone turns off, leaves its input or another activity starts,
+  Home Assistant sets no volume above it and brings the zone down when the
+  receiver's knob or remote raises it.
 - **HDMI output** (main zone, receivers with the HDMI output select):
   Auto, Monitor 1 or Monitor 2.
 - **Audio delay** in ms (main zone, receivers with the audio delay), in the

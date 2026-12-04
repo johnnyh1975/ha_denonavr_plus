@@ -95,7 +95,7 @@ async def test_activities_are_added_changed_and_deleted(
     result = await _configure(hass, result, {"name": "Music", "zone": "zone2"})
     # Zone 2 is asked only what it takes.
     assert {str(field) for field in result["data_schema"].schema} == {
-        "source", "volume_db", "wake_player", "wake_entity"
+        "source", "volume_db", "max_volume_db", "wake_player", "wake_entity"
     }
     result = await _configure(hass, result, {"source": "CD", "wake_player": False})
     assert loaded_entry.options["activities"][1] == {"name": "Music", "zone": "zone2", "source": "CD"}

@@ -406,7 +406,8 @@
           "audio_delay": "Retardo de audio",
           "clarity": "Claridad de voz",
           "wake_player": "Encender el reproductor vinculado",
-          "wake_entity": "Encender también"
+          "wake_entity": "Encender también",
+          "max_volume_db": "Volumen máximo mientras dura"
         },
         "data_description": {
           "sound_mode": "Vacío: el modo de sonido queda como está.",
@@ -415,7 +416,8 @@
           "audio_delay": "Para sincronizar el sonido con la imagen de esta actividad. Vacío: el retardo queda como está. Auto Lip Sync del receptor puede anularlo.",
           "clarity": "Encender o apagar el interruptor de claridad de voz, o dejarlo.",
           "wake_player": "Enciende el reproductor multimedia vinculado a la entrada (Configurar → Reproducción), como un reproductor de streaming.",
-          "wake_entity": "Otro dispositivo que encender, como el televisor cuando el reproductor vinculado a la entrada es un reproductor de streaming."
+          "wake_entity": "Otro dispositivo que encender, como el televisor cuando el reproductor vinculado a la entrada es un reproductor de streaming.",
+          "max_volume_db": "Mientras dura la actividad (hasta que su zona se apaga, deja su entrada o empieza otra actividad), Home Assistant no pone un volumen mayor y baja la zona si el mando del receptor la sube. En dB como lo muestra el receptor. Vacío: sin límite propio."
         }
       },
       "quiet": {

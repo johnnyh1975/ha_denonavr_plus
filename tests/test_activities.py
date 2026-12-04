@@ -194,3 +194,56 @@ async def test_an_activity_switches_speech_clarity(
     with patch("custom_components.denonavr_plus.avr.device.CONFIRM_WAIT", 0.05):
         await activities.async_start(hass, loaded_entry.runtime_data, activity)
     assert hass.states.get(clarity).state == "on"
+
+
+async def _start(hass: HomeAssistant, entry: MockConfigEntry, name: str) -> None:
+    activity = activities.find(dict(entry.options), name)
+    assert activity is not None
+    await activities.async_start(hass, entry.runtime_data, activity, None)
+    await hass.async_block_till_done()
+
+
+async def test_an_activitys_limit_holds_while_it_runs(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Film at most -30 dB (raw 50): kept below while on DVD, gone after."""
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    await _push(hass, "PWON", "ZMON", "SICD", "MV60")
+    telnet = FakeTelnet.instances[-1]
+    await _start(hass, loaded_entry, "Film")
+    await _push(hass, "SIDVD")
+    assert telnet.sent[-1] == "MV50"
+    # The receiver's knob: brought down again.
+    await _push(hass, "MV50")
+    await _push(hass, "MV58")
+    assert telnet.sent[-1] == "MV50"
+    assert "main" in loaded_entry.runtime_data.activity_limits
+    # Another input: the activity is over, the limit goes.
+    await _push(hass, "MV50", "SICD")
+    assert "main" not in loaded_entry.runtime_data.activity_limits
+    telnet.sent.clear()
+    await _push(hass, "MV60")
+    assert telnet.sent == []
+
+
+async def test_an_activity_without_a_limit_ends_the_one_before(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _with_activities(
+        hass,
+        loaded_entry,
+        {**FILM, "max_volume_db": -30.0},
+        {"name": "Music", "zone": "main", "source": "CD"},
+    )
+    await _push(hass, "PWON", "ZMON", "SIDVD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    assert "main" in loaded_entry.runtime_data.activity_limits
+    await _start(hass, loaded_entry, "Music")
+    assert "main" not in loaded_entry.runtime_data.activity_limits
+
+
+async def test_the_limit_is_stored_with_the_activity() -> None:
+    found = activities.parse({**FILM, "max_volume_db": -25})
+    assert found is not None and found.max_volume_db == -25.0
+    assert found.as_dict()["max_volume_db"] == -25.0
+    assert activities.parse({**FILM, "max_volume_db": True}).max_volume_db is None

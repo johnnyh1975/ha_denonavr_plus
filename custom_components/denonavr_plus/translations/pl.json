@@ -406,7 +406,8 @@
           "audio_delay": "Opóźnienie dźwięku",
           "clarity": "Wyrazistość dialogów",
           "wake_player": "Włącz powiązany odtwarzacz",
-          "wake_entity": "Włącz także"
+          "wake_entity": "Włącz także",
+          "max_volume_db": "Najwyższa głośność podczas trwania"
         },
         "data_description": {
           "sound_mode": "Puste: tryb dźwięku zostaje bez zmian.",
@@ -415,7 +416,8 @@
           "audio_delay": "Do synchronizacji dźwięku z obrazem tej aktywności. Puste: opóźnienie zostaje bez zmian. Auto Lip Sync amplitunera może je nadpisać.",
           "clarity": "Włącz lub wyłącz przełącznik wyrazistości dialogów albo zostaw go.",
           "wake_player": "Włącza odtwarzacz multimedialny powiązany z wejściem (Konfiguruj → Odtwarzanie), np. przystawkę do streamingu.",
-          "wake_entity": "Kolejne urządzenie do włączenia, np. telewizor, gdy odtwarzaczem powiązanym z wejściem jest przystawka do streamingu."
+          "wake_entity": "Kolejne urządzenie do włączenia, np. telewizor, gdy odtwarzaczem powiązanym z wejściem jest przystawka do streamingu.",
+          "max_volume_db": "Podczas trwania aktywności (aż jej strefa się wyłączy, opuści wejście lub zacznie się inna aktywność) Home Assistant nie ustawia wyższej głośności i przycisza strefę, gdy pokrętło amplitunera ją podgłośni. W dB jak na amplitunerze. Puste: bez własnego limitu."
         }
       },
       "quiet": {

@@ -14,17 +14,20 @@ sensor (activity.py) says what plays, this module what was chosen.
 
 from __future__ import annotations
 
+import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import Context, HomeAssistant
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from . import linked_players
 from . import volume as _volume
+from .avr.errors import CommandNotSent
 from .const import DOMAIN
 from .entity import unique_id
 
@@ -32,6 +35,8 @@ if TYPE_CHECKING:
     from .coordinator import DenonAvrCoordinator
 
 #: Options key: the list of activities.
+_LOGGER = logging.getLogger(__name__)
+
 OPT_ACTIVITIES = "activities"
 #: The activity fields as stored.
 KEY_NAME = "name"
@@ -44,6 +49,8 @@ KEY_CLARITY = "clarity"
 KEY_WAKE = "wake_player"
 KEY_AUDIO_DELAY = "audio_delay"
 KEY_WAKE_ENTITY = "wake_entity"
+#: The highest volume while the activity runs, in dB (ActivityLimit).
+KEY_MAX_VOLUME = "max_volume_db"
 #: The control that chooses the HDMI output (VSMONI).
 HDMI_OUTPUT_CONTROL = "hdmi_video_output"
 #: The audio delay in ms (PSDELAY).
@@ -76,6 +83,7 @@ class Activity:
     wake_player: bool = False
     audio_delay: int | None = None
     wake_entity: str | None = None
+    max_volume_db: float | None = None
 
     def for_zone(self) -> Activity:
         """The activity without what only the main zone has, outside it."""
@@ -89,6 +97,7 @@ class Activity:
             volume_db=self.volume_db,
             wake_player=self.wake_player,
             wake_entity=self.wake_entity,
+            max_volume_db=self.max_volume_db,
         )
 
     def as_dict(self) -> dict[str, Any]:
@@ -109,6 +118,8 @@ class Activity:
             stored[KEY_AUDIO_DELAY] = self.audio_delay
         if self.wake_entity:
             stored[KEY_WAKE_ENTITY] = self.wake_entity
+        if self.max_volume_db is not None:
+            stored[KEY_MAX_VOLUME] = self.max_volume_db
         return stored
 
 
@@ -124,6 +135,7 @@ def parse(raw: Any) -> Activity | None:
     clarity = raw.get(KEY_CLARITY, CLARITY_KEEP)
     delay = raw.get(KEY_AUDIO_DELAY)
     wake = raw.get(KEY_WAKE_ENTITY)
+    limit = raw.get(KEY_MAX_VOLUME)
     return Activity(
         name=name,
         zone=zone,
@@ -135,6 +147,7 @@ def parse(raw: Any) -> Activity | None:
         wake_player=bool(raw.get(KEY_WAKE, False)),
         audio_delay=int(delay) if isinstance(delay, (int, float)) and not isinstance(delay, bool) else None,
         wake_entity=wake if isinstance(wake, str) and wake.split(".")[0] in WAKE_DOMAINS else None,
+        max_volume_db=float(limit) if isinstance(limit, (int, float)) and not isinstance(limit, bool) else None,
     )
 
 
@@ -210,6 +223,7 @@ async def async_start(
     )
     # Started once the zone took the input; the rest only fine-tunes it.
     coordinator.started_activities[activity.zone] = activity.name
+    _limit(coordinator, activity)
     coordinator.async_update_listeners()
     device = coordinator.device
     if activity.sound_mode and activity.zone == "main":
@@ -262,3 +276,90 @@ async def async_start(
                 blocking=False,
                 context=context,
             )
+
+
+#: The owner of an activity's temporary limit (volume.set_temporary_ceiling).
+LIMIT_OWNER = "activity"
+
+
+def _limit(coordinator: DenonAvrCoordinator, activity: Activity) -> None:
+    """The activity's highest volume, while it runs (ActivityLimit ends it)."""
+
+    device = coordinator.device
+    if activity.max_volume_db is None:
+        coordinator.activity_limits.pop(activity.zone, None)
+        _volume.set_temporary_ceiling(device, activity.zone, None, LIMIT_OWNER)
+        return
+    _volume.set_temporary_ceiling(
+        device, activity.zone, device.volume_reference + activity.max_volume_db, LIMIT_OWNER
+    )
+    coordinator.activity_limits[activity.zone] = [
+        activity.name,
+        linked_players.wire_code(device, activity.source),
+        False,
+    ]
+
+
+class ActivityLimit:
+    """Ends an activity's limit when the activity ends, and keeps the zone below it.
+
+    An activity ends when its zone turns off, leaves its input (once it had
+    reported it), or another activity starts. While it runs, a zone above the
+    limit (the receiver's knob, the remote) is brought down to it.
+    """
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        self._coordinator = coordinator
+        # Per zone, the reported volume a bring-down was sent for.
+        self._brought_down: dict[str, float] = {}
+
+    @callback
+    def async_start(self) -> Callable[[], None]:
+        unsub = self._coordinator.async_add_listener(self._updated)
+
+        def stop() -> None:
+            unsub()
+            for zone_id in list(self._coordinator.activity_limits):
+                self._end(zone_id)
+
+        return stop
+
+    def _end(self, zone_id: str) -> None:
+        self._coordinator.activity_limits.pop(zone_id, None)
+        self._brought_down.pop(zone_id, None)
+        _volume.set_temporary_ceiling(self._coordinator.device, zone_id, None, LIMIT_OWNER)
+
+    @callback
+    def _updated(self) -> None:
+        coordinator = self._coordinator
+        device = coordinator.device
+        entry = coordinator.config_entry
+        options = dict(entry.options) if entry is not None else {}
+        for zone_id, limit in list(coordinator.activity_limits.items()):
+            name, wire, seen = limit
+            zone = coordinator.data.zone(zone_id)
+            on_input = bool(zone.power) and device.zone_source(zone_id) == wire
+            if on_input:
+                limit[2] = seen = True
+            if coordinator.started_activities.get(zone_id) != name or (seen and not on_input):
+                self._end(zone_id)
+                continue
+            if zone_id in coordinator.announcing or not seen:
+                continue
+            ceiling = _volume.ceiling_raw(device, zone_id, options)
+            volume = zone.volume_raw
+            if volume is None or volume <= ceiling:
+                self._brought_down.pop(zone_id, None)
+                continue
+            if self._brought_down.get(zone_id) == volume:
+                continue
+            self._brought_down[zone_id] = volume
+            coordinator.hass.async_create_background_task(
+                self._async_set(zone_id, ceiling), f"denonavr_plus activity limit {zone_id}"
+            )
+
+    async def _async_set(self, zone_id: str, raw: float) -> None:
+        try:
+            await self._coordinator.device.async_set_volume_raw(zone_id, raw)
+        except CommandNotSent as err:
+            _LOGGER.debug("The activity's limit could not bring %s down: %s", zone_id, err)

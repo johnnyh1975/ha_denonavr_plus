@@ -80,17 +80,25 @@ def uses_official_scale(options: dict[str, Any]) -> bool:
 
 #: Lower limits that hold for a while, per device and zone: the quiet mode
 #: (quiet.py) sets them while it is on.
-_TEMPORARY_CEILINGS: WeakKeyDictionary[DenonAvrDevice, dict[str, float]] = WeakKeyDictionary()
+_TEMPORARY_CEILINGS: WeakKeyDictionary[DenonAvrDevice, dict[tuple[str, str], float]] = (
+    WeakKeyDictionary()
+)
 
 
-def set_temporary_ceiling(device: DenonAvrDevice, zone_id: str, raw: float | None) -> None:
-    """A lower limit for a zone until it is set to None again."""
+def set_temporary_ceiling(
+    device: DenonAvrDevice, zone_id: str, raw: float | None, owner: str = "quiet"
+) -> None:
+    """A lower limit for a zone until its owner sets it to None again.
+
+    Owners (quiet mode, a running activity) hold their limits side by side;
+    the lowest applies.
+    """
 
     ceilings = _TEMPORARY_CEILINGS.setdefault(device, {})
     if raw is None:
-        ceilings.pop(zone_id, None)
+        ceilings.pop((zone_id, owner), None)
     else:
-        ceilings[zone_id] = raw
+        ceilings[(zone_id, owner)] = raw
 
 
 def ceiling_raw(
@@ -106,9 +114,10 @@ def ceiling_raw(
     max_db = zone_options(options, zone_id).max_db
     if max_db is not None:
         ceiling = min(ceiling, device.volume_reference + max_db)
-    lower = _TEMPORARY_CEILINGS.get(device, {}).get(zone_id) if temporary else None
-    if lower is not None:
-        ceiling = min(ceiling, lower)
+    if temporary:
+        for (zone, _owner), lower in _TEMPORARY_CEILINGS.get(device, {}).items():
+            if zone == zone_id:
+                ceiling = min(ceiling, lower)
     return max(0.0, ceiling)
 
 

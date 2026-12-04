@@ -406,7 +406,8 @@
           "audio_delay": "Retard audio",
           "clarity": "Clarté des dialogues",
           "wake_player": "Allumer le lecteur associé",
-          "wake_entity": "Allumer aussi"
+          "wake_entity": "Allumer aussi",
+          "max_volume_db": "Volume maximal pendant l'activité"
         },
         "data_description": {
           "sound_mode": "Vide : le mode son reste tel quel.",
@@ -415,7 +416,8 @@
           "audio_delay": "Pour caler le son sur l'image de cette activité. Vide : le retard reste tel quel. L'Auto Lip Sync de l'ampli peut le remplacer.",
           "clarity": ": allumer ou éteindre l'interrupteur de clarté des dialogues, ou le laisser.",
           "wake_player": "Allume le lecteur multimédia associé à l'entrée (Configurer → Lecture), par exemple un boîtier de streaming.",
-          "wake_entity": "Un autre appareil à allumer, par exemple le téléviseur quand le lecteur associé à l'entrée est un boîtier de streaming."
+          "wake_entity": "Un autre appareil à allumer, par exemple le téléviseur quand le lecteur associé à l'entrée est un boîtier de streaming.",
+          "max_volume_db": "Pendant l'activité (jusqu'à ce que sa zone s'éteigne, quitte son entrée ou qu'une autre activité démarre), Home Assistant ne règle pas de volume plus haut et baisse la zone si le bouton de l'ampli la monte. En dB comme l'ampli l'affiche. Vide : pas de limite propre."
         }
       },
       "quiet": {

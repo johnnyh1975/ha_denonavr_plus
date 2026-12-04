@@ -406,7 +406,8 @@
           "audio_delay": "Atraso de áudio",
           "clarity": "Clareza de voz",
           "wake_player": "Ligar o leitor associado",
-          "wake_entity": "Ligar também"
+          "wake_entity": "Ligar também",
+          "max_volume_db": "Volume máximo enquanto decorre"
         },
         "data_description": {
           "sound_mode": "Vazio: o modo de som fica como está.",
@@ -415,7 +416,8 @@
           "audio_delay": "Para sincronizar o som com a imagem desta atividade. Vazio: o atraso fica como está. O Auto Lip Sync do recetor pode sobrepor-se.",
           "clarity": "Ligar ou desligar o interruptor de clareza de voz, ou deixá-lo.",
           "wake_player": "Liga o leitor multimédia associado à entrada (Configurar → Reprodução), como uma box de streaming.",
-          "wake_entity": "Outro dispositivo a ligar, como o televisor quando o leitor associado à entrada é uma box de streaming."
+          "wake_entity": "Outro dispositivo a ligar, como o televisor quando o leitor associado à entrada é uma box de streaming.",
+          "max_volume_db": "Enquanto a atividade decorre (até a sua zona desligar, sair da sua entrada ou começar outra atividade), o Home Assistant não define volume mais alto e baixa a zona se o botão do recetor a subir. Em dB como o recetor mostra. Vazio: sem limite próprio."
         }
       },
       "quiet": {

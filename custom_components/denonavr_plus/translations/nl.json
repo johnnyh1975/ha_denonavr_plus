@@ -406,7 +406,8 @@
           "audio_delay": "Audiovertraging",
           "clarity": "Spraakhelderheid",
           "wake_player": "Gekoppelde speler inschakelen",
-          "wake_entity": "Ook inschakelen"
+          "wake_entity": "Ook inschakelen",
+          "max_volume_db": "Hoogste volume zolang ze loopt"
         },
         "data_description": {
           "sound_mode": "Leeg: de geluidsmodus blijft zoals hij is.",
@@ -415,7 +416,8 @@
           "audio_delay": "Voor lipsynchroon geluid bij het beeld van deze activiteit. Leeg: de vertraging blijft zoals hij is. Auto Lip Sync van de receiver kan hem overschrijven.",
           "clarity": "De schakelaar spraakhelderheid aan- of uitzetten, of laten.",
           "wake_player": "Zet de mediaspeler aan die aan de ingang gekoppeld is (Configureren → Afspelen), zoals een streamingbox.",
-          "wake_entity": "Nog een apparaat om in te schakelen, zoals de tv als de gekoppelde speler van de ingang een streamingbox is."
+          "wake_entity": "Nog een apparaat om in te schakelen, zoals de tv als de gekoppelde speler van de ingang een streamingbox is.",
+          "max_volume_db": "Zolang de activiteit loopt (tot haar zone uitgaat, haar ingang verlaat of een andere activiteit start), zet Home Assistant geen hoger volume en draait de zone terug als de knop van de receiver hem hoger zet. In dB zoals de receiver het toont. Leeg: geen eigen grens."
         }
       },
       "quiet": {

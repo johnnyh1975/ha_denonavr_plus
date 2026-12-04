@@ -406,7 +406,8 @@
           "audio_delay": "Audio-Verzögerung",
           "clarity": "Sprachverständlichkeit",
           "wake_player": "Verknüpften Player einschalten",
-          "wake_entity": "Außerdem einschalten"
+          "wake_entity": "Außerdem einschalten",
+          "max_volume_db": "Höchste Lautstärke, solange sie läuft"
         },
         "data_description": {
           "sound_mode": "Leer: der Klangmodus bleibt, wie er ist.",
@@ -415,7 +416,8 @@
           "audio_delay": "Für lippensynchronen Ton zum Bild dieser Aktivität. Leer: die Verzögerung bleibt, wie sie ist. Auto Lip Sync am Receiver kann sie übersteuern.",
           "clarity": "Den Schalter Sprachverständlichkeit ein- oder ausschalten oder lassen.",
           "wake_player": "Schaltet den mit dem Eingang verknüpften Media Player ein (Konfigurieren → Wiedergabe), etwa eine Streaming-Box.",
-          "wake_entity": "Ein weiteres Gerät zum Einschalten, etwa der Fernseher, wenn der verknüpfte Player des Eingangs eine Streaming-Box ist."
+          "wake_entity": "Ein weiteres Gerät zum Einschalten, etwa der Fernseher, wenn der verknüpfte Player des Eingangs eine Streaming-Box ist.",
+          "max_volume_db": "Solange die Aktivität läuft (bis ihre Zone ausgeht, ihren Eingang verlässt oder eine andere Aktivität startet), stellt Home Assistant keine höhere Lautstärke ein und regelt herunter, wenn der Knopf am Receiver lauter dreht. In dB wie am Receiver. Leer: keine eigene Grenze."
         }
       },
       "quiet": {
