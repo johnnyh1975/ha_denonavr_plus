@@ -217,3 +217,24 @@ async def test_the_subwoofer_mode_and_layout(hass: HomeAssistant, web_control: A
         await asyncio.sleep(0.15)
         await hass.async_block_till_done()
         assert hass.states.get(layout).state == "unknown"
+
+
+async def test_the_connection_sensor_reports_telnet_also_when_it_is_down(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from .common import async_enable
+
+    await async_enable(hass, loaded_entry, "sensor_connection")
+    sensor = entity_id(hass, loaded_entry, "sensor_connection")
+    state = hass.states.get(sensor)
+    assert state.attributes["telnet"] is True
+    assert state.attributes["drops_24h"] == 0
+    assert state.attributes["generation"] == "2016 on"
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = False
+    telnet.set_available(False)
+    loaded_entry.runtime_data.async_update_listeners()
+    await hass.async_block_till_done()
+    state = hass.states.get(sensor)
+    assert state.state == "unknown"
+    assert state.attributes["telnet"] is False

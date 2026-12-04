@@ -60,7 +60,7 @@ async def test_the_groups_of_the_recording(
         "graphic_eq": 15,
         "zones": 2,
         "receiver": 13,
-        "diagnostic": 7,
+        "diagnostic": 8,
     }
 
 
@@ -140,7 +140,7 @@ async def test_the_groups_apply_at_setup(hass: HomeAssistant, receiver_network: 
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert _disabled(hass, entry, "sensor_sample_rate") is None
-    assert len(entry.runtime_data.markers.get("entity_groups_enabled")) == 7
+    assert len(entry.runtime_data.markers.get("entity_groups_enabled")) == 8
 
 
 async def test_only_groups_with_hidden_entities_are_offered(

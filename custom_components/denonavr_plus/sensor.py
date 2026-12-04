@@ -12,13 +12,13 @@ from typing import Any
 from collections.abc import Callable
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.const import Platform
+from homeassistant.const import Platform, UnitOfTime
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import choices, linked_players
+from . import choices, connection, linked_players
 from .activity import ACTIVITIES, zone_activity
 from .avr.models import ZoneDescriptor
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
@@ -80,6 +80,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
             entities.append(DenonAvrSourceSensor(coordinator, zone))
             entities.append(DenonAvrActivitySensor(coordinator, zone))
 
+    # How the connection is doing (connection.py), diagnostic, starts disabled.
+    entities.append(DenonAvrConnectionSensor(coordinator))
     return entities
 
 
@@ -129,6 +131,46 @@ class DenonAvrSignalSensor(DenonAvrEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         return self.coordinator.data.signal.get(self._key)
+
+
+class DenonAvrConnectionSensor(DenonAvrEntity, SensorEntity):
+    """The telnet response time in ms, with how the connection is doing (87).
+
+    Its attributes say whether telnet is up, how often it dropped in the last
+    day, and whether HEOS and the web interface answer. Available also while
+    telnet is down, as it reports that. Diagnostic, starts disabled.
+    """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+    _attr_native_unit_of_measurement = UnitOfTime.MILLISECONDS
+    _attr_device_class = SensorDeviceClass.DURATION
+    _unrecorded_attributes = frozenset({"setup_port", "generation"})
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "sensor_connection")
+        self._attr_translation_key = "connection"
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> int | None:
+        found = connection.health(self._device)
+        return found.response_ms if found.telnet else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        found = connection.health(self._device)
+        return {
+            "telnet": found.telnet,
+            "drops_24h": found.drops_24h,
+            "heos": found.heos,
+            "web_interface": found.http,
+            "setup_port": found.setup_port,
+            "generation": found.generation,
+        }
 
 
 class DenonAvrSoundModeSensor(DenonAvrEntity, SensorEntity):

@@ -574,6 +574,11 @@
     "enabled": false,
     "category": "diagnostic"
   },
+  "sensor_connection": {
+    "entity_id": "sensor.avc_x3700h_connection",
+    "enabled": false,
+    "category": "diagnostic"
+  },
   "sensor_decoder": {
     "entity_id": "sensor.avc_x3700h_decoder",
     "enabled": true,

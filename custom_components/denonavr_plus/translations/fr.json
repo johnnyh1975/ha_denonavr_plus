@@ -629,6 +629,9 @@
           "left_right": "Gauche/Droite",
           "front_rear": "Avant/Arrière"
         }
+      },
+      "connection": {
+        "name": "Connexion"
       }
     },
     "select": {
@@ -2014,6 +2017,15 @@
     },
     "extra_fields": {
       "to": "Seulement vers une valeur contenant"
+    }
+  },
+  "system_health": {
+    "info": {
+      "receivers": "Amplis",
+      "telnet": "Telnet",
+      "drops_24h": "Coupures telnet sur le dernier jour",
+      "heos": "HEOS",
+      "setup_port": "Port de l'interface de configuration"
     }
   }
 }

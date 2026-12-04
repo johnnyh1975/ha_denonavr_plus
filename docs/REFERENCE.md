@@ -573,6 +573,13 @@ AVC‑A10H describes it as 0–15).
 - **Sensors** (diagnostic): sample rate, decoder, audio format, input signal,
   mode info and sound mode; and per zone the selected **source**, under the
   name Home Assistant shows.
+- **Connection** (a diagnostic sensor, starts disabled): the telnet response
+  time in ms (unknown while telnet is down), with the attributes `telnet`
+  (up or down), `drops_24h` (how often telnet dropped in the last day),
+  `heos`, `web_interface`, `setup_port` and `generation`. The same, for every
+  receiver, is in Home Assistant's system information (Settings → System →
+  Repairs → ⋮ → System information), for a help request without a
+  diagnostics file; neither holds an address, MAC or serial number.
 - **Activity** per zone (a sensor, enabled): what the zone plays in one word,
   for automations outside the receiver (dim the light for a film, keep the
   heating up in the room in use): *off*, *announcement*, *music*, *radio*,

@@ -629,6 +629,9 @@
           "left_right": "Links/Rechts",
           "front_rear": "Voor/Achter"
         }
+      },
+      "connection": {
+        "name": "Verbinding"
       }
     },
     "select": {
@@ -2014,6 +2017,15 @@
     },
     "extra_fields": {
       "to": "Alleen naar een waarde die bevat"
+    }
+  },
+  "system_health": {
+    "info": {
+      "receivers": "Receivers",
+      "telnet": "Telnet",
+      "drops_24h": "Telnet-onderbrekingen in de laatste dag",
+      "heos": "HEOS",
+      "setup_port": "Poort van de instelinterface"
     }
   }
 }

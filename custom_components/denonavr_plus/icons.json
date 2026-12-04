@@ -437,6 +437,9 @@
       },
       "subwoofer_layout": {
         "default": "mdi:speaker-multiple"
+      },
+      "connection": {
+        "default": "mdi:lan-connect"
       }
     },
     "switch": {

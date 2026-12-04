@@ -629,6 +629,9 @@
           "left_right": "Esquerda/Direita",
           "front_rear": "Frente/Trás"
         }
+      },
+      "connection": {
+        "name": "Ligação"
       }
     },
     "select": {
@@ -2014,6 +2017,15 @@
     },
     "extra_fields": {
       "to": "Só para um valor que contenha"
+    }
+  },
+  "system_health": {
+    "info": {
+      "receivers": "Recetores",
+      "telnet": "Telnet",
+      "drops_24h": "Quebras de telnet no último dia",
+      "heos": "HEOS",
+      "setup_port": "Porta da interface de configuração"
     }
   }
 }
