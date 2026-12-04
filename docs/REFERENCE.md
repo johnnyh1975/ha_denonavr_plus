@@ -111,6 +111,21 @@ one during an announcement. For where HDMI-CEC does not do this, or is off. A
 receiver with one zone shows only these switches, the television and its
 input.
 
+**Quiet mode**: a lower limit and clearer speech while someone sleeps or is
+on the phone. **Zones** it holds for (without one there is no *Quiet mode*
+switch); **on while any of these is on**: binary sensors, helpers, switches
+or schedules (a child's room occupied, a call, a night helper); **limit while
+on** in dB (default −30 dB); **speech clarity on while on** (receivers with
+speech clarity). While it is on, Home Assistant sets no volume above the
+limit in those zones (sliders, voice, automations, the volume number), and a
+zone that is louder is brought down, also when the receiver's knob or remote
+raises it. When it ends, the limit goes and speech clarity goes off again if
+quiet mode switched it on; the volume stays where it is. The **Quiet mode**
+switch on the receiver turns it on by hand (also by voice: give it an alias
+such as *night mode*); its attributes `manual` and `held_by` say why it is on.
+Turning it off while one of the entities is on is refused with their names.
+Switched on by hand, it stays on over a restart.
+
 **Sources** (needs the receiver connected, it reads its sources): per zone,
 which sources the media player offers, then a name for each in Home
 Assistant. Zone 2's list is chosen once after setup, without asking: the

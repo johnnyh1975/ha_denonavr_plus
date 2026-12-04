@@ -96,13 +96,15 @@
           "connection": "Conexión",
           "entities": "Entidades",
           "tests_start": "Probar el receptor",
-          "move_back": "Deshacer el traslado"
+          "move_back": "Deshacer el traslado",
+          "quiet": "Modo silencioso"
         },
         "menu_option_descriptions": {
           "tests_start": "Tres pasos, unos seis minutos; todo se restablece.",
           "move_back": "Devolver las entidades a la integración antigua",
           "playback": "Reproductores vinculados a entradas, reproducción según la señal de entrada",
-          "activities": "Una elección que fija entrada, modo de sonido, volumen y más"
+          "activities": "Una elección que fija entrada, modo de sonido, volumen y más",
+          "quiet": "Un límite más bajo y voces más claras mientras alguien duerme o habla por teléfono"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Encender o apagar el interruptor de claridad de voz, o dejarlo.",
           "wake_player": "Enciende el reproductor multimedia vinculado a la entrada (Configurar → Reproducción), como un reproductor de streaming.",
           "wake_entity": "Otro dispositivo que encender, como el televisor cuando el reproductor vinculado a la entrada es un reproductor de streaming."
+        }
+      },
+      "quiet": {
+        "title": "Modo silencioso",
+        "description": "Mientras el modo silencioso está activo, Home Assistant mantiene las zonas elegidas en el límite o por debajo y las baja si suenan más fuerte, también cuando se sube el volumen en el receptor. Está activo mientras alguna de las entidades elegidas esté encendida, o al encenderlo con el interruptor Modo silencioso.",
+        "data": {
+          "quiet_zones": "Zonas",
+          "quiet_when": "Activo mientras alguna de estas esté encendida",
+          "quiet_max_volume": "Límite mientras está activo",
+          "quiet_clarity": "Claridad de voz activa mientras está activo"
+        },
+        "data_description": {
+          "quiet_zones": "Las zonas a las que se aplica; sin ninguna no hay interruptor Modo silencioso.",
+          "quiet_when": "Sensores binarios, ayudantes, interruptores o programaciones, como la habitación de un niño ocupada o alguien al teléfono. Vacío: solo lo enciende el interruptor.",
+          "quiet_max_volume": "El volumen máximo en estas zonas mientras está activo, en dB como lo muestra el receptor. Después no se vuelve a subir.",
+          "quiet_clarity": "Enciende la claridad de voz con el modo silencioso y la apaga después, si la encendió él."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Claridad de voz"
+      },
+      "quiet_mode": {
+        "name": "Modo silencioso"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "La imagen llega como {input}, pero el receptor no indica nada en su salida HDMI: el televisor está apagado o no conectado, o el receptor no lo dice."
+    },
+    "quiet_mode_held": {
+      "message": "El modo silencioso sigue activo mientras {entities} esté encendido."
     }
   },
   "issues": {

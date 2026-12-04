@@ -36,6 +36,7 @@ from . import (
     markers,
     linked_players,
     move,
+    quiet,
     tv_follow,
     zone_rooms,
     zone_sources,
@@ -109,6 +110,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
         raise
 
     entry.runtime_data = coordinator
+    coordinator.quiet = quiet.QuietMode(hass, entry)
     # Entries created before the port was stored learn it at their first setup,
     # so later setups never have to guess it again.
     port = coordinator.device.http_port
@@ -122,6 +124,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     coordinator.markers.async_take_pending(hass, entry)
     coordinator.shown_zones = _shown_zones(entry, coordinator)
     coordinator.activity_zones = activities.zones_with_activities(dict(entry.options))
+    coordinator.quiet_switch = quiet.configured(dict(entry.options))
     _remove_hidden_zones(hass, entry, coordinator)
     if not coordinator.started_offline:
         # Before the entities: Zone 2's input list is what they show.
@@ -144,6 +147,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(tv_follow.TvFollow(hass, entry).async_start())
     # Each input's volume comes back when a zone switches to it, where set.
     entry.async_on_unload(input_volume.InputVolume(hass, entry).async_start())
+    # Quiet mode: a lower limit and clearer speech while chosen entities are on.
+    entry.async_on_unload(coordinator.quiet.async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:
@@ -289,6 +294,8 @@ async def _async_entry_updated(hass: HomeAssistant, entry: DenonAvrConfigEntry) 
         or connection_options(entry) != coordinator.connection
         # An activity select comes or goes with a zone's first or last activity.
         or activities.zones_with_activities(dict(entry.options)) != coordinator.activity_zones
+        # The Quiet mode switch comes or goes with quiet mode's first or last zone.
+        or quiet.configured(dict(entry.options)) != coordinator.quiet_switch
     ):
         hass.config_entries.async_schedule_reload(entry.entry_id)
         return

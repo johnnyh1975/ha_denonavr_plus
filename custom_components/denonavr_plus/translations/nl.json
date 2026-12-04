@@ -96,13 +96,15 @@
           "connection": "Verbinding",
           "entities": "Entiteiten",
           "tests_start": "Receiver testen",
-          "move_back": "Verhuizing ongedaan maken"
+          "move_back": "Verhuizing ongedaan maken",
+          "quiet": "Stille modus"
         },
         "menu_option_descriptions": {
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
           "move_back": "De entiteiten teruggeven aan de oude integratie",
           "playback": "Gekoppelde spelers aan ingangen, afspelen volgens het ingangssignaal",
-          "activities": "Eén keuze die ingang, geluidsmodus, volume en meer instelt"
+          "activities": "Eén keuze die ingang, geluidsmodus, volume en meer instelt",
+          "quiet": "Een lagere grens en duidelijkere stemmen terwijl iemand slaapt of belt"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "De schakelaar spraakhelderheid aan- of uitzetten, of laten.",
           "wake_player": "Zet de mediaspeler aan die aan de ingang gekoppeld is (Configureren → Afspelen), zoals een streamingbox.",
           "wake_entity": "Nog een apparaat om in te schakelen, zoals de tv als de gekoppelde speler van de ingang een streamingbox is."
+        }
+      },
+      "quiet": {
+        "title": "Stille modus",
+        "description": "Zolang de stille modus aan is, houdt Home Assistant de gekozen zones op of onder de grens en zet ze zachter als ze luider zijn, ook als het volume op de receiver omhoog gaat. Hij is aan zolang een van de gekozen entiteiten aan is, of als hij met de schakelaar Stille modus is aangezet.",
+        "data": {
+          "quiet_zones": "Zones",
+          "quiet_when": "Aan zolang een hiervan aan is",
+          "quiet_max_volume": "Grens zolang aan",
+          "quiet_clarity": "Spraakhelderheid aan zolang aan"
+        },
+        "data_description": {
+          "quiet_zones": "De zones waarvoor hij geldt; zonder zone is er geen schakelaar Stille modus.",
+          "quiet_when": "Binaire sensoren, helpers, schakelaars of schema's, zoals een bezette kinderkamer of iemand aan de telefoon. Leeg: alleen de schakelaar zet hem aan.",
+          "quiet_max_volume": "Het hoogste volume in deze zones zolang hij aan is, in dB zoals de receiver het toont. Daarna wordt het niet weer verhoogd.",
+          "quiet_clarity": "Zet spraakhelderheid aan met de stille modus en daarna weer uit, als de stille modus hem aanzette."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Spraakhelderheid"
+      },
+      "quiet_mode": {
+        "name": "Stille modus"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "Het beeld komt binnen als {input}, maar de receiver meldt niets op zijn HDMI-uitgang: de tv staat uit of is niet aangesloten, of de receiver zegt het niet."
+    },
+    "quiet_mode_held": {
+      "message": "De stille modus blijft aan zolang {entities} aan is."
     }
   },
   "issues": {

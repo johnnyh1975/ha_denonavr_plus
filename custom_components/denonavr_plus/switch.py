@@ -15,12 +15,14 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 
-from . import choices, clarity, linked_players, volume
+from . import choices, clarity, linked_players, quiet, volume
 from .avr.models import ZoneDescriptor
 from .avr.profile import ControlSpec
+from .const import DOMAIN
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
 from .setting_entity import ProfileControlEntity, SetupPageEntity
@@ -63,6 +65,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
         )
     if clarity.controls(coordinator.device):
         entities.append(DenonAvrSpeechClaritySwitch(coordinator))
+    if quiet.configured(options):
+        entities.append(DenonAvrQuietSwitch(coordinator))
     return entities
 
 
@@ -129,6 +133,58 @@ class DenonAvrSpeechClaritySwitch(DenonAvrEntity, RestoreEntity, SwitchEntity):
             # Off once everything is back; what was refused stays to put back.
             self._before = before or None
             self.async_write_ha_state()
+
+
+class DenonAvrQuietSwitch(DenonAvrEntity, RestoreEntity, SwitchEntity):
+    """Quiet mode (quiet.py): on by hand, or while a chosen entity is on.
+
+    Its state is whether quiet mode holds; the attributes say whether it was
+    switched on by hand and which entities hold it. Off by hand while an
+    entity still holds it is refused with their names. Works in Home
+    Assistant alone, so it stays available without the receiver.
+    """
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "switch_quiet_mode")
+        self._attr_translation_key = "quiet_mode"
+
+    @property
+    def _quiet(self) -> quiet.QuietMode:
+        mode = self.coordinator.quiet
+        assert mode is not None  # set before the platforms
+        return mode
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is not None and last.attributes.get("manual"):
+            self._quiet.set_manual(True)
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def is_on(self) -> bool:
+        return self._quiet.active
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"manual": self._quiet.manual, "held_by": list(self._quiet.reasons)}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._quiet.set_manual(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._quiet.set_manual(False)
+        self.async_write_ha_state()
+        if self._quiet.active:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="quiet_mode_held",
+                translation_placeholders={"entities": ", ".join(self._quiet.reasons)},
+            )
 
 
 class DenonAvrMusicSwitch(DenonAvrEntity, SwitchEntity):

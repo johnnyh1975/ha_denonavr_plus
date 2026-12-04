@@ -96,13 +96,15 @@
           "connection": "Verbindung",
           "entities": "Entitäten",
           "tests_start": "Receiver prüfen",
-          "move_back": "Umzug rückgängig machen"
+          "move_back": "Umzug rückgängig machen",
+          "quiet": "Rücksichtsmodus"
         },
         "menu_option_descriptions": {
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
           "move_back": "Die Entitäten an die alte Integration zurückgeben",
           "playback": "Verknüpfte Player an Eingängen, Wiedergabe nach Eingangssignal",
-          "activities": "Eine Auswahl, die Eingang, Klangmodus, Lautstärke und mehr setzt"
+          "activities": "Eine Auswahl, die Eingang, Klangmodus, Lautstärke und mehr setzt",
+          "quiet": "Eine niedrigere Grenze und klarere Sprache, solange jemand schläft oder telefoniert"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Den Schalter Sprachverständlichkeit ein- oder ausschalten oder lassen.",
           "wake_player": "Schaltet den mit dem Eingang verknüpften Media Player ein (Konfigurieren → Wiedergabe), etwa eine Streaming-Box.",
           "wake_entity": "Ein weiteres Gerät zum Einschalten, etwa der Fernseher, wenn der verknüpfte Player des Eingangs eine Streaming-Box ist."
+        }
+      },
+      "quiet": {
+        "title": "Rücksichtsmodus",
+        "description": "Solange der Rücksichtsmodus an ist, hält Home Assistant die gewählten Zonen auf oder unter der Grenze und regelt sie herunter, wenn sie lauter sind, auch wenn die Lautstärke am Receiver erhöht wird. Er ist an, solange eine der gewählten Entitäten an ist, oder wenn er mit dem Schalter Rücksichtsmodus eingeschaltet wird.",
+        "data": {
+          "quiet_zones": "Zonen",
+          "quiet_when": "An, solange eines davon an ist",
+          "quiet_max_volume": "Grenze, solange an",
+          "quiet_clarity": "Sprachverständlichkeit an, solange an"
+        },
+        "data_description": {
+          "quiet_zones": "Die Zonen, für die der Rücksichtsmodus gilt; ohne Zone gibt es keinen Schalter Rücksichtsmodus.",
+          "quiet_when": "Binärsensoren, Helfer, Schalter oder Zeitpläne, etwa Kinderzimmer belegt oder jemand telefoniert. Leer: Nur der Schalter schaltet ihn ein.",
+          "quiet_max_volume": "Die höchste Lautstärke in diesen Zonen, solange der Rücksichtsmodus an ist, in dB wie am Receiver. Danach wird nicht wieder lauter gestellt.",
+          "quiet_clarity": "Schaltet die Sprachverständlichkeit mit dem Rücksichtsmodus ein und danach wieder aus, wenn der Rücksichtsmodus sie eingeschaltet hat."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Sprachverständlichkeit"
+      },
+      "quiet_mode": {
+        "name": "Rücksichtsmodus"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "Das Bild kommt als {input} an, aber der Receiver meldet nichts an seinem HDMI-Ausgang: Der Fernseher ist aus oder nicht angeschlossen, oder der Receiver sagt es nicht."
+    },
+    "quiet_mode_held": {
+      "message": "Der Rücksichtsmodus bleibt an, solange {entities} an ist."
     }
   },
   "issues": {

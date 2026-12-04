@@ -13,7 +13,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -43,6 +43,10 @@ from .const import (
     TELNET_UNSTABLE_DROPS,
     TELNET_UNSTABLE_WINDOW,
 )
+
+
+if TYPE_CHECKING:
+    from .quiet import QuietMode
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -139,6 +143,10 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # Until when (monotonic) a zone's volume is the integration's own
         # choice, e.g. an activity's: the per-input volume leaves it alone.
         self.volume_held: dict[str, float] = {}
+        # Quiet mode (quiet.py), set at setup.
+        self.quiet: QuietMode | None = None
+        # Whether the Quiet mode switch was set up (it comes with quiet mode's zones).
+        self.quiet_switch = False
         # Connection diagnosis: when the telnet link went down, and whether the
         # long outage has already been reported (log once, repair while it lasts).
         self._link_down_since: datetime | None = None

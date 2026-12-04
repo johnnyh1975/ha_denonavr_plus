@@ -81,14 +81,15 @@ async def test_steps_that_need_the_receiver_are_offered_only_with_it(
 
     result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
     assert result["menu_options"] == [
-        "volume", "zones", "sources", "playback", "activities", "connection", "entities", "tests_start"
+        "volume", "zones", "quiet", "sources", "playback", "activities", "connection", "entities",
+        "tests_start",
     ]
     hass.config_entries.options.async_abort(result["flow_id"])
     FakeTelnet.instances[-1].set_available(False)
     entry = MockConfigEntry(domain=DOMAIN, minor_version=CONFIG_MINOR_VERSION, data={CONF_HOST: "192.0.2.11"})
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["menu_options"] == ["volume", "zones", "connection"]
+    assert result["menu_options"] == ["volume", "zones", "quiet", "connection"]
     result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
     assert "tests_start" not in result["menu_options"]
 

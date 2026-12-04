@@ -532,6 +532,12 @@
         "state": {
           "off": "mdi:account-voice-off"
         }
+      },
+      "quiet_mode": {
+        "default": "mdi:sleep",
+        "state": {
+          "off": "mdi:sleep-off"
+        }
       }
     },
     "binary_sensor": {

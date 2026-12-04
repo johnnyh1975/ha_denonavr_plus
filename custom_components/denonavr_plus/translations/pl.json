@@ -96,13 +96,15 @@
           "connection": "Połączenie",
           "entities": "Encje",
           "tests_start": "Testuj amplituner",
-          "move_back": "Cofnij przeniesienie"
+          "move_back": "Cofnij przeniesienie",
+          "quiet": "Tryb cichy"
         },
         "menu_option_descriptions": {
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
           "move_back": "Oddaj encje starej integracji",
           "playback": "Odtwarzacze powiązane z wejściami, odtwarzanie według sygnału wejściowego",
-          "activities": "Jeden wybór, który ustawia wejście, tryb dźwięku, głośność i więcej"
+          "activities": "Jeden wybór, który ustawia wejście, tryb dźwięku, głośność i więcej",
+          "quiet": "Niższy limit i wyraźniejsza mowa, gdy ktoś śpi lub rozmawia przez telefon"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Włącz lub wyłącz przełącznik wyrazistości dialogów albo zostaw go.",
           "wake_player": "Włącza odtwarzacz multimedialny powiązany z wejściem (Konfiguruj → Odtwarzanie), np. przystawkę do streamingu.",
           "wake_entity": "Kolejne urządzenie do włączenia, np. telewizor, gdy odtwarzaczem powiązanym z wejściem jest przystawka do streamingu."
+        }
+      },
+      "quiet": {
+        "title": "Tryb cichy",
+        "description": "Gdy tryb cichy jest włączony, Home Assistant utrzymuje wybrane strefy na limicie lub poniżej i przycisza je, gdy są głośniej, także gdy głośność zostanie zwiększona na amplitunerze. Jest włączony, dopóki któraś z wybranych encji jest włączona, lub po włączeniu przełącznikiem Tryb cichy.",
+        "data": {
+          "quiet_zones": "Strefy",
+          "quiet_when": "Włączony, gdy któraś z nich jest włączona",
+          "quiet_max_volume": "Limit w trybie",
+          "quiet_clarity": "Wyrazistość mowy w trybie"
+        },
+        "data_description": {
+          "quiet_zones": "Strefy, których dotyczy; bez stref nie ma przełącznika Tryb cichy.",
+          "quiet_when": "Czujniki binarne, pomocniki, przełączniki lub harmonogramy, np. zajęty pokój dziecka lub ktoś przy telefonie. Puste: włącza go tylko przełącznik.",
+          "quiet_max_volume": "Najwyższa głośność w tych strefach w trybie cichym, w dB jak na amplitunerze. Potem nie jest podnoszona z powrotem.",
+          "quiet_clarity": "Włącza wyrazistość mowy razem z trybem cichym i wyłącza ją potem, jeśli to on ją włączył."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Wyrazistość dialogów"
+      },
+      "quiet_mode": {
+        "name": "Tryb cichy"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "Obraz przychodzi jako {input}, ale amplituner nic nie podaje na wyjściu HDMI: telewizor jest wyłączony lub niepodłączony albo amplituner tego nie mówi."
+    },
+    "quiet_mode_held": {
+      "message": "Tryb cichy pozostaje włączony, dopóki {entities} jest włączone."
     }
   },
   "issues": {

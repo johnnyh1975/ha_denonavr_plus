@@ -96,13 +96,15 @@
           "connection": "Connection",
           "entities": "Entities",
           "tests_start": "Test the receiver",
-          "move_back": "Undo the move"
+          "move_back": "Undo the move",
+          "quiet": "Quiet mode"
         },
         "menu_option_descriptions": {
           "tests_start": "Three steps, about six minutes; everything is put back.",
           "move_back": "Give the entities back to the old integration",
           "playback": "Linked players on inputs, playing by input signal",
-          "activities": "One choice that sets input, sound mode, volume and more"
+          "activities": "One choice that sets input, sound mode, volume and more",
+          "quiet": "A lower limit and clearer speech while someone sleeps or is on the phone"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Switch the speech clarity switch on or off, or leave it.",
           "wake_player": "Switches on the media player linked to the input (Configure → Playback), such as a streaming box.",
           "wake_entity": "Another device to switch on, such as the TV when the input's linked player is a streaming box."
+        }
+      },
+      "quiet": {
+        "title": "Quiet mode",
+        "description": "While quiet mode is on, Home Assistant keeps the chosen zones at or below the limit and brings them down when they are louder, also when the volume is raised on the receiver. It is on while any of the chosen entities is on, or when switched on with the Quiet mode switch.",
+        "data": {
+          "quiet_zones": "Zones",
+          "quiet_when": "On while any of these is on",
+          "quiet_max_volume": "Limit while on",
+          "quiet_clarity": "Speech clarity on while on"
+        },
+        "data_description": {
+          "quiet_zones": "The zones quiet mode holds for; with none, there is no Quiet mode switch.",
+          "quiet_when": "Binary sensors, helpers, switches or schedules, such as a child's room occupied or someone on the phone. Empty: only the switch turns it on.",
+          "quiet_max_volume": "The highest volume in these zones while quiet mode is on, in dB as the receiver shows it. The volume is not raised back afterwards.",
+          "quiet_clarity": "Switches speech clarity on with quiet mode and off again afterwards, if quiet mode switched it on."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Speech clarity"
+      },
+      "quiet_mode": {
+        "name": "Quiet mode"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "The picture arrives as {input}, but the receiver reports nothing on its HDMI output: the TV is off or not connected, or the receiver does not say."
+    },
+    "quiet_mode_held": {
+      "message": "Quiet mode stays on while {entities} is on."
     }
   },
   "issues": {

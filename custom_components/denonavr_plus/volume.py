@@ -23,6 +23,7 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from .avr import DenonAvrDevice
 from .avr.waiting import async_wait_for
@@ -77,6 +78,21 @@ def uses_official_scale(options: dict[str, Any]) -> bool:
     return bool(options.get(OPT_OFFICIAL_SCALE, False))
 
 
+#: Lower limits that hold for a while, per device and zone: the quiet mode
+#: (quiet.py) sets them while it is on.
+_TEMPORARY_CEILINGS: WeakKeyDictionary[DenonAvrDevice, dict[str, float]] = WeakKeyDictionary()
+
+
+def set_temporary_ceiling(device: DenonAvrDevice, zone_id: str, raw: float | None) -> None:
+    """A lower limit for a zone until it is set to None again."""
+
+    ceilings = _TEMPORARY_CEILINGS.setdefault(device, {})
+    if raw is None:
+        ceilings.pop(zone_id, None)
+    else:
+        ceilings[zone_id] = raw
+
+
 def ceiling_raw(device: DenonAvrDevice, zone_id: str, options: dict[str, Any]) -> float:
     """The highest raw volume Home Assistant may set for a zone."""
 
@@ -84,6 +100,9 @@ def ceiling_raw(device: DenonAvrDevice, zone_id: str, options: dict[str, Any]) -
     max_db = zone_options(options, zone_id).max_db
     if max_db is not None:
         ceiling = min(ceiling, device.volume_reference + max_db)
+    temporary = _TEMPORARY_CEILINGS.get(device, {}).get(zone_id)
+    if temporary is not None:
+        ceiling = min(ceiling, temporary)
     return max(0.0, ceiling)
 
 

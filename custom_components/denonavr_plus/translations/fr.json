@@ -96,13 +96,15 @@
           "connection": "Connexion",
           "entities": "Entités",
           "tests_start": "Tester le récepteur",
-          "move_back": "Annuler le transfert"
+          "move_back": "Annuler le transfert",
+          "quiet": "Mode silencieux"
         },
         "menu_option_descriptions": {
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
           "move_back": "Rendre les entités à l'ancienne intégration",
           "playback": "Lecteurs liés aux entrées, lecture selon le signal d'entrée",
-          "activities": "Un choix qui règle entrée, mode son, volume et plus"
+          "activities": "Un choix qui règle entrée, mode son, volume et plus",
+          "quiet": "Une limite plus basse et des voix plus claires pendant que quelqu'un dort ou téléphone"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": ": allumer ou éteindre l'interrupteur de clarté des dialogues, ou le laisser.",
           "wake_player": "Allume le lecteur multimédia associé à l'entrée (Configurer → Lecture), par exemple un boîtier de streaming.",
           "wake_entity": "Un autre appareil à allumer, par exemple le téléviseur quand le lecteur associé à l'entrée est un boîtier de streaming."
+        }
+      },
+      "quiet": {
+        "title": "Mode silencieux",
+        "description": "Tant que le mode silencieux est actif, Home Assistant garde les zones choisies à la limite ou en dessous et les baisse si elles sont plus fortes, même quand le volume est monté sur l'ampli. Il est actif tant qu'une des entités choisies est allumée, ou s'il est allumé avec l'interrupteur Mode silencieux.",
+        "data": {
+          "quiet_zones": "Zones",
+          "quiet_when": "Actif tant que l'une d'elles est allumée",
+          "quiet_max_volume": "Limite pendant le mode",
+          "quiet_clarity": "Clarté des voix pendant le mode"
+        },
+        "data_description": {
+          "quiet_zones": "Les zones concernées ; sans zone, pas d'interrupteur Mode silencieux.",
+          "quiet_when": "Capteurs binaires, entrées, interrupteurs ou plannings, comme une chambre d'enfant occupée ou quelqu'un au téléphone. Vide : seul l'interrupteur l'allume.",
+          "quiet_max_volume": "Le volume le plus haut dans ces zones pendant le mode, en dB comme l'ampli l'affiche. Il n'est pas remonté ensuite.",
+          "quiet_clarity": "Allume la clarté des voix avec le mode silencieux et l'éteint ensuite, si c'est lui qui l'a allumée."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Clarté des dialogues"
+      },
+      "quiet_mode": {
+        "name": "Mode silencieux"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "L'image arrive en {input}, mais l'ampli n'indique rien sur sa sortie HDMI : le téléviseur est éteint ou non branché, ou l'ampli ne le dit pas."
+    },
+    "quiet_mode_held": {
+      "message": "Le mode silencieux reste actif tant que {entities} est allumé."
     }
   },
   "issues": {

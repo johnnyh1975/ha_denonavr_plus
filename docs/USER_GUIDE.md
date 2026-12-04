@@ -31,6 +31,7 @@ Denon AVR Plus with the official integration.
 | turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
 | turn a zone off when the Apple TV has stopped for a while | **Configure → Playback**, the input's *Turn off after this many minutes without playing* ([Playback](#playback)) |
 | turn the receiver down for the doorbell or a call, and back after | the actions *Duck* and *Unduck* ([Reference](REFERENCE.md#duck-and-unduck-denonavr_plusduck-denonavr_plusunduck)) |
+| keep it quiet while the children sleep or someone is on the phone | **Configure → Quiet mode**, and the *Quiet mode* switch ([Quiet mode](#quiet-mode)) |
 | find out why a zone is silent | the *Why no sound?* button, or ask Assist ([section 11](#11-troubleshooting)) |
 | find out why 4K or HDR does not reach the TV | the *Picture check* button on the receiver ([section 11](#11-troubleshooting)) |
 | move over from the official integration | [section 8](#8-move-over-from-another-denon-integration) |
@@ -250,6 +251,15 @@ a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
 
 ![Zones and power](images/guide/options-zones.png)
+
+### Quiet mode
+
+Choose the zones, the entities that switch it on (a child's room occupied,
+someone on the phone, a night helper) and the limit. While any of them is on,
+those zones stay at or below the limit, even when someone turns the knob on
+the receiver, and speech clarity comes on if you chose it. The **Quiet mode**
+switch on the receiver turns it on by hand, also by voice with an alias such
+as *night mode*.
 
 ### Sources and sound modes
 

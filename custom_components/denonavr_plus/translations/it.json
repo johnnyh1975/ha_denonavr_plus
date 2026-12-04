@@ -96,13 +96,15 @@
           "connection": "Connessione",
           "entities": "Entità",
           "tests_start": "Prova il ricevitore",
-          "move_back": "Annulla il trasferimento"
+          "move_back": "Annulla il trasferimento",
+          "quiet": "Modalità silenziosa"
         },
         "menu_option_descriptions": {
           "tests_start": "Tre passi, circa sei minuti; tutto viene ripristinato.",
           "move_back": "Restituire le entità alla vecchia integrazione",
           "playback": "Lettori collegati agli ingressi, riproduzione in base al segnale",
-          "activities": "Una scelta che imposta ingresso, modalità audio, volume e altro"
+          "activities": "Una scelta che imposta ingresso, modalità audio, volume e altro",
+          "quiet": "Un limite più basso e voci più chiare mentre qualcuno dorme o è al telefono"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Accendere o spegnere l'interruttore della chiarezza dei dialoghi, o lasciarlo.",
           "wake_player": "Accende il lettore multimediale collegato all'ingresso (Configura → Riproduzione), come un box di streaming.",
           "wake_entity": "Un altro dispositivo da accendere, come il televisore quando il lettore collegato all'ingresso è un box di streaming."
+        }
+      },
+      "quiet": {
+        "title": "Modalità silenziosa",
+        "description": "Finché la modalità silenziosa è attiva, Home Assistant tiene le zone scelte al limite o sotto e le abbassa se sono più forti, anche quando il volume viene alzato sul ricevitore. È attiva finché una delle entità scelte è accesa, o se accesa con l'interruttore Modalità silenziosa.",
+        "data": {
+          "quiet_zones": "Zone",
+          "quiet_when": "Attiva finché una di queste è accesa",
+          "quiet_max_volume": "Limite durante la modalità",
+          "quiet_clarity": "Chiarezza del parlato durante la modalità"
+        },
+        "data_description": {
+          "quiet_zones": "Le zone interessate; senza zone non c'è l'interruttore Modalità silenziosa.",
+          "quiet_when": "Sensori binari, aiutanti, interruttori o programmazioni, come la cameretta occupata o qualcuno al telefono. Vuoto: la accende solo l'interruttore.",
+          "quiet_max_volume": "Il volume massimo in queste zone durante la modalità, in dB come lo mostra il ricevitore. Dopo non viene rialzato.",
+          "quiet_clarity": "Accende la chiarezza del parlato con la modalità silenziosa e la spegne dopo, se l'aveva accesa lei."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Chiarezza dei dialoghi"
+      },
+      "quiet_mode": {
+        "name": "Modalità silenziosa"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "L'immagine arriva come {input}, ma il ricevitore non indica nulla sulla sua uscita HDMI: il televisore è spento o non collegato, oppure il ricevitore non lo dice."
+    },
+    "quiet_mode_held": {
+      "message": "La modalità silenziosa resta attiva finché {entities} è acceso."
     }
   },
   "issues": {

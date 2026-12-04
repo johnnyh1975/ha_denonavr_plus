@@ -96,13 +96,15 @@
           "connection": "Ligação",
           "entities": "Entidades",
           "tests_start": "Testar o recetor",
-          "move_back": "Anular a mudança"
+          "move_back": "Anular a mudança",
+          "quiet": "Modo silencioso"
         },
         "menu_option_descriptions": {
           "tests_start": "Três passos, cerca de seis minutos; tudo é reposto.",
           "move_back": "Devolver as entidades à integração antiga",
           "playback": "Leitores associados às entradas, reprodução pelo sinal de entrada",
-          "activities": "Uma escolha que define entrada, modo de som, volume e mais"
+          "activities": "Uma escolha que define entrada, modo de som, volume e mais",
+          "quiet": "Um limite mais baixo e vozes mais claras enquanto alguém dorme ou está ao telefone"
         }
       },
       "volume": {
@@ -408,6 +410,22 @@
           "clarity": "Ligar ou desligar o interruptor de clareza de voz, ou deixá-lo.",
           "wake_player": "Liga o leitor multimédia associado à entrada (Configurar → Reprodução), como uma box de streaming.",
           "wake_entity": "Outro dispositivo a ligar, como o televisor quando o leitor associado à entrada é uma box de streaming."
+        }
+      },
+      "quiet": {
+        "title": "Modo silencioso",
+        "description": "Enquanto o modo silencioso está ativo, o Home Assistant mantém as zonas escolhidas no limite ou abaixo e baixa-as se estiverem mais altas, também quando o volume é subido no recetor. Está ativo enquanto alguma das entidades escolhidas estiver ligada, ou ao ligá-lo com o interruptor Modo silencioso.",
+        "data": {
+          "quiet_zones": "Zonas",
+          "quiet_when": "Ativo enquanto alguma destas estiver ligada",
+          "quiet_max_volume": "Limite enquanto ativo",
+          "quiet_clarity": "Clareza de voz enquanto ativo"
+        },
+        "data_description": {
+          "quiet_zones": "As zonas abrangidas; sem zonas não há interruptor Modo silencioso.",
+          "quiet_when": "Sensores binários, auxiliares, interruptores ou agendas, como o quarto de uma criança ocupado ou alguém ao telefone. Vazio: só o interruptor o liga.",
+          "quiet_max_volume": "O volume mais alto nestas zonas enquanto ativo, em dB como o recetor mostra. Depois não volta a ser subido.",
+          "quiet_clarity": "Liga a clareza de voz com o modo silencioso e desliga-a depois, se foi ele que a ligou."
         }
       }
     },
@@ -1250,6 +1268,9 @@
       },
       "speech_clarity": {
         "name": "Clareza de voz"
+      },
+      "quiet_mode": {
+        "name": "Modo silencioso"
       }
     },
     "number": {
@@ -1658,6 +1679,9 @@
     },
     "picture_check_no_output": {
       "message": "A imagem chega como {input}, mas o recetor não indica nada na saída HDMI: a TV está desligada ou não ligada, ou o recetor não o diz."
+    },
+    "quiet_mode_held": {
+      "message": "O modo silencioso continua ativo enquanto {entities} estiver ligado."
     }
   },
   "issues": {

@@ -38,7 +38,7 @@ from .const import (
 from .receiver_test.flow import ReceiverTestSteps
 from .entity_groups import OPT_ENTITY_GROUPS
 from .coordinator import connection_options
-from . import choices, entity_groups, move, zone_sources
+from . import choices, clarity, entity_groups, move, quiet, zone_sources
 from .choices import (
     OPT_MAIN_OFF_STANDBY,
     OPT_SETTINGS_TURN_ON,
@@ -85,7 +85,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         # Only what can be done now: steps that need the receiver appear while
         # it is connected, entities only with a group to show or hide.
         discovery = self._discovery()
-        options = ["volume", "zones"]
+        options = ["volume", "zones", "quiet"]
         if discovery is not None:
             options.append("sources")
             if self._known_sound_modes(discovery):
@@ -301,6 +301,46 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 vol.Optional(OPT_TV_INPUT, description={"suggested_value": options.get(OPT_TV_INPUT)})
             ] = SelectSelector(SelectSelectorConfig(options=inputs, mode=SelectSelectorMode.DROPDOWN))
         return self.async_show_form(step_id="zones", data_schema=vol.Schema(fields))
+
+    # Quiet mode --------------------------------------------------------------
+
+    async def async_step_quiet(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Quiet mode (quiet.py): its zones, what switches it on, its limit."""
+
+        zones = zones_of(self.hass, self.config_entry)
+        options = self.config_entry.options
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        offers_clarity = coordinator is not None and bool(clarity.controls(coordinator.device))
+        if user_input is not None:
+            values: dict[str, Any] = {
+                quiet.OPT_QUIET_ZONES: list(user_input.get(quiet.OPT_QUIET_ZONES, [])),
+                quiet.OPT_QUIET_WHEN: list(user_input.get(quiet.OPT_QUIET_WHEN, [])),
+                quiet.OPT_QUIET_MAX_VOLUME: float(
+                    user_input.get(quiet.OPT_QUIET_MAX_VOLUME, quiet.DEFAULT_MAX_DB)
+                ),
+                quiet.OPT_QUIET_CLARITY: bool(user_input.get(quiet.OPT_QUIET_CLARITY, False)),
+            }
+            return self._save(values)
+        current = quiet.settings(dict(options))
+        fields: dict[Any, Any] = {
+            vol.Optional(quiet.OPT_QUIET_ZONES, default=sorted(current.zones)): SelectSelector(
+                SelectSelectorConfig(
+                    options=list(zones),
+                    multiple=True,
+                    mode=SelectSelectorMode.LIST,
+                    translation_key="zone",
+                )
+            ),
+            vol.Optional(quiet.OPT_QUIET_WHEN, default=list(current.when)): EntitySelector(
+                EntitySelectorConfig(domain=list(quiet.WHEN_DOMAINS), multiple=True)
+            ),
+            vol.Required(quiet.OPT_QUIET_MAX_VOLUME, default=current.max_db): DB_SELECTOR,
+        }
+        if offers_clarity:
+            fields[vol.Required(quiet.OPT_QUIET_CLARITY, default=current.clarity)] = BooleanSelector()
+        return self.async_show_form(step_id="quiet", data_schema=vol.Schema(fields))
 
     # Entities ----------------------------------------------------------------
 
