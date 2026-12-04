@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.denonavr_plus.const import DOMAIN
 from custom_components.denonavr_plus.linked_players import OPT_LINKED_PLAYERS
@@ -190,3 +190,29 @@ async def test_on_a_network_source_the_receivers_network_check_is_asked(
             asked.reset_mock()
             await _why(hass, loaded_entry)
             assert not any(call.args[:2] == ("network", 7) for call in asked.call_args_list)
+
+
+async def test_a_tv_on_its_own_speakers_is_named_and_sent_to_arc(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """With the TV chosen in the options, on TV Audio (an LG webOS TV)."""
+    tv = "media_player.lg_tv"
+    hass.states.async_set(tv, "on", {"sound_output": "tv_speaker", "friendly_name": "LG TV"})
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "television": tv}
+    )
+    await hass.async_block_till_done()
+    calls = async_mock_service(hass, "webostv", "select_sound_output")
+    await _push(hass, "ZMON", "MUOFF", "SITV")
+    found = await _why(hass, loaded_entry)
+    assert found[0]["check"] == "tv_speakers"
+    assert found[0]["message"] == "LG TV plays through its own speakers, not through the receiver (ARC)."
+    found = await _why(hass, loaded_entry, fix=True)
+    assert found[0]["fixed"]
+    assert [call.data for call in calls] == [{"entity_id": tv, "sound_output": "external_arc"}]
+    # Through the receiver, or on another input, there is nothing to say.
+    hass.states.async_set(tv, "on", {"sound_output": "external_arc"})
+    assert "tv_speakers" not in {item["check"] for item in await _why(hass, loaded_entry)}
+    hass.states.async_set(tv, "on", {"sound_output": "tv_speaker"})
+    await _push(hass, "SICD")
+    assert "tv_speakers" not in {item["check"] for item in await _why(hass, loaded_entry)}

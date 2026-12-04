@@ -353,6 +353,7 @@ async def test_a_receiver_with_one_zone_gets_the_power_settings(
             "main_off_standby",
             "settings_turn_on",
             "source_in_standby",
+            "television",
         ]
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
@@ -361,4 +362,5 @@ async def test_a_receiver_with_one_zone_gets_the_power_settings(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert loaded_entry.options["settings_turn_on"] is True
     assert loaded_entry.options["source_in_standby"] is True
+    assert loaded_entry.options["television"] is None
     assert "zones" not in loaded_entry.options

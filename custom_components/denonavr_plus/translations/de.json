@@ -168,13 +168,15 @@
           "zones": "Angezeigte Zonen",
           "main_off_standby": "Hauptzone aus schaltet den Receiver in Standby",
           "settings_turn_on": "Receiver für eine Einstellung einschalten",
-          "source_in_standby": "Eingang im Standby wählen"
+          "source_in_standby": "Eingang im Standby wählen",
+          "television": "Fernseher"
         },
         "data_description": {
           "zones": "Eine nicht gewählte Zone hat keinen Media Player, keine Lautstärke und keinen Quellen-Sensor; ihre Entitäten werden entfernt.",
           "main_off_standby": "Schaltet Home Assistant die Hauptzone aus, geht der ganze Receiver in Standby, und keine andere Zone spielt weiter. Ohne diese Option schaltet nur die Hauptzone aus.",
           "settings_turn_on": "Eine Einstellung der Hauptzone, die Home Assistant im Standby ändert, schaltet zuerst die Hauptzone ein, weil der Receiver im Standby keine Einstellung übernimmt. Ohne diese Option meldet die Einstellung, dass der Receiver im Standby ist.",
-          "source_in_standby": "Ein Eingang, der in Home Assistant für die ausgeschaltete Hauptzone gewählt wird, lässt den Receiver im Standby, wie bei der Fernbedienung; er schaltet später mit diesem Eingang ein. Ein AVR-X2700H nimmt einen Eingang im Standby an; für andere Modelle ist das noch nicht bestätigt. Ohne diese Option schaltet die Wahl eines Eingangs die Hauptzone ein."
+          "source_in_standby": "Ein Eingang, der in Home Assistant für die ausgeschaltete Hauptzone gewählt wird, lässt den Receiver im Standby, wie bei der Fernbedienung; er schaltet später mit diesem Eingang ein. Ein AVR-X2700H nimmt einen Eingang im Standby an; für andere Modelle ist das noch nicht bestätigt. Ohne diese Option schaltet die Wahl eines Eingangs die Hauptzone ein.",
+          "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. Auf TV Audio sagt „Warum kein Ton?“ dann, wenn er über seine eigenen Lautsprecher spielt, und bei einem LG-Fernseher mit webOS schaltet es seinen Ton auf den Receiver (ARC)."
         }
       },
       "sources": {
@@ -1634,6 +1636,12 @@
     },
     "picture_check_as_it_arrives": {
       "message": "Das Bild verlässt den Receiver so, wie es von {input} ankommt: {picture}."
+    },
+    "no_sound_tv_speakers": {
+      "message": "{tv} spielt über seine eigenen Lautsprecher, nicht über den Receiver (ARC)."
+    },
+    "no_sound_tv_speakers_fixed": {
+      "message": "{tv} spielte über seine eigenen Lautsprecher; sein Ton geht jetzt an den Receiver (ARC)."
     }
   },
   "issues": {

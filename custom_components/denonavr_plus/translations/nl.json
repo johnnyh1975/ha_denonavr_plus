@@ -168,13 +168,15 @@
           "zones": "Getoonde zones",
           "main_off_standby": "Hoofdzone uit zet de receiver op stand-by",
           "settings_turn_on": "Receiver inschakelen voor een instelling",
-          "source_in_standby": "Ingang kiezen in stand-by"
+          "source_in_standby": "Ingang kiezen in stand-by",
+          "television": "Televisie"
         },
         "data_description": {
           "zones": "Een niet gekozen zone heeft geen mediaspeler, volume of bronsensor; de entiteiten ervan worden verwijderd.",
           "main_off_standby": "Zet Home Assistant de hoofdzone uit, dan gaat de hele receiver op stand-by en speelt geen andere zone door. Zonder deze optie gaat alleen de hoofdzone uit.",
           "settings_turn_on": "Een instelling van de hoofdzone die Home Assistant in stand-by wijzigt, schakelt eerst de hoofdzone in, omdat de receiver in stand-by geen instelling overneemt. Zonder deze optie meldt de instelling dat de receiver in stand-by staat.",
-          "source_in_standby": "Een ingang die je in Home Assistant kiest voor de uitgeschakelde hoofdzone laat de receiver in stand-by, zoals met de afstandsbediening; hij gaat daarna aan met die ingang. Een AVR-X2700H neemt een ingang aan in stand-by; voor andere modellen is dat nog niet bevestigd. Zonder deze optie zet het kiezen van een ingang de hoofdzone aan."
+          "source_in_standby": "Een ingang die je in Home Assistant kiest voor de uitgeschakelde hoofdzone laat de receiver in stand-by, zoals met de afstandsbediening; hij gaat daarna aan met die ingang. Een AVR-X2700H neemt een ingang aan in stand-by; voor andere modellen is dat nog niet bevestigd. Zonder deze optie zet het kiezen van een ingang de hoofdzone aan.",
+          "television": "De tv aan de HDMI-uitgang van de hoofdzone. Op TV Audio zegt 'Waarom geen geluid?' dan wanneer hij via zijn eigen luidsprekers speelt, en bij een LG webOS-tv zet het zijn geluid naar de receiver (ARC)."
         }
       },
       "sources": {
@@ -1634,6 +1636,12 @@
     },
     "picture_check_as_it_arrives": {
       "message": "Het beeld verlaat de receiver zoals het van {input} binnenkomt: {picture}."
+    },
+    "no_sound_tv_speakers": {
+      "message": "{tv} speelt via zijn eigen luidsprekers, niet via de receiver (ARC)."
+    },
+    "no_sound_tv_speakers_fixed": {
+      "message": "{tv} speelde via zijn eigen luidsprekers; zijn geluid gaat nu naar de receiver (ARC)."
     }
   },
   "issues": {

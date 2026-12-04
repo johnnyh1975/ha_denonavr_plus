@@ -4,7 +4,9 @@ Uses what the integration already knows; on a network source it also asks
 the receiver's own network check (router and internet reached?).
 Each finding has a message (the exceptions section of the translations,
 `no_sound_<key>`), and some a safe fix: switch the zone on, unmute, send
-HDMI audio to the receiver instead of the TV. Volume, speakers and inputs
+HDMI audio to the receiver instead of the TV, and with the TV chosen in the
+options (an LG webOS TV) switch its sound output to ARC when it plays
+through its own speakers on TV Audio. Volume, speakers and inputs
 are only named, never changed: that is the listener's call.
 
 Offered as the action denonavr_plus.why_no_sound (with or without fixing)
@@ -38,6 +40,14 @@ _MAIN_ZONE = "\x00main_zone"
 FIX_POWER = "power_on"
 FIX_UNMUTE = "unmute"
 FIX_HDMI_AUDIO = "hdmi_audio_amp"
+FIX_TV_ARC = "tv_arc"
+
+#: The TV Audio input: the TV's sound over ARC or eARC.
+TV_AUDIO = "TV"
+#: An LG webOS TV's sound_output when it plays through itself; external_arc
+#: sends the sound to the receiver (webostv.select_sound_output).
+_TV_OWN_SPEAKERS = frozenset({"tv_speaker", "tv_speaker_headphone", "headphone", "bt_soundbar"})
+_TV_ARC = "external_arc"
 
 
 @dataclass(frozen=True)
@@ -54,6 +64,7 @@ def findings(
     zone_id: str,
     options: dict[str, Any],
     linked: State | None,
+    television: State | None = None,
 ) -> list[Finding]:
     """The findings for a zone, most likely first; one 'nothing_found' if none."""
 
@@ -91,6 +102,11 @@ def findings(
         found.append(Finding("hdmi_audio_tv", fix=FIX_HDMI_AUDIO))
     if is_main and data.values.get("front_speaker") == "SPB":
         found.append(Finding("speakers_b"))
+    if is_main and effective == TV_AUDIO and television is not None:
+        output = str(television.attributes.get("sound_output") or "")
+        if television.state not in ("off", "unavailable") and output in _TV_OWN_SPEAKERS:
+            name = str(television.attributes.get("friendly_name", television.entity_id))
+            found.append(Finding("tv_speakers", {"tv": name}, FIX_TV_ARC))
     player = linked.attributes.get("friendly_name", linked.entity_id) if linked else ""
     playing = linked_players.is_busy(linked)
     if linked is not None and not playing:
@@ -155,10 +171,26 @@ async def network_findings(
     return []
 
 
-async def async_fix(coordinator: DenonAvrCoordinator, zone_id: str, finding: Finding) -> bool:
+async def async_fix(
+    coordinator: DenonAvrCoordinator,
+    zone_id: str,
+    finding: Finding,
+    television: str | None = None,
+) -> bool:
     """Apply the finding's safe fix; whether there was one."""
 
     device = coordinator.device
+    if finding.fix == FIX_TV_ARC:
+        hass = coordinator.hass
+        if television is None or not hass.services.has_service("webostv", "select_sound_output"):
+            return False
+        await hass.services.async_call(
+            "webostv",
+            "select_sound_output",
+            {"entity_id": television, "sound_output": _TV_ARC},
+            blocking=True,
+        )
+        return True
     if finding.fix == FIX_POWER:
         await device.async_set_power(zone_id, True)
     elif finding.fix == FIX_UNMUTE:
@@ -212,13 +244,15 @@ async def async_check(
     code = coordinator.device.zone_source(zone_id)
     link = linked_players.links_on_wire(options, coordinator.device).get(code) if code else None
     linked = hass.states.get(link.entity_id) if link is not None else None
+    tv_entity = options.get(choices.OPT_TELEVISION)
+    television = hass.states.get(tv_entity) if tv_entity else None
     texts = await async_texts(hass, language)
     result: list[dict[str, Any]] = []
-    found = findings(coordinator, zone_id, options, linked)
+    found = findings(coordinator, zone_id, options, linked, television)
     if network := await network_findings(coordinator, zone_id, code):
         found = [item for item in found if item.key != "nothing_found"] + network
     for finding in found:
-        fixed = fix and await async_fix(coordinator, zone_id, finding)
+        fixed = fix and await async_fix(coordinator, zone_id, finding, tv_entity)
         if fixed and finding.fix == FIX_POWER:
             # A receiver still starting up drops what comes next (AVR-X2000).
             await asyncio.sleep(POWER_ON_SETTLE)

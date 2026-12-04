@@ -233,7 +233,10 @@ the main zone off puts the whole receiver in standby, and whether a setting
 changed while the receiver is in standby turns it on first (the receiver
 takes no setting in standby; without this, the setting says so), and whether
 choosing an input for the main zone in standby leaves it in standby, as the
-remote does (an AVR-X2700H takes the input so). Switch off
+remote does (an AVR-X2700H takes the input so), and which TV is on the
+main zone's HDMI output: on TV Audio, *Why no sound?* then notices a TV
+playing through its own speakers and, for an LG webOS TV, sends its sound to
+the receiver. Switch off
 a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
 

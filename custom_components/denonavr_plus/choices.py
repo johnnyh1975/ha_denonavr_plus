@@ -40,6 +40,9 @@ OPT_SETTINGS_TURN_ON = "settings_turn_on"
 #: (default off), as the remote does. An AVR-X2700H takes the input so
 #: (SIGAME in standby: SI? -> SIGAME, PW? -> PWSTANDBY).
 OPT_SOURCE_IN_STANDBY = "source_in_standby"
+#: The TV on the main zone's HDMI output (a media player, optional): "Why
+#: no sound?" says when it plays through its own speakers on TV Audio.
+OPT_TELEVISION = "television"
 
 MAIN_ZONE = "main"
 

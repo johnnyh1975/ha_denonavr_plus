@@ -168,13 +168,15 @@
           "zones": "Zones affichées",
           "main_off_standby": "Éteindre la zone principale met l'ampli-tuner en veille",
           "settings_turn_on": "Allumer l'ampli-tuner pour un réglage",
-          "source_in_standby": "Choisir l'entrée en veille"
+          "source_in_standby": "Choisir l'entrée en veille",
+          "television": "Téléviseur"
         },
         "data_description": {
           "zones": "Une zone non sélectionnée n'a ni lecteur multimédia, ni volume, ni capteur de source ; ses entités sont supprimées.",
           "main_off_standby": "Éteindre la zone principale depuis Home Assistant met tout l'ampli-tuner en veille, aucune autre zone ne continue de jouer. Sans cette option, seule la zone principale s'éteint.",
           "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille.",
-          "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale."
+          "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale.",
+          "television": "Le téléviseur sur la sortie HDMI de la zone principale. Sur TV Audio, « Pourquoi pas de son ? » indique alors quand il joue sur ses propres haut-parleurs et, avec un téléviseur LG webOS, envoie son son vers l'ampli (ARC)."
         }
       },
       "sources": {
@@ -1634,6 +1636,12 @@
     },
     "picture_check_as_it_arrives": {
       "message": "L'image sort de l'ampli telle qu'elle arrive de {input} : {picture}."
+    },
+    "no_sound_tv_speakers": {
+      "message": "{tv} joue sur ses propres haut-parleurs, pas via l'ampli (ARC)."
+    },
+    "no_sound_tv_speakers_fixed": {
+      "message": "{tv} jouait sur ses propres haut-parleurs ; son son va maintenant vers l'ampli (ARC)."
     }
   },
   "issues": {

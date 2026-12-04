@@ -89,7 +89,11 @@ setup interface and do not turn the receiver on.
 zone while it is off is sent without turning it on (`SICD` alone), as the
 remote does; the receiver turns on with that input later. An AVR-X2700H
 takes an input so; for other models it is not confirmed yet. Quick selects and HEOS favorites still turn the main zone on, since
-they play. A receiver with one zone shows only these three switches.
+they play. **Television** (optional): the TV on the main zone's HDMI output;
+on TV Audio, *Why no sound?* then says when it plays through its own speakers,
+and with an LG webOS TV its fix switches the TV's sound to the receiver (ARC,
+`webostv.select_sound_output`). Other TVs do not report where their sound
+goes. A receiver with one zone shows only these switches and the television.
 
 **Sources** (needs the receiver connected, it reads its sources): per zone,
 which sources the media player offers, then a name for each in Home
@@ -725,15 +729,16 @@ router but not the internet (read as Denon Advanced Audio reads it on an
 AVR-X3700H, not yet confirmed here). In this order: no telnet connection (then nothing
 else can be told), the zone off, muted, a volume of −60 dB or below, Zone 2
 following a main zone that is off, an input the zone refused before, HDMI
-audio going to the TV (main zone), speakers B selected, the linked player not
+audio going to the TV (main zone), speakers B selected, the TV chosen in the
+options playing through its own speakers on TV Audio (an LG webOS TV), the linked player not
 playing, and no signal on the input (where the receiver reports one: the
 main zone's input, not the network or the tuner; with the linked player
 playing, it points to **Recover audio**), last the network check. When
 nothing applies it says so.
 
 With `fix`, it switches the zone on (and waits a few seconds for the
-receiver to start), unmutes and sends HDMI audio to the receiver where that
-was the cause. Zone 2 following the main zone is checked on the main zone's
+receiver to start), unmutes, sends HDMI audio to the receiver and switches an
+LG webOS TV's sound to ARC where that was the cause. Zone 2 following the main zone is checked on the main zone's
 input. The volume, the speakers and the inputs
 are only named: that is the listener's call.
 

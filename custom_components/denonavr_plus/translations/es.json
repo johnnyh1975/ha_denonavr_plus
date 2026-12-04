@@ -168,13 +168,15 @@
           "zones": "Zonas mostradas",
           "main_off_standby": "Apagar la zona principal pone el receptor en espera",
           "settings_turn_on": "Encender el receptor para un ajuste",
-          "source_in_standby": "Elegir la entrada en reposo"
+          "source_in_standby": "Elegir la entrada en reposo",
+          "television": "Televisor"
         },
         "data_description": {
           "zones": "Una zona no seleccionada no tiene reproductor multimedia, volumen ni sensor de fuente; sus entidades se eliminan.",
           "main_off_standby": "Al apagar la zona principal desde Home Assistant, todo el receptor pasa a espera y ninguna otra zona sigue sonando. Sin esta opción solo se apaga la zona principal.",
           "settings_turn_on": "Un ajuste de la zona principal cambiado desde Home Assistant con el receptor en espera enciende primero la zona principal, porque el receptor no acepta ajustes en espera. Sin esta opción, el ajuste indica que el receptor está en espera.",
-          "source_in_standby": "Al elegir desde Home Assistant una entrada para la zona principal apagada, el receptor sigue en reposo, como con el mando; después se enciende con esa entrada. Un AVR-X2700H acepta una entrada en reposo; en otros modelos aún no está confirmado. Sin esta opción, elegir una entrada enciende la zona principal."
+          "source_in_standby": "Al elegir desde Home Assistant una entrada para la zona principal apagada, el receptor sigue en reposo, como con el mando; después se enciende con esa entrada. Un AVR-X2700H acepta una entrada en reposo; en otros modelos aún no está confirmado. Sin esta opción, elegir una entrada enciende la zona principal.",
+          "television": "El televisor en la salida HDMI de la zona principal. En TV Audio, «¿Por qué no hay sonido?» indica entonces cuándo suena por sus propios altavoces y, con un televisor LG webOS, pasa su sonido al receptor (ARC)."
         }
       },
       "sources": {
@@ -1634,6 +1636,12 @@
     },
     "picture_check_as_it_arrives": {
       "message": "La imagen sale del receptor tal como llega de {input}: {picture}."
+    },
+    "no_sound_tv_speakers": {
+      "message": "{tv} suena por sus propios altavoces, no por el receptor (ARC)."
+    },
+    "no_sound_tv_speakers_fixed": {
+      "message": "{tv} sonaba por sus propios altavoces; su sonido va ahora al receptor (ARC)."
     }
   },
   "issues": {

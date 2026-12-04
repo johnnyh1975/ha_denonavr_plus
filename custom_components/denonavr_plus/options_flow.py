@@ -17,6 +17,8 @@ from homeassistant.config_entries import (
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -41,6 +43,7 @@ from .choices import (
     OPT_MAIN_OFF_STANDBY,
     OPT_SETTINGS_TURN_ON,
     OPT_SOURCE_IN_STANDBY,
+    OPT_TELEVISION,
     OPT_SOURCE_SHORTCUTS,
     OPT_SOUND_MODE_NAMES,
     OPT_SOUND_MODES,
@@ -243,6 +246,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 OPT_MAIN_OFF_STANDBY: bool(user_input.get(OPT_MAIN_OFF_STANDBY, False)),
                 OPT_SETTINGS_TURN_ON: bool(user_input.get(OPT_SETTINGS_TURN_ON, False)),
                 OPT_SOURCE_IN_STANDBY: bool(user_input.get(OPT_SOURCE_IN_STANDBY, False)),
+                OPT_TELEVISION: user_input.get(OPT_TELEVISION) or None,
             }
             if additional:
                 values[OPT_ZONES] = list(user_input[OPT_ZONES])
@@ -270,6 +274,11 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 OPT_SOURCE_IN_STANDBY, default=bool(options.get(OPT_SOURCE_IN_STANDBY, False))
             )
         ] = BooleanSelector()
+        fields[
+            vol.Optional(OPT_TELEVISION, description={"suggested_value": options.get(OPT_TELEVISION)})
+        ] = EntitySelector(
+            EntitySelectorConfig(domain="media_player", exclude_entities=self._own_players())
+        )
         return self.async_show_form(step_id="zones", data_schema=vol.Schema(fields))
 
     # Entities ----------------------------------------------------------------
