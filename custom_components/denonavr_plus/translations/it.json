@@ -122,13 +122,15 @@
               "max_volume": "Volume massimo",
               "turn_on_volume": "Volume all'accensione",
               "volume_step": "Passo del volume",
-              "announce_volume": "Volume degli annunci"
+              "announce_volume": "Volume degli annunci",
+              "volume_per_input": "Ricorda il volume per ingresso"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
               "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "announce_volume": "Volume degli annunci (sintesi vocale con announce), in dB. Vuoto: il volume attuale. Dopo l'annuncio vengono ripristinati volume, ingresso e accensione."
+              "announce_volume": "Volume degli annunci (sintesi vocale con announce), in dB. Vuoto: il volume attuale. Dopo l'annuncio vengono ripristinati volume, ingresso e accensione.",
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
             }
           },
           "zone2": {
@@ -137,12 +139,14 @@
             "data": {
               "max_volume": "Volume massimo",
               "turn_on_volume": "Volume all'accensione",
-              "volume_step": "Passo del volume"
+              "volume_step": "Passo del volume",
+              "volume_per_input": "Ricorda il volume per ingresso"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
-              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB)."
+              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
             }
           },
           "zone3": {
@@ -151,12 +155,14 @@
             "data": {
               "max_volume": "Volume massimo",
               "turn_on_volume": "Volume all'accensione",
-              "volume_step": "Passo del volume"
+              "volume_step": "Passo del volume",
+              "volume_per_input": "Ricorda il volume per ingresso"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
-              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB)."
+              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
             }
           }
         }

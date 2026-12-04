@@ -122,13 +122,15 @@
               "max_volume": "Maximale Lautstärke",
               "turn_on_volume": "Einschaltlautstärke",
               "volume_step": "Lautstärke-Schritt",
-              "announce_volume": "Lautstärke für Durchsagen"
+              "announce_volume": "Lautstärke für Durchsagen",
+              "volume_per_input": "Lautstärke je Eingang merken"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
               "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "announce_volume": "Lautstärke von Durchsagen (Sprachausgabe mit announce), in dB. Leer: die Lautstärke, wie sie ist. Nach der Durchsage werden Lautstärke, Eingang und Ein/Aus zurückgestellt."
+              "announce_volume": "Lautstärke von Durchsagen (Sprachausgabe mit announce), in dB. Leer: die Lautstärke, wie sie ist. Nach der Durchsage werden Lautstärke, Eingang und Ein/Aus zurückgestellt.",
+              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang."
             }
           },
           "zone2": {
@@ -137,12 +139,14 @@
             "data": {
               "max_volume": "Maximale Lautstärke",
               "turn_on_volume": "Einschaltlautstärke",
-              "volume_step": "Lautstärke-Schritt"
+              "volume_step": "Lautstärke-Schritt",
+              "volume_per_input": "Lautstärke je Eingang merken"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
-              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB)."
+              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
+              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang."
             }
           },
           "zone3": {
@@ -151,12 +155,14 @@
             "data": {
               "max_volume": "Maximale Lautstärke",
               "turn_on_volume": "Einschaltlautstärke",
-              "volume_step": "Lautstärke-Schritt"
+              "volume_step": "Lautstärke-Schritt",
+              "volume_per_input": "Lautstärke je Eingang merken"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
-              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB)."
+              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
+              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang."
             }
           }
         }

@@ -25,7 +25,7 @@ Denon AVR Plus with the official integration.
 | see what the Apple TV or Music Assistant plays on the receiver's card | **Configure → Playback → Link a player to an input** ([Playback](#playback)) |
 | make the voices clearer | the *Speech clarity* switch on the receiver's device, or by voice ([section 10](#10-voice-assistants-and-apple-home)) |
 | hide inputs nobody uses, or rename them | **Configure → Sources** ([Sources and sound modes](#sources-and-sound-modes)) |
-| limit the volume, or set the turn-on volume | **Configure → Volume** ([Volume](#volume)) |
+| limit the volume, set the turn-on volume, or have each input keep its own volume | **Configure → Volume** ([Volume](#volume)) |
 | show the speaker, video or EQ settings | **Configure → Entities** ([Entities](#entities)) |
 | recall a quick select from a dashboard or Apple Home | the *Quick Select* buttons on the receiver's device |
 | turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
@@ -223,6 +223,9 @@ Per zone, in dB as the receiver shows it.
 >   when Home Assistant switches a zone on; for the remote and the receiver's
 >   own button too, set the receiver's **Power On Level** (a select on the
 >   receiver's device, where it offers one).
+> - Switch on **Remember the volume per input** if your sources differ a lot
+>   in loudness: the turntable gets its own volume back after the TV, the TV
+>   its own after the console.
 > - Leave **Volume scale of the official integration** off, unless you
 >   moved over from the official integration (the move switches it on).
 

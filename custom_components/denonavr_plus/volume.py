@@ -34,6 +34,8 @@ OPT_MAX_VOLUME = "max_volume"
 OPT_TURN_ON_VOLUME = "turn_on_volume"
 OPT_VOLUME_STEP = "volume_step"
 OPT_ANNOUNCE_VOLUME = "announce_volume"
+#: Each input gets back the volume it was last played at (input_volume.py).
+OPT_VOLUME_PER_INPUT = "volume_per_input"
 
 #: The official integration's mapping: level = (dB + 80) / 100.
 _OFFICIAL_OFFSET_DB = 80.0
@@ -50,6 +52,8 @@ class ZoneVolumeOptions:
     step_db: float | None = None
     #: dB an announcement plays at; None: the volume as it is.
     announce_db: float | None = None
+    #: Each input gets back the volume it was last played at.
+    per_input: bool = False
 
 
 def zone_options(options: dict[str, Any], zone_id: str) -> ZoneVolumeOptions:
@@ -65,6 +69,7 @@ def zone_options(options: dict[str, Any], zone_id: str) -> ZoneVolumeOptions:
         max_db=float(max_db) if max_db is not None else None,
         turn_on_db=float(turn_on_db) if turn_on_db is not None else None,
         step_db=float(step_db) if step_db else None,
+        per_input=bool(section.get(OPT_VOLUME_PER_INPUT, False)),
     )
 
 

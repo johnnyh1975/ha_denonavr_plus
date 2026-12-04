@@ -122,13 +122,15 @@
               "max_volume": "Volumen máximo",
               "turn_on_volume": "Volumen al encender",
               "volume_step": "Paso de volumen",
-              "announce_volume": "Volumen de los avisos"
+              "announce_volume": "Volumen de los avisos",
+              "volume_per_input": "Recordar el volumen por entrada"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido."
+              "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido.",
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
             }
           },
           "zone2": {
@@ -137,12 +139,14 @@
             "data": {
               "max_volume": "Volumen máximo",
               "turn_on_volume": "Volumen al encender",
-              "volume_step": "Paso de volumen"
+              "volume_step": "Paso de volumen",
+              "volume_per_input": "Recordar el volumen por entrada"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
-              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB)."
+              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
             }
           },
           "zone3": {
@@ -151,12 +155,14 @@
             "data": {
               "max_volume": "Volumen máximo",
               "turn_on_volume": "Volumen al encender",
-              "volume_step": "Paso de volumen"
+              "volume_step": "Paso de volumen",
+              "volume_per_input": "Recordar el volumen por entrada"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
-              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB)."
+              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
             }
           }
         }

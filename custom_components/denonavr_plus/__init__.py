@@ -31,6 +31,7 @@ from . import (
     entity_groups,
     entity_plan,
     idle_off,
+    input_volume,
     layout_repair,
     markers,
     linked_players,
@@ -141,6 +142,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(idle_off.IdleOff(hass, entry).async_start())
     # The main zone on and off with the TV, where an input is set for it.
     entry.async_on_unload(tv_follow.TvFollow(hass, entry).async_start())
+    # Each input's volume comes back when a zone switches to it, where set.
+    entry.async_on_unload(input_volume.InputVolume(hass, entry).async_start())
     _apply_channel_defaults(hass, entry, coordinator)
     entry.async_on_unload(_follow_speakers(hass, entry, coordinator))
     if not coordinator.started_offline:

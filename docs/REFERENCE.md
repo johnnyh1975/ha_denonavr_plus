@@ -63,6 +63,12 @@ it is submitted.
     setting.
   - **Turn-on volume**: set when Home Assistant switches the zone on, once the
     zone reports that it is on.
+  - **Remember the volume per input** (default off): when the zone, being
+    on, switches to another input, the volume it last played that input at
+    comes back, within the zone's limit. Turning the zone on keeps the
+    turn-on volume; an announcement, Zone 2 following the main zone
+    (SOURCE) and an activity with its own volume change nothing. The volumes
+    are kept with the entry and survive restarts.
   - **Volume step**: dB per volume up or down from Home Assistant (the
     buttons of the media player card, and Assist's *turn up the volume*
     without a number), 0.5 to 5 dB. Empty: the receiver's own step of 0.5 dB.

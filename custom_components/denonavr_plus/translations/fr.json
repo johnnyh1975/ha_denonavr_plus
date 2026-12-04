@@ -122,13 +122,15 @@
               "max_volume": "Volume maximal",
               "turn_on_volume": "Volume à l'allumage",
               "volume_step": "Pas du volume",
-              "announce_volume": "Volume des annonces"
+              "announce_volume": "Volume des annonces",
+              "volume_per_input": "Mémoriser le volume par entrée"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "announce_volume": "Volume des annonces (synthèse vocale avec announce), en dB. Vide : le volume tel quel. Après l'annonce, le volume, l'entrée et l'alimentation sont rétablis."
+              "announce_volume": "Volume des annonces (synthèse vocale avec announce), en dB. Vide : le volume tel quel. Après l'annonce, le volume, l'entrée et l'alimentation sont rétablis.",
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
             }
           },
           "zone2": {
@@ -137,12 +139,14 @@
             "data": {
               "max_volume": "Volume maximal",
               "turn_on_volume": "Volume à l'allumage",
-              "volume_step": "Pas du volume"
+              "volume_step": "Pas du volume",
+              "volume_per_input": "Mémoriser le volume par entrée"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
-              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB)."
+              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
             }
           },
           "zone3": {
@@ -151,12 +155,14 @@
             "data": {
               "max_volume": "Volume maximal",
               "turn_on_volume": "Volume à l'allumage",
-              "volume_step": "Pas du volume"
+              "volume_step": "Pas du volume",
+              "volume_per_input": "Mémoriser le volume par entrée"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
-              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB)."
+              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
             }
           }
         }

@@ -58,6 +58,7 @@ from .volume import (
     OPT_OFFICIAL_SCALE,
     OPT_TURN_ON_VOLUME,
     OPT_VOLUME_STEP,
+    OPT_VOLUME_PER_INPUT,
 )
 
 from .options_activities import ActivitySteps
@@ -211,6 +212,10 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     OPT_VOLUME_STEP,
                     description={"suggested_value": current.get(OPT_VOLUME_STEP)},
                 ): STEP_SELECTOR,
+                vol.Required(
+                    OPT_VOLUME_PER_INPUT,
+                    default=bool(current.get(OPT_VOLUME_PER_INPUT, False)),
+                ): BooleanSelector(),
             }
             if zone == "main":
                 # Announcements play on the main zone (over HEOS).

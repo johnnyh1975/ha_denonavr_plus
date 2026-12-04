@@ -122,13 +122,15 @@
               "max_volume": "Maximaal volume",
               "turn_on_volume": "Volume bij inschakelen",
               "volume_step": "Volumestap",
-              "announce_volume": "Volume van meldingen"
+              "announce_volume": "Volume van meldingen",
+              "volume_per_input": "Volume per ingang onthouden"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
               "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "announce_volume": "Volume van meldingen (tekst-naar-spraak met announce), in dB. Leeg: het volume zoals het is. Na de melding worden volume, ingang en aan/uit teruggezet."
+              "announce_volume": "Volume van meldingen (tekst-naar-spraak met announce), in dB. Leeg: het volume zoals het is. Na de melding worden volume, ingang en aan/uit teruggezet.",
+              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor."
             }
           },
           "zone2": {
@@ -137,12 +139,14 @@
             "data": {
               "max_volume": "Maximaal volume",
               "turn_on_volume": "Volume bij inschakelen",
-              "volume_step": "Volumestap"
+              "volume_step": "Volumestap",
+              "volume_per_input": "Volume per ingang onthouden"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
-              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB)."
+              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
+              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor."
             }
           },
           "zone3": {
@@ -151,12 +155,14 @@
             "data": {
               "max_volume": "Maximaal volume",
               "turn_on_volume": "Volume bij inschakelen",
-              "volume_step": "Volumestap"
+              "volume_step": "Volumestap",
+              "volume_per_input": "Volume per ingang onthouden"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
-              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB)."
+              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
+              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor."
             }
           }
         }

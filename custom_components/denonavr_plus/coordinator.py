@@ -136,6 +136,9 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         self.activity_zones: frozenset[str] = frozenset()
         # The activity last started on each zone, however it was started.
         self.started_activities: dict[str, str] = {}
+        # Until when (monotonic) a zone's volume is the integration's own
+        # choice, e.g. an activity's: the per-input volume leaves it alone.
+        self.volume_held: dict[str, float] = {}
         # Connection diagnosis: when the telnet link went down, and whether the
         # long outage has already been reported (log once, repair while it lasts).
         self._link_down_since: datetime | None = None

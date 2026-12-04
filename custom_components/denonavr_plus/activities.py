@@ -14,6 +14,7 @@ sensor (activity.py) says what plays, this module what was chosen.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -54,6 +55,8 @@ WAKE_DOMAINS = ("media_player", "remote", "switch")
 CLARITY_KEEP = "keep"
 CLARITY_ON = "on"
 CLARITY_OFF = "off"
+#: Seconds an activity's volume keeps the volume remembered for its input away.
+ACTIVITY_VOLUME_HOLD = 15.0
 
 
 @dataclass(frozen=True)
@@ -187,7 +190,10 @@ async def async_start(
             translation_placeholders={"activity": activity.name},
         )
     # The media player switches the zone on, waits for it and applies its
-    # turn-on volume; the activity's own volume comes after.
+    # turn-on volume; the activity's own volume comes after, and the volume
+    # remembered for the input stays out of its way (input_volume.py).
+    if activity.volume_db is not None:
+        coordinator.volume_held[activity.zone] = time.monotonic() + ACTIVITY_VOLUME_HOLD
     await hass.services.async_call(
         "media_player",
         "select_source",
