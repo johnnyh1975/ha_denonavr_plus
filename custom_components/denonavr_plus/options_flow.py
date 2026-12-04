@@ -27,6 +27,8 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 
 from .sound_modes import OPT_READABLE_SOUND_MODES
@@ -38,7 +40,7 @@ from .const import (
 from .receiver_test.flow import ReceiverTestSteps
 from .entity_groups import OPT_ENTITY_GROUPS
 from .coordinator import connection_options
-from . import choices, clarity, entity_groups, move, quiet, sound_rules, zone_sources
+from . import chime, choices, clarity, entity_groups, move, quiet, sound_rules, zone_sources
 from .activities import zone_entity_id
 from .choices import (
     OPT_MAIN_OFF_STANDBY,
@@ -226,6 +228,18 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                         description={"suggested_value": current.get(OPT_ANNOUNCE_VOLUME)},
                     )
                 ] = DB_SELECTOR
+                zone_fields[
+                    vol.Required(
+                        chime.OPT_ANNOUNCE_CHIME,
+                        default=bool(current.get(chime.OPT_ANNOUNCE_CHIME, False)),
+                    )
+                ] = BooleanSelector()
+                zone_fields[
+                    vol.Optional(
+                        chime.OPT_CHIME_URL,
+                        description={"suggested_value": current.get(chime.OPT_CHIME_URL)},
+                    )
+                ] = TextSelector(TextSelectorConfig(type=TextSelectorType.URL))
             fields[vol.Required(zone)] = section(
                 vol.Schema(zone_fields), {"collapsed": zone != "main"}
             )

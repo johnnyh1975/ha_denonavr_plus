@@ -15,6 +15,7 @@
     "network"
   ],
   "dependencies": [
+    "http",
     "ssdp"
   ],
   "dhcp": [

@@ -127,14 +127,18 @@
               "turn_on_volume": "Głośność po włączeniu",
               "volume_step": "Krok głośności",
               "announce_volume": "Głośność komunikatów",
-              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia"
+              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia",
+              "announce_chime": "Gong przed komunikatami",
+              "chime_url": "Własny gong (URL)"
             },
             "data_description": {
               "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
               "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
               "announce_volume": "Głośność komunikatów (zamiana tekstu na mowę z announce), w dB. Puste: bieżąca głośność. Po komunikacie głośność, wejście i zasilanie są przywracane.",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo."
+              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
+              "announce_chime": "HEOS najpierw odtwarza krótki gong, a komunikat po jego zakończeniu.",
+              "chime_url": "Własny dźwięk zamiast gongu integracji. Puste: gong integracji udostępniany przez Home Assistant; amplituner musi mieć dostęp do lokalnego adresu Home Assistant."
             }
           },
           "zone2": {

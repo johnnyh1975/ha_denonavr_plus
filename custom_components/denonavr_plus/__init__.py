@@ -27,6 +27,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from . import (
     activities,
+    chime,
     choices,
     entity_groups,
     entity_plan,
@@ -76,6 +77,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the actions, once, so they exist even before an entry loads."""
 
     async_setup_services(hass)
+    # The chime before announcements, served for the receiver to fetch.
+    await chime.async_register(hass)
     return True
 
 

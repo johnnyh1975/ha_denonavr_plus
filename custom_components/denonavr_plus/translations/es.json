@@ -127,14 +127,18 @@
               "turn_on_volume": "Volumen al encender",
               "volume_step": "Paso de volumen",
               "announce_volume": "Volumen de los avisos",
-              "volume_per_input": "Recordar el volumen por entrada"
+              "volume_per_input": "Recordar el volumen por entrada",
+              "announce_chime": "Aviso sonoro antes de los anuncios",
+              "chime_url": "Aviso propio (URL)"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
               "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido.",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
+              "announce_chime": "HEOS reproduce primero un breve aviso sonoro y el anuncio cuando termina.",
+              "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant."
             }
           },
           "zone2": {

@@ -58,7 +58,7 @@ async def test_options_keep_the_markers_they_do_not_show(hass: HomeAssistant) ->
     assert entry.options == {
         "channels_initialized": True,
         "official_volume_scale": True,
-        "main": {"max_volume": -10.0, "volume_per_input": False},
+        "main": {"max_volume": -10.0, "volume_per_input": False, "announce_chime": False},
         "zone2": {"volume_per_input": False},
     }
 

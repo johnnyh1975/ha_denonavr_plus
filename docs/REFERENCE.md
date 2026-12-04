@@ -77,6 +77,12 @@ it is submitted.
     without a number), 0.5 to 5 dB. Empty: the receiver's own step of 0.5 dB.
   - **Announcement volume** (main zone): the volume announcements play at.
     Empty: the volume as it is.
+  - **Chime before announcements** (main zone, default off): HEOS plays a
+    short chime first and the announcement once it has ended, as Music
+    Assistant's pre-announce. The chime is the integration's own (two tones
+    made for it), served by Home Assistant at `/denonavr_plus/chime.wav`;
+    the receiver needs to reach Home Assistant's local URL (Settings →
+    System → Network). **Own chime (URL)** plays a sound of your own instead.
 
 **Zones and power**: which additional zones (zone 2, zone 3) get entities. Each such zone
 is a device of its own (`AVR-X2600H Zone 2`) with its media player, volume,

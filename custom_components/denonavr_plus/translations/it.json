@@ -127,14 +127,18 @@
               "turn_on_volume": "Volume all'accensione",
               "volume_step": "Passo del volume",
               "announce_volume": "Volume degli annunci",
-              "volume_per_input": "Ricorda il volume per ingresso"
+              "volume_per_input": "Ricorda il volume per ingresso",
+              "announce_chime": "Segnale prima degli annunci",
+              "chime_url": "Segnale personale (URL)"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
               "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
               "announce_volume": "Volume degli annunci (sintesi vocale con announce), in dB. Vuoto: il volume attuale. Dopo l'annuncio vengono ripristinati volume, ingresso e accensione.",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
+              "announce_chime": "HEOS riproduce prima un breve segnale e l'annuncio quando è finito.",
+              "chime_url": "Un suono tuo al posto del segnale dell'integrazione. Vuoto: il segnale dell'integrazione, fornito da Home Assistant; il ricevitore deve raggiungere l'URL locale di Home Assistant."
             }
           },
           "zone2": {

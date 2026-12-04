@@ -127,14 +127,18 @@
               "turn_on_volume": "Volume ao ligar",
               "volume_step": "Passo do volume",
               "announce_volume": "Volume dos anúncios",
-              "volume_per_input": "Memorizar o volume por entrada"
+              "volume_per_input": "Memorizar o volume por entrada",
+              "announce_chime": "Sinal antes dos anúncios",
+              "chime_url": "Sinal próprio (URL)"
             },
             "data_description": {
               "max_volume": "O Home Assistant nunca define o volume desta zona acima disto, em dB como o recetor o mostra (0 dB é a referência). Os botões do recetor não são limitados.",
               "turn_on_volume": "Definido quando o Home Assistant liga esta zona, em dB.",
               "volume_step": "dB por cada subida ou descida do volume a partir do Home Assistant. Vazio: o passo do recetor (0,5 dB).",
               "announce_volume": "Volume dos anúncios (texto para voz com announce), em dB. Vazio: o volume atual. Depois do anúncio, o volume, a entrada e a ligação são repostos.",
-              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade."
+              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
+              "announce_chime": "O HEOS toca primeiro um sinal curto e o anúncio quando ele termina.",
+              "chime_url": "Um som seu em vez do sinal da integração. Vazio: o sinal da integração, servido pelo Home Assistant; o recetor tem de alcançar o URL local do Home Assistant."
             }
           },
           "zone2": {

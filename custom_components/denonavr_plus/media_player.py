@@ -80,6 +80,7 @@ from .media_browser import _TUNER_PRESET, MediaBrowserMixin
 from .media_player_base import MediaPlayerBase
 from .media_player_linked import LinkedPlayerMixin
 from .media_player_duck import DuckMixin
+from . import chime
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1227,6 +1228,10 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
             if media_source.is_media_source_id(url):
                 item = await media_source.async_resolve_media(self.hass, url, self.entity_id)
                 url = item.url
+            if self._zone.is_main and (bell := chime.url(self.hass, self._entry_options)):
+                # The chime first (138), the announcement once it has played.
+                await self._async_play_url(bell)
+                await chime.async_wait_played(self.coordinator)
             await self._async_play_url(url)
 
         await self._announcement.async_play(

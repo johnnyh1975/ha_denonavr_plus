@@ -127,14 +127,18 @@
               "turn_on_volume": "Turn-on volume",
               "volume_step": "Volume step",
               "announce_volume": "Announcement volume",
-              "volume_per_input": "Remember the volume per input"
+              "volume_per_input": "Remember the volume per input",
+              "announce_chime": "Chime before announcements",
+              "chime_url": "Own chime (URL)"
             },
             "data_description": {
               "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
               "announce_volume": "Volume of announcements (text to speech with announce), in dB. Empty: the volume as it is. After the announcement the volume, input and power are put back.",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins."
+              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
+              "announce_chime": "HEOS plays a short chime first and the announcement once it has ended.",
+              "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL."
             }
           },
           "zone2": {

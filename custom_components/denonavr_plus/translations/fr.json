@@ -127,14 +127,18 @@
               "turn_on_volume": "Volume à l'allumage",
               "volume_step": "Pas du volume",
               "announce_volume": "Volume des annonces",
-              "volume_per_input": "Mémoriser le volume par entrée"
+              "volume_per_input": "Mémoriser le volume par entrée",
+              "announce_chime": "Carillon avant les annonces",
+              "chime_url": "Carillon personnel (URL)"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
               "announce_volume": "Volume des annonces (synthèse vocale avec announce), en dB. Vide : le volume tel quel. Après l'annonce, le volume, l'entrée et l'alimentation sont rétablis.",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
+              "announce_chime": "HEOS joue d'abord un court carillon, puis l'annonce une fois qu'il est terminé.",
+              "chime_url": "Un son à vous à la place du carillon de l'intégration. Vide : le carillon de l'intégration, servi par Home Assistant ; l'ampli doit atteindre l'URL locale de Home Assistant."
             }
           },
           "zone2": {
