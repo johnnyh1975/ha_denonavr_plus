@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} played through its own speakers; its sound now goes to the receiver (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "The receiver reports the picture's resolution as {input}, which the check does not understand."
+    },
+    "picture_check_no_output": {
+      "message": "The picture arrives as {input}, but the receiver reports nothing on its HDMI output: the TV is off or not connected, or the receiver does not say."
     }
   },
   "issues": {

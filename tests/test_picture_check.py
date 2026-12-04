@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import picture_check
@@ -75,19 +79,54 @@ async def test_what_makes_the_picture_worse(
     both = lower | {"video_input_hdr": "HDR10", "video_output_hdr": "---"}
     assert await _check(hass, loaded_entry, both) == ["resolution_lower", "hdr_lost"]
     assert await _check(hass, loaded_entry, {"video_input_resolution": None}) == ["no_picture"]
+    # Without a word about the output (TV off) nothing is compared.
+    hdr_in = {"video_input_resolution": UHD, "video_input_hdr": "HDR10"}
+    assert await _check(hass, loaded_entry, hdr_in) == ["no_output"]
+    odd = {"video_input_resolution": "480/576p", "video_output_resolution": FHD}
+    assert await _check(hass, loaded_entry, odd) == ["resolution_unknown"]
     assert await _check(hass, loaded_entry, {}) == ["no_information"]
     await _push(hass, "ZMOFF")
     assert await _check(hass, loaded_entry, full) == ["zone_off"]
 
 
-async def test_the_button_and_the_action_tell_it(
+async def test_the_button_is_there_where_the_receiver_reports_its_video(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
+    # The test receiver answers no /ajax/info: no video sensors, no button.
+    assert not loaded_entry.runtime_data.device.signal_supported
+    device = loaded_entry.runtime_data.device
+    unique = f"{device.identifier}_button_picture_check"
+    assert er.async_get(hass).async_get_entity_id("button", "denonavr_plus", unique) is None
+
+
+async def test_the_button_and_the_action_tell_it(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    from homeassistant.const import CONF_HOST
+
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+    from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
+
+    from .test_avr_signal_info import AUDIO, VIDEO
+
+    async def get(section: str, type_id: int, extra: Any = None) -> str | None:
+        return {3: VIDEO, 2: AUDIO}.get(type_id) if section == "info" else None
+
+    with patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)):
+        loaded_entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        loaded_entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
     await _push(hass, "ZMON", "SIGAME")
     state = loaded_entry.runtime_data.device.state
     state.values[picture_check.RESOLUTION_CONTROL] = "AUTO"
     state.signal.update(
-        video_input_resolution=UHD, video_output_resolution=FHD, video_input_hdr="HDR10"
+        video_input_resolution=UHD,
+        video_output_resolution=FHD,
+        video_input_hdr="HDR10",
+        video_output_hdr="SDR",
     )
     state.hdmi_sink.update(MAXRES="1080P")
     response = await hass.services.async_call(
@@ -110,3 +149,4 @@ async def test_the_button_and_the_action_tell_it(
     notice = next(item for key, item in shown.items() if "picture_check" in key)
     assert notice["title"] == "Picture check"
     assert "1080P" in notice["message"]
+    await hass.config_entries.async_unload(loaded_entry.entry_id)

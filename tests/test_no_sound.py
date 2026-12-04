@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.denonavr_plus.const import DOMAIN
@@ -216,3 +217,27 @@ async def test_a_tv_on_its_own_speakers_is_named_and_sent_to_arc(
     hass.states.async_set(tv, "on", {"sound_output": "tv_speaker"})
     await _push(hass, "SICD")
     assert "tv_speakers" not in {item["check"] for item in await _why(hass, loaded_entry)}
+
+
+async def test_the_tv_check_stays_quiet_off_and_names_an_unanswered_fix(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    tv = "media_player.lg_tv"
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "television": tv}
+    )
+    await hass.async_block_till_done()
+    await _push(hass, "ZMON", "MUOFF", "SITV")
+    hass.states.async_set(tv, "off", {"sound_output": "tv_speaker"})
+    assert "tv_speakers" not in {item["check"] for item in await _why(hass, loaded_entry)}
+    hass.states.async_set(tv, "on", {"sound_output": "tv_speaker"})
+    # Without the LG webOS integration there is nothing to switch.
+    found = await _why(hass, loaded_entry, fix=True)
+    assert found[0]["check"] == "tv_speakers" and not found[0]["fixed"]
+
+    async def unanswered(call: Any) -> None:
+        raise HomeAssistantError("TV did not answer")
+
+    hass.services.async_register("webostv", "select_sound_output", unanswered)
+    found = await _why(hass, loaded_entry, fix=True)
+    assert found[0]["check"] == "tv_speakers" and not found[0]["fixed"]

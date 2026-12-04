@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} grał przez własne głośniki; jego dźwięk idzie teraz do amplitunera (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "Amplituner podaje rozdzielczość jako {input}, czego kontrola nie rozumie."
+    },
+    "picture_check_no_output": {
+      "message": "Obraz przychodzi jako {input}, ale amplituner nic nie podaje na wyjściu HDMI: telewizor jest wyłączony lub niepodłączony albo amplituner tego nie mówi."
     }
   },
   "issues": {

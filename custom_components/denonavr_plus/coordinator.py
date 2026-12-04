@@ -314,6 +314,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             return
         # Nothing more to set up: what the setup flow left to do may start.
         self.start_settled.set()
+        # What the zones have now is the baseline of the change events.
+        self.changes.check()
 
     async def _async_entities_differ(self) -> bool:
         """Whether the entities have to be set up again (once the platforms are)."""

@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} tocava pelos próprios altifalantes; o som vai agora para o recetor (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "O recetor indica a resolução como {input}, que a verificação não entende."
+    },
+    "picture_check_no_output": {
+      "message": "A imagem chega como {input}, mas o recetor não indica nada na saída HDMI: a TV está desligada ou não ligada, ou o recetor não o diz."
     }
   },
   "issues": {

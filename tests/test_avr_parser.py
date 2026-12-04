@@ -972,7 +972,7 @@ def test_the_dts_version_comes_over_telnet(
     parser, state = parser_and_state
     device = parser._discovery.device
     device.firmware_version = "3.139.175"
-    assert not parser.feed("SSINFFRMAVR 7400-9162-3071-9031", state)
+    assert not parser.feed("SSINFFRMAVR 0000-0000-0000-0000", state)
     assert parser.feed("SSINFFRMDTS 3.90.50.82", state)
     assert device.firmware_text == "3.139.175 (DTS 3.90.50.82)"
     assert not parser.feed("SSINFFRMDTS 3.90.50.82", state)
@@ -985,6 +985,14 @@ def test_the_dts_version_comes_over_telnet(
 )
 def test_the_hdmi_diagnosis_is_kept(parser_and_state: tuple[TelnetParser, AvrState]) -> None:
     parser, state = parser_and_state
-    for line in ("SYHDMIDIAGERR NO", "SYHDMIDIAGMAXRES 1080P", "SYHDMIDIAGHDR NO", "SYHDMIDIAG END"):
+    lines = (
+        "SYHDMIDIAGERR NO",
+        "SYHDMIDIAGMAXRES 1080P",
+        "SYHDMIDIAGHDR NO",
+        # A field the integration does not know stays out (a TV could name itself).
+        "SYHDMIDIAGNAME Example TV",
+        "SYHDMIDIAG END",
+    )
+    for line in lines:
         assert not parser.feed(line, state)
     assert state.hdmi_sink == {"ERR": "NO", "MAXRES": "1080P", "HDR": "NO"}

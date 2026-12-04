@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant, State
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 
 from . import choices, linked_players
@@ -46,7 +47,7 @@ FIX_TV_ARC = "tv_arc"
 TV_AUDIO = "TV"
 #: An LG webOS TV's sound_output when it plays through itself; external_arc
 #: sends the sound to the receiver (webostv.select_sound_output).
-_TV_OWN_SPEAKERS = frozenset({"tv_speaker", "tv_speaker_headphone", "headphone", "bt_soundbar"})
+_TV_OWN_SPEAKERS = frozenset({"tv_speaker", "tv_speaker_headphone", "headphone"})
 _TV_ARC = "external_arc"
 
 
@@ -184,12 +185,16 @@ async def async_fix(
         hass = coordinator.hass
         if television is None or not hass.services.has_service("webostv", "select_sound_output"):
             return False
-        await hass.services.async_call(
-            "webostv",
-            "select_sound_output",
-            {"entity_id": television, "sound_output": _TV_ARC},
-            blocking=True,
-        )
+        try:
+            await hass.services.async_call(
+                "webostv",
+                "select_sound_output",
+                {"entity_id": television, "sound_output": _TV_ARC},
+                blocking=True,
+            )
+        except HomeAssistantError:
+            # The TV did not answer: the finding stays, unfixed.
+            return False
         return True
     if finding.fix == FIX_POWER:
         await device.async_set_power(zone_id, True)

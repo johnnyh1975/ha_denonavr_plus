@@ -1,8 +1,8 @@
 """Device triggers of the Denon AVR Plus integration.
 
 Input, sound mode, audio format and video format changed (changes.py): from
-the events the integration fires, optionally only for a value containing a
-text.
+the events the integration fires, optionally only for one input (its code or
+name) or a format containing a text.
 
 Turn on requested:
 

@@ -23,6 +23,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
 
 from . import choices
+from .changes import hdr_value
 from .const import DOMAIN
 from .no_sound import async_texts
 
@@ -33,7 +34,6 @@ if TYPE_CHECKING:
 RESOLUTION_CONTROL = "resolution_hdmi"
 _SETTING_LINES = {"48P": 480, "10I": 1080, "72P": 720, "10P": 1080, "10P24": 1080, "4K": 2160, "4KF": 2160, "8K": 4320}
 _NAMED_LINES = {"8K": 4320, "4K": 2160}
-_NO_HDR = frozenset({"", "---", "SDR", "NONE", "NON", "OFF", "NO"})
 
 
 @dataclass(frozen=True)
@@ -64,11 +64,6 @@ def lines(text: str | None) -> int | None:
     return None
 
 
-def _hdr(text: str | None) -> str | None:
-    value = (text or "").strip()
-    return None if value.upper() in _NO_HDR else value
-
-
 def _dolby_vision(text: str | None) -> bool:
     value = (text or "").upper()
     return "DOLBY" in value or value.startswith("DV")
@@ -91,8 +86,13 @@ def findings(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[
         return [Finding("no_information")]
     inp, out = signal.get("video_input_resolution"), signal.get("video_output_resolution")
     in_lines, out_lines = lines(inp), lines(out)
-    if in_lines is None:
+    if not inp or inp.strip() == "---":
         return [Finding("no_picture", {"input": source_name})]
+    if in_lines is None:
+        return [Finding("resolution_unknown", {"input": str(inp)})]
+    if not out or out.strip() == "---":
+        # The TV is off or not connected, or the receiver does not say.
+        return [Finding("no_output", {"input": str(inp)})]
     sink = data.hdmi_sink
     tv_lines = lines(sink.get("MAXRES"))
     found: list[Finding] = []
@@ -106,7 +106,7 @@ def findings(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[
             found.append(Finding("resolution_tv", words | {"tv": str(sink.get("MAXRES"))}))
         else:
             found.append(Finding("resolution_lower", words))
-    in_hdr, out_hdr = _hdr(signal.get("video_input_hdr")), _hdr(signal.get("video_output_hdr"))
+    in_hdr, out_hdr = hdr_value(signal.get("video_input_hdr")), hdr_value(signal.get("video_output_hdr"))
     if in_hdr and _dolby_vision(in_hdr) and not _dolby_vision(out_hdr):
         key = "dolby_vision_tv" if sink.get("DVN") == "NO" else "dolby_vision_lost"
         found.append(Finding(key, {"input": in_hdr, "output": out_hdr or "SDR"}))

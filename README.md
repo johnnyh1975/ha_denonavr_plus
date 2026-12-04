@@ -46,7 +46,8 @@ the devices on its inputs, and live updates over the local network.
   exactly what it changed.
 - **It tells you why it is silent.** A *Why no sound?* button per zone
   names the cause in plain words (zone off, muted, HDMI audio to the TV, no
-  signal, no internet on a streaming source) and fixes what it can.
+  signal, no internet on a streaming source) and fixes what it can; a
+  *Picture check* does the same when 4K or HDR does not reach the TV.
 - **Ask it.** Assist and AI conversation agents can start an activity, set
   the sound mode and say why a zone is silent.
 - **Instant and robust.** Changes arrive the moment they happen. When the
@@ -90,7 +91,7 @@ be installed; only one should control a receiver at a time. As of November
 | **Voice and AI agents** | Home Assistant's media player intents | Those, plus intents to start an activity, set the sound mode and ask why there is no sound, offered to AI agents as tools; example sentences in English and German |
 | **Actions** | Raw HTTP command, Dynamic EQ, Audyssey refresh | Raw command, start activity, why no sound, volume ramp, snapshot and restore, tuner preset, HEOS queue; remote with the menu keys; device trigger; two blueprints |
 | **Setup** | Discovery or address | Discovery or address; follows a new address by itself; reconfigure |
-| **Help when something is off** | Log messages, diagnostics | A *Why no sound?* button per zone that names the cause and fixes power, mute and HDMI audio; repairs, diagnostics without addresses, a receiver test that puts every setting back, the reason when the receiver keeps a setting, firmware updates under Settings → Updates |
+| **Help when something is off** | Log messages, diagnostics | A *Why no sound?* button per zone that names the cause and fixes power, mute and HDMI audio, a *Picture check* that says why 4K or HDR does not reach the TV; repairs, diagnostics without addresses, a receiver test that puts every setting back, the reason when the receiver keeps a setting, firmware updates under Settings → Updates |
 | **Languages** | Home Assistant's translations | Eight languages, English entity IDs |
 
 Not every function is equally proven: some commands come from the `denonavr`

@@ -414,11 +414,18 @@ _DTS_VERSION = "SSINFFRMDTS"
 _HDMI_DIAGNOSIS = "SYHDMIDIAG"
 
 
+#: The fields kept: what the TV takes. Anything else (a TV could name
+#: itself) stays out of the state and the diagnostics.
+_HDMI_SINK_FIELDS = frozenset(
+    {"ERR", "MAXRES", "HDCP22", "HDR", "DCR", "DVN", "DTSX", "ATMS", "PCM2"}
+)
+
+
 def _set_hdmi_sink(text: str, state: AvrState) -> bool:
     """One field of the HDMI diagnosis; nothing an entity shows, so never True."""
 
     name, _, value = text.strip().partition(" ")
-    if name and name != "END" and value.strip():
+    if name in _HDMI_SINK_FIELDS and value.strip():
         state.hdmi_sink[name] = value.strip()
     return False
 

@@ -402,7 +402,8 @@ Good practice for your own:
 - **React to what plays** with the device triggers **Input changed**,
   **Sound mode changed**, **Audio format changed** and **Video format
   changed** (for example: Dolby Atmos starts, so dim the lights). Each can
-  wait for a value containing a text, such as `atmos` or `HDR` (see
+  wait for one input by its code or name, or a format containing a text such
+  as `atmos` or `HDR` (see
   [Device triggers](REFERENCE.md#device-triggers-changes)).
 - **Receiver without network standby?** Build an automation on the device
   trigger **Turn on requested while the receiver does not answer** that
@@ -647,7 +648,8 @@ clarity* works for the switch too.
 ## 11. Troubleshooting
 
 For a silent zone, start with its **Why no sound?** button: it names the
-cause in a notification and fixes what it can (power, mute, HDMI audio).
+cause in a notification and fixes what it can (power, mute, HDMI audio, and
+an LG webOS TV's sound to ARC).
 
 ![Why no sound? names the cause](images/guide/why-no-sound.png)
 
@@ -667,7 +669,7 @@ cause in a notification and fixes what it can (power, mute, HDMI audio).
 | Repair *"Linked media player not found"* | The linked player was removed or its integration is gone. | Fix it to unlink, or pick another player under **Configure → Playback**. |
 | New texts are missing or show raw keys after an update | The app keeps the old texts. | Reload the browser page or restart the companion app. |
 | No 4K, HDR or Dolby Vision on the TV | The receiver's HDMI output resolution, the 4K signal format on the receiver or the TV, the TV's HDMI input, or the cable. | Press **Picture check** on the receiver: it compares what arrives with what leaves and names the cause where it can. |
-| No sound | Many causes: the zone off or muted, HDMI audio to the TV, speakers B, no signal from the device, no network on a streaming source. | Press the zone's **Why no sound?** button: it names the cause and fixes power, mute and HDMI audio. |
+| No sound | Many causes: the zone off or muted, HDMI audio to the TV, speakers B, the TV on its own speakers, no signal from the device, no network on a streaming source. | Press the zone's **Why no sound?** button: it names the cause and fixes power, mute, HDMI audio and (LG webOS) the TV's sound output. |
 
 Still stuck? Open an issue on GitHub with your model, its firmware version
 and the diagnostics file (**⋮ → Download diagnostics** on the integration

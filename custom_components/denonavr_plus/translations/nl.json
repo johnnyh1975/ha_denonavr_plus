@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} speelde via zijn eigen luidsprekers; zijn geluid gaat nu naar de receiver (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "De receiver meldt de resolutie als {input}; dat begrijpt de controle niet."
+    },
+    "picture_check_no_output": {
+      "message": "Het beeld komt binnen als {input}, maar de receiver meldt niets op zijn HDMI-uitgang: de tv staat uit of is niet aangesloten, of de receiver zegt het niet."
     }
   },
   "issues": {

@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.denonavr_plus import changes
 
 from .common_media import _push
+from .fakes import FakeTelnet
 
 
 async def _events(hass: HomeAssistant, entry: MockConfigEntry) -> list[dict[str, Any]]:
@@ -90,7 +91,48 @@ async def test_an_announcement_switches_the_input_unseen(
 
 def test_a_wanted_text_matches_the_value_or_the_input_name() -> None:
     assert changes.matches(None, {"to": "PCM"})
-    assert changes.matches("atmos", {"to": "DOLBY ATMOS"})
-    assert changes.matches("Apple", {"to": "MPLAY", "to_name": "Apple TV"})
-    assert not changes.matches("HDR", {"to": "3840x2160p 60Hz"})
-    assert not changes.matches("HDR", {"to": None})
+    assert changes.matches("atmos", {"kind": "audio_format", "to": "DOLBY ATMOS"})
+    assert not changes.matches("HDR", {"kind": "video_format", "to": "3840x2160p 60Hz"})
+    assert not changes.matches("HDR", {"kind": "video_format", "to": None})
+    # An input is one input: by its code or its name, not a part of either.
+    apple = {"kind": "input", "to": "MPLAY", "to_name": "Apple TV"}
+    assert changes.matches("apple tv", apple)
+    assert changes.matches("mplay", apple)
+    assert not changes.matches("TV", apple)
+    assert not changes.matches("GAME", {"kind": "input", "to": "GAME2", "to_name": "Game 2"})
+
+
+async def test_an_announcement_brings_no_sound_or_format_change(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    coordinator = loaded_entry.runtime_data
+    seen = await _events(hass, loaded_entry)
+    await _push(hass, "SITV", "MSDOLBY SURROUND", "SYSDA DOLBY ATMOS")
+    seen.clear()
+    coordinator.announcing.add("main")
+    await _push(hass, "SINET", "MSSTEREO", "SYSDA PCM")
+    await _push(hass, "SITV", "MSDOLBY SURROUND", "SYSDA DOLBY ATMOS")
+    coordinator.announcing.discard("main")
+    await _push(hass, "MSDOLBY SURROUND")
+    assert seen == []
+
+
+async def test_a_reconnect_and_the_receiver_test_bring_no_change(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    coordinator = loaded_entry.runtime_data
+    seen = await _events(hass, loaded_entry)
+    await _push(hass, "SITV")
+    telnet = FakeTelnet.instances[-1]
+    telnet.set_available(False)
+    await _push(hass)
+    # Over HTTP the input was spelt its own way; the resync answers anew.
+    coordinator.device.state.zone("main").source = "Internet Radio"
+    telnet.set_available(True)
+    await _push(hass, "SINET")
+    await _push(hass, "SITV")
+    assert seen == []
+    async with coordinator.capabilities.lock:
+        await _push(hass, "SICD")
+    assert seen == []
+

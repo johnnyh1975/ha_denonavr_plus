@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} jouait sur ses propres haut-parleurs ; son son va maintenant vers l'ampli (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "L'ampli indique la résolution comme {input}, ce que le contrôle ne comprend pas."
+    },
+    "picture_check_no_output": {
+      "message": "L'image arrive en {input}, mais l'ampli n'indique rien sur sa sortie HDMI : le téléviseur est éteint ou non branché, ou l'ampli ne le dit pas."
     }
   },
   "issues": {

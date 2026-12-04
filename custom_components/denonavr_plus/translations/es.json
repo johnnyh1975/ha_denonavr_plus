@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} sonaba por sus propios altavoces; su sonido va ahora al receptor (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "El receptor indica la resolución como {input}, que la comprobación no entiende."
+    },
+    "picture_check_no_output": {
+      "message": "La imagen llega como {input}, pero el receptor no indica nada en su salida HDMI: el televisor está apagado o no conectado, o el receptor no lo dice."
     }
   },
   "issues": {

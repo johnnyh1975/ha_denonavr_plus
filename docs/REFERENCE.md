@@ -93,7 +93,8 @@ they play. **Television** (optional): the TV on the main zone's HDMI output;
 on TV Audio, *Why no sound?* then says when it plays through its own speakers,
 and with an LG webOS TV its fix switches the TV's sound to the receiver (ARC,
 `webostv.select_sound_output`). Other TVs do not report where their sound
-goes. A receiver with one zone shows only these switches and the television.
+goes. If TV Audio comes over an optical cable rather than HDMI ARC, leave the
+fix to the TV's menu: it would choose ARC. A receiver with one zone shows only these switches and the television.
 
 **Sources** (needs the receiver connected, it reads its sources): per zone,
 which sources the media player offers, then a name for each in Home
@@ -770,9 +771,11 @@ come from the HDMI diagnosis the receiver sends by itself (`SYHDMIDIAG…`, seen
 on an AVR-X2600H; what each line means is read from its name, not yet
 confirmed). Otherwise it names what to check: the 4K signal format
 (*Enhanced*) on the receiver and the TV, the output resolution and the cable.
-When the picture comes out as it goes in, it says so. It needs the main zone
-on and a receiver that reports its video (the video sensors); it changes
-nothing. A receiver has one video path, so any of its media players gives the
+When the receiver reports nothing on its output (the TV off or not
+connected), it says that instead of comparing. When the picture comes out as it
+goes in, it says so; HDR10+ coming out as HDR10 counts as HDR. It needs the main
+zone on and a receiver that reports its video: the button is there only where
+the video sensors are. It changes nothing. A receiver has one video path, so any of its media players gives the
 same answer.
 
 ```yaml
@@ -910,11 +913,14 @@ data:
 
 The receiver device offers **Input changed**, **Sound mode changed**, **Audio
 format changed** and **Video format changed**; each zone's device offers **Input
-changed** for its zone. Each fires when the value changes, not when the
-integration starts or reconnects, and an announcement's switch to the network
-input and back does not count. Optionally a trigger waits for a value containing
-a text, ignoring case: *Audio format changed* to `atmos`, *Video format changed*
-to `HDR`, *Input changed* to the input's code or its name (`CD` or `Apple TV`).
+changed** for its zone. Each fires when the value changes. Not counted: what
+the receiver has when the integration starts, the first 10 seconds after the
+control connection comes back, an announcement (its switch to the network input
+and back, and on the main zone the sound mode and format that come with it), and
+the receiver test. Optionally a trigger waits for one value, ignoring case: an
+input by its code or its name (`CD`, `Apple TV`; `TV` is TV Audio, not Apple
+TV), a sound mode or format containing a text (*Audio format changed* to
+`atmos`, *Video format changed* to `HDR`; HLG and Dolby Vision are named so).
 
 | Trigger | The value | Example |
 |---|---|---|

@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} suonava dai propri altoparlanti; ora il suo audio va al ricevitore (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "Il ricevitore indica la risoluzione come {input}, che il controllo non comprende."
+    },
+    "picture_check_no_output": {
+      "message": "L'immagine arriva come {input}, ma il ricevitore non indica nulla sulla sua uscita HDMI: il televisore è spento o non collegato, oppure il ricevitore non lo dice."
     }
   },
   "issues": {

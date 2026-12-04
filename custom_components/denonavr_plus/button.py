@@ -73,7 +73,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[B
         for zone in device.discovery.zones
         if choices.zone_enabled(options, zone.id)
     )
-    entities.append(DenonAvrPictureCheck(coordinator))
+    if device.signal_supported:
+        # Only where the receiver reports its video (the video sensors).
+        entities.append(DenonAvrPictureCheck(coordinator))
     return entities
 
 

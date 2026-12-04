@@ -1642,6 +1642,12 @@
     },
     "no_sound_tv_speakers_fixed": {
       "message": "{tv} spielte über seine eigenen Lautsprecher; sein Ton geht jetzt an den Receiver (ARC)."
+    },
+    "picture_check_resolution_unknown": {
+      "message": "Der Receiver meldet die Auflösung als {input}; diese Angabe versteht der Check nicht."
+    },
+    "picture_check_no_output": {
+      "message": "Das Bild kommt als {input} an, aber der Receiver meldet nichts an seinem HDMI-Ausgang: Der Fernseher ist aus oder nicht angeschlossen, oder der Receiver sagt es nicht."
     }
   },
   "issues": {
