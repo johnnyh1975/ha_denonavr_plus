@@ -440,6 +440,9 @@
       },
       "connection": {
         "default": "mdi:lan-connect"
+      },
+      "favorites": {
+        "default": "mdi:star"
       }
     },
     "switch": {

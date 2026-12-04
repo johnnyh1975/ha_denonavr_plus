@@ -632,6 +632,9 @@
       },
       "connection": {
         "name": "Ligação"
+      },
+      "favorites": {
+        "name": "Favoritos"
       }
     },
     "select": {

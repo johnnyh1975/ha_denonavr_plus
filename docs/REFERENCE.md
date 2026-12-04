@@ -573,6 +573,11 @@ AVC‑A10H describes it as 0–15).
 - **Sensors** (diagnostic): sample rate, decoder, audio format, input signal,
   mode info and sound mode; and per zone the selected **source**, under the
   name Home Assistant shows.
+- **Favorites** (a sensor, starts disabled): how many HEOS favorites and
+  quick selects there are, with the attributes `heos_favorites` and
+  `quick_selects` listing their names in the receiver's order, for
+  dashboards and lists without the media browser (as Sonos's favorites
+  sensor). HEOS favorites need the HEOS system signed in.
 - **Connection** (a diagnostic sensor, starts disabled): the telnet response
   time in ms (unknown while telnet is down), with the attributes `telnet`
   (up or down), `drops_24h` (how often telnet dropped in the last day),

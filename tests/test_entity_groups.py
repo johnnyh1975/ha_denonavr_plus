@@ -59,7 +59,7 @@ async def test_the_groups_of_the_recording(
         "video": 6,
         "graphic_eq": 15,
         "zones": 2,
-        "receiver": 13,
+        "receiver": 14,
         "diagnostic": 8,
     }
 

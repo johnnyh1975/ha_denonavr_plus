@@ -80,6 +80,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
             entities.append(DenonAvrSourceSensor(coordinator, zone))
             entities.append(DenonAvrActivitySensor(coordinator, zone))
 
+    # The HEOS favorites and quick selects by name, for dashboards (133).
+    entities.append(DenonAvrFavoritesSensor(coordinator))
     # How the connection is doing (connection.py), diagnostic, starts disabled.
     entities.append(DenonAvrConnectionSensor(coordinator))
     return entities
@@ -131,6 +133,39 @@ class DenonAvrSignalSensor(DenonAvrEntity, SensorEntity):
     @property
     def native_value(self) -> str | None:
         return self.coordinator.data.signal.get(self._key)
+
+
+class DenonAvrFavoritesSensor(DenonAvrEntity, SensorEntity):
+    """The HEOS favorites and quick selects by name (133), as Sonos's favorites sensor.
+
+    Its state is how many there are; the attributes list them in the
+    receiver's order, for dashboards and lists without the media browser.
+    Starts disabled.
+    """
+
+    _attr_entity_registry_enabled_default = False
+    _unrecorded_attributes = frozenset({"heos_favorites", "quick_selects"})
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "sensor_favorites")
+        self._attr_translation_key = "favorites"
+
+    def _lists(self) -> tuple[list[str], list[str]]:
+        heos = self._device.heos
+        favorites = [name for name in (heos.favorites if heos is not None else []) if name]
+        names = self._device.discovery.quick_select_names
+        quick = [names[number] for number in sorted(names) if names[number]]
+        return favorites, quick
+
+    @property
+    def native_value(self) -> int:
+        favorites, quick = self._lists()
+        return len(favorites) + len(quick)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        favorites, quick = self._lists()
+        return {"heos_favorites": favorites, "quick_selects": quick}
 
 
 class DenonAvrConnectionSensor(DenonAvrEntity, SensorEntity):
