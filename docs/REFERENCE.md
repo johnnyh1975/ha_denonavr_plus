@@ -65,10 +65,13 @@ it is submitted.
     zone reports that it is on.
   - **Remember the volume per input** (default off): when the zone, being
     on, switches to another input, the volume it last played that input at
-    comes back, within the zone's limit. Turning the zone on keeps the
-    turn-on volume; an announcement, Zone 2 following the main zone
-    (SOURCE) and an activity with its own volume change nothing. The volumes
-    are kept with the entry and survive restarts.
+    comes back 1.5 seconds later, within the zone's limit, unless something
+    set the volume in between (a script, an activity): that volume stands and
+    is remembered instead. An input chosen while the zone turns on keeps the
+    turn-on volume; an announcement, Zone 2 following the main zone (SOURCE)
+    and an activity with its own volume change nothing. A volume that holds
+    only for a while (a duck, quiet mode's limit) is not remembered. The
+    volumes are kept with the entry and survive restarts.
   - **Volume step**: dB per volume up or down from Home Assistant (the
     buttons of the media player card, and Assist's *turn up the volume*
     without a number), 0.5 to 5 dB. Empty: the receiver's own step of 0.5 dB.
@@ -119,7 +122,8 @@ on** in dB (default −30 dB); **speech clarity on while on** (receivers with
 speech clarity). While it is on, Home Assistant sets no volume above the
 limit in those zones (sliders, voice, automations, the volume number), and a
 zone that is louder is brought down, also when the receiver's knob or remote
-raises it. When it ends, the limit goes and speech clarity goes off again if
+raises it. Settings kept in the receiver, such as its Power On Level, are
+not limited. When it ends, the limit goes and speech clarity goes off again if
 quiet mode switched it on; the volume stays where it is. The **Quiet mode**
 switch on the receiver turns it on by hand (also by voice: give it an alias
 such as *night mode*); its attributes `manual` and `held_by` say why it is on.
@@ -173,8 +177,9 @@ or DTS:X), **Dolby Atmos** and **DTS:X**; and inputs where nothing changes
 kind's mode through its own action; while it stays the same nothing
 happens, so a mode chosen by hand holds until the next change. No signal is
 no kind, so the next signal counts as a change. A kind left empty, the main
-zone off, an announcement, the receiver test and the time before the start
-has settled change nothing. The kind comes from the decoder the receiver
+zone off, an announcement, the receiver test, the time before the start
+has settled and the 30 seconds after an activity set its own sound mode
+change nothing. The kind comes from the decoder the receiver
 reports (`SYSDA`) and, where the setup interface reports them, the input
 channels; how receivers name Atmos and DTS:X there is not confirmed yet.
 
@@ -242,12 +247,13 @@ with **Link a player to an input** and **How playback is shown**.
     announcement. Only for players that can be switched on or off (or are in
     standby).
   - **Turn off after this many minutes without playing** (empty: never, up
-    to 240): when the player has stopped (paused, idle or off) and a zone
-    that is on still plays the input, that zone turns off after the minutes
+    to 240): when the player has stopped (paused, idle, off or standby; a
+    TV that reports just *on* counts as in use) and a zone that is on still
+    plays the input, that zone turns off after the minutes
     set, through its own action, so the logbook shows it. A player that plays
     again, or the zone switched off or to another input, ends the wait; it
     starts again once the player stops. A change of the zone's volume starts
-    the wait over, as someone is there. An unavailable player starts no wait,
+    the wait over, as someone is there, and so does a new time set here. An unavailable player starts no wait,
     and during an announcement nothing starts or ends. The wait is kept in
     memory: after a restart of Home Assistant or a reload it starts over.
   - **Keep the player at full volume** (default off): the volume is set on the
@@ -924,8 +930,9 @@ or an announcement on another speaker, without changing its input. `unduck`
 brings it back to the volume before the duck, over a short ramp; with a
 `duration` on `duck` that happens on its own. Ducking again while ducked
 counts from the volume before the first duck and moves the end. If the volume
-was set in between (the remote, a slider), `unduck` leaves it as set. A zone
-that is off is left alone by both. The duck lives in memory until Home
+was set in between (the remote, a slider), `unduck` leaves it as set, and the
+next `duck` counts from there. A zone that is off is left alone by both, and
+switching a zone off forgets its duck. The duck lives in memory until Home
 Assistant restarts; the zone's maximum volume applies.
 
 | Action | Field | Required | Description |

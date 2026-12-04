@@ -143,6 +143,12 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # Until when (monotonic) a zone's volume is the integration's own
         # choice, e.g. an activity's: the per-input volume leaves it alone.
         self.volume_held: dict[str, float] = {}
+        # Until when (monotonic) a zone's sound mode is an activity's choice:
+        # the sound by signal leaves it alone (sound_rules.py).
+        self.sound_mode_held: dict[str, float] = {}
+        # Zones ducked now (media_player_duck.py): their volume is no one's
+        # lasting choice (input_volume.py does not remember it).
+        self.ducked: set[str] = set()
         # Quiet mode (quiet.py), set at setup.
         self.quiet: QuietMode | None = None
         # Whether the Quiet mode switch was set up (it comes with quiet mode's zones).

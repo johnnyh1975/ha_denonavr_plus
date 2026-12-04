@@ -5,8 +5,9 @@ stereo, multichannel, Dolby Atmos and DTS:X. When the signal on the main
 zone changes to another kind, the receiver switches to that kind's sound
 mode, through the main zone's own action. Nothing happens while the kind
 stays the same, so a sound mode chosen by hand holds until the next change;
-a kind without a mode set, an input left out, an announcement and the time
-before the start has settled change nothing.
+a kind without a mode set, an input left out, an announcement, the time
+before the start has settled and the first seconds after an activity set its
+own sound mode change nothing.
 
 The kind comes from the decoder the receiver reports (SYSDA) and, where it
 reports them, the input channels (setup interface): Atmos and DTS:X by name,
@@ -18,6 +19,7 @@ counts as a change.
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -118,6 +120,8 @@ class SoundRules:
             mode is None
             or not zone.power
             or MAIN_ZONE in coordinator.announcing
+            # An activity just set its own sound mode (activities.py).
+            or coordinator.sound_mode_held.get(MAIN_ZONE, 0.0) > time.monotonic()
             or device.zone_source(MAIN_ZONE) in skipped
             or not coordinator.start_settled.is_set()
             # The receiver test switches sound modes itself.

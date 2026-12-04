@@ -273,7 +273,7 @@
           "follow": "Quando o leitor começa, a zona principal liga-se se necessário e muda para aqui. Os leitores associados que nenhuma zona toca são então pausados, também quando a zona principal muda à mão ou pelo comando para outra entrada com leitor associado. Um leitor que comece nos 5 segundos seguintes a uma mudança é pausado em vez disso. Um início só conta após 3 segundos de reprodução, para que um toque ou um aviso curto não mude a entrada.",
           "full_volume": "O volume é ajustado no recetor: enquanto uma zona ligada toca esta entrada, o leitor é posto no volume máximo e sem silêncio, e de novo sempre que o seu volume muda. Não para um dispositivo com altifalantes próprios, como um televisor: tocaria aí no volume máximo.",
           "power": "Quando uma zona muda para esta entrada, o leitor é ligado se estiver desligado; quando todas as zonas que o reproduziam são desligadas, o leitor também é desligado. Se uma zona apenas muda de entrada, ele fica ligado.",
-          "off_after": "Se o leitor parou (em pausa, inativo ou desligado) e uma zona ainda reproduz esta entrada, essa zona desliga-se após estes minutos. Mudar a entrada ou o volume reinicia a espera, tal como reiniciar o Home Assistant. Vazio ou 0: nunca."
+          "off_after": "Se o leitor parou (em pausa, inativo, desligado ou em espera; um televisor que indica apenas ligado conta como em uso) e uma zona ainda reproduz esta entrada, essa zona desliga-se após estes minutos. Mudar a entrada ou o volume reinicia a espera, tal como reiniciar o Home Assistant. Vazio ou 0: nunca."
         }
       },
       "connection": {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 from unittest.mock import patch
 
@@ -120,8 +121,6 @@ async def test_starting_an_activity_sets_the_zone_up_in_order(
     # Input, HDMI output, audio delay, then volume; -30 dB is 50 on the receiver's scale.
     assert telnet.sent == ["SIDVD", "VSMONI1", "PSDELAY 040", "MV50"]
     # The volume remembered for DVD (input_volume.py) keeps out of its way.
-    import time
-
     assert loaded_entry.runtime_data.volume_held["main"] > time.monotonic()
     # The linked player and the TV.
     assert {entity for call in woken for entity in call.data["entity_id"]} == {

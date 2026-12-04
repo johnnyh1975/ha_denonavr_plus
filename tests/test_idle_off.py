@@ -222,3 +222,31 @@ async def test_a_refused_turn_off_is_logged(
         if item.domain == "media_player":
             registry.async_remove(item.entity_id)
     await timers.fire(hass)
+
+
+async def test_a_player_that_is_just_on_is_in_use(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, timers: _Timers
+) -> None:
+    """A TV reports "on" while someone watches: no wait."""
+    await _linked(hass, loaded_entry, off_after=30)
+    hass.states.async_set(APPLE_TV, "on")
+    await hass.async_block_till_done()
+    assert timers.pending() == []
+
+
+async def test_a_new_time_applies_to_a_running_wait(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, timers: _Timers
+) -> None:
+    await _linked(hass, loaded_entry, off_after=60)
+    hass.states.async_set(APPLE_TV, "idle")
+    await hass.async_block_till_done()
+    assert timers.pending() == [3600]
+    hass.config_entries.async_update_entry(
+        loaded_entry,
+        options={
+            **loaded_entry.options,
+            "linked_players": {"DVD": {"player": APPLE_TV, "off_after": 5}},
+        },
+    )
+    await hass.async_block_till_done()
+    assert timers.pending() == [300]

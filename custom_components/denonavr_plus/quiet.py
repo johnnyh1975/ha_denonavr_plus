@@ -39,6 +39,8 @@ OPT_QUIET_MAX_VOLUME = "quiet_max_volume"
 OPT_QUIET_CLARITY = "quiet_clarity"
 #: The limit when none is set, in dB.
 DEFAULT_MAX_DB = -30.0
+#: The marker for "quiet mode switched speech clarity on".
+CLARITY_MARKER = "quiet_clarity_on"
 #: What switches it on: these domains, when on.
 WHEN_DOMAINS = ("binary_sensor", "input_boolean", "switch", "schedule")
 
@@ -82,7 +84,6 @@ class QuietMode:
         #: The entities that hold it on now.
         self.reasons: list[str] = []
         self._limited: frozenset[str] = frozenset()
-        self._clarity_ours = False
         # Per zone, the reported volume a bring-down was sent for: sent once
         # until the receiver reports another volume.
         self._brought_down: dict[str, float] = {}
@@ -104,6 +105,23 @@ class QuietMode:
             self._limit(frozenset())
 
         return stop
+
+    @property
+    def _clarity_ours(self) -> bool:
+        """Quiet mode switched speech clarity on (kept in the entry's store, so a
+        restart or reload still switches it off when quiet mode ends)."""
+
+        return bool(self._entry.runtime_data.markers.get(CLARITY_MARKER, False))
+
+    @_clarity_ours.setter
+    def _clarity_ours(self, value: bool) -> None:
+        self._entry.runtime_data.markers.set(CLARITY_MARKER, value)
+
+    @property
+    def zones(self) -> frozenset[str]:
+        """The zones it holds down now (none while it is off)."""
+
+        return self._limited
 
     @callback
     def set_manual(self, on: bool) -> None:
@@ -134,22 +152,30 @@ class QuietMode:
     def _updated(self) -> None:
         """A receiver update or new options: watch, decide, and keep zones below the limit."""
 
-        self._watch(self._settings().when)
+        quiet = self._settings()
+        self._watch(quiet.when)
         self._evaluate()
         if self.active:
             self._bring_down()
+        # Also once the speech clarity switch is there after a start, and to
+        # switch it off after a restart that ended quiet mode.
+        self._clarity(self.active and quiet.clarity)
 
     @callback
     def _evaluate(self) -> None:
         quiet = self._settings()
-        self.reasons = [
+        reasons = [
             entity
             for entity in quiet.when
             if (state := self._hass.states.get(entity)) is not None and state.state == STATE_ON
         ]
-        active = bool(quiet.zones) and (self.manual or bool(self.reasons))
+        reasons_before, self.reasons = self.reasons, reasons
+        active = bool(quiet.zones) and (self.manual or bool(reasons))
         self._limit(quiet.zones if active else frozenset())
         if active == self.active:
+            if reasons != reasons_before:
+                # The switch shows which entities hold it.
+                self._entry.runtime_data.async_update_listeners()
             return
         self.active = active
         _LOGGER.info("Quiet mode %s", "on" if active else "off")

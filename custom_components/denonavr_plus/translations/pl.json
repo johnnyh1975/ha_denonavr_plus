@@ -273,7 +273,7 @@
           "follow": "Gdy odtwarzacz rusza, strefa główna w razie potrzeby się włącza i przełącza tutaj. Powiązane odtwarzacze, których nie gra żadna strefa, zostają wtedy wstrzymane, także gdy strefa główna zostanie przełączona ręcznie lub pilotem na inne wejście z powiązanym odtwarzaczem. Odtwarzacz, który ruszy w ciągu 5 sekund od zmiany, zostaje wstrzymany zamiast tego. Start liczy się dopiero po 3 sekundach odtwarzania, aby dzwonek lub krótki komunikat nie przełączał wejścia.",
           "full_volume": "Głośność ustawia się na amplitunerze: dopóki włączona strefa gra to wejście, odtwarzacz jest ustawiany na pełną głośność i odciszany, a potem ponownie, gdy tylko zmieni się jego głośność. Nie dla urządzenia z własnymi głośnikami, np. telewizora: grałoby tam z pełną głośnością.",
           "power": "Gdy strefa przełączy się na to wejście, odtwarzacz zostanie włączony, jeśli jest wyłączony; gdy wszystkie strefy, które go odtwarzały, zostaną wyłączone, odtwarzacz też zostanie wyłączony. Gdy strefa tylko zmienia wejście, pozostaje włączony.",
-          "off_after": "Gdy odtwarzacz przestał grać (pauza, bezczynny lub wyłączony), a strefa nadal gra to wejście, strefa wyłącza się po tylu minutach. Zmiana wejścia lub głośności rozpoczyna odliczanie od nowa, tak samo jak ponowne uruchomienie Home Assistant. Puste lub 0: nigdy."
+          "off_after": "Gdy odtwarzacz przestał grać (pauza, bezczynny, wyłączony lub w czuwaniu; telewizor zgłaszający tylko włączenie liczy się jako używany), a strefa nadal gra to wejście, strefa wyłącza się po tylu minutach. Zmiana wejścia lub głośności rozpoczyna odliczanie od nowa, tak samo jak ponowne uruchomienie Home Assistant. Puste lub 0: nigdy."
         }
       },
       "connection": {

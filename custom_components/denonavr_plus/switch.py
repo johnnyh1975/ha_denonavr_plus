@@ -183,7 +183,12 @@ class DenonAvrQuietSwitch(DenonAvrEntity, RestoreEntity, SwitchEntity):
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="quiet_mode_held",
-                translation_placeholders={"entities": ", ".join(self._quiet.reasons)},
+                translation_placeholders={
+                    "entities": ", ".join(
+                        state.name if (state := self.hass.states.get(entity)) else entity
+                        for entity in self._quiet.reasons
+                    )
+                },
             )
 
 

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import pytest
 
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus.avr.profile import load_profile
@@ -373,3 +374,76 @@ async def test_the_music_switch_starts_hidden_without_a_linked_player(
     for key in ("switch_music_main", "switch_music_zone2"):
         assert registry_entry(hass, loaded_entry, key).disabled_by is not None
 
+
+# Quiet mode (quiet.py) -------------------------------------------------------
+
+QUIET_SWITCH = "switch.avc_x3700h_quiet_mode"
+NIGHT = "input_boolean.night"
+
+
+async def _quiet(hass: HomeAssistant, entry: MockConfigEntry) -> FakeTelnet:
+    """Quiet mode for the main zone below -30 dB (raw 50), on with the night helper."""
+    from custom_components.denonavr_plus import quiet
+
+    hass.states.async_set(NIGHT, "off")
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            quiet.OPT_QUIET_ZONES: ["main"],
+            quiet.OPT_QUIET_WHEN: [NIGHT],
+            quiet.OPT_QUIET_MAX_VOLUME: -30.0,
+        },
+    )
+    await hass.async_block_till_done()
+    FakeTelnet.instances[-1].push("PWON", "ZMON", "SICD", "MV60")
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    return telnet
+
+
+async def _switch(hass: HomeAssistant, service: str) -> None:
+    await hass.services.async_call("switch", service, {"entity_id": QUIET_SWITCH}, blocking=True)
+    await hass.async_block_till_done()
+
+
+async def test_the_switch_turns_it_on_and_off_by_hand(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    telnet = await _quiet(hass, loaded_entry)
+    await _switch(hass, "turn_on")
+    assert hass.states.get(QUIET_SWITCH).state == "on"
+    assert hass.states.get(QUIET_SWITCH).attributes["manual"] is True
+    assert telnet.sent == ["MV50"]
+    await _switch(hass, "turn_off")
+    assert hass.states.get(QUIET_SWITCH).state == "off"
+
+
+async def test_off_by_hand_while_an_entity_holds_it_is_refused(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _quiet(hass, loaded_entry)
+    hass.states.async_set(NIGHT, "on")
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError) as err:
+        await _switch(hass, "turn_off")
+    assert err.value.translation_key == "quiet_mode_held"
+    assert hass.states.get(QUIET_SWITCH).state == "on"
+
+
+async def test_switched_on_by_hand_it_stays_on_after_a_restart(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _quiet(hass, loaded_entry)
+    await _switch(hass, "turn_on")
+    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(QUIET_SWITCH).state == "on"
+
+
+async def test_without_zones_there_is_no_switch(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    assert hass.states.get(QUIET_SWITCH) is None

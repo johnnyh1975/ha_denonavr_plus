@@ -133,3 +133,31 @@ async def test_a_receiver_gone_before_the_end_of_the_duck_is_no_error(
         ends[-1](None)
         await hass.async_block_till_done()
     assert "not brought back" in caplog.text
+
+
+async def test_a_duck_after_the_volume_was_set_counts_from_there(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Ducked, never brought back, the volume set by hand: the next duck starts afresh."""
+    telnet = await _on_at_50(hass)
+    await _call(hass, "duck")
+    await _push(hass, "MV30", "MV45")
+    await _call(hass, "duck")
+    assert telnet.sent[-1] == "MV25"
+    await _push(hass, "MV25")
+    await _call(hass, "unduck", duration=0)
+    assert telnet.sent[-1] == "MV45"
+
+
+async def test_switching_off_forgets_the_duck(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    telnet = await _on_at_50(hass)
+    await _call(hass, "duck")
+    assert "main" in loaded_entry.runtime_data.ducked
+    await _push(hass, "MV30", "ZMOFF")
+    assert "main" not in loaded_entry.runtime_data.ducked
+    await _push(hass, "ZMON", "MV30")
+    telnet.sent.clear()
+    await _call(hass, "unduck", duration=0)
+    assert telnet.sent == []

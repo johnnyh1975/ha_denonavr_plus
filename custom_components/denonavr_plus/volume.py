@@ -93,16 +93,22 @@ def set_temporary_ceiling(device: DenonAvrDevice, zone_id: str, raw: float | Non
         ceilings[zone_id] = raw
 
 
-def ceiling_raw(device: DenonAvrDevice, zone_id: str, options: dict[str, Any]) -> float:
-    """The highest raw volume Home Assistant may set for a zone."""
+def ceiling_raw(
+    device: DenonAvrDevice, zone_id: str, options: dict[str, Any], *, temporary: bool = True
+) -> float:
+    """The highest raw volume Home Assistant may set for a zone.
+
+    `temporary=False` leaves out the limits that hold for a while (quiet
+    mode): for settings kept in the receiver, such as its Power On Level.
+    """
 
     ceiling = device.volume_effective_max(zone_id)
     max_db = zone_options(options, zone_id).max_db
     if max_db is not None:
         ceiling = min(ceiling, device.volume_reference + max_db)
-    temporary = _TEMPORARY_CEILINGS.get(device, {}).get(zone_id)
-    if temporary is not None:
-        ceiling = min(ceiling, temporary)
+    lower = _TEMPORARY_CEILINGS.get(device, {}).get(zone_id) if temporary else None
+    if lower is not None:
+        ceiling = min(ceiling, lower)
     return max(0.0, ceiling)
 
 
@@ -134,13 +140,18 @@ def raw_from_level(
 
 
 def clamp_raw(
-    device: DenonAvrDevice, zone_id: str, raw: float, options: dict[str, Any]
+    device: DenonAvrDevice,
+    zone_id: str,
+    raw: float,
+    options: dict[str, Any],
+    *,
+    temporary: bool = True,
 ) -> float:
     """A raw volume kept between the minimum and the zone's limit, on 0.5 steps."""
 
     step = device.volume_step or 0.5
     raw = round(raw / step) * step
-    return max(0.0, min(raw, ceiling_raw(device, zone_id, options)))
+    return max(0.0, min(raw, ceiling_raw(device, zone_id, options, temporary=temporary)))
 
 
 async def async_zone_on(

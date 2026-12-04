@@ -51,3 +51,16 @@ def test_zone_options_read_missing_values_as_none() -> None:
     assert volume.zone_options({"main": {volume.OPT_TURN_ON_VOLUME: -35}}, "main") == (
         volume.ZoneVolumeOptions(max_db=None, turn_on_db=-35.0)
     )
+
+
+def test_a_temporary_limit_holds_until_taken_away(device: DenonAvrDevice) -> None:
+    """Quiet mode's limit: lower than the zone's, left out for receiver settings."""
+    limit = device.volume_reference - 30
+    volume.set_temporary_ceiling(device, "main", limit)
+    assert volume.ceiling_raw(device, "main", {}) == limit
+    assert volume.clamp_raw(device, "main", limit + 10, {}) == limit
+    assert volume.ceiling_raw(device, "main", {}, temporary=False) == device.volume_effective_max("main")
+    assert volume.clamp_raw(device, "main", limit + 10, {}, temporary=False) == limit + 10
+    assert volume.ceiling_raw(device, "zone2", {}) == device.volume_effective_max("zone2")
+    volume.set_temporary_ceiling(device, "main", None)
+    assert volume.ceiling_raw(device, "main", {}) == device.volume_effective_max("main")

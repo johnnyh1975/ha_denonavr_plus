@@ -273,7 +273,7 @@
           "follow": "When the player starts, the main zone turns on if needed and switches here. Linked players that no zone plays are then paused, also when the main zone is switched by hand or remote to another input with a linked player. A player that starts within 5 seconds of a switch is paused instead. A start counts only after 3 seconds of playing, so a chime or a short announcement does not switch.",
           "full_volume": "The volume is set on the receiver, so while a zone that is on plays this input, the player is set to full volume and unmuted, and again whenever its volume changes. Not for a device with its own speakers, such as a television: it would play at full volume there.",
           "power": "When a zone switches to this input, the player is switched on if it is off; when every zone that played it is switched off, the player is switched off too. A zone moving to another input leaves it on.",
-          "off_after": "When the player has stopped (paused, idle or off) and a zone still plays this input, that zone turns off after this many minutes. Changing the input or the volume starts the wait over; after a restart of Home Assistant it starts over too. Empty or 0: never."
+          "off_after": "When the player has stopped (paused, idle, off or standby; a TV that is just on counts as in use) and a zone still plays this input, that zone turns off after this many minutes. Changing the input or the volume starts the wait over; after a restart of Home Assistant it starts over too. Empty or 0: never."
         }
       },
       "connection": {

@@ -210,3 +210,21 @@ async def test_the_power_on_level_keeps_the_main_zone_limit(
             "number", "set_value", {"entity_id": number, "value": -10.0}, blocking=True
         )
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_quiet_modes_limit_leaves_the_power_on_level_alone(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """The Power On Level stays in the receiver; a limit for a while does not apply."""
+    entry = await power_on_entry(hass, "36")
+    device = entry.runtime_data.device
+    volume.set_temporary_ceiling(device, "main", device.volume_reference - 30)
+    number = entity_id(hass, entry, "number_power_on_volume")
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": number, "value": -20.0}, blocking=True
+    )
+    assert telnet.sent == ["SSVCTZMAPON 60"]
+    volume.set_temporary_ceiling(device, "main", None)
+    await hass.config_entries.async_unload(entry.entry_id)

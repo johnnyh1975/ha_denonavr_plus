@@ -27,6 +27,7 @@ from homeassistant.components.media_player import (
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
@@ -114,14 +115,19 @@ class TvFollow:
                 coordinator.device.discovery, dict(self._entry.options), code
             )
             _LOGGER.info("The TV turned on; switching %s to %s", target, name)
-            # Selecting the input turns the zone on first (with its turn-on volume).
-            self._call(target, SERVICE_SELECT_SOURCE, {ATTR_INPUT_SOURCE: name}, event.context)
+            calls: list[tuple[str, dict[str, str]]] = []
+            if not coordinator.data.zone(MAIN_ZONE).power:
+                # On first, with its turn-on volume: selecting an input alone
+                # may leave it in standby ("Choose the input in standby").
+                calls.append((SERVICE_TURN_ON, {}))
+            calls.append((SERVICE_SELECT_SOURCE, {ATTR_INPUT_SOURCE: name}))
+            self._call(target, calls, event.context)
             return
         main = coordinator.data.zone(MAIN_ZONE)
         wire = linked_players.wire_code(coordinator.device, code)
         if main.power and coordinator.device.zone_source(MAIN_ZONE) == wire:
             _LOGGER.info("The TV turned off; turning %s off", target)
-            self._call(target, SERVICE_TURN_OFF, {}, event.context)
+            self._call(target, [(SERVICE_TURN_OFF, {})], event.context)
 
     def _main_player(self) -> str | None:
         registry = er.async_get(self._hass)
@@ -135,23 +141,29 @@ class TvFollow:
         )
 
     @callback
-    def _call(self, entity_id: str, service: str, data: dict[str, str], context: Context) -> None:
+    def _call(
+        self, entity_id: str, calls: list[tuple[str, dict[str, str]]], context: Context
+    ) -> None:
         self._entry.async_create_background_task(
             self._hass,
-            self._async_call(entity_id, service, data, context),
-            f"denonavr_plus tv {service} {entity_id}",
+            self._async_calls(entity_id, calls, context),
+            f"denonavr_plus tv {entity_id}",
         )
 
-    async def _async_call(
-        self, entity_id: str, service: str, data: dict[str, str], context: Context
+    async def _async_calls(
+        self, entity_id: str, calls: list[tuple[str, dict[str, str]]], context: Context
     ) -> None:
-        try:
-            await self._hass.services.async_call(
-                MEDIA_PLAYER,
-                service,
-                {**data, ATTR_ENTITY_ID: entity_id},
-                blocking=True,
-                context=context,
-            )
-        except HomeAssistantError as err:
-            _LOGGER.warning("%s on %s with the TV did not work: %s", service, entity_id, err)
+        """The zone's actions one after the other; a refused one ends the rest."""
+
+        for service, data in calls:
+            try:
+                await self._hass.services.async_call(
+                    MEDIA_PLAYER,
+                    service,
+                    {**data, ATTR_ENTITY_ID: entity_id},
+                    blocking=True,
+                    context=context,
+                )
+            except HomeAssistantError as err:
+                _LOGGER.warning("%s on %s with the TV did not work: %s", service, entity_id, err)
+                return

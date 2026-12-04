@@ -3,6 +3,7 @@ connection, entities, sources and sound modes."""
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
@@ -14,6 +15,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import move
+from custom_components.denonavr_plus import quiet as quiet_mode
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 
 
@@ -396,3 +398,60 @@ async def test_the_tv_input_is_kept_when_the_zones_step_cannot_list_inputs(
             {"main_off_standby": False, "settings_turn_on": False, "source_in_standby": False, "zones": ["zone2"]},
         )
     assert loaded_entry.options["tv_input"] == "TV AUDIO"
+
+
+async def test_the_options_step_sets_it_up(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    result = await options_step(hass, loaded_entry, "quiet")
+    fields = [str(key) for key in result["data_schema"].schema]
+    assert fields[:3] == [quiet_mode.OPT_QUIET_ZONES, quiet_mode.OPT_QUIET_WHEN, quiet_mode.OPT_QUIET_MAX_VOLUME]
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            quiet_mode.OPT_QUIET_ZONES: ["main"],
+            quiet_mode.OPT_QUIET_WHEN: ["input_boolean.night"],
+            quiet_mode.OPT_QUIET_MAX_VOLUME: -25,
+        },
+    )
+    await hass.async_block_till_done()
+    assert loaded_entry.options[quiet_mode.OPT_QUIET_ZONES] == ["main"]
+    assert loaded_entry.options[quiet_mode.OPT_QUIET_MAX_VOLUME] == -25.0
+    # The switch came with the first zone (a reload).
+    assert hass.states.get("switch.avc_x3700h_quiet_mode") is not None
+
+
+#: The sound modes as an AVR-X2600H lists them.
+SOUND_MODES = (
+    "OPSMLALL MOV010Stereo",
+    "OPSMLALL MOV021Dolby Audio - DD + DSur",
+    "OPSMLALL MOV030Multi Ch Stereo",
+    "OPSMLALL END",
+    "OPSML 010Stereo",
+    "OPSML 021Dolby Audio - DD + DSur",
+    "OPSML END",
+)
+
+
+async def test_the_options_step_stores_the_rules(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Sound by signal (sound_rules.py)."""
+    from .fakes import FakeTelnet
+
+    FakeTelnet.instances[-1].push("PWON", "ZMON", *SOUND_MODES)
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    result = await options_step(hass, loaded_entry, "sound_rules")
+    assert [str(key) for key in result["data_schema"].schema] == [
+        "sound_for_stereo",
+        "sound_for_multichannel",
+        "sound_for_atmos",
+        "sound_for_dts_x",
+        "sound_rules_skip",
+    ]
+    modes = hass.states.get("media_player.avc_x3700h").attributes["sound_mode_list"]
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sound_for_atmos": modes[0], "sound_rules_skip": ["PHONO"]}
+    )
+    assert loaded_entry.options["sound_for_atmos"] == modes[0]
+    assert loaded_entry.options["sound_for_stereo"] is None
+    assert loaded_entry.options["sound_rules_skip"] == ["PHONO"]

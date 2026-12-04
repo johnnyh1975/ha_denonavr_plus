@@ -57,6 +57,9 @@ CLARITY_ON = "on"
 CLARITY_OFF = "off"
 #: Seconds an activity's volume keeps the volume remembered for its input away.
 ACTIVITY_VOLUME_HOLD = 15.0
+#: Seconds an activity's sound mode keeps the sound by signal away: long
+#: enough for the new input's signal to arrive.
+ACTIVITY_SOUND_MODE_HOLD = 30.0
 
 
 @dataclass(frozen=True)
@@ -194,6 +197,10 @@ async def async_start(
     # remembered for the input stays out of its way (input_volume.py).
     if activity.volume_db is not None:
         coordinator.volume_held[activity.zone] = time.monotonic() + ACTIVITY_VOLUME_HOLD
+    if activity.sound_mode and activity.zone == "main":
+        # The new input's signal comes later: the sound by signal leaves the
+        # activity's mode alone meanwhile (sound_rules.py).
+        coordinator.sound_mode_held[activity.zone] = time.monotonic() + ACTIVITY_SOUND_MODE_HOLD
     await hass.services.async_call(
         "media_player",
         "select_source",

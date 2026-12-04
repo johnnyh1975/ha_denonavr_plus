@@ -52,17 +52,30 @@ class DuckMixin(VolumeRampMixin):
             self._duck_end()
             self._duck_end = None
 
+    @callback
+    def _end_duck(self) -> None:
+        """No duck any more: nothing to bring back, its end cancelled."""
+
+        self._duck = None
+        self.coordinator.ducked.discard(self._zone.id)
+        self._cancel_duck_end()
+
     @receiver_action
     async def async_duck(self, db: float, duration: float | None) -> None:
         """Lower the zone by `db` dB; back after `duration` seconds if given."""
 
         state = self._zone_state
         if not state.power or state.volume_raw is None:
+            self._end_duck()
             return
         self._cancel_volume_ramp()
-        before = self._duck.before if self._duck is not None else state.volume_raw
+        duck = self._duck
+        # Ducked still (nobody set the volume since): count from before the first.
+        still = duck is not None and math.isclose(state.volume_raw, duck.ducked, abs_tol=0.01)
+        before = duck.before if duck is not None and still else state.volume_raw
         ducked = _volume.clamp_raw(self._device, self._zone.id, before - db, self._entry_options)
         self._duck = Duck(before, ducked)
+        self.coordinator.ducked.add(self._zone.id)
         self._cancel_duck_end()
         if duration:
             self._duck_end = async_call_later(self.hass, duration, self._duck_ran_out)
@@ -88,8 +101,8 @@ class DuckMixin(VolumeRampMixin):
     async def async_unduck(self, duration: float) -> None:
         """Back to the volume before the duck, over `duration` seconds."""
 
-        duck, self._duck = self._duck, None
-        self._cancel_duck_end()
+        duck = self._duck
+        self._end_duck()
         state = self._zone_state
         if duck is None or not state.power or state.volume_raw is None:
             return

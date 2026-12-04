@@ -565,7 +565,7 @@ class DenonAvrPowerOnVolume(ProfileControlEntity, SelectEntity):
         elif option == "level" and self.current_option != "level":
             volume = self.coordinator.data.zone("main").volume_raw
             raw = volume if volume is not None else self._device.volume_reference - 40
-            raw = _volume.clamp_raw(self._device, "main", raw, self._entry_options)
+            raw = _volume.clamp_raw(self._device, "main", raw, self._entry_options, temporary=False)
             await self._async_write(encode_half_step(raw))
 
 

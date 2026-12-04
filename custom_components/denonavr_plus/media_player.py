@@ -257,6 +257,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
     def _handle_coordinator_update(self) -> None:
         # Options are applied through an update: the linked players may change.
         self._track_linked()
+        if self._duck is not None and not self._zone_state.power:
+            # Switched off while ducked: nothing to bring back.
+            self._end_duck()
         super()._handle_coordinator_update()
 
     # Linked player (linked_players.py) ------------------------------------

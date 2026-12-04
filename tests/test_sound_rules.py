@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 import pytest
@@ -142,22 +143,11 @@ async def test_a_refused_sound_mode_is_logged(
     assert "Could not set the sound mode No such mode" in caplog.text
 
 
-async def test_the_options_step_stores_the_rules(
+
+async def test_an_activitys_sound_mode_holds_for_a_while(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    await _push(hass, "PWON", "ZMON", *_MODES)
-    result = await options_step(hass, loaded_entry, "sound_rules")
-    assert [str(key) for key in result["data_schema"].schema] == [
-        "sound_for_stereo",
-        "sound_for_multichannel",
-        "sound_for_atmos",
-        "sound_for_dts_x",
-        "sound_rules_skip",
-    ]
-    modes = hass.states.get(PLAYER).attributes["sound_mode_list"]
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"sound_for_atmos": modes[0], "sound_rules_skip": ["PHONO"]}
-    )
-    assert loaded_entry.options["sound_for_atmos"] == modes[0]
-    assert loaded_entry.options["sound_for_stereo"] is None
-    assert loaded_entry.options["sound_rules_skip"] == ["PHONO"]
+    telnet, _modes = await _with_rules(hass, loaded_entry)
+    loaded_entry.runtime_data.sound_mode_held["main"] = time.monotonic() + 60
+    await _push(hass, "SYSDA DOLBY ATMOS")
+    assert _sound_modes_sent(telnet) == []

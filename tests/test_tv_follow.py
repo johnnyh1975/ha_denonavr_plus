@@ -46,7 +46,21 @@ async def test_the_main_zone_turns_on_with_the_tv(
     telnet = await _with_tv(hass, loaded_entry, "off", "PWSTANDBY", "ZMOFF", "SICD")
     hass.states.async_set(TV, "on")
     await _settle(hass)
+    assert "ZMON" in telnet.sent
     assert "SIDVD" in telnet.sent
+
+
+async def test_the_tv_turns_the_zone_on_also_with_inputs_chosen_in_standby(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Choose the input in standby sends the input alone; the TV still turns it on."""
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "source_in_standby": True}
+    )
+    telnet = await _with_tv(hass, loaded_entry, "off", "PWSTANDBY", "ZMOFF", "SICD")
+    hass.states.async_set(TV, "on")
+    await _settle(hass)
+    assert telnet.sent.index("ZMON") < telnet.sent.index("SIDVD")
 
 
 async def test_the_main_zone_turns_off_with_the_tv_on_its_input(

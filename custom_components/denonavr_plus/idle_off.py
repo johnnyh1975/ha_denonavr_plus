@@ -1,9 +1,10 @@
 """Zones that turn off by themselves after a quiet while.
 
-A zone on an input whose linked player has stopped (paused, idle, off)
+A zone on an input whose linked player has stopped (paused, idle, off,
+standby; a TV that is just "on" counts as in use)
 turns off after the minutes set for that input (Configure → Playback, the
 linked input's *Turn off after*). Anyone touching the zone in between
-starts the wait over: a change of input or volume. A player that plays
+starts the wait over: a change of input or volume, or a new time set. A player that plays
 again, or a zone switched off or to another input, ends it.
 
 The wait is kept in memory: after a restart of Home Assistant or a reload
@@ -17,8 +18,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER
-from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.components.media_player import DOMAIN as MEDIA_PLAYER, MediaPlayerState
+from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF
 from homeassistant.core import CALLBACK_TYPE, Context, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -31,9 +32,15 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-#: Player states that say nothing about whether it plays: no countdown
-#: starts or ends on them.
-_GONE = (STATE_UNAVAILABLE, STATE_UNKNOWN)
+#: Player states in which it has stopped. Anything else (playing,
+#: buffering, a TV that is just "on", unavailable) starts no wait: a zone
+#: turns off later rather than earlier.
+_STOPPED = (
+    MediaPlayerState.PAUSED,
+    MediaPlayerState.IDLE,
+    MediaPlayerState.OFF,
+    MediaPlayerState.STANDBY,
+)
 
 
 @dataclass(frozen=True)
@@ -41,9 +48,9 @@ class _Wait:
     """A countdown for one zone and what it began with."""
 
     cancel: CALLBACK_TYPE
-    #: The zone's input and volume when the wait began: a change of either
-    #: means someone is there.
-    started_with: tuple[str | None, float | None]
+    #: The zone's input and volume when the wait began (a change of either
+    #: means someone is there), and the minutes set then.
+    started_with: tuple[str | None, float | None, int]
 
 
 class IdleOff:
@@ -117,7 +124,7 @@ class IdleOff:
         if link is None:
             return None
         state = self._hass.states.get(link.entity_id)
-        if state is None or state.state in _GONE or linked_players.is_busy(state):
+        if state is None or state.state not in _STOPPED:
             return None
         return link.off_after
 
@@ -146,7 +153,7 @@ class IdleOff:
                     wait.cancel()
                     del self._waits[zone_id]
                 continue
-            started_with = self._started_with(zone_id)
+            started_with = (*self._started_with(zone_id), minutes)
             if wait is not None and wait.started_with == started_with:
                 continue
             if wait is not None:
@@ -162,7 +169,7 @@ class IdleOff:
             wait = self._waits.pop(zone_id, None)
             if wait is None or self._minutes(zone_id, self._links()) is None:
                 return
-            if wait.started_with != self._started_with(zone_id):
+            if wait.started_with[:2] != self._started_with(zone_id):
                 self._refresh()
                 return
             target = self._zone_player(zone_id)

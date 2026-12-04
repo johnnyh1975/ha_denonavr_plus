@@ -89,29 +89,6 @@ async def test_on_with_an_entity_it_brings_the_zone_down_and_keeps_it_there(
     assert telnet.sent[-1] != "MV50"
 
 
-async def test_the_switch_turns_it_on_and_off_by_hand(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    telnet = await _quiet(hass, loaded_entry)
-    await _switch(hass, "turn_on")
-    assert hass.states.get(SWITCH).state == "on"
-    assert hass.states.get(SWITCH).attributes["manual"] is True
-    assert telnet.sent == ["MV50"]
-    await _switch(hass, "turn_off")
-    assert hass.states.get(SWITCH).state == "off"
-
-
-async def test_off_by_hand_while_an_entity_holds_it_is_refused(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    await _quiet(hass, loaded_entry)
-    hass.states.async_set(NIGHT, "on")
-    await hass.async_block_till_done()
-    with pytest.raises(ServiceValidationError) as err:
-        await _switch(hass, "turn_off")
-    assert err.value.translation_key == "quiet_mode_held"
-    assert hass.states.get(SWITCH).state == "on"
-
 
 async def test_speech_clarity_comes_and_goes_with_it(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -151,7 +128,8 @@ async def test_speech_clarity_already_on_is_left_on(
         for state in hass.states.async_all("switch")
         if state.entity_id.endswith("speech_clarity")
     )
-    hass.states.async_set(clarity, "on")
+    await hass.services.async_call("switch", "turn_on", {"entity_id": clarity}, blocking=True)
+    assert hass.states.get(clarity).state == "on"
     hass.services.async_register("switch", "turn_on", record)
     hass.services.async_register("switch", "turn_off", record)
     hass.states.async_set(NIGHT, "on")
@@ -160,42 +138,6 @@ async def test_speech_clarity_already_on_is_left_on(
     await hass.async_block_till_done()
     assert calls == []
 
-
-async def test_without_zones_there_is_no_switch(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    assert hass.states.get(SWITCH) is None
-
-
-async def test_the_options_step_sets_it_up(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
-    from .common import options_step
-
-    result = await options_step(hass, loaded_entry, "quiet")
-    fields = [str(key) for key in result["data_schema"].schema]
-    assert fields[:3] == [quiet.OPT_QUIET_ZONES, quiet.OPT_QUIET_WHEN, quiet.OPT_QUIET_MAX_VOLUME]
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            quiet.OPT_QUIET_ZONES: ["main"],
-            quiet.OPT_QUIET_WHEN: [NIGHT],
-            quiet.OPT_QUIET_MAX_VOLUME: -25,
-        },
-    )
-    await hass.async_block_till_done()
-    assert loaded_entry.options[quiet.OPT_QUIET_ZONES] == ["main"]
-    assert loaded_entry.options[quiet.OPT_QUIET_MAX_VOLUME] == -25.0
-    # The switch came with the first zone (a reload).
-    assert hass.states.get(SWITCH) is not None
-
-
-async def test_switched_on_by_hand_it_stays_on_after_a_restart(
-    hass: HomeAssistant, loaded_entry: MockConfigEntry
-) -> None:
-    await _quiet(hass, loaded_entry)
-    await _switch(hass, "turn_on")
-    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get(SWITCH).state == "on"
 
 
 async def test_a_receiver_gone_or_a_refused_clarity_is_logged(
@@ -221,3 +163,42 @@ async def test_a_receiver_gone_or_a_refused_clarity_is_logged(
         await hass.async_block_till_done()
     assert "could not bring main down" in caplog.text
     assert "could not switch speech clarity" in caplog.text
+
+
+async def test_a_second_entity_shows_at_once(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    await _quiet(hass, loaded_entry)
+    hass.states.async_set("input_boolean.call", "off")
+    hass.config_entries.async_update_entry(
+        loaded_entry,
+        options={**loaded_entry.options, quiet.OPT_QUIET_WHEN: [NIGHT, "input_boolean.call"]},
+    )
+    await hass.async_block_till_done()
+    hass.states.async_set(NIGHT, "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("input_boolean.call", "on")
+    await hass.async_block_till_done()
+    assert hass.states.get(SWITCH).attributes["held_by"] == [NIGHT, "input_boolean.call"]
+
+
+async def test_speech_clarity_goes_off_after_a_restart_in_between(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Quiet mode switched speech clarity on, then a restart: it still switches it off."""
+    await _quiet(hass, loaded_entry, **{quiet.OPT_QUIET_CLARITY: True})
+    clarity = next(
+        state.entity_id
+        for state in hass.states.async_all("switch")
+        if state.entity_id.endswith("speech_clarity")
+    )
+    hass.states.async_set(NIGHT, "on")
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    assert hass.states.get(clarity).state == "on"
+    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set(NIGHT, "off")
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    assert hass.states.get(clarity).state == "off"
