@@ -205,6 +205,9 @@ class Discovery:
     # The modes actually selectable in the CURRENT context/group (from OPSML).
     # This is context aware and includes modes that OPSMLALL omits, such as Auto.
     current_sound_modes: list[str] = field(default_factory=list)
+    # Their numbers in that list (OPSML 030... is 3), as the app picks them
+    # (SetSoundModeList, avr/appcommand.py).
+    current_sound_mode_numbers: dict[str, int] = field(default_factory=dict)
     # Display title the receiver publishes for a feature, keyed by feature name
     # (for example 'MultEq' -> 'MultEQ XT32'). Used for entity names.
     feature_names: dict[str, str] = field(default_factory=dict)

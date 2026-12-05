@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections import deque
 from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
@@ -42,6 +43,7 @@ from .profile import (
     load_profile,
 )
 from . import (
+    appcommand,
     capability_check,
     command_test,
     graphic_eq,
@@ -98,6 +100,15 @@ ZONE_SOURCE_WAIT = 2.0
 #: How long a setting the receiver may refuse has to come back, first as the
 #: echo of the command, then as the answer to its query (avr/refusals.py).
 CONFIRM_WAIT = 1.5
+#: The next mode in the receiver's sound mode list, as the knob turns
+#: (MSRIGHT; an AVR-X2600H went from Dolby Audio - DD to DD + DSur with it).
+SOUND_MODE_STEP = "RIGHT"
+#: How long the receiver has to report a sound mode command (MS...).
+SOUND_MODE_REPLY = 3.0
+#: A mode that combines a decoder with an upmixer or names its decoder
+#: family first ("Dolby Audio - DD + DSur"): an AVR-X2600H took none of
+#: MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS and MSDOLBY AUDIO-DSUR.
+_COMBINED_SOUND_MODE = re.compile(r" - |\+")
 
 class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpFallbackMixin):
     """Own, dependency light client for a Denon AVR over telnet and HTTP."""
@@ -909,16 +920,75 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """Select a surround / sound mode by its display name.
 
         The wire token is often not the plain display name (for example
-        'Dolby Audio - Dolby Surround' is sent as 'DOLBY AUDIO-DSUR'). Use the
-        deterministic profile override when the token differs, otherwise the
-        upper cased display name, which works for the simple modes.
+        'Multi Ch Stereo' is sent as 'MCH STEREO'). A simple mode goes out as
+        the profile's override or the upper cased display name. A mode that
+        combines a decoder with an upmixer ('Dolby Audio - DD + DSur') has no
+        command an AVR-X2600H takes: it is picked by its number in the
+        receiver's list over HTTP, as Denon's app does, or else reached from
+        the nearest mode before it that has a command, then one MSRIGHT per
+        entry, as the knob does (_sound_mode_route).
         """
 
         spec = self._profile.control("sound_mode")
         if spec is None:
             return
-        await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
+        route = self._sound_mode_route(name)
+        if route is None or not self._telnet.connected:
+            await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
+        elif not await self._pick_sound_mode(name, spec.prefix):
+            anchor, steps = route
+            for command in (anchor, *[SOUND_MODE_STEP] * steps):
+                replies = await self._send_and_collect(
+                    f"{spec.prefix}{command}", lambda line: line.startswith(spec.prefix), SOUND_MODE_REPLY
+                )
+                if not replies:
+                    # The receiver took the step no further: stop where it is.
+                    _LOGGER.debug("%s did not take %s%s on the way to %s", self._host, spec.prefix, command, name)
+                    break
         await self._refresh_current_sound_modes()
+
+    async def _pick_sound_mode(self, name: str, prefix: str) -> bool:
+        """Pick a mode by its number in the current list (SetSoundModeList).
+
+        True once the receiver reported a mode over telnet; False where it
+        has no AppCommand0300.xml, the list holds no number for the mode, or
+        nothing came back (the caller steps there instead).
+        """
+
+        number = self._discovery.current_sound_mode_numbers.get(name)
+        level = self._discovery.device.comm_api_version
+        if number is None or level is None or level < appcommand.SETUP_FROM:
+            return False
+        replies = await self.async_collect(
+            lambda line: line.startswith(prefix),
+            lambda: self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number)),
+            SOUND_MODE_REPLY,
+        )
+        return bool(replies)
+
+    def _sound_mode_route(self, name: str) -> tuple[str, int] | None:
+        """The mode to send and the steps after it, for a mode without a command.
+
+        None for a mode that has one, or that the receiver's current list does
+        not hold (it is then sent as it is).
+        """
+
+        modes = list(self._discovery.current_sound_modes)
+        if name not in modes or self._has_sound_mode_command(name):
+            return None
+        index = modes.index(name)
+        for before in range(index - 1, -1, -1):
+            if self._has_sound_mode_command(modes[before]):
+                return self._resolve_sound_mode_wire(modes[before]), index - before
+        return None
+
+    def _has_sound_mode_command(self, name: str) -> bool:
+        """Whether a mode has its own MS command: an override, or a simple name."""
+
+        profile = self._profile
+        if name in profile.sound_mode_wire_overrides or name in profile.listed_sound_modes:
+            return True
+        return _COMBINED_SOUND_MODE.search(name) is None
 
     def _resolve_sound_mode_wire(self, name: str) -> str:
         """Resolve the MS wire token for a sound mode display name.

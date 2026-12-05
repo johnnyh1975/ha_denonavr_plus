@@ -134,6 +134,87 @@ async def test_settings_are_encoded_for_their_kind(
     assert telnet.sent[:5] == ["PSLFE 05", "PSAUROST 07", "Z2SLPOFF", "Z2SLP030", "MSPURE DIRECT"]
 
 
+_X2600H_DOLBY_LIST = (
+    "OPSML 010Stereo",
+    "OPSML 020Dolby Audio - Dolby Digital",
+    "OPSML 030Dolby Audio - DD + DSur",
+    "OPSML 040Dolby Audio - DD + Neural:X",
+    "OPSML 051Multi Ch Stereo",
+    "OPSML 060Mono Movie",
+    "OPSML 070Virtual",
+    "OPSML END",
+)
+
+
+@pytest.mark.assumed(
+    "MSRIGHT went one entry on (Dolby Audio - DD to DD + DSur) on an "
+    "AVR-X2600H; that two go two entries on, to DD + Neural:X, is not tried"
+)
+async def test_a_combined_sound_mode_is_reached_by_steps(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: the Dolby modes jumped back.
+
+    The receiver ignored MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS and MSDOLBY
+    AUDIO-DSUR; it took MSDOLBY DIGITAL and then went on with MSRIGHT.
+    """
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    telnet.sent.clear()
+    await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSRIGHT"]
+    telnet.sent.clear()
+    await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
+    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSRIGHT", "MSRIGHT"]
+    # Modes with a command of their own go out as it.
+    telnet.sent.clear()
+    await device.async_select_sound_mode("Dolby Audio - Dolby Digital")
+    await device.async_select_sound_mode("Multi Ch Stereo")
+    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSMCH STEREO"]
+
+
+@pytest.mark.assumed(
+    "SetSoundModeList with the list number is the request of Denon's app as "
+    "the denonavr library recorded it (doc/XML_data_dump.txt), not tried on "
+    "an AVR-X2600H; picking DD + DSur from its Sound mode select would settle it"
+)
+async def test_a_combined_sound_mode_is_picked_by_its_number_first(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Directly, as the app picks it; the steps only when nothing comes back."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    posted: list[str] = []
+
+    async def post(_self: Any, path: str, body: str) -> str:
+        posted.append(body)
+        telnet.push("MSDOLBY AUDIO-DD+DSUR")
+        return "<rx></rx>"
+
+    telnet.sent.clear()
+    with patch.object(GoformClient, "async_post", post):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert '<param name="listno">3</param>' in posted[0]
+    assert "SetSoundModeList" in posted[0]
+    assert not [line for line in telnet.sent if line.startswith("MS")]
+
+
+async def test_steps_stop_where_the_receiver_stops(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """A step without a report is not followed by the next one."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.sent.clear()
+    with patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05):
+        await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
+    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL"]
+
+
 async def test_receiver_facts_for_the_ui(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

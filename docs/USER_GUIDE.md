@@ -707,8 +707,8 @@ an LG webOS TV's sound to ARC).
 
 Still stuck? Open an issue on GitHub with your model, its firmware version
 and the diagnostics file (**⋮ → Download diagnostics** on the integration
-entry). Download it right after the problem shows: it holds the last 300
-lines sent to and received from the receiver.
+entry). Download it right after the problem shows: it holds the last 1500
+lines sent to and received from the receiver, about a quarter hour.
 
 ## 12. Questions
 

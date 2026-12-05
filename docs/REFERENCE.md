@@ -528,7 +528,12 @@ AVC‑A10H describes it as 0–15).
 - **Sound mode** as two coupled selects: a genre group (Movie/Music/Game/Pure)
   and the modes within the active group (context aware, includes Auto). The
   group follows the receiver when it changes there, from the list of sound
-  modes it sends with every change.
+  modes it sends with every change. A mode that combines a decoder with an
+  upmixer (Dolby Audio - DD + DSur, say) has no command some receivers take,
+  among them the AVR-X2600H: the integration picks it by its number in the
+  receiver's list over HTTP, as Denon's app does, and where nothing comes
+  back sends the nearest mode before it in the list and steps on, as the
+  knob on the receiver does.
 - **Selects**: Dynamic Compression, Dynamic Volume, Reference Level Offset,
   MultEQ, Restorer (Denon; on Marantz M-DAX takes its place), ECO, Front Display dimmer, Video Mode, Picture Mode, HDMI
   Monitor Out, HDMI Audio Out (Amp/TV), HDMI Resolution, Aspect Ratio, Input Mode

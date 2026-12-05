@@ -15,6 +15,7 @@ from custom_components.denonavr_plus.avr.const import (
 )
 from custom_components.denonavr_plus.avr.transport import telnet
 from custom_components.denonavr_plus.avr.transport.telnet import (
+    LOG_LINES,
     TelnetClient,
     async_probe,
     is_query,
@@ -509,6 +510,13 @@ async def test_the_log_keeps_what_went_out_and_came_back(receiver: FakeReceiver)
     finally:
         await client.async_stop()
     assert [entry.split(" ", 1)[1] for entry in client.log] == ["> PW?", "< PWX"]
+
+
+def test_the_log_holds_a_quarter_hour_of_tests() -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: four sound mode tests pushed the
+    first ones out of 300 lines (about 100 lines each, a dozen a minute idle)."""
+    # A quarter hour with a dozen lines a minute, and eight changes of mode.
+    assert LOG_LINES >= 15 * 12 + 8 * 100
 
 
 async def test_a_receiver_that_answers_its_control_connection() -> None:

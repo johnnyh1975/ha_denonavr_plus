@@ -252,6 +252,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         "",
         ("tests/test_setup_report.py",),
     ),
+    Mutation(
+        "D8", "a combined sound mode is sent as its name, which an AVR-X2600H ignores",
+        "avr/device.py",
+        "        route = self._sound_mode_route(name)\n",
+        "        route = None\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D9", "a combined sound mode is not picked by its number first",
+        "avr/device.py",
+        "        elif not await self._pick_sound_mode(name, spec.prefix):\n",
+        "        elif True:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D10", "the communication log holds only five minutes of tests",
+        "avr/transport/telnet.py",
+        "LOG_LINES = 1500",
+        "LOG_LINES = 300",
+        ("tests/test_avr_telnet.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

@@ -23,9 +23,10 @@
     "labels so a mismatch can never cause a wrong command to be sent."
   ],
   "sound_mode_wire_overrides": {
-    "doc": "Deterministic display-name -> MS wire token map for modes whose wire token differs from the upper-cased display name. These tokens were observed live from the receiver (it reports them via MS). For every other mode the upper-cased display name is used.",
+    "doc": "Display name -> MS command for modes whose command differs from the upper-cased display name. Taken on an AVR-X2600H (diagnostics of 2026-12-05): MSMCH STEREO and MSDOLBY DIGITAL (reported back as MSDOLBY AUDIO-DD). NEURAL:X is the command of the 2015 X-series document and of Denon's 2022 document. A mode named with ' - ' or '+' and no entry here is reached by stepping (avr/device.py, _sound_mode_route): the AVR-X2600H took none of MSDOLBY AUDIO-DSUR, MSDOLBY AUDIO-DD+DSUR and MSDOLBY D+DS.",
     "Multi Ch Stereo": "MCH STEREO",
-    "Dolby Audio - Dolby Surround": "DOLBY AUDIO-DSUR"
+    "Dolby Audio - Dolby Digital": "DOLBY DIGITAL",
+    "DTS Neural:X": "NEURAL:X"
   },
   "sound_mode_genre_commands": {
     "doc": "How to switch the receiver to a sound mode genre group. Keyed by the genre code the receiver uses (from OPSMLALL/SSSMG); the value is the MS command token. Verified live: MOVIE/MUSIC/GAME work; the Pure group needs 'PURE DIRECT' (plain 'PURE' does not). This is fixed protocol grammar; the codes and display names still come from the device.",

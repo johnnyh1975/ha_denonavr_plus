@@ -474,6 +474,7 @@ class TelnetParser:
         # responses; each is swapped into discovery when its 'END' line arrives,
         # so the published lists are always a clean, complete single response.
         self._opsml_pending: list[str] = []
+        self._opsml_numbers_pending: dict[str, int] = {}
         self._opsmlall_pending: list[str] = []
         # Per genre group accumulator (MOV/MUS/GAM/PUR -> modes), rebuilt each
         # OPSMLALL cycle so a signal change cannot leave a group with a mode the
@@ -840,7 +841,9 @@ class TelnetParser:
         if remainder.startswith(self._profile.list_terminator):
             # End of the list: publish the accumulated set as the current options.
             self._discovery.current_sound_modes = list(self._opsml_pending)
+            self._discovery.current_sound_mode_numbers = dict(self._opsml_numbers_pending)
             self._opsml_pending = []
+            self._opsml_numbers_pending = {}
             return True
         match = _SOUND_MODE_ENTRY.match(remainder)
         if not match:
@@ -851,6 +854,7 @@ class TelnetParser:
         # Once each: an AVR-X2600H left Stereo four times in the list.
         if name not in self._opsml_pending:
             self._opsml_pending.append(name)
+            self._opsml_numbers_pending[name] = int(match.group(1))
         # The trailing digit is the "currently selected" flag; this is the mode
         # the user selected, which can differ from the resolved MS mode.
         if flag == "1":

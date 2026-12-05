@@ -64,8 +64,11 @@ _REPLY_TIMEOUT_FACTOR = 4.0
 # Weight of a new sample in the running average of the response time.
 _RESPONSE_SMOOTHING = 0.2
 
-#: How many sent and received lines the communication log keeps.
-LOG_LINES = 300
+#: How many sent and received lines the communication log keeps. An
+#: AVR-X2600H sends about 100 lines for each change of sound mode and a dozen
+#: a minute when nothing happens: 300 held five minutes of tests at most
+#: (diagnostics of 2026-12-05). These keep a quarter hour of testing.
+LOG_LINES = 1500
 
 
 def is_query(command: str) -> bool:

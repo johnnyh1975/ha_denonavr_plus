@@ -42,6 +42,24 @@ AUDYSSEY_REQUEST = (
     "</list></cmd></tx>"
 )
 
+
+
+def sound_mode_list_request(number: int) -> str:
+    """Pick the mode with this number in the current group's list, as the app does.
+
+    The request of Denon's app as the denonavr library recorded it
+    (doc/XML_data_dump.txt, SetSoundModeList with listno); the number is the
+    one OPSML gives the mode (030... is 3).
+    """
+
+    return (
+        f"{_HEADER}<tx>"
+        '<cmd id="3"><name>SetSoundModeList</name><list>'
+        f'<param name="listno">{int(number)}</param>'
+        "</list></cmd></tx>"
+    )
+
+
 #: The value keys each request can report.
 STATUS_KEYS = frozenset({"sound_mode_display", "tone_control", "bass", "treble"})
 AUDYSSEY_KEYS = frozenset({"multeq", "dynamic_eq", "dynamic_volume"})

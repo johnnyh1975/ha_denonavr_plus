@@ -136,8 +136,29 @@ Community tests on a Marantz Cinema 70s:
 | DTS Neural:X | `MSNEURAL:X` | `MSNEURAL:X` | — |
 | DTS Virtual:X | `MSVIRTUAL:X` | `MSVIRTUAL:X` | — |
 
-This integration therefore takes the selectable list from the receiver and
-keeps only a few overrides in its profile (`sound_mode_wire_overrides`).
+On an AVR-X2600H (firmware 3.139.175, Dolby Digital 5.1 from the TV):
+
+| Mode | Works as a set command | Reported as | Did not work |
+|---|---|---|---|
+| Dolby Audio - Dolby Digital | `MSDOLBY DIGITAL` | `MSDOLBY AUDIO-DD` | — |
+| Dolby Audio - DD + DSur | `MSRIGHT` from Dolby Audio - DD | `MSDOLBY AUDIO-DD+DSUR` | `MSDOLBY AUDIO-DD+DSUR`, `MSDOLBY D+DS` |
+| Dolby Audio - Dolby Surround (2.0 signal) | — | — | `MSDOLBY AUDIO-DSUR` |
+
+Denon's 2022 document (AVR-X2800H and later) lists the reported forms
+(`MSDOLBY AUDIO-DD+DSUR` and the like) as commands; the AVR-X2600H does not
+take them. `MSLEFT` and `MSRIGHT` step through the list as the knob does.
+
+Denon's app picks a mode by its number in the current group's list over
+HTTP: `SetSoundModeList` with `listno` on `/goform/AppCommand0300.xml`
+(recorded by the denonavr library, `doc/XML_data_dump.txt`); the number is
+the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). To test on an
+AVR-X2600H.
+
+This integration therefore takes the selectable list from the receiver,
+keeps a few overrides in its profile (`sound_mode_wire_overrides`), and
+picks a mode named with ` - ` or `+` that has none by its number; where
+nothing comes back, it sends the nearest mode before it in the list and
+steps on with `MSRIGHT`.
 
 ## Quick Select and Smart Select
 
