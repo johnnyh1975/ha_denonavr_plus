@@ -214,6 +214,11 @@ async def async_start(
         # The new input's signal comes later: the sound by signal leaves the
         # activity's mode alone meanwhile (sound_rules.py).
         coordinator.sound_mode_held[activity.zone] = time.monotonic() + ACTIVITY_SOUND_MODE_HOLD
+    if not coordinator.data.zone(activity.zone).power:
+        # With "Choose the input in standby" an input alone leaves the zone off.
+        await hass.services.async_call(
+            "media_player", "turn_on", {ATTR_ENTITY_ID: player}, blocking=True, context=context
+        )
     await hass.services.async_call(
         "media_player",
         "select_source",
@@ -398,4 +403,6 @@ class ActivityLimit:
         try:
             await self._coordinator.device.async_set_volume_raw(zone_id, raw)
         except CommandNotSent as err:
+            # Tried again with the next report.
+            self._brought_down.pop(zone_id, None)
             _LOGGER.debug("The activity's limit could not bring %s down: %s", zone_id, err)

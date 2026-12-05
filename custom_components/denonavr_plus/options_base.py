@@ -92,6 +92,16 @@ class OptionsFlowBase(OptionsFlow):
         device = getattr(coordinator, "device", None)
         return getattr(device, "discovery", None)
 
+    def _reports_decoder(self) -> bool:
+        """The receiver names its decoder (SYSDA): sound by signal needs it.
+
+        The AVR-X2000 never answers it.
+        """
+
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        device = getattr(coordinator, "device", None)
+        return device is not None and "decoder" in device.state.readonly
+
     def _save(self, values: dict[str, Any]) -> ConfigFlowResult:
         # Merge: the options also hold markers and settings of other steps.
         return self.async_create_entry(data={**self.config_entry.options, **values})

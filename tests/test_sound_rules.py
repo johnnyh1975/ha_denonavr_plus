@@ -30,7 +30,8 @@ def _state(decoder: str | None, channels: str | None = None) -> AvrState:
 
 @pytest.mark.assumed(
     "How a receiver names Atmos and DTS:X in SYSDA ('DOLBY ATMOS', 'DTS:X') is "
-    "not recorded; only 'PCM', 'PCM ZERO' and 'Dolby Audio - DD' are. A "
+    "not recorded; only 'PCM', 'PCM ZERO', 'Dolby Audio - DD' and 'Unknown' "
+    "(no signal, AVR-X2600H) are. A "
     "diagnostics file with an Atmos and a DTS:X film playing would settle it"
 )
 def test_the_kind_of_signal() -> None:
@@ -42,6 +43,7 @@ def test_the_kind_of_signal() -> None:
     assert sound_rules.kind_of(_state("Dolby Audio - DD")) == sound_rules.MULTICHANNEL
     assert sound_rules.kind_of(_state("PCM")) == sound_rules.STEREO
     assert sound_rules.kind_of(_state("PCM ZERO")) is None
+    assert sound_rules.kind_of(_state("Unknown")) is None
     assert sound_rules.kind_of(_state(None)) is None
 
 
@@ -133,6 +135,23 @@ async def test_nothing_changes_during_an_announcement_or_with_the_zone_off(
     loaded_entry.runtime_data.announcing.clear()
     await _push(hass, "ZMOFF", "SYSDA PCM")
     assert _sound_modes_sent(telnet) == []
+
+
+async def test_an_announcement_during_a_film_changes_nothing_after_it(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The announcement's stereo is no change; the film coming back is none either."""
+    telnet, _modes = await _with_rules(hass, loaded_entry)
+    await _push(hass, "SYSDA DOLBY ATMOS")
+    sent = len(_sound_modes_sent(telnet))
+    loaded_entry.runtime_data.announcing.add("main")
+    await _push(hass, "SYSDA PCM")
+    loaded_entry.runtime_data.announcing.clear()
+    await _push(hass, "SYSDA DOLBY ATMOS")
+    # A signal gap (Unknown, AVR-X2600H) is no stereo either.
+    await _push(hass, "SYSDA Unknown")
+    await _push(hass, "SYSDA DOLBY ATMOS")
+    assert len(_sound_modes_sent(telnet)) == sent
 
 
 async def test_a_refused_sound_mode_is_logged(

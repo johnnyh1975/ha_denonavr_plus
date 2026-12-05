@@ -70,6 +70,32 @@ async def test_the_announcement_plays_after_the_chime(
     assert heos.calls[-1] == ("url", "http://example.com/tts.mp3")
 
 
+async def test_a_chime_that_cannot_play_holds_nothing_up(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An own chime the receiver refuses: the announcement plays anyway."""
+    hass.config_entries.async_update_entry(
+        loaded_entry,
+        options={"main": {chime.OPT_ANNOUNCE_CHIME: True, chime.OPT_CHIME_URL: "http://example.com/bell\x01.mp3"}},
+    )
+    await hass.async_block_till_done()
+    await _push(hass, "PWON", "ZMON", "SITV", "MV50")
+    heos = FakeHeos.instances[-1]
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    await hass.services.async_call(
+        "media_player",
+        "play_media",
+        {
+            "entity_id": main,
+            "media_content_type": "music",
+            "media_content_id": "http://example.com/tts.mp3",
+            "announce": True,
+        },
+        blocking=True,
+    )
+    assert ("url", "http://example.com/tts.mp3") in heos.calls
+
+
 async def test_with_music_playing_the_chime_is_not_cut_off(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

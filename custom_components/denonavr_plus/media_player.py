@@ -1235,10 +1235,15 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
                 item = await media_source.async_resolve_media(self.hass, url, self.entity_id)
                 url = item.url
             if self._zone.is_main and (bell := chime.url(self.hass, self._entry_options)):
-                # The chime first (138), the announcement once it has played.
+                # The chime first (138), the announcement once it has played;
+                # a chime that cannot play holds nothing up.
                 was_playing = self.coordinator.data.now_playing.state == "play"
-                await self._async_play_url(bell)
-                await chime.async_wait_played(self.coordinator, was_playing)
+                try:
+                    await self._async_play_url(bell)
+                except (HomeAssistantError, CommandNotSent) as err:
+                    _LOGGER.debug("The chime could not play: %s", err)
+                else:
+                    await chime.async_wait_played(self.coordinator, was_playing)
             await self._async_play_url(url)
 
         await self._announcement.async_play(

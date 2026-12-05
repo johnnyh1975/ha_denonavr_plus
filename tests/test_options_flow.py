@@ -419,6 +419,26 @@ async def test_the_options_step_sets_it_up(hass: HomeAssistant, loaded_entry: Mo
     assert hass.states.get("switch.avc_x3700h_quiet_mode") is not None
 
 
+async def test_the_quiet_step_keeps_speech_clarity_it_does_not_show(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Without the field (no speech clarity to switch now) the choice made earlier stays."""
+    from unittest.mock import patch
+
+    from custom_components.denonavr_plus import clarity
+
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, quiet_mode.OPT_QUIET_CLARITY: True}
+    )
+    with patch.object(clarity, "controls", return_value=[]):
+        result = await options_step(hass, loaded_entry, "quiet")
+        assert quiet_mode.OPT_QUIET_CLARITY not in [str(key) for key in result["data_schema"].schema]
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {quiet_mode.OPT_QUIET_MAX_VOLUME: -25}
+        )
+    assert loaded_entry.options[quiet_mode.OPT_QUIET_CLARITY] is True
+
+
 #: The sound modes as an AVR-X2600H lists them.
 SOUND_MODES = (
     "OPSMLALL MOV010Stereo",
@@ -440,6 +460,13 @@ async def test_the_options_step_stores_the_rules(
     FakeTelnet.instances[-1].push("PWON", "ZMON", *SOUND_MODES)
     await asyncio.sleep(0.15)
     await hass.async_block_till_done()
+    # Without the decoder (an AVR-X2000 never names it) the rules could never act.
+    result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
+    assert "sound_modes" in result["menu_options"]
+    assert "sound_rules" not in result["menu_options"]
+    hass.config_entries.options.async_abort(result["flow_id"])
+    FakeTelnet.instances[-1].push("SYSDA PCM")
+    await asyncio.sleep(0.15)
     result = await options_step(hass, loaded_entry, "sound_rules")
     assert [str(key) for key in result["data_schema"].schema] == [
         "sound_for_stereo",

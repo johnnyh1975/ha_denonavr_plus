@@ -192,7 +192,7 @@
           "settings_turn_on": "Eine Einstellung der Hauptzone, die Home Assistant im Standby ändert, schaltet zuerst die Hauptzone ein, weil der Receiver im Standby keine Einstellung übernimmt. Ohne diese Option meldet die Einstellung, dass der Receiver im Standby ist.",
           "source_in_standby": "Ein Eingang, der in Home Assistant für die ausgeschaltete Hauptzone gewählt wird, lässt den Receiver im Standby, wie bei der Fernbedienung; er schaltet später mit diesem Eingang ein. Ein AVR-X2700H nimmt einen Eingang im Standby an; für andere Modelle ist das noch nicht bestätigt. Ohne diese Option schaltet die Wahl eines Eingangs die Hauptzone ein.",
           "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. Auf TV Audio sagt „Warum kein Ton?“ dann, wenn er über seine eigenen Lautsprecher spielt, und bei einem LG-Fernseher mit webOS schaltet es seinen Ton auf den Receiver (ARC).",
-          "tv_input": "Mit gewähltem Fernseher: Geht er an, schaltet sich die Hauptzone ein und wechselt auf diesen Eingang; geht er aus, während die Hauptzone diesen Eingang spielt, schaltet sich die Hauptzone aus. Musik auf einem anderen Eingang spielt weiter. Leer: Die Hauptzone folgt dem Fernseher nicht."
+          "tv_input": "Mit gewähltem Fernseher: Geht er an, schaltet sich die Hauptzone ein und wechselt auf diesen Eingang; geht er aus, während die Hauptzone diesen Eingang spielt, schaltet sich die Hauptzone aus. Andere Zonen spielen weiter, außer wenn „Hauptzone aus schaltet den Receiver in Standby“ an ist. Leer: Die Hauptzone folgt dem Fernseher nicht."
         }
       },
       "sources": {
@@ -277,7 +277,7 @@
           "follow": "Startet der Player, schaltet sich die Hauptzone bei Bedarf ein und wechselt hierher. Verknüpfte Player, die keine Zone spielt, werden dann angehalten, auch wenn die Hauptzone von Hand oder per Fernbedienung auf einen anderen Eingang mit verknüpftem Player wechselt. Ein Player, der binnen 5 Sekunden nach einem Wechsel startet, wird stattdessen angehalten. Ein Start zählt erst nach 3 Sekunden Wiedergabe, damit ein Gong oder eine kurze Durchsage nicht umschaltet.",
           "full_volume": "Die Lautstärke wird am Receiver eingestellt. Solange eine eingeschaltete Zone diesen Eingang spielt, wird der Player deshalb auf volle Lautstärke gesetzt und die Stummschaltung aufgehoben, und erneut, sobald sich seine Lautstärke ändert. Nicht für ein Gerät mit eigenen Lautsprechern wie einen Fernseher: Es würde dort mit voller Lautstärke spielen.",
           "power": "Wechselt eine Zone auf diesen Eingang, wird der Player eingeschaltet, wenn er aus ist; werden alle Zonen ausgeschaltet, die ihn spielten, wird auch der Player ausgeschaltet. Wechselt eine Zone nur den Eingang, bleibt er an.",
-          "off_after": "Hat der Player aufgehört (Pause, Leerlauf, aus oder Standby; ein Fernseher, der nur „an“ meldet, gilt als in Benutzung) und spielt eine Zone noch diesen Eingang, schaltet sich diese Zone nach so vielen Minuten aus. Ein Wechsel des Eingangs oder der Lautstärke startet die Wartezeit neu, ebenso ein Neustart von Home Assistant. Leer oder 0: nie."
+          "off_after": "Hat der Player aufgehört (Pause, Leerlauf, aus oder Standby; ein Fernseher, der nur „an“ meldet, gilt als in Benutzung) und spielt eine Zone noch diesen Eingang, schaltet sich diese Zone nach so vielen Minuten aus. Eine Änderung der Lautstärke startet die Wartezeit neu, ein anderer Eingang beendet sie; nach einem Neustart von Home Assistant beginnt sie von vorn. Leer oder 0: nie."
         }
       },
       "connection": {
@@ -1719,7 +1719,7 @@
       "message": "Das Bild kommt als {input} an, aber der Receiver meldet nichts an seinem HDMI-Ausgang: Der Fernseher ist aus oder nicht angeschlossen, oder der Receiver sagt es nicht."
     },
     "quiet_mode_held": {
-      "message": "Der Rücksichtsmodus bleibt an, solange {entities} an ist."
+      "message": "Der Rücksichtsmodus bleibt an, solange eines davon an ist: {entities}."
     }
   },
   "issues": {

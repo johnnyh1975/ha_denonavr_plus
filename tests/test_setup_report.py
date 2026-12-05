@@ -173,3 +173,19 @@ async def test_the_changes_are_named_in_home_assistants_language(
         "Einstellungen, MultEQ: Referenz → Aus",
         "Einstellungen, LPF für LFE: 120 Hz → 250 Hz",
     ]
+
+
+async def test_a_report_kept_by_an_earlier_version_is_replaced_quietly(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
+) -> None:
+    """2.0.0 kept the surround back's count (2SP); its presence (NON) is no change."""
+    coordinator = loaded_entry.runtime_data
+    await asyncio.wait_for(coordinator.start_settled.wait(), 10)
+    coordinator.markers.set(setup_report.MARKER, {"speaker_sizes": {"SBK": "2SP"}, "settings": {}})
+    await _push(hass, "SSSPCSBK NON", "SSSPCSBK 2SP")
+    await later.run(hass)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id)) is None
+    kept = coordinator.markers.get(setup_report.MARKER)
+    assert kept["version"] == setup_report.VERSION
+    assert kept["speaker_sizes"]["SBK"] == "NON"

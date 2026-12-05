@@ -226,6 +226,20 @@ async def test_an_activitys_limit_holds_while_it_runs(
     assert telnet.sent == []
 
 
+async def test_an_activity_from_standby_turns_the_zone_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """With "Choose the input in standby" the input alone would leave the zone off."""
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0}, source_in_standby=True)
+    await _push(hass, "PWSTANDBY", "ZMOFF", "SICD", "MV40")
+    telnet = FakeTelnet.instances[-1]
+    telnet.echo = True
+    await _start(hass, loaded_entry, "Film")
+    assert telnet.sent.index("ZMON") < telnet.sent.index("SIDVD")
+    await _push(hass, "SIDVD")
+    assert loaded_entry.runtime_data.started_activities == {"main": "Film"}
+
+
 async def test_an_announcement_ends_no_activity(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
@@ -324,3 +338,22 @@ async def test_the_limit_is_stored_with_the_activity() -> None:
     assert found is not None and found.max_volume_db == -25.0
     assert found.as_dict()["max_volume_db"] == -25.0
     assert activities.parse({**FILM, "max_volume_db": True}).max_volume_db is None
+
+
+async def test_a_bring_down_that_was_not_sent_is_tried_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.denonavr_plus.avr.errors import CommandNotSent
+
+    await _with_activities(hass, loaded_entry, {**FILM, "max_volume_db": -30.0})
+    await _push(hass, "PWON", "ZMON", "SIDVD", "MV40")
+    await _start(hass, loaded_entry, "Film")
+    telnet = FakeTelnet.instances[-1]
+    device = loaded_entry.runtime_data.device
+    with patch.object(device, "async_set_volume_raw", AsyncMock(side_effect=CommandNotSent("gone"))):
+        await _push(hass, "MV60")
+    telnet.sent.clear()
+    await _push(hass, "MUOFF")
+    assert telnet.sent == ["MV50"]

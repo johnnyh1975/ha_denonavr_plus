@@ -12,8 +12,8 @@ own sound mode change nothing.
 The kind comes from the decoder the receiver reports (SYSDA) and, where it
 reports them, the input channels (setup interface): Atmos and DTS:X by name,
 else more than two input channels or a Dolby or DTS decoder is multichannel,
-the rest stereo. No signal (PCM ZERO, nothing) is no kind: the next signal
-counts as a change.
+the rest stereo. No signal (PCM ZERO, Unknown, nothing) is no kind and ends
+none: the same kind after a gap is no change.
 """
 
 from __future__ import annotations
@@ -51,8 +51,9 @@ KINDS = (STEREO, MULTICHANNEL, ATMOS, DTS_X)
 KIND_KEY = "sound_for_"
 OPT_SOUND_RULES_SKIP = "sound_rules_skip"
 
-#: How a receiver says there is no signal.
-_NO_SIGNAL = frozenset({"", "PCM ZERO", "U", "---", "NONE"})
+#: How a receiver says there is no signal. An AVR-X2600H reports "Unknown"
+#: with no sample rate and no format (recorded in its diagnostics).
+_NO_SIGNAL = frozenset({"", "PCM ZERO", "U", "---", "NONE", "UNKNOWN"})
 MAIN_ZONE = "main"
 
 
@@ -107,10 +108,17 @@ class SoundRules:
     @callback
     def _updated(self) -> None:
         coordinator = self._entry.runtime_data
+        if MAIN_ZONE in coordinator.announcing:
+            # The announcement's signal is no kind the film comes back from.
+            return
         device = coordinator.device
         kind = kind_of(device.state)
+        if kind is None:
+            # A gap (pause, input switch, turning on) ends no kind: a mode
+            # chosen by hand holds through it.
+            return
         last, self._last = self._last, kind
-        if kind is None or kind == last:
+        if kind == last:
             return
         options = dict(self._entry.options)
         mode = rules(options).get(kind)
@@ -119,7 +127,6 @@ class SoundRules:
         if (
             mode is None
             or not zone.power
-            or MAIN_ZONE in coordinator.announcing
             # An activity just set its own sound mode (activities.py).
             or coordinator.sound_mode_held.get(MAIN_ZONE, 0.0) > time.monotonic()
             or device.zone_source(MAIN_ZONE) in skipped

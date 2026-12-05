@@ -19,7 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.const import ATTR_ENTITY_ID, STATE_ON
+from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_state_change_event
@@ -87,6 +87,8 @@ class QuietMode:
         # Per zone, the reported volume a bring-down was sent for: sent once
         # until the receiver reports another volume.
         self._brought_down: dict[str, float] = {}
+        # The speech clarity switching that is on its way (None: none).
+        self._clarity_pending: bool | None = None
         self._watched: tuple[str, ...] = ()
         self._unsub_when: CALLBACK_TYPE | None = None
 
@@ -191,6 +193,7 @@ class QuietMode:
         quiet = self._settings()
         for zone_id in self._limited - zones:
             _volume.set_temporary_ceiling(device, zone_id, None)
+            self._brought_down.pop(zone_id, None)
         for zone_id in zones:
             _volume.set_temporary_ceiling(device, zone_id, device.volume_reference + quiet.max_db)
         self._limited = zones
@@ -218,31 +221,43 @@ class QuietMode:
         try:
             await self._entry.runtime_data.device.async_set_volume_raw(zone_id, raw)
         except CommandNotSent as err:
+            # Tried again with the next report.
+            self._brought_down.pop(zone_id, None)
             _LOGGER.debug("Quiet mode could not bring %s down: %s", zone_id, err)
 
     def _clarity(self, on: bool) -> None:
-        """Speech clarity on with quiet mode, and off again if quiet mode turned it on."""
+        """Speech clarity on with quiet mode, and off again if quiet mode turned it on.
 
-        if on == self._clarity_ours:
+        Whether quiet mode turned it on is kept once the switching worked: a
+        switch not set up yet (an offline start) or unavailable is tried again
+        with the next update.
+        """
+
+        if on == self._clarity_ours or on == self._clarity_pending:
             return
         switch = zone_entity_id(self._hass, self._entry.runtime_data, "switch", "switch_speech_clarity")
         if switch is None:
             return
-        if on:
-            state = self._hass.states.get(switch)
-            if state is None or state.state == STATE_ON:
-                return
-        self._clarity_ours = on
+        state = self._hass.states.get(switch)
+        if state is None or state.state == STATE_UNAVAILABLE:
+            return
+        if on and state.state == STATE_ON:
+            return
+        self._clarity_pending = on
         self._entry.async_create_background_task(
             self._hass,
-            self._async_switch(switch, "turn_on" if on else "turn_off"),
+            self._async_switch(switch, on),
             f"denonavr_plus quiet clarity {switch}",
         )
 
-    async def _async_switch(self, entity_id: str, service: str) -> None:
+    async def _async_switch(self, entity_id: str, on: bool) -> None:
         try:
             await self._hass.services.async_call(
-                "switch", service, {ATTR_ENTITY_ID: entity_id}, blocking=True
+                "switch", "turn_on" if on else "turn_off", {ATTR_ENTITY_ID: entity_id}, blocking=True
             )
         except HomeAssistantError as err:
             _LOGGER.warning("Quiet mode could not switch speech clarity: %s", err)
+        else:
+            self._clarity_ours = on
+        finally:
+            self._clarity_pending = None

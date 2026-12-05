@@ -92,7 +92,9 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         if discovery is not None:
             options.append("sources")
             if self._known_sound_modes(discovery):
-                options += ["sound_modes", "sound_rules"]
+                options.append("sound_modes")
+                if self._reports_decoder():
+                    options.append("sound_rules")
             options += ["playback", "activities"]
         options.append("connection")
         if self._entity_groups_offered():
@@ -335,7 +337,10 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                 quiet.OPT_QUIET_MAX_VOLUME: float(
                     user_input.get(quiet.OPT_QUIET_MAX_VOLUME, quiet.DEFAULT_MAX_DB)
                 ),
-                quiet.OPT_QUIET_CLARITY: bool(user_input.get(quiet.OPT_QUIET_CLARITY, False)),
+                # Not offered (the receiver not connected now): kept as it was.
+                quiet.OPT_QUIET_CLARITY: bool(
+                    user_input.get(quiet.OPT_QUIET_CLARITY, quiet.settings(dict(options)).clarity)
+                ),
             }
             return self._save(values)
         current = quiet.settings(dict(options))

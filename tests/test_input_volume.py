@@ -183,11 +183,40 @@ async def test_an_activitys_limit_is_not_remembered(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
 ) -> None:
     """Brought down to a running activity's highest volume: not the input's own."""
+    hass.config_entries.async_update_entry(
+        loaded_entry,
+        options={
+            **loaded_entry.options,
+            "activities": [{"name": "Music", "zone": "main", "source": "CD", "max_volume_db": -60.0}],
+        },
+    )
+    await hass.async_block_till_done()
     await _per_input(hass, loaded_entry)
-    loaded_entry.runtime_data.activity_limits["main"] = ["Film", "CD", True]
+    # Music runs (the select restored it): at most raw 20 while on CD.
+    loaded_entry.runtime_data.started_activities["main"] = "Music"
+    await _push(hass, "MUOFF")
+    assert loaded_entry.runtime_data.activity_limits
     await _push(hass, "MV20")
-    loaded_entry.runtime_data.activity_limits.clear()
     assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["CD"] == 40.0
+    # Below the limit it is the listener's own.
+    await _push(hass, "MV15")
+    assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["CD"] == 15.0
+
+
+@pytest.mark.usefixtures("no_grace")
+async def test_back_from_an_announcement_is_no_input_change(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
+) -> None:
+    """The zone comes back to the input it had; the announcement's restore sets the volume."""
+    telnet = await _per_input(hass, loaded_entry)
+    await _push(hass, "SIDVD")
+    await _push(hass, "MV30")
+    loaded_entry.runtime_data.announcing.add("main")
+    await _push(hass, "SINET", "MV20")
+    loaded_entry.runtime_data.announcing.clear()
+    await _push(hass, "SIDVD")
+    await later.run(hass)
+    assert _volumes(telnet) == []
 
 
 @pytest.mark.usefixtures("no_grace")

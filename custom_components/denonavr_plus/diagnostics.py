@@ -15,7 +15,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import ATTR_SUPPORTED_FEATURES, CONF_HOST
 from homeassistant.core import HomeAssistant
 
-from . import linked_players, markers, setup_report
+from . import chime, linked_players, markers, setup_report
 
 from .avr.device import DenonAvrDevice
 from .avr.generation import generation_of
@@ -101,7 +101,7 @@ async def async_get_config_entry_diagnostics(
                 for key, value in entry.options.items()
                 if key not in markers.PERSISTENT + markers.PENDING
             },
-            TO_REDACT | {CONF_HOST},
+            TO_REDACT | {CONF_HOST, chime.OPT_CHIME_URL},
         ),
         "markers": _markers(coordinator),
         "linked_players": _linked_players(hass, entry),

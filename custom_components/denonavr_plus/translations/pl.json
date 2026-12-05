@@ -192,7 +192,7 @@
           "settings_turn_on": "Ustawienie strefy głównej zmienione z Home Assistant w trybie czuwania najpierw włącza strefę główną, bo w trybie czuwania amplituner nie przyjmuje ustawień. Bez tej opcji ustawienie zgłasza, że amplituner jest w trybie czuwania.",
           "source_in_standby": "Wybranie w Home Assistant wejścia dla wyłączonej strefy głównej pozostawia amplituner w trybie czuwania, jak pilot; włączy się potem z tym wejściem. AVR-X2700H przyjmuje wejście w trybie czuwania; dla innych modeli nie jest to jeszcze potwierdzone. Bez tej opcji wybór wejścia włącza strefę główną.",
           "television": "Telewizor podłączony do wyjścia HDMI strefy głównej. Na wejściu TV Audio „Dlaczego nie ma dźwięku?” powie wtedy, gdy gra on przez własne głośniki, a w telewizorze LG z webOS przełączy jego dźwięk na amplituner (ARC).",
-          "tv_input": "Przy wybranym telewizorze: gdy się włącza, strefa główna włącza się i przełącza na to wejście; gdy się wyłącza, a strefa główna gra to wejście, strefa główna się wyłącza. Muzyka na innym wejściu gra dalej. Puste: strefa główna nie podąża za telewizorem."
+          "tv_input": "Przy wybranym telewizorze: gdy się włącza, strefa główna włącza się i przełącza na to wejście; gdy się wyłącza, a strefa główna gra to wejście, strefa główna się wyłącza. Inne strefy grają dalej, chyba że włączone jest „Wyłączenie strefy głównej przełącza amplituner w czuwanie”. Puste: strefa główna nie podąża za telewizorem."
         }
       },
       "sources": {
@@ -277,7 +277,7 @@
           "follow": "Gdy odtwarzacz rusza, strefa główna w razie potrzeby się włącza i przełącza tutaj. Powiązane odtwarzacze, których nie gra żadna strefa, zostają wtedy wstrzymane, także gdy strefa główna zostanie przełączona ręcznie lub pilotem na inne wejście z powiązanym odtwarzaczem. Odtwarzacz, który ruszy w ciągu 5 sekund od zmiany, zostaje wstrzymany zamiast tego. Start liczy się dopiero po 3 sekundach odtwarzania, aby dzwonek lub krótki komunikat nie przełączał wejścia.",
           "full_volume": "Głośność ustawia się na amplitunerze: dopóki włączona strefa gra to wejście, odtwarzacz jest ustawiany na pełną głośność i odciszany, a potem ponownie, gdy tylko zmieni się jego głośność. Nie dla urządzenia z własnymi głośnikami, np. telewizora: grałoby tam z pełną głośnością.",
           "power": "Gdy strefa przełączy się na to wejście, odtwarzacz zostanie włączony, jeśli jest wyłączony; gdy wszystkie strefy, które go odtwarzały, zostaną wyłączone, odtwarzacz też zostanie wyłączony. Gdy strefa tylko zmienia wejście, pozostaje włączony.",
-          "off_after": "Gdy odtwarzacz przestał grać (pauza, bezczynny, wyłączony lub w czuwaniu; telewizor zgłaszający tylko włączenie liczy się jako używany), a strefa nadal gra to wejście, strefa wyłącza się po tylu minutach. Zmiana wejścia lub głośności rozpoczyna odliczanie od nowa, tak samo jak ponowne uruchomienie Home Assistant. Puste lub 0: nigdy."
+          "off_after": "Gdy odtwarzacz przestał grać (pauza, bezczynny, wyłączony lub w czuwaniu; telewizor zgłaszający tylko włączenie liczy się jako używany), a strefa nadal gra to wejście, strefa wyłącza się po tylu minutach. Zmiana głośności rozpoczyna odliczanie od nowa, inne wejście je kończy; po ponownym uruchomieniu Home Assistant odliczanie zaczyna się od nowa. Puste lub 0: nigdy."
         }
       },
       "connection": {
@@ -1719,7 +1719,7 @@
       "message": "Obraz przychodzi jako {input}, ale amplituner nic nie podaje na wyjściu HDMI: telewizor jest wyłączony lub niepodłączony albo amplituner tego nie mówi."
     },
     "quiet_mode_held": {
-      "message": "Tryb cichy pozostaje włączony, dopóki {entities} jest włączone."
+      "message": "Tryb cichy pozostaje włączony, dopóki włączone jest jedno z nich: {entities}."
     }
   },
   "issues": {

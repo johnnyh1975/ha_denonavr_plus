@@ -66,6 +66,10 @@ PARTS = {
     "settings": "Settings",
 }
 MARKER = "setup_report"
+#: The kept report's form. A report of another form (an earlier version read
+#: something differently) is replaced quietly: comparing it would name
+#: changes no one made.
+VERSION = 2
 #: Seconds after the receiver is back before comparing: it answers the resync.
 SETTLE = 15.0
 #: The most differences a repair lists.
@@ -241,7 +245,7 @@ class SetupWatch:
         coordinator = self._entry.runtime_data
         now = report(coordinator.device)
         before = coordinator.markers.get(MARKER)
-        if self._compare_due and isinstance(before, dict):
+        if self._compare_due and isinstance(before, dict) and before.get("version") == VERSION:
             changed = differences(before, now)
             if changed:
                 self._entry.async_create_background_task(
@@ -252,7 +256,7 @@ class SetupWatch:
 
     def _store(self, now: dict[str, dict[str, Any]]) -> None:
         if any(now.values()):
-            self._entry.runtime_data.markers.set(MARKER, now)
+            self._entry.runtime_data.markers.set(MARKER, {**now, "version": VERSION})
 
     async def _async_raise(self, changed: list[Change]) -> None:
         coordinator = self._entry.runtime_data

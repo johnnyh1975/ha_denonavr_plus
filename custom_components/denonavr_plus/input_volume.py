@@ -11,9 +11,11 @@ set the volume in between: a script or an activity that sets its own volume
 right after the input wins. An input chosen while the zone turns on (the
 turn-on volume applies there), an announcement, Zone 2 following the main
 zone (SOURCE) and an activity with its own volume (coordinator.volume_held)
-change nothing. A volume that holds only for a while (a duck, quiet mode's
-limit, the highest volume of a running activity) is not remembered. The volumes are kept in the entry's store and
-survive restarts; the zone's volume limit applies.
+change nothing. A volume that holds only for a while is not remembered: a
+duck, and quiet mode's limit or a running activity's highest volume when
+the zone is at it (below it the volume is the listener's own). The volumes
+are kept in the entry's store and survive restarts; the zone's volume limit
+applies.
 """
 
 from __future__ import annotations
@@ -89,26 +91,32 @@ class InputVolume:
             if isinstance(volumes, dict)
         }
 
-    def _temporary(self, zone_id: str) -> bool:
-        """The zone's volume holds only for a while: ducked, or kept down by quiet mode or an activity."""
+    def _temporary(self, zone_id: str, volume: float) -> bool:
+        """The volume holds only for a while: ducked, or at the limit of quiet mode or an activity.
+
+        Below such a limit it is the listener's own and is remembered.
+        """
 
         coordinator = self._entry.runtime_data
+        if zone_id in coordinator.ducked:
+            return True
         quiet = coordinator.quiet
-        return (
-            zone_id in coordinator.ducked
-            or zone_id in coordinator.activity_limits
-            or (quiet is not None and quiet.active and zone_id in quiet.zones)
+        limited = zone_id in coordinator.activity_limits or (
+            quiet is not None and quiet.active and zone_id in quiet.zones
         )
+        options = dict(self._entry.options)
+        return limited and volume >= _volume.ceiling_raw(coordinator.device, zone_id, options)
 
     @callback
     def _updated(self) -> None:
         coordinator = self._entry.runtime_data
         options = dict(self._entry.options)
+        if coordinator.announcing:
+            # Its input and volume are the announcement's, for a moment only:
+            # what came before it is what the zone comes back to.
+            return
         now = self._now()
         last, self._last = self._last, now
-        if coordinator.announcing:
-            # Its input and volume are the announcement's, for a moment only.
-            return
         stored = self._stored()
         changed = False
         for zone_id, (power, source) in now.items():
@@ -128,7 +136,7 @@ class InputVolume:
                 self._cancel(zone_id)
                 if self._schedule(zone_id, source, stored.get(zone_id, {}).get(source), volume):
                     continue
-            if zone_id in self._pending or volume is None or self._temporary(zone_id):
+            if zone_id in self._pending or volume is None or self._temporary(zone_id, volume):
                 # Not this input's lasting volume (yet): the restore decides it.
                 continue
             if stored.get(zone_id, {}).get(source) != volume:
@@ -178,7 +186,7 @@ class InputVolume:
         return True
 
     def _remember(self, zone_id: str, source: str, volume: float | None) -> None:
-        if volume is None or self._temporary(zone_id):
+        if volume is None or self._temporary(zone_id, volume):
             return
         stored = self._stored()
         if stored.get(zone_id, {}).get(source) != volume:

@@ -192,7 +192,7 @@
           "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille.",
           "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale.",
           "television": "Le téléviseur sur la sortie HDMI de la zone principale. Sur TV Audio, « Pourquoi pas de son ? » indique alors quand il joue sur ses propres haut-parleurs et, avec un téléviseur LG webOS, envoie son son vers l'ampli (ARC).",
-          "tv_input": "Avec un téléviseur choisi : quand il s'allume, la zone principale s'allume et passe sur cette entrée ; quand il s'éteint pendant que la zone principale lit cette entrée, la zone principale s'éteint. La musique sur une autre entrée continue. Vide : la zone principale ne suit pas le téléviseur."
+          "tv_input": "Avec un téléviseur choisi : quand il s'allume, la zone principale s'allume et passe sur cette entrée ; quand il s'éteint pendant que la zone principale lit cette entrée, la zone principale s'éteint. Les autres zones continuent, sauf si « Éteindre la zone principale met l'ampli-tuner en veille » est activé. Vide : la zone principale ne suit pas le téléviseur."
         }
       },
       "sources": {
@@ -277,7 +277,7 @@
           "follow": "Quand le lecteur démarre, la zone principale s'allume si besoin et passe ici. Les lecteurs liés qu'aucune zone ne joue sont alors mis en pause, aussi quand la zone principale passe à la main ou par la télécommande sur une autre entrée avec un lecteur lié. Un lecteur qui démarre dans les 5 secondes suivant un changement est mis en pause à la place. Un démarrage ne compte qu'après 3 secondes de lecture, pour qu'un carillon ou une courte annonce ne change pas l'entrée.",
           "full_volume": "Le volume se règle sur le récepteur : tant qu'une zone allumée joue cette entrée, le lecteur est mis au volume maximal et sans sourdine, puis à nouveau dès que son volume change. Pas pour un appareil avec ses propres haut-parleurs, comme un téléviseur : il y jouerait au volume maximal.",
           "power": "Quand une zone passe sur cette entrée, le lecteur est allumé s'il est éteint ; quand toutes les zones qui le diffusaient sont éteintes, le lecteur est éteint aussi. Une zone qui change seulement d'entrée le laisse allumé.",
-          "off_after": "Si le lecteur s'est arrêté (en pause, inactif, éteint ou en veille ; un téléviseur qui indique seulement allumé compte comme utilisé) et qu'une zone joue encore cette entrée, cette zone s'éteint après ce nombre de minutes. Changer d'entrée ou de volume relance l'attente, tout comme un redémarrage de Home Assistant. Vide ou 0 : jamais."
+          "off_after": "Si le lecteur s'est arrêté (en pause, inactif, éteint ou en veille ; un téléviseur qui indique seulement allumé compte comme utilisé) et qu'une zone joue encore cette entrée, cette zone s'éteint après ce nombre de minutes. Changer le volume relance l'attente, une autre entrée y met fin ; après un redémarrage de Home Assistant, l'attente recommence. Vide ou 0 : jamais."
         }
       },
       "connection": {
@@ -1719,7 +1719,7 @@
       "message": "L'image arrive en {input}, mais l'ampli n'indique rien sur sa sortie HDMI : le téléviseur est éteint ou non branché, ou l'ampli ne le dit pas."
     },
     "quiet_mode_held": {
-      "message": "Le mode silencieux reste actif tant que {entities} est allumé."
+      "message": "Le mode silencieux reste actif tant que l'un d'eux est allumé : {entities}."
     }
   },
   "issues": {

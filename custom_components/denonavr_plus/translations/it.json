@@ -192,7 +192,7 @@
           "settings_turn_on": "Un'impostazione della zona principale cambiata da Home Assistant con il sintoamplificatore in standby accende prima la zona principale, perché in standby il sintoamplificatore non accetta impostazioni. Senza questa opzione, l'impostazione segnala che il sintoamplificatore è in standby.",
           "source_in_standby": "Scegliere da Home Assistant un ingresso per la zona principale spenta lascia il ricevitore in standby, come con il telecomando; poi si accende con quell'ingresso. Un AVR-X2700H accetta un ingresso in standby; per gli altri modelli non è ancora confermato. Senza questa opzione, scegliere un ingresso accende la zona principale.",
           "television": "Il televisore sull'uscita HDMI della zona principale. Su TV Audio, «Perché non c'è audio?» indica allora quando suona dai propri altoparlanti e, con un televisore LG webOS, passa il suo audio al ricevitore (ARC).",
-          "tv_input": "Con un televisore scelto: quando si accende, la zona principale si accende e passa a questo ingresso; quando si spegne mentre la zona principale riproduce questo ingresso, la zona principale si spegne. La musica su un altro ingresso continua. Vuoto: la zona principale non segue il televisore."
+          "tv_input": "Con un televisore scelto: quando si accende, la zona principale si accende e passa a questo ingresso; quando si spegne mentre la zona principale riproduce questo ingresso, la zona principale si spegne. Le altre zone continuano, a meno che «Spegnere la zona principale mette il sintoamplificatore in standby» sia attivo. Vuoto: la zona principale non segue il televisore."
         }
       },
       "sources": {
@@ -277,7 +277,7 @@
           "follow": "Quando il lettore parte, la zona principale si accende se serve e passa qui. I lettori collegati che nessuna zona riproduce vengono allora messi in pausa, anche quando la zona principale passa a mano o con il telecomando a un altro ingresso con lettore collegato. Un lettore che parte entro 5 secondi da un cambio viene invece messo in pausa. Un avvio conta solo dopo 3 secondi di riproduzione, così un campanello o un breve annuncio non cambia l'ingresso.",
           "full_volume": "Il volume si regola sul ricevitore: finché una zona accesa riproduce questo ingresso, il lettore viene portato al volume massimo e riattivato, e di nuovo ogni volta che il suo volume cambia. Non per un dispositivo con altoparlanti propri, come un televisore: lì suonerebbe al volume massimo.",
           "power": "Quando una zona passa a questo ingresso, il lettore viene acceso se è spento; quando tutte le zone che lo riproducevano vengono spente, viene spento anche il lettore. Se una zona cambia solo ingresso, resta acceso.",
-          "off_after": "Se il lettore si è fermato (in pausa, inattivo, spento o in standby; un televisore che indica solo acceso conta come in uso) e una zona riproduce ancora questo ingresso, quella zona si spegne dopo questi minuti. Cambiare ingresso o volume fa ripartire l'attesa, così come un riavvio di Home Assistant. Vuoto o 0: mai."
+          "off_after": "Se il lettore si è fermato (in pausa, inattivo, spento o in standby; un televisore che indica solo acceso conta come in uso) e una zona riproduce ancora questo ingresso, quella zona si spegne dopo questi minuti. Cambiare il volume fa ripartire l'attesa, un altro ingresso la termina; dopo un riavvio di Home Assistant l'attesa riparte. Vuoto o 0: mai."
         }
       },
       "connection": {
@@ -1719,7 +1719,7 @@
       "message": "L'immagine arriva come {input}, ma il ricevitore non indica nulla sulla sua uscita HDMI: il televisore è spento o non collegato, oppure il ricevitore non lo dice."
     },
     "quiet_mode_held": {
-      "message": "La modalità silenziosa resta attiva finché {entities} è acceso."
+      "message": "La modalità silenziosa resta attiva finché uno di questi è acceso: {entities}."
     }
   },
   "issues": {

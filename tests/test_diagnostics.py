@@ -182,6 +182,7 @@ async def test_diagnostics_show_the_options_and_the_linked_players(
         options={
             **loaded_entry.options,
             "signal_state": True,
+            "main": {"announce_chime": True, "chime_url": "http://192.0.2.5:8123/local/bell.mp3?token=x"},
             "linked_players": {
                 "DVD": {"player": "media_player.apple_tv", "follow": True, "full_volume": False}
             },
@@ -192,6 +193,8 @@ async def test_diagnostics_show_the_options_and_the_linked_players(
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded_entry)
 
     assert result["options"]["signal_state"] is True
+    # An own chime's address (and any token in it) is the user's.
+    assert result["options"]["main"]["chime_url"] == "**REDACTED**"
     assert result["linked_players"] == {
         "DVD": {
             "player": "media_player.apple_tv",

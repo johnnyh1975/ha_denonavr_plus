@@ -192,7 +192,7 @@
           "settings_turn_on": "A setting of the main zone changed from Home Assistant while the receiver is in standby turns the main zone on first, because the receiver takes no setting in standby. Without it, the setting reports that the receiver is in standby.",
           "source_in_standby": "Choosing an input for the main zone from Home Assistant while it is off leaves the receiver in standby, as the remote does; the receiver turns on with that input. An AVR-X2700H takes an input in standby; for other models it is not confirmed yet. Without it, choosing an input turns the main zone on.",
           "television": "The TV on the main zone's HDMI output. On TV Audio, \"Why no sound?\" then says when it plays through its own speakers, and with an LG webOS TV it switches its sound to the receiver (ARC).",
-          "tv_input": "With a TV chosen: when it turns on, the main zone turns on and switches to this input; when it turns off while the main zone plays this input, the main zone turns off. Music on another input keeps playing. Empty: the main zone does not follow the TV."
+          "tv_input": "With a TV chosen: when it turns on, the main zone turns on and switches to this input; when it turns off while the main zone plays this input, the main zone turns off. Other zones keep playing, unless *Main zone off puts the receiver in standby* is on. Empty: the main zone does not follow the TV."
         }
       },
       "sources": {
@@ -277,7 +277,7 @@
           "follow": "When the player starts, the main zone turns on if needed and switches here. Linked players that no zone plays are then paused, also when the main zone is switched by hand or remote to another input with a linked player. A player that starts within 5 seconds of a switch is paused instead. A start counts only after 3 seconds of playing, so a chime or a short announcement does not switch.",
           "full_volume": "The volume is set on the receiver, so while a zone that is on plays this input, the player is set to full volume and unmuted, and again whenever its volume changes. Not for a device with its own speakers, such as a television: it would play at full volume there.",
           "power": "When a zone switches to this input, the player is switched on if it is off; when every zone that played it is switched off, the player is switched off too. A zone moving to another input leaves it on.",
-          "off_after": "When the player has stopped (paused, idle, off or standby; a TV that is just on counts as in use) and a zone still plays this input, that zone turns off after this many minutes. Changing the input or the volume starts the wait over; after a restart of Home Assistant it starts over too. Empty or 0: never."
+          "off_after": "When the player has stopped (paused, idle, off or standby; a TV that is just on counts as in use) and a zone still plays this input, that zone turns off after this many minutes. Changing the volume starts the wait over, another input ends it; after a restart of Home Assistant the wait starts over. Empty or 0: never."
         }
       },
       "connection": {
@@ -1719,7 +1719,7 @@
       "message": "The picture arrives as {input}, but the receiver reports nothing on its HDMI output: the TV is off or not connected, or the receiver does not say."
     },
     "quiet_mode_held": {
-      "message": "Quiet mode stays on while {entities} is on."
+      "message": "Quiet mode stays on as long as one of these is on: {entities}."
     }
   },
   "issues": {

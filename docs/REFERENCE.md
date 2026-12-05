@@ -116,7 +116,8 @@ goes. If TV Audio comes over an optical cable rather than HDMI ARC, leave the
 fix to the TV's menu: it would choose ARC. **Input for the TV** (optional,
 with a television chosen): when the TV turns on, the main zone turns on and
 switches to this input; when the TV turns off while the main zone plays this
-input, the main zone turns off. Music on another input keeps playing. Both go
+input, the main zone turns off. Other zones keep playing, unless *Main zone
+off puts the receiver in standby* is on. Both go
 through the main zone's own actions (turn-on volume, logbook with the TV as
 the cause). Only a switch of the TV counts: a TV that appears as Home
 Assistant starts, or comes back from unavailable, switches nothing, nor does
@@ -185,8 +186,9 @@ of signal on the main zone: **Stereo** (two channels: PCM, analog, streaming),
 or DTS:X), **Dolby Atmos** and **DTS:X**; and inputs where nothing changes
 (a turntable, say). When the kind changes, the main zone switches to that
 kind's mode through its own action; while it stays the same nothing
-happens, so a mode chosen by hand holds until the next change. No signal is
-no kind, so the next signal counts as a change. A kind left empty, the main
+happens, so a mode chosen by hand holds until the next change. No signal
+(a pause, an input switch) ends no kind: the same kind after it is no
+change. A kind left empty, the main
 zone off, an announcement, the receiver test, the time before the start
 has settled and the 30 seconds after an activity set its own sound mode
 change nothing. The kind comes from the decoder the receiver

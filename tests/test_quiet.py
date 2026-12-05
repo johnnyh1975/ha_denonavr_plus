@@ -202,3 +202,72 @@ async def test_speech_clarity_goes_off_after_a_restart_in_between(
     await asyncio.sleep(0.15)
     await hass.async_block_till_done()
     assert hass.states.get(clarity).state == "off"
+
+
+async def test_a_refused_speech_clarity_is_not_counted_as_quiet_modes(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.exceptions import HomeAssistantError
+
+    await _quiet(hass, loaded_entry, **{quiet.OPT_QUIET_CLARITY: True})
+    with patch(
+        "homeassistant.core.ServiceRegistry.async_call", AsyncMock(side_effect=HomeAssistantError("refused"))
+    ):
+        hass.states.async_set(NIGHT, "on")
+        await hass.async_block_till_done()
+    assert not loaded_entry.runtime_data.markers.get(quiet.CLARITY_MARKER, False)
+
+
+async def test_speech_clarity_not_set_up_yet_is_switched_off_once_it_is(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Quiet mode turned it on, then an offline start: switched off once the switch is there."""
+    from unittest.mock import patch
+
+    from homeassistant.core import StateMachine
+
+    calls: list[str] = []
+
+    async def record(call: Any) -> None:
+        calls.append(call.service)
+
+    await _quiet(hass, loaded_entry, **{quiet.OPT_QUIET_CLARITY: True})
+    clarity = next(
+        state.entity_id
+        for state in hass.states.async_all("switch")
+        if state.entity_id.endswith("speech_clarity")
+    )
+    hass.services.async_register("switch", "turn_off", record)
+    markers = loaded_entry.runtime_data.markers
+    markers.set(quiet.CLARITY_MARKER, True)
+    real_get = StateMachine.get
+
+    def not_set_up(self: StateMachine, entity_id: str) -> Any:
+        return None if entity_id == clarity else real_get(self, entity_id)
+
+    with patch.object(StateMachine, "get", not_set_up):
+        await _push(hass, "MUOFF")
+    assert calls == []
+    assert markers.get(quiet.CLARITY_MARKER) is True
+    await _push(hass, "MUOFF")
+    assert calls == ["turn_off"]
+    assert markers.get(quiet.CLARITY_MARKER) is False
+
+
+async def test_a_bring_down_that_was_not_sent_is_tried_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.denonavr_plus.avr.errors import CommandNotSent
+
+    telnet = await _quiet(hass, loaded_entry)
+    device = loaded_entry.runtime_data.device
+    with patch.object(device, "async_set_volume_raw", AsyncMock(side_effect=CommandNotSent("gone"))):
+        hass.states.async_set(NIGHT, "on")
+        await hass.async_block_till_done()
+    assert telnet.sent == []
+    await _push(hass, "MUOFF")
+    assert telnet.sent == ["MV50"]
