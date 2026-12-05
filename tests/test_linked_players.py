@@ -676,6 +676,8 @@ async def test_following_from_standby_keeps_the_player_that_started(
     _options(loaded_entry, DVD=_player(APPLE_TV, follow=True), CD=_player(STREAMER))
     await hass.async_block_till_done()
     pauses = async_mock_service(hass, "media_player", "media_pause")
+    # The receiver takes each command, so turning on waits for nothing.
+    telnet.echo = True
     hass.states.async_set(APPLE_TV, "playing", {"supported_features": FEATURES})
     await hass.async_block_till_done()
     # The receiver wakes up on its old input, then takes the new one.

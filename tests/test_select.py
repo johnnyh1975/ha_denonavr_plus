@@ -425,6 +425,8 @@ async def test_the_sound_mode_select_shows_readable_names(
     assert state.state == "Dolby Surround"
     telnet = FakeTelnet.instances[-1]
     telnet.sent.clear()
+    # The receiver reports each step, so the way there waits for nothing.
+    telnet.echo = True
     await hass.services.async_call(
         "select", "select_option", {"entity_id": select, "option": "Dolby Surround"}, blocking=True
     )

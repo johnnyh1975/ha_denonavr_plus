@@ -197,10 +197,12 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
 ) -> None:
     """AVR-X2600H diagnostics of 2026-12-05 with 2.0.2: the pick took, but no
     MS line came, so the steps went on from it and ended at Multi Ch Stereo.
-    Whether the pick took is read from the list, asked again."""
+    Whether the pick took is read from the list, asked again. With 2.0.4 the
+    receiver answered GetSoundModeList with an empty rx; the app asks the
+    groups and sets the group first (claude/apk-analysis.md section 13)."""
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
-    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.push("SSSMG MUS", *_X2600H_DOLBY_LIST)
     posted: list[str] = []
     chosen: dict[str, str] = {}
 
@@ -234,11 +236,11 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    assert "GetSoundModeList" in posted[0]
-    assert '<param name="listno">2</param>' in posted[1]
-    assert "SetSoundModeList" in posted[1]
+    requests = ["GetSoundMode", "SetSoundMode", "GetSoundModeList", "SetSoundModeList"]
+    assert [entry["request"] for entry in device.sound_mode_http] == requests
+    assert '<param name="genre">2</param>' in posted[1]
+    assert '<param name="listno">2</param>' in posted[3]
     assert _ms(telnet) == []
-    assert [entry["request"] for entry in device.sound_mode_http] == ["GetSoundModeList", "SetSoundModeList"]
     # Not taken: the steps go there instead.
     chosen.clear()
     telnet.push(*_X2600H_DOLBY_LIST)

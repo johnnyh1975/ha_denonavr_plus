@@ -106,6 +106,8 @@ async def _with_rules(hass: HomeAssistant, entry: MockConfigEntry, **more: Any) 
     await hass.async_block_till_done()
     telnet = FakeTelnet.instances[-1]
     telnet.sent.clear()
+    # The receiver reports each sound mode step, so they wait for nothing.
+    telnet.echo = True
     return telnet, modes
 
 
@@ -118,14 +120,15 @@ async def test_a_new_kind_of_signal_sets_its_sound_mode(
 ) -> None:
     telnet, _modes = await _with_rules(hass, loaded_entry)
     await _push(hass, "SYSDA DOLBY ATMOS")
+    # Dolby Audio - DD + DSur has no command of its own: Stereo, then a step.
     first = _sound_modes_sent(telnet)
-    assert len(first) == 1
+    assert first == ["MSSTEREO", "MSRIGHT"]
     # The same kind again changes nothing; a hand-picked mode holds.
     await _push(hass, "SYSDA DOLBY ATMOS")
     assert _sound_modes_sent(telnet) == first
     # Back to stereo.
     await _push(hass, "SYSDA PCM")
-    assert len(_sound_modes_sent(telnet)) == 2
+    assert _sound_modes_sent(telnet) == [*first, "MSSTEREO"]
 
 
 async def test_no_signal_and_a_kind_without_a_mode_change_nothing(

@@ -152,11 +152,13 @@ Denon's app picks a mode by its number in the current group's list over
 HTTP: `SetSoundModeList` with `listno` on `/goform/AppCommand0300.xml`
 (recorded by the denonavr library, `doc/XML_data_dump.txt`); the number is
 the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). An AVR-X2600H
-took a pick with only `SetSoundModeList` neither time it was tried (2.0.2,
-2.0.3), so the integration now reads the list with `GetSoundModeList` first,
-as the app does, picks by the position in it, and asks `OPSML ?` again to
-see whether the mode is chosen (the flag digit after the number). The
-diagnostics keep the requests and the receiver's answers.
+did not take a pick with only `SetSoundModeList`, and answered
+`GetSoundModeList` alone with an empty `<rx>`. The integration therefore
+sends the app's whole order: `GetSoundMode`, `SetSoundMode` with the current
+group's `genre`, `GetSoundModeList`, then `SetSoundModeList` with the position
+in that list. It asks `OPSML ?` again to see whether the mode is chosen (the
+flag digit after the number). The diagnostics keep the requests and the
+receiver's answers.
 
 Denon's app itself (3.13.4) sends no telnet command for sound modes: it
 sets the group with `SetSoundMode` (`genre` 1 Movie, 2 Music, 3 Game, 4

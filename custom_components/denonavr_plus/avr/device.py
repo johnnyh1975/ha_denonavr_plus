@@ -106,7 +106,7 @@ SOUND_MODE_STEP = "RIGHT"
 #: How long the receiver has to report a sound mode command (MS...).
 SOUND_MODE_REPLY = 3.0
 #: How many sound mode requests over HTTP the diagnostics keep.
-SOUND_MODE_HTTP_KEPT = 8
+SOUND_MODE_HTTP_KEPT = 12
 #: How long a mode picked over HTTP takes before the list shows it.
 SOUND_MODE_SETTLE = 1.0
 #: A mode that combines a decoder with an upmixer or names its decoder
@@ -984,11 +984,11 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
     async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
 
-        As Denon's app does, the group's list is read over HTTP first
-        (GetSoundModeList) and the mode picked by its position in it; the
-        receiver may keep that list for the pick. An AVR-X2600H took a pick
-        without that read neither the first nor the second time (diagnostics
-        of 2026-12-05). True once the receiver's list marks the mode as chosen
+        In the order of Denon's app (claude/apk-analysis.md section 13): the
+        groups (GetSoundMode), the group set (SetSoundMode genre), its list
+        (GetSoundModeList), and the mode picked by its position in it. An
+        AVR-X2600H answered GetSoundModeList with an empty rx while the
+        integration left out the first two (diagnostics of 2026-12-05). True once the receiver's list marks the mode as chosen
         (OPSML ?, it sends no MS line for a pick). False where it has no
         AppCommand0300.xml, the mode has no number, or it did not become the
         chosen one (the caller steps there instead). The answers go to the
@@ -998,6 +998,11 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         level = self._discovery.device.comm_api_version
         if level is None or level < appcommand.SETUP_FROM:
             return False
+        await self._post_sound_mode_request(appcommand.SOUND_MODE_GROUP_QUERY)
+        group = self._state.values.get("sound_mode_genre") or self._group_of(name)
+        genre = appcommand.SOUND_MODE_GENRE_NUMBERS.get(str(group))
+        if genre is not None:
+            await self._post_sound_mode_request(appcommand.sound_mode_genre_request(genre))
         listed = await self._post_sound_mode_request(appcommand.SOUND_MODE_LIST_QUERY)
         names = appcommand.parse_sound_mode_list(listed)
         number = names.index(name) + 1 if name in names else self._discovery.current_sound_mode_numbers.get(name)

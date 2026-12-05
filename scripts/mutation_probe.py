@@ -302,6 +302,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D16", "the pick leaves out the app's GetSoundMode and SetSoundMode genre",
+        "avr/device.py",
+        "        if genre is not None:\n",
+        "        if False:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

@@ -44,6 +44,8 @@ async def test_the_main_zone_turns_on_with_the_tv(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     telnet = await _with_tv(hass, loaded_entry, "off", "PWSTANDBY", "ZMOFF", "SICD")
+    # The receiver takes each command, so turning on waits for nothing.
+    telnet.echo = True
     hass.states.async_set(TV, "on")
     await _settle(hass)
     assert "ZMON" in telnet.sent

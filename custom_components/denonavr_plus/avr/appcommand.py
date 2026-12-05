@@ -60,6 +60,32 @@ def sound_mode_list_request(number: int) -> str:
     )
 
 
+#: The number SetSoundMode takes for each group (genre): the order in which
+#: Denon's app asks for the groups (claude/apk-analysis.md section 13), the same
+#: as the CmdNo of SoundMode/Genre in Deviceinfo.xml of the AVC-X3700H.
+SOUND_MODE_GENRE_NUMBERS = {"MOV": 1, "MUS": 2, "GAM": 3, "PUR": 4}
+
+#: The groups, as Denon's app asks for them before it sets one.
+SOUND_MODE_GROUP_QUERY = (
+    f"{_HEADER}<tx>"
+    '<cmd id="3"><name>GetSoundMode</name><list>'
+    '<param name="movie"></param><param name="music"></param><param name="game"></param>'
+    '<param name="pure"></param><param name="auro3d"></param>'
+    "</list></cmd></tx>"
+)
+
+
+def sound_mode_genre_request(number: int) -> str:
+    """Set the group by its number (SetSoundMode genre), as the app does before a pick."""
+
+    return (
+        f"{_HEADER}<tx>"
+        '<cmd id="3"><name>SetSoundMode</name><list>'
+        f'<param name="genre">{int(number)}</param>'
+        "</list></cmd></tx>"
+    )
+
+
 #: The current group's list, as Denon's app asks for it before a pick.
 SOUND_MODE_LIST_QUERY = (
     f"{_HEADER}<tx>"

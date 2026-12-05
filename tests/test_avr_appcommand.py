@@ -108,3 +108,13 @@ def test_the_sound_mode_list_in_its_order() -> None:
     assert appcommand.parse_sound_mode_list(None) == []
     assert appcommand.request_name(appcommand.SOUND_MODE_LIST_QUERY) == "GetSoundModeList"
     assert appcommand.request_name("<tx/>") == ""
+
+
+def test_the_group_requests_as_the_app_sends_them() -> None:
+    """GetSoundMode with the four groups and auro3d, SetSoundMode with genre
+    (claude/apk-analysis.md section 13); the numbers are Deviceinfo's CmdNo."""
+    assert appcommand.request_name(appcommand.SOUND_MODE_GROUP_QUERY) == "GetSoundMode"
+    for name in ("movie", "music", "game", "pure", "auro3d"):
+        assert f'<param name="{name}">' in appcommand.SOUND_MODE_GROUP_QUERY
+    assert '<param name="genre">4</param>' in appcommand.sound_mode_genre_request(4)
+    assert appcommand.SOUND_MODE_GENRE_NUMBERS == {"MOV": 1, "MUS": 2, "GAM": 3, "PUR": 4}
