@@ -91,6 +91,7 @@ _UPNP_TAGS: dict[str, str] = {
     "firmware_version": "firmware_version",
     "modelNumber": "network_module_version",
     "firmwareRevision": "firmware_revision",
+    "X_WebAPIPort": "web_api_port",
 }
 
 

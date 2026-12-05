@@ -167,6 +167,16 @@ signal: `STEREO`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`, `VIRTUAL_X`,
 `MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`), but gave no answer to
 `SetAudioConfig` with `DOLBY_AUDIO_SURROUND` (diagnostics of 2026-12-06).
 
+Denon's AVR Remote app does set modes on the same AVR-X2600H, so the
+receiver answers that app's `AppCommand0300.xml` requests. The app writes
+them with a line break after the header and each element on a line of its
+own, indented by one space per level, through the CyberLink HTTP library,
+to the port in `DMH:X_WebAPIPort` of the UPnP description. Which of these
+the receiver needs is not confirmed: after an empty answer the integration
+asks `GetSoundMode` again in the app's layout, then also with the library's
+agent, then on that port, keeps the first that answers and names it in the
+diagnostics.
+
 For a mode without a command of its own, the integration therefore tries
 in turn: ACT with the ID from its profile (`sound_mode_act_values`, the one
 the receiver lists), Denon's app's order over `AppCommand0300.xml`, and the

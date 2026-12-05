@@ -227,6 +227,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # ACT without a soundMode, AppCommand0300 with an empty <rx>.
         self._sound_mode_act = True
         self._sound_mode_appcommand = True
+        # How AppCommand0300.xml is written for the sound mode: compact, or as
+        # Denon's AVR Remote app writes it (label, port, app format, agent).
+        self._sound_mode_variant: tuple[str, int | None, bool, bool] = ("", None, False, False)
         # The last line of each `on_new_line` prefix of the refresh groups.
         self._last_lines: dict[str, str] = {}
         # When the full sound mode list was last asked for: its END is then
@@ -1110,7 +1113,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         if not self._sound_mode_appcommand:
             return False
         groups = await self._post_sound_mode_request(appcommand.SOUND_MODE_GROUP_QUERY)
-        if appcommand.unanswered(groups):
+        if appcommand.unanswered(groups) and not await self._find_answered_sound_mode_request():
             # Nothing to pick from: not asked again until the next start.
             self._sound_mode_appcommand = False
             return False
@@ -1128,11 +1131,44 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             return False
         return await self._chosen_now(name)
 
-    async def _post_sound_mode_request(self, body: str) -> str | None:
+    async def _find_answered_sound_mode_request(self) -> bool:
+        """Ask GetSoundMode again as Denon's AVR Remote app writes it.
+
+        An AVR-X2600H answered the compact request with an empty rx, while the
+        app sets modes on it (claude/apk-analysis.md section 14, T5 to T7):
+        first the app's line layout, then also its HTTP library's agent, then
+        the port of the UPnP description. The first that answers is kept.
+        """
+
+        variants: list[tuple[str, int | None, bool, bool]] = [
+            ("app format", None, True, False),
+            ("app format, app agent", None, True, True),
+        ]
+        port = self._discovery.device.web_api_port
+        if port and port.isdigit() and int(port) != self._goform.port:
+            variants.append((f"app format, app agent, port {port}", int(port), True, True))
+        for variant in variants:
+            answer = await self._post_sound_mode_request(appcommand.SOUND_MODE_GROUP_QUERY, variant)
+            if answer is not None and not appcommand.unanswered(answer):
+                self._sound_mode_variant = variant
+                return True
+        return False
+
+    async def _post_sound_mode_request(
+        self, body: str, variant: tuple[str, int | None, bool, bool] | None = None
+    ) -> str | None:
         """POST a sound mode request to AppCommand0300.xml and keep the answer."""
 
-        answer = await self._goform.async_post(appcommand.SETUP_PATH, body)
-        self._record_sound_mode_request(appcommand.request_name(body), (answer or "")[:600] or None)
+        label, port, pretty, agent = variant or self._sound_mode_variant
+        client = self._goform if port is None else GoformClient(self._session, self._host, port)
+        started = asyncio.get_running_loop().time()
+        answer = await client.async_post(
+            appcommand.SETUP_PATH,
+            appcommand.app_format(body) if pretty else body,
+            appcommand.APP_USER_AGENT if agent else None,
+        )
+        name = appcommand.request_name(body) + (f" [{label}]" if label else "")
+        self._record_sound_mode_request(name, (answer or "")[:600] or None, started)
         return answer
 
     @property

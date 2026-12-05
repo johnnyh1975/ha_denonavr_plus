@@ -194,6 +194,9 @@ async def test_an_app_command_is_posted_as_xml(
     _method, _url, data, headers = aioclient_mock.mock_calls[0]
     assert data == b"<tx></tx>"
     assert headers["Content-Type"].startswith("text/xml")
+    assert "User-Agent" not in headers
+    await client.async_post("/goform/AppCommand.xml", "<tx></tx>", "CyberGarage-HTTP/1.1")
+    assert aioclient_mock.mock_calls[1][3]["User-Agent"] == "CyberGarage-HTTP/1.1"
 
 
 @pytest.mark.parametrize("answer", [{"status": 403}, {"exc": ClientError()}])

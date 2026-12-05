@@ -363,6 +363,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D24", "an empty rx is not asked again as Denon's AVR Remote writes it",
+        "avr/device.py",
+        "        if appcommand.unanswered(groups) and not await self._find_answered_sound_mode_request():\n",
+        "        if appcommand.unanswered(groups):\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D25", "the way of writing that answered is not kept for the pick",
+        "avr/device.py",
+        "                self._sound_mode_variant = variant\n",
+        "",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

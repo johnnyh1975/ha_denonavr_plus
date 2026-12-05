@@ -118,3 +118,18 @@ def test_the_group_requests_as_the_app_sends_them() -> None:
         assert f'<param name="{name}">' in appcommand.SOUND_MODE_GROUP_QUERY
     assert '<param name="genre">4</param>' in appcommand.sound_mode_genre_request(4)
     assert appcommand.SOUND_MODE_GENRE_NUMBERS == {"MOV": 1, "MUS": 2, "GAM": 3, "PUR": 4}
+
+
+def test_a_request_in_the_layout_of_the_app() -> None:
+    """cg_xml_node_tostring: header, line break, one space per level."""
+    assert appcommand.app_format(appcommand.sound_mode_genre_request(2)) == (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<tx>\n"
+        ' <cmd id="3">\n'
+        "  <name>SetSoundMode</name>\n"
+        "  <list>\n"
+        '   <param name="genre">2</param>\n'
+        "  </list>\n"
+        " </cmd>\n"
+        "</tx>\n"
+    )

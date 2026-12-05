@@ -132,16 +132,19 @@ class GoformClient:
 
         return await self._get(f"{_COMMAND_PATH}?{quote(command, safe='')}") is not None
 
-    async def async_post(self, path: str, body: str) -> str | None:
+    async def async_post(self, path: str, body: str, user_agent: str | None = None) -> str | None:
         """POST an XML request (AppCommand.xml) and return the answer, or None."""
 
         url = f"{self._base}{path}"
+        headers = {"Content-Type": 'text/xml; charset="utf-8"'}
+        if user_agent:
+            headers["User-Agent"] = user_agent
         try:
             timeout = aiohttp.ClientTimeout(total=HTTP_TIMEOUT)
             async with self._session.post(
                 url,
                 data=body.encode(),
-                headers={"Content-Type": 'text/xml; charset="utf-8"'},
+                headers=headers,
                 timeout=timeout,
                 allow_redirects=False,
             ) as response:

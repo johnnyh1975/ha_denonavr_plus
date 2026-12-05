@@ -134,6 +134,7 @@ def test_parse_upnp_description_reads_identity() -> None:
         "<device><manufacturer>Denon</manufacturer>"
         "<serialNumber>SN0000000000</serialNumber>"
         "<d:firmware_version>3.88.614</d:firmware_version>"
+        "<d:X_WebAPIPort>8080</d:X_WebAPIPort>"
         "<deviceList><device><manufacturer>Other</manufacturer></device></deviceList>"
         "</device></root>"
     )
@@ -142,6 +143,7 @@ def test_parse_upnp_description_reads_identity() -> None:
         "manufacturer": "Denon",
         "serial_number": "SN0000000000",
         "firmware_version": "3.88.614",
+        "web_api_port": "8080",
     }
 
 

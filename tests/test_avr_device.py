@@ -156,7 +156,7 @@ def _ms(telnet: FakeTelnet) -> list[str]:
     return [line for line in telnet.sent if line.startswith("MS")]
 
 
-async def _no_http(_self: Any, _path: str, _body: str) -> None:
+async def _no_http(_self: Any, _path: str, _body: str, _agent: str | None = None) -> None:
     return None
 
 
@@ -212,7 +212,7 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
     posted: list[str] = []
     chosen: dict[str, str] = {}
 
-    async def post(_self: Any, path: str, body: str) -> str:
+    async def post(_self: Any, path: str, body: str, _agent: str | None = None) -> str:
         posted.append(body)
         if "<name>GetSoundMode</name>" in body:
             return '<rx><cmd><list><param name="music" control="1">1</param></list></cmd></rx>'
@@ -262,7 +262,7 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         posted.clear()
         chosen.clear()
 
-        async def refused(_self: Any, path: str, body: str) -> str:
+        async def refused(_self: Any, path: str, body: str, _agent: str | None = None) -> str:
             posted.append(body)
             return "<rx></rx>"
 
@@ -391,8 +391,14 @@ async def test_ways_that_answer_nothing_are_not_asked_again(
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
         await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
     assert acted.await_count == 1
-    assert posted.await_count == 1
-    assert _requests(device) == ["ACT GetAudioConfig", "GetSoundMode"]
+    # Compact, then twice as Denon's AVR Remote writes it; then not again.
+    assert posted.await_count == 3
+    assert _requests(device) == [
+        "ACT GetAudioConfig",
+        "GetSoundMode",
+        "GetSoundMode [app format]",
+        "GetSoundMode [app format, app agent]",
+    ]
     assert device.sound_mode_http[0]["answer"] == "HTTP 500: no soundMode <fault/>"
 
 
@@ -471,6 +477,49 @@ async def test_act_without_an_answer_to_the_set_is_not_tried_again(
     assert device.sound_mode_http[1]["answer"] == "HTTP None: TimeoutError"
 
 
+@pytest.mark.assumed(
+    "Denon's AVR Remote sets sound modes on an AVR-X2600H (the user, 2026-12-06) "
+    "that answered the integration's compact request with an empty rx; which of "
+    "layout, agent or port makes the difference is not tried (T5 to T7)"
+)
+async def test_a_request_written_as_the_app_writes_it_is_kept(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    device.discovery.device.web_api_port = "80"
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    calls: list[tuple[str, str, str | None]] = []
+
+    async def post(client: Any, path: str, body: str, agent: str | None = None) -> str:
+        calls.append((client._base, body, agent))
+        if client._base.endswith(":80"):
+            return '<rx><cmd><list><param name="music" control="1">1</param></list></cmd></rx>'
+        return "<rx></rx>"
+
+    with (
+        patch.object(GoformClient, "async_post", post),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    labels = _requests(device)[1:5]
+    assert labels == [
+        "GetSoundMode",
+        "GetSoundMode [app format]",
+        "GetSoundMode [app format, app agent]",
+        "GetSoundMode [app format, app agent, port 80]",
+    ]
+    # The app's layout: header, line break, one space per level.
+    assert calls[1][1].startswith('<?xml version="1.0" encoding="utf-8"?>\n<tx>\n <cmd id="3">\n  <name>GetSoundMode</name>')
+    assert '   <param name="movie"></param>\n' in calls[1][1]
+    assert calls[1][2] is None and calls[2][2] == "CyberGarage-HTTP/1.1 DLNADOC/1.50"
+    # The way that answered is kept for the rest of the pick.
+    assert all(base.endswith(":80") for base, _, _ in calls[3:])
+    assert _requests(device)[5] == "GetSoundModeList [app format, app agent, port 80]"
+
+
 async def test_the_list_read_after_a_pick_ends_at_its_end_line(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
@@ -494,7 +543,7 @@ async def test_the_list_read_after_a_pick_ends_at_its_end_line(
             telnet.push(*_X2600H_DOLBY_LIST)
             streams.append(asyncio.ensure_future(stream()))
 
-    async def ok(_self: Any, path: str, body: str) -> str:
+    async def ok(_self: Any, path: str, body: str, _agent: str | None = None) -> str:
         return "<rx>OK</rx>"
 
     telnet.async_send = answer  # type: ignore[method-assign]
@@ -520,7 +569,7 @@ async def test_a_refused_pick_steps_at_once(
     telnet.push(*_X2600H_DOLBY_LIST)
     telnet.echo = True
 
-    async def refused(_self: Any, path: str, body: str) -> str:
+    async def refused(_self: Any, path: str, body: str, _agent: str | None = None) -> str:
         return "<rx>NG</rx>"
 
     telnet.sent.clear()
@@ -557,7 +606,7 @@ async def test_a_mode_of_another_group_is_picked_in_its_group(
     )
     posted: list[str] = []
 
-    async def post(_self: Any, path: str, body: str) -> str:
+    async def post(_self: Any, path: str, body: str, _agent: str | None = None) -> str:
         posted.append(body)
         return "<rx>OK</rx>"
 

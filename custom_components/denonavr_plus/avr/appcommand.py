@@ -121,6 +121,36 @@ def request_name(body: str) -> str:
     return match.group(1) if match else ""
 
 
+#: The text the HTTP library of Denon's AVR Remote app carries (CyberLink);
+#: whether the app sends it as its User-Agent is not confirmed.
+APP_USER_AGENT = "CyberGarage-HTTP/1.1 DLNADOC/1.50"
+
+
+def app_format(body: str) -> str:
+    """A request as Denon's AVR Remote app writes it (cg_xml_node_tostring).
+
+    The XML header, a line break, then each element on a line of its own,
+    indented by one space per level (claude/apk-analysis.md sections 13, 14).
+    """
+
+    root = ET.fromstring(body)
+    lines: list[str] = []
+
+    def write(element: ET.Element, depth: int) -> None:
+        attributes = "".join(f' {key}="{value}"' for key, value in element.attrib.items())
+        indent = " " * depth
+        if len(element):
+            lines.append(f"{indent}<{element.tag}{attributes}>")
+            for child in element:
+                write(child, depth + 1)
+            lines.append(f"{indent}</{element.tag}>")
+        else:
+            lines.append(f"{indent}<{element.tag}{attributes}>{element.text or ''}</{element.tag}>")
+
+    write(root, 0)
+    return _HEADER + "\n" + "\n".join(lines) + "\n"
+
+
 def unanswered(text: str | None) -> bool:
     """Whether the answer is an empty <rx></rx>: the receiver knows nothing of it.
 

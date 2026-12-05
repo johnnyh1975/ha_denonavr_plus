@@ -45,6 +45,10 @@ class DeviceInfo:
     # device card's hardware version.
     network_module_version: str | None = None
     firmware_revision: str | None = None
+    # The port Denon's AVR Remote app sends AppCommand0300.xml to
+    # (DMH:X_WebAPIPort of the UPnP description; claude/apk-analysis.md
+    # section 14). 8080 on the recorded AVR-X3600H and AVC-X3900H.
+    web_api_port: str | None = None
     # The DTS decoder version, from the setup interface's information page
     # (general, type 12) or the telnet line SSINFFRMDTS; None until either.
     dts_version: str | None = None
