@@ -262,8 +262,22 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D9", "a combined sound mode is not picked by its number first",
         "avr/device.py",
-        "        elif not await self._pick_sound_mode(name, spec.prefix):\n",
+        "        elif not await self._pick_sound_mode(name):\n",
         "        elif True:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D11", "a mode picked over HTTP counts as chosen without asking the list",
+        "avr/device.py",
+        '        return self._state.values.get("sound_mode_display") == name\n',
+        "        return True\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D12", "the steps start at the cycling MSDOLBY DIGITAL",
+        "avr/protocol_profile.json",
+        '    "Multi Ch Stereo": "MCH STEREO",\n',
+        '    "Multi Ch Stereo": "MCH STEREO",\n    "Dolby Audio - Dolby Digital": "DOLBY DIGITAL",\n',
         ("tests/test_avr_device.py",),
     ),
     Mutation(

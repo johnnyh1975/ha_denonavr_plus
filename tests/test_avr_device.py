@@ -146,9 +146,17 @@ _X2600H_DOLBY_LIST = (
 )
 
 
+def _ms(telnet: FakeTelnet) -> list[str]:
+    return [line for line in telnet.sent if line.startswith("MS")]
+
+
+async def _no_http(_self: Any, _path: str, _body: str) -> None:
+    return None
+
+
 @pytest.mark.assumed(
     "MSRIGHT went one entry on (Dolby Audio - DD to DD + DSur) on an "
-    "AVR-X2600H; that two go two entries on, to DD + Neural:X, is not tried"
+    "AVR-X2600H; that the list's order is the knob's beyond that is not tried"
 )
 async def test_a_combined_sound_mode_is_reached_by_steps(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -156,50 +164,87 @@ async def test_a_combined_sound_mode_is_reached_by_steps(
     """AVR-X2600H diagnostics of 2026-12-05: the Dolby modes jumped back.
 
     The receiver ignored MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS and MSDOLBY
-    AUDIO-DSUR; it took MSDOLBY DIGITAL and then went on with MSRIGHT.
+    AUDIO-DSUR; it went on one mode with MSRIGHT. MSDOLBY DIGITAL cycles
+    through the Dolby modes, so the way there starts at Stereo.
     """
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
     telnet.push(*_X2600H_DOLBY_LIST)
     telnet.echo = True
     telnet.sent.clear()
-    await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSRIGHT"]
-    telnet.sent.clear()
-    await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
-    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSRIGHT", "MSRIGHT"]
-    # Modes with a command of their own go out as it.
-    telnet.sent.clear()
-    await device.async_select_sound_mode("Dolby Audio - Dolby Digital")
-    await device.async_select_sound_mode("Multi Ch Stereo")
-    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL", "MSMCH STEREO"]
+    with patch.object(GoformClient, "async_post", _no_http):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+        assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+        # From a mode before it, the steps start where the receiver is.
+        telnet.push("OPSML 021Dolby Audio - Dolby Digital")
+        telnet.sent.clear()
+        await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
+        assert _ms(telnet) == ["MSRIGHT", "MSRIGHT"]
+        # Modes with a command of their own go out as it.
+        telnet.sent.clear()
+        await device.async_select_sound_mode("Multi Ch Stereo")
+        assert _ms(telnet) == ["MSMCH STEREO"]
 
 
 @pytest.mark.assumed(
     "SetSoundModeList with the list number is the request of Denon's app as "
-    "the denonavr library recorded it (doc/XML_data_dump.txt), not tried on "
-    "an AVR-X2600H; picking DD + DSur from its Sound mode select would settle it"
+    "the denonavr library recorded it (doc/XML_data_dump.txt); the AVR-X2600H "
+    "sent no MS line after it, and that it took it is inferred from its next "
+    "answer; the list asked again after picking would settle it"
 )
 async def test_a_combined_sound_mode_is_picked_by_its_number_first(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    """Directly, as the app picks it; the steps only when nothing comes back."""
+    """AVR-X2600H diagnostics of 2026-12-05 with 2.0.2: the pick took, but no
+    MS line came, so the steps went on from it and ended at Multi Ch Stereo.
+    Whether the pick took is read from the list, asked again."""
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
     telnet.push(*_X2600H_DOLBY_LIST)
     posted: list[str] = []
+    chosen: dict[str, str] = {}
 
     async def post(_self: Any, path: str, body: str) -> str:
         posted.append(body)
-        telnet.push("MSDOLBY AUDIO-DD+DSUR")
+        chosen["list"] = "030"
         return "<rx></rx>"
 
+    send = telnet.async_send
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "OPSML ?" and chosen:
+            telnet.push(*[line.replace("051", "050").replace("030", "031") for line in _X2600H_DOLBY_LIST])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
     telnet.sent.clear()
-    with patch.object(GoformClient, "async_post", post):
+    with (
+        patch.object(GoformClient, "async_post", post),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+    ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     assert '<param name="listno">3</param>' in posted[0]
     assert "SetSoundModeList" in posted[0]
-    assert not [line for line in telnet.sent if line.startswith("MS")]
+    assert _ms(telnet) == []
+    # Not taken: the steps go there instead.
+    chosen.clear()
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    with (
+        patch.object(GoformClient, "async_post", post),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        posted.clear()
+        chosen.clear()
+
+        async def refused(_self: Any, path: str, body: str) -> str:
+            posted.append(body)
+            return "<rx></rx>"
+
+        with patch.object(GoformClient, "async_post", refused):
+            await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert posted and _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
 
 
 async def test_steps_stop_where_the_receiver_stops(
@@ -210,9 +255,12 @@ async def test_steps_stop_where_the_receiver_stops(
     telnet = FakeTelnet.instances[-1]
     telnet.push(*_X2600H_DOLBY_LIST)
     telnet.sent.clear()
-    with patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05):
+    with (
+        patch.object(GoformClient, "async_post", _no_http),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
         await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
-    assert [line for line in telnet.sent if line.startswith("MS")] == ["MSDOLBY DIGITAL"]
+    assert _ms(telnet) == ["MSSTEREO"]
 
 
 async def test_receiver_facts_for_the_ui(

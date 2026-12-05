@@ -140,7 +140,7 @@ On an AVR-X2600H (firmware 3.139.175, Dolby Digital 5.1 from the TV):
 
 | Mode | Works as a set command | Reported as | Did not work |
 |---|---|---|---|
-| Dolby Audio - Dolby Digital | `MSDOLBY DIGITAL` | `MSDOLBY AUDIO-DD` | — |
+| Dolby Audio - Dolby Digital | `MSDOLBY DIGITAL` from Multi Ch Stereo | `MSDOLBY AUDIO-DD` | `MSDOLBY DIGITAL` with DD + DSur chosen went on to DD + Neural:X, like a button that cycles |
 | Dolby Audio - DD + DSur | `MSRIGHT` from Dolby Audio - DD | `MSDOLBY AUDIO-DD+DSUR` | `MSDOLBY AUDIO-DD+DSUR`, `MSDOLBY D+DS` |
 | Dolby Audio - Dolby Surround (2.0 signal) | — | — | `MSDOLBY AUDIO-DSUR` |
 
@@ -151,14 +151,17 @@ take them. `MSLEFT` and `MSRIGHT` step through the list as the knob does.
 Denon's app picks a mode by its number in the current group's list over
 HTTP: `SetSoundModeList` with `listno` on `/goform/AppCommand0300.xml`
 (recorded by the denonavr library, `doc/XML_data_dump.txt`); the number is
-the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). To test on an
-AVR-X2600H.
+the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). An AVR-X2600H
+sends no `MS` line after it; that it took the request is inferred from its
+answer to the next command, so the integration asks `OPSML ?` again and
+reads the chosen entry (the flag digit after the number).
 
 This integration therefore takes the selectable list from the receiver,
 keeps a few overrides in its profile (`sound_mode_wire_overrides`), and
-picks a mode named with ` - ` or `+` that has none by its number; where
-nothing comes back, it sends the nearest mode before it in the list and
-steps on with `MSRIGHT`.
+picks a mode named with ` - ` or `+` that has none by its number; where the
+list does not show it chosen, it steps on with `MSRIGHT` from the chosen
+mode if that is before it, else from the nearest mode before it that has a
+command of its own (Stereo on the AVR-X2600H).
 
 ## Quick Select and Smart Select
 

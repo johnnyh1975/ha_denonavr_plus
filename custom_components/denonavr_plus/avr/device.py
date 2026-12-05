@@ -105,6 +105,8 @@ CONFIRM_WAIT = 1.5
 SOUND_MODE_STEP = "RIGHT"
 #: How long the receiver has to report a sound mode command (MS...).
 SOUND_MODE_REPLY = 3.0
+#: How long a mode picked over HTTP takes before the list shows it.
+SOUND_MODE_SETTLE = 1.0
 #: A mode that combines a decoder with an upmixer or names its decoder
 #: family first ("Dolby Audio - DD + DSur"): an AVR-X2600H took none of
 #: MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS and MSDOLBY AUDIO-DSUR.
@@ -924,9 +926,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         the profile's override or the upper cased display name. A mode that
         combines a decoder with an upmixer ('Dolby Audio - DD + DSur') has no
         command an AVR-X2600H takes: it is picked by its number in the
-        receiver's list over HTTP, as Denon's app does, or else reached from
-        the nearest mode before it that has a command, then one MSRIGHT per
-        entry, as the knob does (_sound_mode_route).
+        receiver's list over HTTP, as Denon's app does, or else stepped to
+        with MSRIGHT, as the knob does (_step_to_sound_mode).
         """
 
         spec = self._profile.control("sound_mode")
@@ -935,36 +936,56 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         route = self._sound_mode_route(name)
         if route is None or not self._telnet.connected:
             await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
-        elif not await self._pick_sound_mode(name, spec.prefix):
-            anchor, steps = route
-            for command in (anchor, *[SOUND_MODE_STEP] * steps):
-                replies = await self._send_and_collect(
-                    f"{spec.prefix}{command}", lambda line: line.startswith(spec.prefix), SOUND_MODE_REPLY
-                )
-                if not replies:
-                    # The receiver took the step no further: stop where it is.
-                    _LOGGER.debug("%s did not take %s%s on the way to %s", self._host, spec.prefix, command, name)
-                    break
+        elif not await self._pick_sound_mode(name):
+            await self._step_to_sound_mode(name, route, spec.prefix)
         await self._refresh_current_sound_modes()
 
-    async def _pick_sound_mode(self, name: str, prefix: str) -> bool:
+    async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
 
-        True once the receiver reported a mode over telnet; False where it
-        has no AppCommand0300.xml, the list holds no number for the mode, or
-        nothing came back (the caller steps there instead).
+        True once the receiver's list marks the mode as chosen. An AVR-X2600H
+        took the request but sent no MS line for it (diagnostics of
+        2026-12-05), so the list is asked again (OPSML ?). False where it has
+        no AppCommand0300.xml, the list holds no number for the mode, or the
+        mode did not become the chosen one (the caller steps there instead).
         """
 
         number = self._discovery.current_sound_mode_numbers.get(name)
         level = self._discovery.device.comm_api_version
         if number is None or level is None or level < appcommand.SETUP_FROM:
             return False
-        replies = await self.async_collect(
-            lambda line: line.startswith(prefix),
-            lambda: self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number)),
-            SOUND_MODE_REPLY,
-        )
-        return bool(replies)
+        if await self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number)) is None:
+            return False
+        query = self._current_sound_modes_query()
+        if query is None:
+            return True
+        await asyncio.sleep(SOUND_MODE_SETTLE)
+        await self._send_and_collect(query, lambda line: line.startswith(query[:5]), SOUND_MODE_REPLY)
+        return self._state.values.get("sound_mode_display") == name
+
+    async def _step_to_sound_mode(self, name: str, route: tuple[str, int], prefix: str) -> None:
+        """Step to a mode with MSRIGHT, from the chosen one if it is before it.
+
+        Otherwise from the nearest mode before it that has a command of its
+        own (route). Each step waits for the receiver's MS line; one that
+        does not come ends the way there.
+        """
+
+        modes = list(self._discovery.current_sound_modes)
+        current = self._state.values.get("sound_mode_display")
+        target = modes.index(name)
+        if current in modes and modes.index(current) < target:
+            commands = [SOUND_MODE_STEP] * (target - modes.index(current))
+        else:
+            anchor, steps = route
+            commands = [anchor, *[SOUND_MODE_STEP] * steps]
+        for command in commands:
+            replies = await self._send_and_collect(
+                f"{prefix}{command}", lambda line: line.startswith(prefix), SOUND_MODE_REPLY
+            )
+            if not replies:
+                _LOGGER.debug("%s did not take %s%s on the way to %s", self._host, prefix, command, name)
+                return
 
     def _sound_mode_route(self, name: str) -> tuple[str, int] | None:
         """The mode to send and the steps after it, for a mode without a command.
