@@ -867,6 +867,26 @@ def test_a_speaker_value_replaces_only_its_own_kind() -> None:
 
 
 
+def test_a_count_group_shows_its_presence_not_its_count() -> None:
+    """No surround back with two kept: the size is NON, for the select and the report."""
+
+    parser, state = TelnetParser(load_profile(), Discovery()), AvrState()
+    for line in ("SSSPCSBK NON", "SSSPCSBK 2SP", "SSSPCSWF YES"):
+        parser.feed(line, state)
+    assert state.speaker_sizes == {"SBK": "NON", "SWF": "YES"}
+    parser.feed("SSSPCSBK SMA", state)
+    assert state.speaker_sizes["SBK"] == "SMA"
+
+
+def test_distances_with_their_unit() -> None:
+    """The AVR-X2000 adds the unit to each distance (recorded on one)."""
+
+    parser, state = TelnetParser(load_profile(), Discovery()), AvrState()
+    for line in ("SSSDEFL 0417M", "SSSDESLA 0312M", "SSSDESTP 01M", "SSSDEC 0360F"):
+        parser.feed(line, state)
+    assert state.channel_distances == {"FL": 4.17, "SLA": 3.12}
+
+
 def test_an_input_named_by_its_code_earlier_gets_its_readable_name() -> None:
     """Sources from the stored snapshot of 1.2.x, then the receiver's SSSOD."""
     from custom_components.denonavr_plus.avr.models import SourceDescriptor

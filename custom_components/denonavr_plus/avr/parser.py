@@ -875,8 +875,9 @@ class TelnetParser:
         """Parse an 'SSSDE<CODE> <value>' speaker distance line into `target`.
 
         The value is the distance times the profile divisor (e.g. '0310' at
-        divisor 100 is 3.10 m). The 'STP' unit line and the 'END' terminator are
-        ignored.
+        divisor 100 is 3.10 m). The AVR-X2000 adds the unit, metres
+        ('SSSDEFL 0417M'); a value in another unit is not read. The 'STP' unit
+        line and the 'END' terminator are ignored.
         """
 
         remainder = remainder.strip()
@@ -886,6 +887,7 @@ class TelnetParser:
         if len(parts) != 2:
             return False
         code, raw = parts
+        raw = raw.removesuffix("M")
         if code == "STP" or not raw.isdigit():
             return False
         divisor = self._profile.distance.get("divisor", 100) or 100
@@ -1056,14 +1058,15 @@ class TelnetParser:
         # drives the configured-channel derivation): a count group answers its
         # presence and its count (SSSPCSBK NON, then SSSPCSBK 2SP), and a later
         # value replaces only the earlier one of its kind, so a speaker set up
-        # or removed since counts. state.speaker_sizes keeps the latest single
-        # value per group so the size selects have a live value.
+        # or removed since counts. state.speaker_sizes keeps one value per group
+        # for the size selects and the setup report: the size or presence where
+        # the group has one (NON, not the count kept for it), else the count.
         counts = self._profile.speakers.get("count_groups", {}).get(group, {})
         kind = "count" if value in counts.get("count_tokens", ()) else "size"
         values = self._speaker_values.setdefault(group, {})
         values[kind] = value
         self._discovery.speaker_config[group] = set(values.values())
-        state.speaker_sizes[group] = value
+        state.speaker_sizes[group] = values.get("size", value)
         self._recompute_configured_channels()
         return True
 

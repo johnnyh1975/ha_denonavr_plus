@@ -577,7 +577,9 @@ AVC‑A10H describes it as 0–15).
   the zone's maximum from the options), next to the media player's 0–100 %.
 - **Numbers**: Bass, Treble, Subwoofer Level, LFE, Dialog Control, Center Level,
   Audio Delay, Effect Level, Containment Amount, Sleep Timer, per channel
-  volume trim and speaker distance (m) for each configured speaker, and — on
+  volume trim and speaker distance (m) for each configured speaker (the
+  distance only on receivers that list their channels' levels; the AVR-X2000
+  shows its distances in the setup report only), and — on
   **Picture** — Contrast, Brightness, Saturation, Enhancer.
 - **Graphic EQ** (a sub‑device, when the receiver has one): the on/off, a
   speaker‑selection mode (L/R · Each · All), the channel being adjusted, and one
@@ -990,7 +992,8 @@ data:
 ### Setup report (`denonavr_plus.setup_report`)
 
 Returns the receiver's speaker and room setup as it reports it: speaker
-sizes, crossovers, distances and levels per channel (the calibrated
+sizes (for the surround back and the subwoofer their presence, such as
+*NON* for none set up), crossovers, distances and levels per channel (the calibrated
 levels; the channel adjust only on receivers that report no others), and
 the Audyssey, tone and subwoofer settings (`report`), with a readable
 Markdown text (`text`)
