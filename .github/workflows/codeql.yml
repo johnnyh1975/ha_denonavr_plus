@@ -19,6 +19,11 @@ on:
     - cron: "0 3 * * 1"  # Mondays, offset from the nightly runs
   workflow_dispatch:
 
+# The workflow token reads only (zizmor, HA Barkley's security walk-through);
+# a job that needs more asks for it itself.
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: CodeQL Analysis
@@ -30,11 +35,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
         with:
-          languages: python
+          # The workflow files too: their injections and token rights.
+          languages: python, actions
           # Scan what ships. Test fixtures legitimately contain things CodeQL
           # flags elsewhere (sample data, broad excepts in fakes).
           config: |

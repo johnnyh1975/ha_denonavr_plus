@@ -25,6 +25,7 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | User guide (with screenshots) and reference | `docs/USER_GUIDE.md`, `docs/REFERENCE.md` |
 | How to contribute and test a receiver | `CONTRIBUTING.md` |
 | Upgrade notes | `docs/UPGRADING.md` |
+| How to report a vulnerability, what the integration talks to | `SECURITY.md` |
 
 ## Before you open a pull request
 

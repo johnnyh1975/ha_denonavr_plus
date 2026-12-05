@@ -378,10 +378,17 @@ Home Assistant shows them as unavailable until you change or remove them.
 
 ## Network ports and protocols
 
-All traffic is on the local network and is initiated by Home Assistant (client)
-towards the receiver (server). To let the two communicate through a router or
-VLAN firewall, allow the Home Assistant host to reach the receiver on these
-ports. Nothing needs to be opened towards the internet.
+The integration talks to the receiver only, on the local network, and Home
+Assistant always opens the connection (client) towards the receiver (server).
+To let the two communicate through a router or VLAN firewall, allow the Home
+Assistant host to reach the receiver on these ports. Nothing needs to be
+opened towards the internet.
+
+One thing leaves the local network: cover art. HEOS names the picture of what
+plays as an address on the music service's image server, and Home Assistant
+fetches it from there to show it (its image proxy, as for every media
+player). The receiver itself talks to the internet for streaming, HEOS and
+firmware updates; that is the receiver's, not this integration's.
 
 | Port | Protocol | Purpose                                                                                                                                                                               | Ordinality |
 |------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|

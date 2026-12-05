@@ -21,3 +21,13 @@ htmlcov/
 # Editor leftovers
 *.orig
 *.rej
+
+# Secrets and keys never belong here
+.env
+.env.*
+*.pem
+*.key
+
+# Operating system files
+Thumbs.db
+desktop.ini
