@@ -1,0 +1,297 @@
+"""Put fixed defects back, one at a time, and see whether a test notices.
+
+WHY (from Roomba+). An independent review there built defects it had
+already fixed back into a copy of the integration, and two survived the
+whole suite. A suite that passes says the code agrees with the tests; this
+says whether the tests would catch the mistakes this project has actually
+made -- here the findings of the three reviews of 2.0 and 2.1.
+
+HOW. The repository is copied to a temporary directory (never changed in
+place). For each mutation one exact piece of source is replaced, the test
+files closest to it run, and the mutation counts as KILLED when a test
+fails. Run it before each minor version:
+
+    python scripts/mutation_probe.py              every mutation
+    python scripts/mutation_probe.py R2 F5        some of them
+    PYTHON=/path/to/python python scripts/mutation_probe.py
+
+Not part of CI or `check_all.sh`: it takes minutes, and a survivor is a
+question for a person -- which test is missing -- not a red build. What
+the tests do check is that every mutation still applies
+(tests/test_mutation_probe.py): a refactor that removes a piece of source
+has to bring its mutation along.
+
+ADDING ONE. A fix from a review adds the defect it fixed: the smallest
+piece of source that brings it back, and the test files that should
+notice.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = Path("custom_components") / "denonavr_plus"
+
+
+@dataclass(frozen=True)
+class Mutation:
+    key: str
+    why: str
+    module: str
+    old: str
+    new: str
+    tests: tuple[str, ...]
+
+
+MUTATIONS: tuple[Mutation, ...] = (
+    # ── Third review (2.0.1) ──
+    Mutation(
+        "R1", "a setup report kept by an earlier version is compared (false repair on update)",
+        "setup_report.py",
+        'isinstance(before, dict) and before.get("version") == VERSION:',
+        "isinstance(before, dict):",
+        ("tests/test_setup_report.py",),
+    ),
+    Mutation(
+        "R2", "'Unknown' (no signal on an AVR-X2600H) counts as stereo",
+        "sound_rules.py",
+        '"NONE", "UNKNOWN"})',
+        '"NONE"})',
+        ("tests/test_sound_rules.py",),
+    ),
+    Mutation(
+        "R3", "an own chime URL appears in the diagnostics",
+        "diagnostics.py",
+        "TO_REDACT | {CONF_HOST, chime.OPT_CHIME_URL}",
+        "TO_REDACT | {CONF_HOST}",
+        ("tests/test_diagnostics.py",),
+    ),
+    Mutation(
+        "R4", "an activity from standby leaves its zone off",
+        "activities.py",
+        "    if not coordinator.data.zone(activity.zone).power:",
+        "    if False:",
+        ("tests/test_activities.py",),
+    ),
+    Mutation(
+        "R5", "quiet mode switches a speech clarity switch that is not set up",
+        "quiet.py",
+        "        if state is None or state.state == STATE_UNAVAILABLE:\n            return\n",
+        "",
+        ("tests/test_quiet.py",),
+    ),
+    Mutation(
+        "R6", "nothing is remembered below quiet mode's or an activity's limit",
+        "input_volume.py",
+        "return limited and volume >= _volume.ceiling_raw(coordinator.device, zone_id, options)",
+        "return limited",
+        ("tests/test_input_volume.py",),
+    ),
+    Mutation(
+        "R7", "an announcement's signal counts as a kind (sound by signal)",
+        "sound_rules.py",
+        "        if MAIN_ZONE in coordinator.announcing:\n            # The announcement's signal",
+        "        if False:\n            # The announcement's signal",
+        ("tests/test_sound_rules.py",),
+    ),
+    Mutation(
+        "R8", "sound by signal offered on a receiver that never names its decoder",
+        "options_flow.py",
+        "                if self._reports_decoder():",
+        "                if True:",
+        ("tests/test_options_flow.py",),
+    ),
+    Mutation(
+        "R9", "a chime that cannot play stops the announcement",
+        "media_player.py",
+        "except (HomeAssistantError, CommandNotSent) as err:\n                    _LOGGER.debug(\"The chime",
+        "except KeyError as err:\n                    _LOGGER.debug(\"The chime",
+        ("tests/test_chime.py",),
+    ),
+    Mutation(
+        "R10", "the quiet step drops speech clarity it does not show",
+        "options_flow.py",
+        "user_input.get(quiet.OPT_QUIET_CLARITY, quiet.settings(dict(options)).clarity)",
+        "user_input.get(quiet.OPT_QUIET_CLARITY, False)",
+        ("tests/test_options_flow.py",),
+    ),
+    Mutation(
+        "R11", "a bring-down that was not sent is not tried again (quiet mode)",
+        "quiet.py",
+        "            # Tried again with the next report.\n            self._brought_down.pop(zone_id, None)\n",
+        "",
+        ("tests/test_quiet.py",),
+    ),
+    Mutation(
+        "R11b", "a bring-down that was not sent is not tried again (activity)",
+        "activities.py",
+        "            # Tried again with the next report.\n            self._brought_down.pop(zone_id, None)\n",
+        "",
+        ("tests/test_activities.py",),
+    ),
+    Mutation(
+        "F11", "the chime's address is signed again (long URL)",
+        "chime.py",
+        "+ CHIME_PATH + CHIME_QUERY",
+        "+ CHIME_PATH",
+        ("tests/test_chime.py",),
+    ),
+    # ── Second review (2.0.0) ──
+    Mutation(
+        "S1", "an announcement ends an activity and its limit",
+        "activities.py",
+        "            if zone_id in coordinator.announcing or zone.power is None:",
+        "            if zone.power is None:",
+        ("tests/test_activities.py",),
+    ),
+    Mutation(
+        "S2", "the chime counts the music before it as the chime",
+        "chime.py",
+        '            if was_playing:\n                await until(lambda now: now != "play")\n',
+        "",
+        ("tests/test_chime.py",),
+    ),
+    Mutation(
+        "S3", "the setup report takes the channel adjust before the calibrated levels",
+        "setup_report.py",
+        "levels = state.channel_levels or state.channel_trims",
+        "levels = state.channel_trims or state.channel_levels",
+        ("tests/test_setup_report.py",),
+    ),
+    Mutation(
+        "S4", "an ignored setup repair hides later changes",
+        "setup_report.py",
+        "        ir.async_delete_issue(self._hass, DOMAIN, issue_id(self._entry.entry_id))\n",
+        "",
+        ("tests/test_setup_report.py",),
+    ),
+    Mutation(
+        "S5", "the activity select restores an activity whose zone left its input",
+        "select.py",
+        "if activity is not None and self._on_input(activity):",
+        "if activity is not None:",
+        ("tests/test_select.py",),
+    ),
+    Mutation(
+        "S6", "tone and Dynamic Volume, which follow the input, count as setup changes",
+        "setup_report.py",
+        '            if part == "settings" and key not in COMPARED_SETTINGS:\n                continue\n',
+        "",
+        ("tests/test_setup_report.py",),
+    ),
+    Mutation(
+        "S7", "one zone that fails stops the other zones (all zones off)",
+        "all_zones.py",
+        "            first = first or err",
+        "            raise",
+        ("tests/test_all_zones.py",),
+    ),
+    # ── First review (2.0.0) and the HA 2026.12 fix ──
+    Mutation(
+        "T1", "a TV turned on with the input chosen in standby leaves the main zone off",
+        "tv_follow.py",
+        "            if not coordinator.data.zone(MAIN_ZONE).power:",
+        "            if False:",
+        ("tests/test_tv_follow.py",),
+    ),
+    # ── From diagnostics (2.0.1) ──
+    Mutation(
+        "D1", "the AVR-X2000's distances with their unit are not read",
+        "avr/parser.py",
+        '        raw = raw.removesuffix("M")\n',
+        "",
+        ("tests/test_avr_parser.py",),
+    ),
+    Mutation(
+        "D2", "the surround back shows the speaker count kept for it",
+        "avr/parser.py",
+        'state.speaker_sizes[group] = values.get("size", value)',
+        "state.speaker_sizes[group] = value",
+        ("tests/test_avr_parser.py",),
+    ),
+    Mutation(
+        "D3", "the setup report lists channels without a speaker",
+        "setup_report.py",
+        "if not configured or code in configured or",
+        "if True or code in configured or",
+        ("tests/test_setup_report.py",),
+    ),
+    # ── Privacy (AGENTS.md rule 6) ──
+    Mutation(
+        "P1", "a repair id shared by every receiver",
+        "setup_report.py",
+        'return f"setup_changed_{entry_id}"',
+        'return "setup_changed"',
+        ("tests/test_setup_report.py",),
+    ),
+)
+
+
+def applies(mutation: Mutation, root: Path = ROOT) -> int:
+    """How often the mutation's piece of source occurs: it must be once."""
+    return (root / PACKAGE / mutation.module).read_text(encoding="utf-8").count(mutation.old)
+
+
+def _copy(dest: Path) -> Path:
+    def _skip(_dir: str, names: list[str]) -> set[str]:
+        return {n for n in names if n in {".git", "__pycache__", ".pytest_cache", ".mypy_cache",
+                                          ".ruff_cache", "htmlcov", "node_modules"}}
+    target = dest / "repo"
+    shutil.copytree(ROOT, target, ignore=_skip)
+    return target
+
+
+def run(selected: list[str], python: str) -> list[dict[str, object]]:
+    results: list[dict[str, object]] = []
+    with tempfile.TemporaryDirectory(prefix="denonavr_plus_mutation_") as tmp:
+        repo = _copy(Path(tmp))
+        for mutation in MUTATIONS:
+            if selected and mutation.key not in selected:
+                continue
+            path = repo / PACKAGE / mutation.module
+            source = path.read_text(encoding="utf-8")
+            count = source.count(mutation.old)
+            if count != 1:
+                results.append({"key": mutation.key, "status": f"does not apply ({count}x)"})
+                print(f"{mutation.key}  DOES NOT APPLY ({count}x)  {mutation.why}", flush=True)
+                continue
+            path.write_text(source.replace(mutation.old, mutation.new), encoding="utf-8")
+            started = time.time()
+            try:
+                done = subprocess.run(
+                    [python, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider",
+                     "--no-header", *mutation.tests],
+                    cwd=repo, capture_output=True, text=True, timeout=900,
+                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                )
+            finally:
+                path.write_text(source, encoding="utf-8")
+            killed = done.returncode != 0
+            first = next((line for line in done.stdout.splitlines() if line.startswith("FAILED")), "")
+            results.append({"key": mutation.key, "status": "killed" if killed else "SURVIVED",
+                            "first_failure": first, "seconds": round(time.time() - started, 1)})
+            print(f"{mutation.key}  {'killed  ' if killed else 'SURVIVED'}  {mutation.why}"
+                  + (f"\n      {first}" if first else ""), flush=True)
+    return results
+
+
+def main(argv: list[str]) -> int:
+    python = os.environ.get("PYTHON", sys.executable)
+    results = run([a for a in argv if not a.startswith("-")], python)
+    bad = [r for r in results if r["status"] != "killed"]
+    print(f"\n{len(results) - len(bad)} of {len(results)} killed.")
+    if bad:
+        print("A survivor means no test notices that defect: add the test that would.")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

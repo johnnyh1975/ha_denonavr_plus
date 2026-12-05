@@ -195,3 +195,64 @@ async def test_the_station_that_plays_is_stored_as_a_preset(
             DOMAIN, "store_tuner_preset", {"entity_id": player, "preset": 5}, blocking=True
         )
 
+
+
+def _schema_keys(schema: Any) -> set[str] | None:
+    """The field names a service schema accepts; None where it cannot tell."""
+
+    import voluptuous as vol
+
+    if isinstance(schema, vol.Schema):
+        if isinstance(schema.schema, dict):
+            return {str(getattr(key, "schema", key)) for key in schema.schema}
+        return _schema_keys(schema.schema)
+    if isinstance(schema, dict):
+        return {str(getattr(key, "schema", key)) for key in schema}
+    for attr in ("validators", "schema"):
+        inner = getattr(schema, attr, None)
+        if isinstance(inner, (list, tuple)):
+            found = [keys for item in inner if (keys := _schema_keys(item)) is not None]
+            if found:
+                return set().union(*found)
+    return None
+
+
+async def test_every_documented_field_is_accepted_and_every_accepted_one_documented(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """From Roomba+: a field services.yaml offers but the schema refuses is
+    refused by Home Assistant before any code runs, on a field we documented."""
+
+    from pathlib import Path
+
+    import yaml
+
+    documented = yaml.safe_load(
+        (Path(__file__).parent.parent / "custom_components" / DOMAIN / "services.yaml").read_text(encoding="utf-8")
+    )
+    registered = hass.services.async_services()[DOMAIN]
+    # The target, and what Home Assistant adds to every entity action.
+    targets = {"entity_id", "device_id", "area_id", "floor_id", "label_id", "metadata"}
+    problems: list[str] = []
+    assert set(documented) == set(registered)
+    for name, spec in documented.items():
+        fields = set((spec or {}).get("fields") or {})
+        for section in ((spec or {}).get("fields") or {}).values():
+            if isinstance(section, dict) and "fields" in section:
+                fields |= set(section["fields"])
+        keys = _schema_keys(registered[name].schema)
+        if keys is None:
+            problems.append(f"{name}: schema not readable")
+            continue
+        keys -= targets
+        # A section of the form is a heading, not a field.
+        fields = {
+            field
+            for field in fields - targets
+            if "fields" not in (((spec or {}).get("fields") or {}).get(field) or {})
+        }
+        if missing := fields - keys:
+            problems.append(f"{name}: documented, refused by the schema: {sorted(missing)}")
+        if undocumented := keys - fields:
+            problems.append(f"{name}: accepted, not in services.yaml: {sorted(undocumented)}")
+    assert problems == [], "\n".join(problems)

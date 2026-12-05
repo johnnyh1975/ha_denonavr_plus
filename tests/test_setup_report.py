@@ -189,3 +189,9 @@ async def test_a_report_kept_by_an_earlier_version_is_replaced_quietly(
     kept = coordinator.markers.get(setup_report.MARKER)
     assert kept["version"] == setup_report.VERSION
     assert kept["speaker_sizes"]["SBK"] == "NON"
+
+
+def test_each_receiver_keeps_its_own_repair() -> None:
+    """With two receivers, one's comparison may not clear or replace the other's notice."""
+    assert setup_report.issue_id("entry_a") != setup_report.issue_id("entry_b")
+    assert "entry_a" in setup_report.issue_id("entry_a")

@@ -18,6 +18,8 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Tests | `tests/test_<module>.py`, `tests/test_avr_<module>.py` for `avr/` |
 | Recorded receiver data for tests | `tests/fixtures/` |
 | Repository checks | `scripts/check_*.py` |
+| Fixed defects put back, to see whether a test notices | `scripts/mutation_probe.py` |
+| Tests that assert on unconfirmed protocol facts | `scripts/list_assumed_tests.py` |
 | Read-only probe of a receiver's capabilities | `tools/probe_receiver.py` |
 | Release notes, one file per version | `release-notes/` |
 | User guide (with screenshots) and reference | `docs/USER_GUIDE.md`, `docs/REFERENCE.md` |
@@ -43,7 +45,11 @@ modules start at 95 %.
 
 1. **Every fix comes with a test that fails without it.** Run the test
    with the fix reverted and say in the pull request that it failed.
-   Keep tests to the core of the change.
+   Keep tests to the core of the change. A fix of a defect found in a
+   review also adds the defect to `scripts/mutation_probe.py`, which puts
+   each one back and runs the tests near it; run it before a minor
+   version (it is not part of the CI: a survivor is a question, not a red
+   build).
 2. **One test file per module**: tests for `config_flow.py` go in
    `tests/test_config_flow.py`, tests for `avr/parser.py` in
    `tests/test_avr_parser.py`.

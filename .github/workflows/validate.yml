@@ -93,6 +93,14 @@ jobs:
       - name: Run full test suite
         run: python -m pytest tests/ -q -n auto
 
+      # These two read Home Assistant (the coordinator's base class) and
+      # PyYAML (services.yaml), which this job has installed.
+      - name: Names read off the coordinator exist on it
+        run: python scripts/check_runtime_data_reads.py
+
+      - name: Actions, events and menu paths in the docs exist
+        run: python scripts/check_doc_names.py
+
   lint:
     name: Lint (ruff)
     runs-on: ubuntu-latest
@@ -136,6 +144,34 @@ jobs:
 
       - name: The protocol profile fits its schema
         run: python3 scripts/check_profile.py
+
+  code-shape:
+    name: Code Shape
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      # From Roomba+, where each of these shipped as a bug first.
+      - name: No broad except that swallows an error silently
+        run: python3 scripts/check_silent_excepts.py
+
+      - name: Every delayed save is flushed on unload
+        run: python3 scripts/check_delay_saves.py
+
+      - name: Every repair issue carries its receiver's entry id
+        run: python3 scripts/check_issue_ids.py
+
+      - name: No attribute created empty and never filled
+        run: python3 scripts/check_never_filled.py
+
+      - name: Every unconfirmed protocol test says what would settle it
+        run: python3 scripts/list_assumed_tests.py
 
   private-data:
     name: No Private Data

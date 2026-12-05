@@ -36,6 +36,13 @@ for script in scripts/check_*.py; do
   }
 done
 
+step "Unconfirmed protocol tests say what would settle them"
+"$PY" scripts/list_assumed_tests.py > /tmp/denonavr_plus_check.out 2>&1 || {
+  cat /tmp/denonavr_plus_check.out
+  echo "FAILED: scripts/list_assumed_tests.py"
+  exit 1
+}
+
 step "ruff"
 "$PY" -m ruff check .
 
