@@ -309,6 +309,25 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D17", "the list read after a pick counts OPSMLALL lines and waits for quiet",
+        "avr/device.py",
+        "            lambda line: line.startswith(head),\n"
+        "            lambda: self._telnet.async_send(query),\n"
+        "            SOUND_MODE_REPLY,\n"
+        "            last=lambda line: line.strip() == end,\n",
+        "            lambda line: line.startswith(head.strip()),\n"
+        "            lambda: self._telnet.async_send(query),\n"
+        "            SOUND_MODE_REPLY,\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D18", "a query already waiting is queued again",
+        "avr/transport/telnet.py",
+        "            if command not in self._queries:\n                self._queries.append(command)\n",
+        "            self._queries.append(command)\n",
+        ("tests/test_avr_telnet.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

@@ -262,6 +262,46 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
     assert posted and _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
 
 
+async def test_the_list_read_after_a_pick_ends_at_its_end_line(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05 with 2.0.4: after a mode change the
+    receiver streamed OPSMLALL lines for seconds; the read of OPSML ? counted
+    them (same five letters) and each pick waited up to 8 s for quiet."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    send = telnet.async_send
+    streams: list[asyncio.Task[None]] = []
+
+    async def stream() -> None:
+        for number in range(30):
+            await asyncio.sleep(0.1)
+            telnet.push(f"OPSMLALL MUS{number:02d}0Stereo")
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "OPSML ?":
+            telnet.push(*_X2600H_DOLBY_LIST)
+            streams.append(asyncio.ensure_future(stream()))
+
+    async def ok(_self: Any, path: str, body: str) -> str:
+        return "<rx>OK</rx>"
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    loop = asyncio.get_running_loop()
+    with (
+        patch.object(GoformClient, "async_post", ok),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+    ):
+        started = loop.time()
+        assert not await device._pick_sound_mode("Dolby Audio - DD + DSur")
+        took = loop.time() - started
+    for task in streams:
+        task.cancel()
+    assert took < 1.5
+
+
 async def test_a_refused_pick_steps_at_once(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

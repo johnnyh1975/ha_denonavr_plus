@@ -269,7 +269,11 @@ class TelnetClient:
             _LOGGER.debug("Telnet to %s is down, not sending %s", self._host, command)
             return
         if is_query(command):
-            self._queries.append(command)
+            # One waiting copy answers all who asked: an AVR-X2600H was asked
+            # OPSML ? three times in a row after one mode change, and each
+            # answer is a burst of lines (diagnostics of 2026-12-05).
+            if command not in self._queries:
+                self._queries.append(command)
         else:
             self._commands.append(command)
         self._queued.set()

@@ -554,20 +554,25 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         wanted: Callable[[str], bool],
         action: Callable[[], Awaitable[Any]],
         first: float,
+        last: Callable[[str], bool] | None = None,
     ) -> list[str]:
         """Run `action` (which sends something) and return the wanted lines after it.
 
         Up to `first` seconds for the first line, then until none came for
-        REPLY_COLLECT_QUIET; the replies of one command come in a burst. The
+        REPLY_COLLECT_QUIET; the replies of one command come in a burst. A
+        wanted line for which `last` holds (a list's END) ends it at once. The
         state is already updated from each line when this returns.
         """
 
         replies: list[str] = []
         arrived = asyncio.Event()
+        ended = False
 
         def listen(line: str) -> None:
+            nonlocal ended
             if wanted(line):
                 replies.append(line)
+                ended = ended or (last is not None and last(line))
                 arrived.set()
 
         self._reply_listeners.append(listen)
@@ -587,6 +592,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
                 except TimeoutError:
                     break
                 arrived.clear()
+                if ended:
+                    break
                 wait = REPLY_COLLECT_QUIET
         finally:
             self._reply_listeners.remove(listen)
@@ -979,7 +986,25 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         query = self._current_sound_modes_query()
         if replies and query is not None:
             await asyncio.sleep(SOUND_MODE_SETTLE)
-            await self._send_and_collect(query, lambda line: line.startswith(query[:5]), SOUND_MODE_REPLY)
+            await self._read_current_sound_modes(query)
+
+    async def _read_current_sound_modes(self, query: str) -> None:
+        """Ask the current list (OPSML ?) and wait for its END line.
+
+        Only the list's own lines count. After a mode change an AVR-X2600H
+        streams OPSMLALL lines for seconds, which start with the same five
+        letters; waiting for those to go quiet held each pick back by up to
+        8 s (diagnostics of 2026-12-05).
+        """
+
+        head = f"{query.removesuffix('?').strip()} "
+        end = f"{head}{self._profile.list_terminator}"
+        await self.async_collect(
+            lambda line: line.startswith(head),
+            lambda: self._telnet.async_send(query),
+            SOUND_MODE_REPLY,
+            last=lambda line: line.strip() == end,
+        )
 
     async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
@@ -1015,7 +1040,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         if query is None:
             return True
         await asyncio.sleep(SOUND_MODE_SETTLE)
-        await self._send_and_collect(query, lambda line: line.startswith(query[:5]), SOUND_MODE_REPLY)
+        await self._read_current_sound_modes(query)
         return self._state.values.get("sound_mode_display") == name
 
     async def _post_sound_mode_request(self, body: str) -> str | None:

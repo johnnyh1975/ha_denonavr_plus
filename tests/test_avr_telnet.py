@@ -139,6 +139,20 @@ async def test_a_command_goes_before_waiting_queries(receiver: FakeReceiver) -> 
     assert receiver.lines == ["MVUP", "PW?", "MV?", "SI?"]
 
 
+async def test_a_query_already_waiting_is_not_queued_again(receiver: FakeReceiver) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: OPSML ? went out three times in a
+    row after one mode change, each answered with a burst of lines."""
+    client = await _connected_client(
+        receiver, lambda _: ["PW?", "OPSML ?", "MV?", "OPSML ?", "MVUP", "OPSML ?"]
+    )
+    try:
+        await receiver.wait_for(4)
+        await asyncio.sleep(0.3)
+    finally:
+        await client.async_stop()
+    assert receiver.lines == ["MVUP", "PW?", "OPSML ?", "MV?"]
+
+
 async def test_the_next_command_waits_for_the_reply() -> None:
     server = FakeReceiver(delay=0.3)
     client = await _connected_client(server, lambda _: ["PW?", "MV?"])
