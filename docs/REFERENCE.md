@@ -182,8 +182,8 @@ and its tokens.
 
 **Sound by signal** (needs the receiver connected): a sound mode for each kind
 of signal on the main zone: **Stereo** (two channels: PCM, analog, streaming),
-**Multichannel** (more than two input channels, or Dolby or DTS without Atmos
-or DTS:X), **Dolby Atmos** and **DTS:X**; and inputs where nothing changes
+**Multichannel** (more than two input channels; where the receiver says
+nothing of them, Dolby or DTS without Atmos or DTS:X), **Dolby Atmos** and **DTS:X**; and inputs where nothing changes
 (a turntable, say). When the kind changes, the main zone switches to that
 kind's mode through its own action; while it stays the same nothing
 happens, so a mode chosen by hand holds until the next change. No signal
@@ -192,8 +192,11 @@ change. A kind left empty, the main
 zone off, an announcement, the receiver test, the time before the start
 has settled and the 30 seconds after an activity set its own sound mode
 change nothing. The kind comes from the decoder the receiver
-reports (`SYSDA`) and, where the setup interface reports them, the input
-channels; how receivers name Atmos and DTS:X there is not confirmed yet.
+reports (`SYSDA`), the input channels where the setup interface reports
+them, and otherwise the audio format (`SSINFAISFOR`, such as 3/2/.1), so
+Dolby Digital 2.0 from a TV is stereo. When the receiver reports a new channel
+layout (`OPINFINS`) without the format, the format is asked again. How
+receivers name Atmos and DTS:X is not confirmed yet.
 
 **Playback** (needs the receiver connected, it reads its inputs): a menu
 with **Link a player to an input** and **How playback is shown**.
@@ -1002,9 +1005,10 @@ data:
 
 Returns the receiver's speaker and room setup as it reports it: speaker
 sizes (for the surround back and the subwoofer their presence, such as
-*NON* for none set up), crossovers, distances and levels per channel of
-the speakers set up (the receiver also reports channels without a speaker) (the calibrated
-levels; the channel adjust only on receivers that report no others), and
+*NON* for none set up), and the crossovers, distances and levels of the
+speakers set up (the receiver also reports them for groups and channels
+without a speaker), the levels as calibrated (the channel adjust only on
+receivers that report no others), and
 the Audyssey, tone and subwoofer settings (`report`), with a readable
 Markdown text (`text`)
 for a notification or a note. The diagnostics file carries the same report.

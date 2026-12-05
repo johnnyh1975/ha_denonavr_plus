@@ -98,9 +98,17 @@ def report(device: DenonAvrDevice) -> dict[str, dict[str, Any]]:
     # The calibrated levels (SSLEV); the channel adjust (CV) only where the
     # receiver reports no others.
     levels = state.channel_levels or state.channel_trims
+    # A crossover of a group without speakers sets nothing: an AVR-X2600H
+    # with 5.1 reports one for each of its nine groups.
+    speakers = device.profile.speakers
+    absent = set(speakers.get("absent_tokens") or [speakers.get("absent_token", "NON")])
     return {
         "speaker_sizes": dict(sorted(state.speaker_sizes.items())),
-        "crossovers_hz": dict(sorted(state.crossovers.items())),
+        "crossovers_hz": {
+            group: value
+            for group, value in sorted(state.crossovers.items())
+            if state.speaker_sizes.get(group) not in absent
+        },
         "distances": set_up(state.channel_distances),
         "levels_db": set_up(levels),
         "settings": {key: state.values[key] for key in SETTINGS if state.values.get(key) is not None},

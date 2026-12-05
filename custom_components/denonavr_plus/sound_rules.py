@@ -9,16 +9,18 @@ a kind without a mode set, an input left out, an announcement, the time
 before the start has settled and the first seconds after an activity set its
 own sound mode change nothing.
 
-The kind comes from the decoder the receiver reports (SYSDA) and, where it
-reports them, the input channels (setup interface): Atmos and DTS:X by name,
-else more than two input channels or a Dolby or DTS decoder is multichannel,
-the rest stereo. No signal (PCM ZERO, Unknown, nothing) is no kind and ends
+The kind comes from the decoder the receiver reports (SYSDA), the input
+channels where the setup interface reports them, and otherwise the audio
+format (SSINFAISFOR, such as 3/2/.1): Atmos and DTS:X by name, else more than
+two input channels is multichannel; without either, a Dolby or DTS decoder
+is, the rest stereo. Dolby Digital 2.0 from a TV is stereo. No signal (PCM ZERO, Unknown, nothing) is no kind and ends
 none: the same kind after a gap is no change.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -55,6 +57,8 @@ OPT_SOUND_RULES_SKIP = "sound_rules_skip"
 #: with no sample rate and no format (recorded in its diagnostics).
 _NO_SIGNAL = frozenset({"", "PCM ZERO", "U", "---", "NONE", "UNKNOWN"})
 MAIN_ZONE = "main"
+#: The audio format: front / surround / .LFE channels (an AVR-X2600H: 3/2/.1).
+_FORMAT = re.compile(r"(\d+)/(\d+)")
 
 
 def option_key(kind: str) -> str:
@@ -72,6 +76,13 @@ def rules(options: dict[str, Any]) -> dict[str, str]:
     return found
 
 
+def _format_channels(value: Any) -> int | None:
+    """The front and surround channels of an audio format such as 3/2/.1."""
+
+    match = _FORMAT.match(str(value or "").strip())
+    return int(match.group(1)) + int(match.group(2)) if match else None
+
+
 def kind_of(state: AvrState) -> str | None:
     """The kind of the signal on the main zone, or None without a signal."""
 
@@ -83,8 +94,9 @@ def kind_of(state: AvrState) -> str | None:
     if "DTS:X" in decoder or "DTS X" in decoder or "DTSX" in decoder:
         return DTS_X
     channels = (state.signal or {}).get("audio_input_channels")
-    if channels:
-        return MULTICHANNEL if len(str(channels).split()) > 2 else STEREO
+    count = len(str(channels).split()) if channels else _format_channels(state.readonly.get("audio_format"))
+    if count is not None:
+        return MULTICHANNEL if count > 2 else STEREO
     if "DOLBY" in decoder or "DTS" in decoder or "AURO" in decoder:
         return MULTICHANNEL
     return STEREO

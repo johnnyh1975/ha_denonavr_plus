@@ -403,8 +403,10 @@
         "debounce": 1.0
       },
       "audio_info": {
+        "doc": "on_new_line: a line with one of these prefixes that differs from the last one of its prefix re-reads the group. OPINFINS (not documented) is a digit per input channel position, 2 for a channel in the signal: an AVC-X3900H sent 222222 with a 3/2/.1 signal (tests/fixtures/recordings), an AVR-X2600H 22 and the rest 1 when its TV's sound changed, with SSINFAISSIG and SYSDA unchanged and no SSINFAISFOR at all, so the format stayed 3/2/.1 (diagnostics of 2026-12-05).",
         "queries": ["SSINFAISSIG ?", "SSINFAISFSV ?", "SSINFAISFOR ?", "SYSDA ?", "SYSMI ?"],
         "on": ["MS", "SI"],
+        "on_new_line": ["OPINFINS"],
         "debounce": 1.0
       },
       "speaker_channel": {

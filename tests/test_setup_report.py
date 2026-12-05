@@ -74,6 +74,29 @@ async def test_the_action_returns_the_report(hass: HomeAssistant, loaded_entry: 
     assert "**Settings**" in found["text"]
 
 
+async def test_crossovers_only_of_speakers_set_up(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: a 5.1 setup, nine crossovers.
+
+    Six were of groups without speakers; a change of all crossovers would
+    have named them too.
+    """
+    await _push(
+        hass,
+        "SSSPCFRO SMA",
+        "SSSPCCEN SMA",
+        "SSSPCFRH NON",
+        "SSCFRFRO 080",
+        "SSCFRCEN 120",
+        "SSCFRFRH 080",
+        "SSCFRTPM 080",
+    )
+    found = setup_report.report(loaded_entry.runtime_data.device)["crossovers_hz"]
+    assert found["FRO"] == 80 and found["CEN"] == 120
+    assert "FRH" not in found
+    # A group whose size is not reported keeps its crossover.
+    assert found["TPM"] == 80
+
+
 async def test_a_change_while_not_watched_is_named(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
 ) -> None:

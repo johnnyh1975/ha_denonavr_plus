@@ -165,6 +165,7 @@ class RefreshMixin(DeviceBase):
             if remainder.startswith(self._profile.list_terminator) and not self._own_answer_ends():
                 self._create_task(self._query_current_sound_modes())
         self._refresh_on_change(watched)
+        self._refresh_on_new_line(line)
         # Data driven refresh: any group whose trigger prefix this line matches
         # gets a coalesced re-query. This keeps state the receiver does not
         # re-push on every change in sync - the signal dependent sound mode
@@ -201,6 +202,24 @@ class RefreshMixin(DeviceBase):
             self._schedule_refresh(group_id)
             if self._refresh_groups[group_id].get("setup_interface"):
                 self._create_task(self._refresh_setup_quietly())
+
+    def _refresh_on_new_line(self, line: str) -> None:
+        """Re-read the groups whose `on_new_line` line differs from the last one.
+
+        For lines the state keeps nothing of: an AVR-X2600H reports a new
+        channel layout only with OPINFINS (the profile's audio_info group).
+        The first after connecting answers nothing and changes nothing.
+        """
+
+        for group_id, group in self._refresh_groups.items():
+            for prefix in group.get("on_new_line", ()):
+                if not line.startswith(prefix):
+                    continue
+                last = self._last_lines.get(prefix)
+                self._last_lines[prefix] = line
+                if last is not None and last != line:
+                    self._schedule_refresh(group_id)
+                    self._schedule_signal_refresh()
 
     def _first_report(self, line: str) -> bool:
         """Whether the line is the first report of its trigger since connecting."""
@@ -280,6 +299,7 @@ class RefreshMixin(DeviceBase):
         """Query the full state after connecting so nothing is stale."""
 
         self._seen_triggers.clear()
+        self._last_lines.clear()
         for command in self._resync_queries():
             self._note_sent(command)
             await self._telnet.async_send(command)

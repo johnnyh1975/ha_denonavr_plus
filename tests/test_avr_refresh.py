@@ -75,6 +75,34 @@ async def test_a_new_speaker_preset_reads_the_speaker_setup_again(
         assert "SSSPC ?" not in telnet.sent
 
 
+@pytest.mark.assumed(
+    "that OPINFINS (not documented) changes with the channel layout of the "
+    "signal: an AVC-X3900H sent 222222 with 3/2/.1, an AVR-X2600H 22 after "
+    "its TV's sound changed; a capture of a change from 5.1 to 2.0 with "
+    "SSINFAISFOR asked before and after would settle it"
+)
+async def test_a_new_input_channel_map_reads_the_audio_format_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: the TV's sound changed.
+
+    The receiver sent SSINFAISSIG 03 and SYSDA as before and OPINFINS with
+    two channels, but no SSINFAISFOR: the audio format stayed 3/2/.1.
+    """
+    telnet = FakeTelnet.instances[-1]
+    # The answers to the resync, then the same map again: no change.
+    telnet.push("SSINFAISSIG 03", "SYSDA Dolby Audio - DD     ", "SSINFAISFOR 3/2/.1")
+    telnet.push("OPINFINS 22222211111111000000")
+    await asyncio.sleep(0.05)
+    telnet.sent.clear()
+    telnet.push("OPINFINS 22222211111111000000")
+    await asyncio.sleep(1.1)
+    assert "SSINFAISFOR ?" not in telnet.sent
+    telnet.push("SSINFAISSIG 03", "OPINFINS 22111111111111000000", "SYSDA Dolby Audio - DD     ")
+    await asyncio.sleep(1.1)
+    assert "SSINFAISFOR ?" in telnet.sent
+
+
 async def test_the_answers_to_the_resync_start_no_new_query(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

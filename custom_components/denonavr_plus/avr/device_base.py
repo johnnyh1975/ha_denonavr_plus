@@ -57,6 +57,7 @@ class DeviceBase:
     _refresh_groups: dict[str, dict[str, Any]]
     _refresh_scheduled: set[str]
     _seen_triggers: set[str]
+    _last_lines: dict[str, str]
     _sound_modes_asked_at: float | None
     _sound_modes_pending: int
     setup_timings: dict[str, int]

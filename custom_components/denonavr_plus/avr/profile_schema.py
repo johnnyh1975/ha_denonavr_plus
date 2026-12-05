@@ -325,6 +325,7 @@ REFRESH_GROUP = Struct(
         "queries": STRINGS,
         "on": STRINGS,
         "on_change": STR,
+        "on_new_line": STRINGS,
         "debounce": NUMBER,
         "setup_interface": BOOL,
     },

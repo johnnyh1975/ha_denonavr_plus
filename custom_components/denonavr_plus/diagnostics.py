@@ -87,6 +87,9 @@ async def async_get_config_entry_diagnostics(
             "values": state.values,
             "readonly": state.readonly,
             "signal": state.signal,
+            # Whether the setup interface answers for the live signal (the
+            # input channels): without it, the signal values come from telnet.
+            "signal_supported": device.signal_supported,
             "hdmi_sink": state.hdmi_sink,
             "channel_levels": state.channel_levels,
             "channel_trims": state.channel_trims,

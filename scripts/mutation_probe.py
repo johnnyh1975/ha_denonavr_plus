@@ -231,6 +231,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         '        found.append(Finding("hdr_tv" if data.hdmi_sink.get("HDR") == "NO" else "hdr_lost", {"input": in_hdr}))',
         ("tests/test_picture_check.py",),
     ),
+    Mutation(
+        "D5", "every Dolby signal is multichannel, also Dolby Digital 2.0 from a TV",
+        "sound_rules.py",
+        'count = len(str(channels).split()) if channels else _format_channels(state.readonly.get("audio_format"))',
+        "count = len(str(channels).split()) if channels else None",
+        ("tests/test_sound_rules.py",),
+    ),
+    Mutation(
+        "D6", "a new channel layout without SSINFAISFOR leaves the audio format as it was",
+        "avr/refresh.py",
+        "        self._refresh_on_new_line(line)\n",
+        "",
+        ("tests/test_avr_refresh.py",),
+    ),
+    Mutation(
+        "D7", "the setup report lists crossovers of groups without speakers",
+        "setup_report.py",
+        "            if state.speaker_sizes.get(group) not in absent\n",
+        "",
+        ("tests/test_setup_report.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

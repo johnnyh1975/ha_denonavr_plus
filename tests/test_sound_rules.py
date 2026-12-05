@@ -19,12 +19,14 @@ from .fakes import FakeTelnet
 PLAYER = "media_player.avc_x3700h"
 
 
-def _state(decoder: str | None, channels: str | None = None) -> AvrState:
+def _state(decoder: str | None, channels: str | None = None, audio_format: str | None = None) -> AvrState:
     state = AvrState()
     if decoder is not None:
         state.readonly["decoder"] = decoder
     if channels is not None:
         state.signal["audio_input_channels"] = channels
+    if audio_format is not None:
+        state.readonly["audio_format"] = audio_format
     return state
 
 
@@ -45,6 +47,23 @@ def test_the_kind_of_signal() -> None:
     assert sound_rules.kind_of(_state("PCM ZERO")) is None
     assert sound_rules.kind_of(_state("Unknown")) is None
     assert sound_rules.kind_of(_state(None)) is None
+
+
+def test_dolby_digital_from_a_tv_in_two_channels_is_stereo() -> None:
+    """AVR-X2600H diagnostics of 2026-12-05: Dolby Digital from the TV (ARC).
+
+    The AVR-X2600H reports no input channels (no setup interface signal
+    information); its audio format says how many there are. Every Dolby
+    signal counted as multichannel, also a TV's Dolby Digital 2.0.
+    """
+    assert sound_rules.kind_of(_state("Dolby Audio - DD", audio_format="3/2/.1")) == sound_rules.MULTICHANNEL
+    assert sound_rules.kind_of(_state("Dolby Audio - DD", audio_format="2/0/.0")) == sound_rules.STEREO
+    assert sound_rules.kind_of(_state("PCM", audio_format="3/2/.1")) == sound_rules.MULTICHANNEL
+    # The input channels, where reported, come first; Atmos by name still.
+    assert sound_rules.kind_of(_state("PCM", "FL FR", "3/2/.1")) == sound_rules.STEREO
+    assert sound_rules.kind_of(_state("DOLBY ATMOS", audio_format="2/0/.0")) == sound_rules.ATMOS
+    # A format without channel counts says nothing.
+    assert sound_rules.kind_of(_state("Dolby Audio - DD", audio_format="NON")) == sound_rules.MULTICHANNEL
 
 
 def test_rules_keep_only_kinds_with_a_mode() -> None:

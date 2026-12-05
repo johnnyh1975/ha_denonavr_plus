@@ -133,6 +133,9 @@ async def test_diagnostics_hold_the_telnet_lines_and_refused_sources(
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded_entry)
     assert result["communication_log"] == ["12:00:00.000 > MS?", "12:00:00.060 < MSSTEREO"]
     assert result["refused_sources"] == {"main": [], "zone2": []}
+    # Whether the input channels come from the setup interface explains the
+    # kind of signal (sound_rules.py); the AVR-X2600H's diagnostics could not say.
+    assert result["state"]["signal_supported"] is loaded_entry.runtime_data.device.signal_supported
 
 
 async def test_diagnostics_hold_when_the_link_went_down(

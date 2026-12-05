@@ -205,6 +205,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # change: it starts no re-query (an AVR-X2600H otherwise got the sound
         # mode lists five times in its first seconds).
         self._seen_triggers: set[str] = set()
+        # The last line of each `on_new_line` prefix of the refresh groups.
+        self._last_lines: dict[str, str] = {}
         # When the full sound mode list was last asked for: its END is then
         # the end of our own answer, which needs no OPSML re-query.
         self._sound_modes_asked_at: float | None = None
