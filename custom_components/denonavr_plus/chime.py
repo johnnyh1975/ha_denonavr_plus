@@ -31,6 +31,9 @@ OPT_ANNOUNCE_CHIME = "announce_chime"
 OPT_CHIME_URL = "chime_url"
 #: Where Home Assistant serves the chime.
 CHIME_PATH = f"/{DOMAIN}/chime.wav"
+#: The path needs no sign-in, and Home Assistant signs no URL with a query:
+#: this keeps the URL short for the receiver (no authSig).
+CHIME_QUERY = "?v=1"
 CHIME_FILE = Path(__file__).parent / "chime.wav"
 #: How long until HEOS reports the chime playing, and the longest it may play.
 CHIME_START_WAIT = 5.0
@@ -61,7 +64,7 @@ def url(hass: HomeAssistant, options: dict[str, Any]) -> str | None:
     if own:
         return own
     try:
-        return get_url(hass, allow_external=False) + CHIME_PATH
+        return get_url(hass, allow_external=False) + CHIME_PATH + CHIME_QUERY
     except NoURLAvailableError:
         _LOGGER.warning("No URL for the receiver to fetch the chime from; announcing without it")
         return None

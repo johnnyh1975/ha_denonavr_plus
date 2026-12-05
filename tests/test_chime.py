@@ -22,7 +22,7 @@ def test_the_chime_is_ours_or_the_users(hass: HomeAssistant) -> None:
     assert chime.url(hass, own) == "http://example.com/ding.mp3"
     hass.config.internal_url = "http://homeassistant.local:8123"
     ours = chime.url(hass, {"main": {chime.OPT_ANNOUNCE_CHIME: True}})
-    assert ours == "http://homeassistant.local:8123" + chime.CHIME_PATH
+    assert ours == "http://homeassistant.local:8123" + chime.CHIME_PATH + chime.CHIME_QUERY
     assert chime.CHIME_FILE.is_file()
 
 
@@ -59,10 +59,10 @@ async def test_the_announcement_plays_after_the_chime(
             )
         )
         await asyncio.sleep(0.1)
-        # Signed like every local URL the receiver fetches.
+        # Unsigned: the path needs no sign-in, and a short URL suits the receiver.
         kind, played = heos.calls[-1]
         assert kind == "url"
-        assert played.startswith("http://homeassistant.local:8123" + chime.CHIME_PATH)
+        assert played == "http://homeassistant.local:8123" + chime.CHIME_PATH + chime.CHIME_QUERY
         heos.on_update(_heos_state("play"))
         await asyncio.sleep(0.05)
         heos.on_update(_heos_state("stop"))
