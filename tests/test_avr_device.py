@@ -206,6 +206,17 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
 
     async def post(_self: Any, path: str, body: str) -> str:
         posted.append(body)
+        if "GetSoundModeList" in body:
+            # The receiver's own list; its positions count, as in the app,
+            # even where they differ from the OPSML numbers (3 there).
+            return (
+                "<rx><cmd><list><list>"
+                + "".join(
+                    f"<value><dispname>{name}</dispname><selected>0</selected></value>"
+                    for name in ("Stereo", "Dolby Audio - DD + DSur")
+                )
+                + "</list></list></cmd></rx>"
+            )
         chosen["list"] = "030"
         return "<rx></rx>"
 
@@ -223,9 +234,11 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    assert '<param name="listno">3</param>' in posted[0]
-    assert "SetSoundModeList" in posted[0]
+    assert "GetSoundModeList" in posted[0]
+    assert '<param name="listno">2</param>' in posted[1]
+    assert "SetSoundModeList" in posted[1]
     assert _ms(telnet) == []
+    assert [entry["request"] for entry in device.sound_mode_http] == ["GetSoundModeList", "SetSoundModeList"]
     # Not taken: the steps go there instead.
     chosen.clear()
     telnet.push(*_X2600H_DOLBY_LIST)
@@ -315,7 +328,8 @@ async def test_a_mode_of_another_group_is_picked_in_its_group(
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     assert _ms(telnet) == ["MSMUSIC"]
-    assert len(posted) == 1 and '<param name="listno">2</param>' in posted[0]
+    # No list over HTTP: the number from OPSML.
+    assert '<param name="listno">2</param>' in posted[-1]
 
 
 async def test_steps_stop_where_the_receiver_stops(

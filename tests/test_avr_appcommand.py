@@ -84,3 +84,27 @@ def test_a_refused_set_request() -> None:
     assert not appcommand.refused("<rx>OK</rx>")
     assert not appcommand.refused("<rx><cmd><name>x</name></cmd></rx>")
     assert not appcommand.refused(None)
+
+
+#: GetSoundModeList as the denonavr library recorded it (doc/XML_data_dump.txt), shortened.
+_SOUND_MODE_LIST = """<?xml version="1.0" encoding="UTF-8"?>
+<rx><cmd><name>GetSoundModeList</name><list>
+<param name="genrelist" control="2">2</param>
+<list>
+<value><listno>1</listno><dispname>Stereo</dispname><selected>0</selected></value>
+<value><listno>2</listno><dispname>Dolby Audio - Dolby Surround</dispname><selected>0</selected></value>
+<value><listno>3</listno><dispname>Hidden</dispname><selected>99</selected></value>
+<value><listno>5</listno><dispname>Multi Ch Stereo</dispname><selected>1</selected></value>
+</list></list></cmd></rx>"""
+
+
+def test_the_sound_mode_list_in_its_order() -> None:
+    """Positions count as the app counts them: entries with 99 left out."""
+    assert appcommand.parse_sound_mode_list(_SOUND_MODE_LIST) == [
+        "Stereo",
+        "Dolby Audio - Dolby Surround",
+        "Multi Ch Stereo",
+    ]
+    assert appcommand.parse_sound_mode_list(None) == []
+    assert appcommand.request_name(appcommand.SOUND_MODE_LIST_QUERY) == "GetSoundModeList"
+    assert appcommand.request_name("<tx/>") == ""

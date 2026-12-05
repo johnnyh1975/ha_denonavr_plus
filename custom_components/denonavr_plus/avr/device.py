@@ -105,6 +105,8 @@ CONFIRM_WAIT = 1.5
 SOUND_MODE_STEP = "RIGHT"
 #: How long the receiver has to report a sound mode command (MS...).
 SOUND_MODE_REPLY = 3.0
+#: How many sound mode requests over HTTP the diagnostics keep.
+SOUND_MODE_HTTP_KEPT = 8
 #: How long a mode picked over HTTP takes before the list shows it.
 SOUND_MODE_SETTLE = 1.0
 #: A mode that combines a decoder with an upmixer or names its decoder
@@ -218,6 +220,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # change: it starts no re-query (an AVR-X2600H otherwise got the sound
         # mode lists five times in its first seconds).
         self._seen_triggers: set[str] = set()
+        # The last sound mode requests over HTTP and their answers (diagnostics).
+        self._sound_mode_http: deque[dict[str, str | None]] = deque(maxlen=SOUND_MODE_HTTP_KEPT)
         # The last line of each `on_new_line` prefix of the refresh groups.
         self._last_lines: dict[str, str] = {}
         # When the full sound mode list was last asked for: its END is then
@@ -980,18 +984,26 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
     async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
 
-        True once the receiver's list marks the mode as chosen. An AVR-X2600H
-        took the request but sent no MS line for it (diagnostics of
-        2026-12-05), so the list is asked again (OPSML ?). False where it has
-        no AppCommand0300.xml, the list holds no number for the mode, or the
-        mode did not become the chosen one (the caller steps there instead).
+        As Denon's app does, the group's list is read over HTTP first
+        (GetSoundModeList) and the mode picked by its position in it; the
+        receiver may keep that list for the pick. An AVR-X2600H took a pick
+        without that read neither the first nor the second time (diagnostics
+        of 2026-12-05). True once the receiver's list marks the mode as chosen
+        (OPSML ?, it sends no MS line for a pick). False where it has no
+        AppCommand0300.xml, the mode has no number, or it did not become the
+        chosen one (the caller steps there instead). The answers go to the
+        diagnostics.
         """
 
-        number = self._discovery.current_sound_mode_numbers.get(name)
         level = self._discovery.device.comm_api_version
-        if number is None or level is None or level < appcommand.SETUP_FROM:
+        if level is None or level < appcommand.SETUP_FROM:
             return False
-        answer = await self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number))
+        listed = await self._post_sound_mode_request(appcommand.SOUND_MODE_LIST_QUERY)
+        names = appcommand.parse_sound_mode_list(listed)
+        number = names.index(name) + 1 if name in names else self._discovery.current_sound_mode_numbers.get(name)
+        if number is None:
+            return False
+        answer = await self._post_sound_mode_request(appcommand.sound_mode_list_request(number))
         if answer is None or appcommand.refused(answer):
             return False
         query = self._current_sound_modes_query()
@@ -1000,6 +1012,19 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         await asyncio.sleep(SOUND_MODE_SETTLE)
         await self._send_and_collect(query, lambda line: line.startswith(query[:5]), SOUND_MODE_REPLY)
         return self._state.values.get("sound_mode_display") == name
+
+    async def _post_sound_mode_request(self, body: str) -> str | None:
+        """POST a sound mode request to AppCommand0300.xml and keep the answer."""
+
+        answer = await self._goform.async_post(appcommand.SETUP_PATH, body)
+        self._sound_mode_http.append({"request": appcommand.request_name(body), "answer": (answer or "")[:600] or None})
+        return answer
+
+    @property
+    def sound_mode_http(self) -> list[dict[str, str | None]]:
+        """The last sound mode requests over HTTP and their answers, for the diagnostics."""
+
+        return list(self._sound_mode_http)
 
     async def _step_to_sound_mode(self, name: str, route: tuple[str, int], prefix: str) -> None:
         """Step to a mode with MSRIGHT, from the chosen one if it is before it.

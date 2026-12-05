@@ -136,6 +136,8 @@ async def test_diagnostics_hold_the_telnet_lines_and_refused_sources(
     # Whether the input channels come from the setup interface explains the
     # kind of signal (sound_rules.py); the AVR-X2600H's diagnostics could not say.
     assert result["state"]["signal_supported"] is loaded_entry.runtime_data.device.signal_supported
+    # What the receiver answered to sound mode requests over HTTP.
+    assert result["state"]["sound_mode_http"] == []
 
 
 async def test_diagnostics_hold_when_the_link_went_down(

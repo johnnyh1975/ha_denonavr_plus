@@ -60,6 +60,41 @@ def sound_mode_list_request(number: int) -> str:
     )
 
 
+#: The current group's list, as Denon's app asks for it before a pick.
+SOUND_MODE_LIST_QUERY = (
+    f"{_HEADER}<tx>"
+    '<cmd id="3"><name>GetSoundModeList</name><list>'
+    '<param name="genrelist"></param>'
+    "</list></cmd></tx>"
+)
+
+
+def parse_sound_mode_list(text: str | None) -> list[str]:
+    """The names in the answer to SOUND_MODE_LIST_QUERY, in its order.
+
+    The app counts the position in this list, not the listno elements, and
+    leaves out entries with selected 99 (claude/apk-analysis.md section 13).
+    The answer's form is the one the denonavr library recorded.
+    """
+
+    root = _root(text)
+    if root is None:
+        return []
+    names: list[str] = []
+    for value in root.iter("value"):
+        name = (value.findtext("dispname") or "").strip()
+        if name and (value.findtext("selected") or "").strip() != "99":
+            names.append(name)
+    return names
+
+
+def request_name(body: str) -> str:
+    """The command name of a request (SetSoundModeList, say), for the diagnostics."""
+
+    match = re.search(r"<name>([^<]+)</name>", body)
+    return match.group(1) if match else ""
+
+
 def refused(text: str | None) -> bool:
     """Whether the answer to a set request is NG (the receiver did not take it).
 

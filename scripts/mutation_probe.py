@@ -295,6 +295,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D15", "the pick takes the OPSML number, not the position in the receiver's list",
+        "avr/device.py",
+        "        number = names.index(name) + 1 if name in names else self._discovery.current_sound_mode_numbers.get(name)\n",
+        "        number = self._discovery.current_sound_mode_numbers.get(name)\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",
