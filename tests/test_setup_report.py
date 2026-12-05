@@ -135,3 +135,13 @@ async def test_new_changes_come_back_after_an_ignored_repair(
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue is not None and issue.dismissed_version is None
     assert "Center" in issue.translation_placeholders["changes"]
+
+
+async def test_only_speakers_set_up_are_listed(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """A 5.1 setup: the receiver also reports the channels it has no speaker for."""
+    device = loaded_entry.runtime_data.device
+    device.discovery.configured_channels = {"FL", "FR", "C", "SL", "SR", "SW"}
+    await _push(hass, "SSLEVFL 53", "SSLEVSBL 50", "SSLEVFHL 50", "SSSDEFL 0408", "SSSDESBL 0300", "SSSDESLA 0312M")
+    found = setup_report.report(device)
+    assert len(found["levels_db"]) == 1
+    assert len(found["distances"]) == 2

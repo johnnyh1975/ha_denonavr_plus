@@ -73,14 +73,28 @@ def report(device: DenonAvrDevice) -> dict[str, dict[str, Any]]:
 
     state = device.state
     names = {channel.code: channel.name for channel in device.discovery.channels}
+    configured = device.discovery.configured_channels
+
+    def set_up(values: dict[str, float]) -> dict[str, float]:
+        """The channels of speakers set up: the receiver reports every channel it has.
+
+        The AVR-X2000 names the surround distances SLA and SRA (speaker set A).
+        """
+
+        return {
+            names.get(code, code): value
+            for code, value in values.items()
+            if not configured or code in configured or (code.endswith("A") and code[:-1] in configured)
+        }
+
     # The calibrated levels (SSLEV); the channel adjust (CV) only where the
     # receiver reports no others.
     levels = state.channel_levels or state.channel_trims
     return {
         "speaker_sizes": dict(sorted(state.speaker_sizes.items())),
         "crossovers_hz": dict(sorted(state.crossovers.items())),
-        "distances": {names.get(code, code): value for code, value in state.channel_distances.items()},
-        "levels_db": {names.get(code, code): value for code, value in levels.items()},
+        "distances": set_up(state.channel_distances),
+        "levels_db": set_up(levels),
         "settings": {key: state.values[key] for key in SETTINGS if state.values.get(key) is not None},
     }
 

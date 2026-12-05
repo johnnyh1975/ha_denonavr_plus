@@ -993,7 +993,8 @@ data:
 
 Returns the receiver's speaker and room setup as it reports it: speaker
 sizes (for the surround back and the subwoofer their presence, such as
-*NON* for none set up), crossovers, distances and levels per channel (the calibrated
+*NON* for none set up), crossovers, distances and levels per channel of
+the speakers set up (the receiver also reports channels without a speaker) (the calibrated
 levels; the channel adjust only on receivers that report no others), and
 the Audyssey, tone and subwoofer settings (`report`), with a readable
 Markdown text (`text`)
