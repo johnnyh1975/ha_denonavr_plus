@@ -1898,6 +1898,26 @@
         "on": "Włączona",
         "off": "Wyłączona"
       }
+    },
+    "setup_part": {
+      "options": {
+        "speaker_sizes": "Głośniki",
+        "crossovers_hz": "Częstotliwości podziału",
+        "distances": "Odległości",
+        "levels_db": "Poziomy",
+        "settings": "Ustawienia"
+      }
+    },
+    "setup_size": {
+      "options": {
+        "lar": "Duży",
+        "sma": "Mały",
+        "non": "Brak",
+        "yes": "Tak",
+        "no": "Nie",
+        "1sp": "1",
+        "2sp": "2"
+      }
     }
   },
   "services": {

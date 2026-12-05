@@ -1898,6 +1898,26 @@
         "on": "Ein",
         "off": "Aus"
       }
+    },
+    "setup_part": {
+      "options": {
+        "speaker_sizes": "Lautsprecher",
+        "crossovers_hz": "Übergangsfrequenzen",
+        "distances": "Abstände",
+        "levels_db": "Pegel",
+        "settings": "Einstellungen"
+      }
+    },
+    "setup_size": {
+      "options": {
+        "lar": "Groß",
+        "sma": "Klein",
+        "non": "Keine",
+        "yes": "Ja",
+        "no": "Nein",
+        "1sp": "1",
+        "2sp": "2"
+      }
     }
   },
   "services": {

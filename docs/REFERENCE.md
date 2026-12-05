@@ -1018,7 +1018,8 @@ and only the setup itself: speakers, crossovers, distances, levels, MultEQ,
 the Dirac filter, the subwoofer mode, LPF for LFE and the room size. Tone,
 Dynamic EQ and Dynamic Volume change with the input on some receivers and
 are not compared. Ignore the repair to dismiss it; later changes raise it
-again. The differences are listed with the receiver's own codes and in
+again. The differences are listed in Home Assistant's language, speakers
+under the receiver's own names (as their entities); the action's text is
 English.
 
 ### Snapshot and restore (`denonavr_plus.snapshot`, `denonavr_plus.restore`)

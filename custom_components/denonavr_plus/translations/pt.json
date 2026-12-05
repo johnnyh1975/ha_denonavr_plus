@@ -1898,6 +1898,26 @@
         "on": "Ligada",
         "off": "Desligada"
       }
+    },
+    "setup_part": {
+      "options": {
+        "speaker_sizes": "Colunas",
+        "crossovers_hz": "Frequências de crossover",
+        "distances": "Distâncias",
+        "levels_db": "Níveis",
+        "settings": "Definições"
+      }
+    },
+    "setup_size": {
+      "options": {
+        "lar": "Grande",
+        "sma": "Pequeno",
+        "non": "Nenhum",
+        "yes": "Sim",
+        "no": "Não",
+        "1sp": "1",
+        "2sp": "2"
+      }
     }
   },
   "services": {

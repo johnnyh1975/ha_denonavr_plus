@@ -55,8 +55,8 @@ def test_text_and_differences() -> None:
     before = {"settings": {"multeq": "AUDYSSEY", "bass": 0}, "distances": {"Center": 3.0}}
     after = {"settings": {"multeq": "OFF", "bass": 0, "treble": 1}, "distances": {"Center": 3.5}}
     assert setup_report.differences(before, after) == [
-        "Distances / Center: 3.0 → 3.5",
-        "Settings / multeq: AUDYSSEY → OFF",
+        ("distances", "Center", 3.0, 3.5),
+        ("settings", "multeq", "AUDYSSEY", "OFF"),
     ]
     assert setup_report.differences({"settings": "broken"}, after) == []
     assert "**Settings**" in setup_report.text(after)
@@ -97,16 +97,18 @@ async def test_a_change_while_not_watched_is_named(
     telnet.set_available(True)
     await _push(hass, "PSMULTEQ:OFF")
     await later.run(hass)
+    await hass.async_block_till_done()
     issue = issues.async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id))
     assert issue is not None
-    assert f"{kept} →" in issue.translation_placeholders["changes"]
+    assert kept == "BYP.LR"
+    assert issue.translation_placeholders["changes"] == "- Settings, MultEQ: L/R Bypass → Off"
 
 
 async def test_many_changes_are_cut_short(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
     watch = setup_report.SetupWatch(hass, loaded_entry)
-    watch._raise([f"Settings / item {n}: 0 → 1" for n in range(25)])
+    await watch._async_raise([("settings", f"item{n}", 0, 1) for n in range(25)])
     issue = ir.async_get(hass).async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id))
-    assert "… 5 more" in issue.translation_placeholders["changes"]
+    assert issue.translation_placeholders["changes"].endswith("- … (+5)")
 
 
 def test_only_the_setup_itself_is_compared() -> None:
@@ -129,9 +131,9 @@ async def test_new_changes_come_back_after_an_ignored_repair(
 ) -> None:
     watch = setup_report.SetupWatch(hass, loaded_entry)
     issue_id = setup_report.issue_id(loaded_entry.entry_id)
-    watch._raise(["Settings / multeq: AUDYSSEY → OFF"])
+    await watch._async_raise([("settings", "multeq", "AUDYSSEY", "OFF")])
     ir.async_ignore_issue(hass, DOMAIN, issue_id, True)
-    watch._raise(["Distances / Center: 3.0 → 3.5"])
+    await watch._async_raise([("distances", "Center", 3.0, 3.5)])
     issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
     assert issue is not None and issue.dismissed_version is None
     assert "Center" in issue.translation_placeholders["changes"]
@@ -145,3 +147,29 @@ async def test_only_speakers_set_up_are_listed(hass: HomeAssistant, loaded_entry
     found = setup_report.report(device)
     assert len(found["levels_db"]) == 1
     assert len(found["distances"]) == 2
+
+
+async def test_the_changes_are_named_in_home_assistants_language(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    hass.config.language = "de"
+    lines = await setup_report.async_describe(
+        hass,
+        loaded_entry.runtime_data.device,
+        [
+            ("speaker_sizes", "CEN", "SMA", "NON"),
+            ("crossovers_hz", "FRO", 80, 90),
+            ("distances", "Center", 3.21, 3.5),
+            ("levels_db", "Center", -2.0, 0.5),
+            ("settings", "multeq", "AUDYSSEY", "OFF"),
+            ("settings", "lpf_for_lfe", "120", "250"),
+        ],
+    )
+    assert lines == [
+        "Lautsprecher, Center: Klein → Keine",
+        "Übergangsfrequenzen, Front: 80 Hz → 90 Hz",
+        "Abstände, Center: 3.21 m → 3.50 m",
+        "Pegel, Center: -2.0 dB → +0.5 dB",
+        "Einstellungen, MultEQ: Referenz → Aus",
+        "Einstellungen, LPF für LFE: 120 Hz → 250 Hz",
+    ]

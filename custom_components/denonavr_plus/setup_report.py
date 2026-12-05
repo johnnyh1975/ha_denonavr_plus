@@ -25,8 +25,10 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.translation import async_get_translations
 
 from .const import DOMAIN
+from .helpers import enum_options, group_name, option_key
 
 if TYPE_CHECKING:
     from .avr.device import DenonAvrDevice
@@ -53,7 +55,9 @@ SETTINGS = (
 )
 #: The settings that belong to the setup, compared after a time not watched.
 COMPARED_SETTINGS = ("multeq", "dirac_filter", "subwoofer_mode", "lpf_for_lfe", "room_size")
-#: The parts of the report and their headings in the text.
+#: One difference: the part, the item, the value before and after.
+type Change = tuple[str, str, Any, Any]
+#: The parts of the report and their headings in the action's text.
 PARTS = {
     "speaker_sizes": "Speakers",
     "crossovers_hz": "Crossovers (Hz)",
@@ -113,10 +117,10 @@ def text(found: dict[str, dict[str, Any]]) -> str:
     return "\n".join(lines).strip() or "The receiver has not reported its setup yet."
 
 
-def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
-    """What changed, as 'part / item: old → new', for values known in both."""
+def differences(before: dict[str, Any], after: dict[str, Any]) -> list[Change]:
+    """What changed, for values known in both."""
 
-    found: list[str] = []
+    found: list[Change] = []
     for part in PARTS:
         old, new = before.get(part) or {}, after.get(part) or {}
         if not isinstance(old, dict) or not isinstance(new, dict):
@@ -125,8 +129,64 @@ def differences(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
             if part == "settings" and key not in COMPARED_SETTINGS:
                 continue
             if old[key] != new[key]:
-                found.append(f"{PARTS[part]} / {key}: {old[key]} → {new[key]}")
-    return sorted(found)
+                found.append((part, key, old[key], new[key]))
+    return sorted(found, key=lambda change: (list(PARTS).index(change[0]), change[1]))
+
+
+async def async_describe(hass: HomeAssistant, device: DenonAvrDevice, changes: list[Change]) -> list[str]:
+    """The changes as lines in Home Assistant's language.
+
+    The headings, the settings and their values come from the translations;
+    speakers keep the receiver's own names, as their entities do.
+    """
+
+    language = hass.config.language
+    texts = await async_get_translations(hass, language, "entity", [DOMAIN])
+    texts |= await async_get_translations(hass, language, "selector", [DOMAIN])
+    base = f"component.{DOMAIN}"
+
+    def text(key: str, fallback: str) -> str:
+        return texts.get(f"{base}.{key}") or fallback
+
+    def size(token: Any) -> str:
+        return text(f"selector.setup_size.options.{str(token).lower()}", str(token))
+
+    def setting(key: str, value: Any) -> str:
+        spec = device.profile.control(key)
+        if spec is not None and spec.values:
+            option = enum_options(spec)[2].get(str(value))
+            if option is not None:
+                return text(f"entity.select.{key}.state.{option}", str(value))
+        return text(f"entity.select.{key}.state.{option_key(str(value))}", str(value))
+
+    groups = {
+        **device.profile.speakers.get("groups", {}),
+        **{
+            group: spec.get("double", [])
+            for group, spec in device.profile.speakers.get("count_groups", {}).items()
+            if isinstance(spec, dict)
+        },
+    }
+
+    def speaker_group(code: str) -> str:
+        return group_name(device.discovery, list(groups.get(code) or [code])) or code
+
+    lines: list[str] = []
+    for part, key, old, new in changes:
+        heading = text(f"selector.setup_part.options.{part}", PARTS[part])
+        if part == "speaker_sizes":
+            item, before, after = speaker_group(key), size(old), size(new)
+        elif part == "crossovers_hz":
+            item, before, after = speaker_group(key), f"{old} Hz", f"{new} Hz"
+        elif part == "distances":
+            item, before, after = key, f"{old:.2f} m", f"{new:.2f} m"
+        elif part == "levels_db":
+            item, before, after = key, f"{old:+.1f} dB", f"{new:+.1f} dB"
+        else:
+            item = text(f"entity.select.{key}.name", key)
+            before, after = setting(key, old), setting(key, new)
+        lines.append(f"{heading}, {item}: {before} → {after}")
+    return lines
 
 
 def issue_id(entry_id: str) -> str:
@@ -184,7 +244,9 @@ class SetupWatch:
         if self._compare_due and isinstance(before, dict):
             changed = differences(before, now)
             if changed:
-                self._raise(changed)
+                self._entry.async_create_background_task(
+                    self._hass, self._async_raise(changed), "denonavr_plus setup changed"
+                )
         self._compare_due = False
         self._store(now)
 
@@ -192,11 +254,11 @@ class SetupWatch:
         if any(now.values()):
             self._entry.runtime_data.markers.set(MARKER, now)
 
-    def _raise(self, changed: list[str]) -> None:
+    async def _async_raise(self, changed: list[Change]) -> None:
         coordinator = self._entry.runtime_data
-        listed = changed[:MAX_LISTED]
+        listed = await async_describe(self._hass, coordinator.device, changed[:MAX_LISTED])
         if len(changed) > MAX_LISTED:
-            listed.append(f"… {len(changed) - MAX_LISTED} more")
+            listed.append(f"… (+{len(changed) - MAX_LISTED})")
         _LOGGER.info("The receiver's setup changed while not watched: %s", "; ".join(listed))
         # A new issue: one ignored before would hide these changes.
         ir.async_delete_issue(self._hass, DOMAIN, issue_id(self._entry.entry_id))

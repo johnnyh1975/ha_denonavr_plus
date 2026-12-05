@@ -1898,6 +1898,26 @@
         "on": "Encendida",
         "off": "Apagada"
       }
+    },
+    "setup_part": {
+      "options": {
+        "speaker_sizes": "Altavoces",
+        "crossovers_hz": "Frecuencias de cruce",
+        "distances": "Distancias",
+        "levels_db": "Niveles",
+        "settings": "Ajustes"
+      }
+    },
+    "setup_size": {
+      "options": {
+        "lar": "Grande",
+        "sma": "Pequeño",
+        "non": "Ninguno",
+        "yes": "Sí",
+        "no": "No",
+        "1sp": "1",
+        "2sp": "2"
+      }
     }
   },
   "services": {
