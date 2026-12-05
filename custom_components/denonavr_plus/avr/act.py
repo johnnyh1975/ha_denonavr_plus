@@ -97,11 +97,11 @@ def parse_audio_config(text: str | None) -> AudioConfig | None:
     )
 
 
-def summary(status: int | None, config: AudioConfig | None) -> str:
+def summary(status: int | None, config: AudioConfig | None, text: str | None = None) -> str:
     """One line for the diagnostics."""
 
     if config is None:
-        return f"HTTP {status}: no soundMode"
+        return f"HTTP {status}: no soundMode {(text or '')[:200]}".rstrip()
     return (
         f"HTTP {status}: soundMode={config.sound_mode} display={config.display}"
         f" disabled={config.disabled} available={','.join(config.available)}"

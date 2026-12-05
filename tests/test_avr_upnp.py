@@ -55,4 +55,4 @@ async def test_an_act_action_of_an_unreachable_receiver_gives_nothing(
 ) -> None:
     aioclient_mock.post(ACT_URL, exc=ClientError())
     client = UpnpClient(async_get_clientsession(hass), "192.0.2.10")
-    assert await client.async_act("GetAudioConfig", "<x/>") == (None, None)
+    assert await client.async_act("GetAudioConfig", "<x/>") == (None, "ClientError")

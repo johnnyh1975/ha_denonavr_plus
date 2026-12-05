@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, patch
@@ -146,6 +147,11 @@ _X2600H_DOLBY_LIST = (
 )
 
 
+def _requests(device: Any) -> list[str]:
+    """The sound mode requests of the diagnostics, without their times."""
+    return [re.sub(r" \(\d+ ms\)$", "", entry["request"] or "") for entry in device.sound_mode_http]
+
+
 def _ms(telnet: FakeTelnet) -> list[str]:
     return [line for line in telnet.sent if line.startswith("MS")]
 
@@ -240,7 +246,7 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     # ACT first (the HEOS app's way); it answers nothing here.
     requests = ["ACT GetAudioConfig", "GetSoundMode", "SetSoundMode", "GetSoundModeList", "SetSoundModeList"]
-    assert [entry["request"] for entry in device.sound_mode_http] == requests
+    assert _requests(device) == requests
     assert '<param name="genre">2</param>' in posted[1]
     assert '<param name="listno">2</param>' in posted[3]
     assert _ms(telnet) == []
@@ -318,7 +324,7 @@ async def test_a_combined_sound_mode_is_set_over_act_first(
     posted.assert_not_called()
     # The first ID of the profile that the receiver lists.
     assert "DOLBY_AUDIO_DD_DSUR&lt;" in calls[-1]
-    assert [entry["request"] for entry in device.sound_mode_http] == [
+    assert _requests(device) == [
         "ACT GetAudioConfig",
         "ACT SetAudioConfig DOLBY_AUDIO_DD_DSUR",
     ]
@@ -386,8 +392,83 @@ async def test_ways_that_answer_nothing_are_not_asked_again(
         await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
     assert acted.await_count == 1
     assert posted.await_count == 1
-    assert [entry["request"] for entry in device.sound_mode_http] == ["ACT GetAudioConfig", "GetSoundMode"]
-    assert device.sound_mode_http[0]["answer"] == "HTTP 500: no soundMode"
+    assert _requests(device) == ["ACT GetAudioConfig", "GetSoundMode"]
+    assert device.sound_mode_http[0]["answer"] == "HTTP 500: no soundMode <fault/>"
+
+
+_X2600H_DSUR_LIST = (
+    "OPSML 010Stereo",
+    "OPSML 020Dolby Audio - Dolby Surround",
+    "OPSML 030DTS Neural:X",
+    "OPSML 040DTS Virtual:X",
+    "OPSML 051Multi Ch Stereo",
+    "OPSML 060Mono Movie",
+    "OPSML 070Virtual",
+    "OPSML END",
+)
+
+
+@pytest.mark.assumed(
+    "an AVR-X2600H with a Dolby 2.0 signal answered neither MSNEURAL:X nor "
+    "MSDTS VIRTUAL:X (diagnostics of 2026-12-06); that MSRIGHT reaches them "
+    "from Stereo in the listed order is not tried"
+)
+async def test_a_mode_whose_command_is_not_answered_is_stepped_to(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    send = telnet.async_send
+    replies = {"MSSTEREO": "MSSTEREO", "MSRIGHT": "MSDOLBY AUDIO-DSUR"}
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command in replies:
+            telnet.push(replies[command])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    telnet.sent.clear()
+    with patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05):
+        await device.async_select_sound_mode("DTS Virtual:X")
+        assert _ms(telnet) == ["MSDTS VIRTUAL:X", "MSSTEREO", "MSRIGHT", "MSRIGHT", "MSRIGHT"]
+        # Answered, or already chosen: no steps.
+        telnet.sent.clear()
+        await device.async_select_sound_mode("Stereo")
+        telnet.push("OPSML 011Stereo", "OPSML 020Dolby Audio - Dolby Surround", "OPSML 030DTS Neural:X", "OPSML END")
+        await device.async_select_sound_mode("Stereo")
+        telnet.push("OPSML 010Stereo", "OPSML 020Dolby Audio - Dolby Surround", "OPSML 031DTS Neural:X", "OPSML END")
+        await device.async_select_sound_mode("DTS Neural:X")
+    assert _ms(telnet) == ["MSSTEREO", "MSSTEREO", "MSNEURAL:X"]
+
+
+async def test_act_without_an_answer_to_the_set_is_not_tried_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-06: GetAudioConfig answered,
+    SetAudioConfig did not; each try would wait for the whole timeout."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    telnet.echo = True
+    calls: list[str] = []
+    config = audio_config_answer(
+        "<AudioConfig><soundMode>MULTI_CH_STEREO</soundMode>"
+        "<availableSoundModes>STEREO,DOLBY_AUDIO_SURROUND</availableSoundModes></AudioConfig>"
+    )
+
+    async def act_call(_self: Any, action: str, body: str) -> tuple[int | None, str]:
+        calls.append(action)
+        return (200, config) if action == "GetAudioConfig" else (None, "TimeoutError")
+
+    with (
+        patch.object(UpnpClient, "async_act", act_call),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
+        await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
+    assert calls == ["GetAudioConfig", "SetAudioConfig"]
+    assert device.sound_mode_http[1]["answer"] == "HTTP None: TimeoutError"
 
 
 async def test_the_list_read_after_a_pick_ends_at_its_end_line(

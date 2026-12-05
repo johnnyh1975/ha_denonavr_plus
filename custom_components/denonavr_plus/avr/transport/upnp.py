@@ -63,7 +63,8 @@ class UpnpClient:
         """Call an action of the ACT service: the HTTP status and the answer.
 
         A SOAP fault comes back with status 500 and its text, kept for the
-        diagnostics; (None, None) when the receiver cannot be reached.
+        diagnostics; without an answer the status is None and the text names
+        the error (a timeout, a closed connection).
         """
 
         headers = {
@@ -78,4 +79,4 @@ class UpnpClient:
                 return response.status, await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
             _LOGGER.debug("POST %s (%s) failed: %s", self._act_url, action, err)
-            return None, None
+            return None, f"{type(err).__name__}: {err}".rstrip(": ")

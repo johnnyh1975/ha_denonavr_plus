@@ -160,14 +160,22 @@ Denon's HEOS app sets the mode through the UPnP service ACT on port 60006
 instead: `SetAudioConfig` with `<AudioConfig><soundMode>ID</soundMode></AudioConfig>`
 as its argument, where the ID is one of the HEOS SDK (`DOLBY_AUDIO_DD_DSUR`
 and the like); `GetAudioConfig` gives the current one and the receiver's
-own list (`availableSoundModes`). **App**; whether the AVR-X2600H takes it
-is not confirmed yet.
+own list (`availableSoundModes`). **App**. An AVR-X2600H (firmware
+3.139.175) answers `GetAudioConfig` with its mode and list (with a Dolby 2.0
+signal: `STEREO`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`, `VIRTUAL_X`,
+`MULTI_CH_STEREO`, `MONO_MOVIE`, `VIRTUAL`, `ROCK_ARENA`, `JAZZ_CLUB`,
+`MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`), but gave no answer to
+`SetAudioConfig` with `DOLBY_AUDIO_SURROUND` (diagnostics of 2026-12-06).
 
 For a mode without a command of its own, the integration therefore tries
 in turn: ACT with the ID from its profile (`sound_mode_act_values`, the one
 the receiver lists), Denon's app's order over `AppCommand0300.xml`, and the
-steps described below. A way that answers nothing (no `soundMode`, an empty
-`<rx>`) is not tried again until the next start. After ACT and after a pick
+steps described below. A way that answers nothing (no `soundMode`, no
+answer to `SetAudioConfig`, an empty `<rx>`) is not tried again until the
+next start. A mode with a command of its own that the receiver does not
+answer is stepped to from the list's first mode: the AVR-X2600H with a Dolby
+2.0 signal answered neither `MSNEURAL:X` nor `MSDTS VIRTUAL:X` for the
+*DTS Neural:X* and *DTS Virtual:X* it listed. After ACT and after a pick
 it asks `OPSML ?` to see whether the mode is chosen (the flag digit after the
 number). The diagnostics keep the requests and the receiver's answers.
 

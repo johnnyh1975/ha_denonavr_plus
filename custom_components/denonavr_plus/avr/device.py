@@ -953,11 +953,32 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             # As Denon's app does: the group first, then the mode in its list.
             await self._switch_to_group_of(name, spec.prefix)
         route = self._sound_mode_route(name)
-        if route is None or not self._telnet.connected:
+        if not self._telnet.connected:
             await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
+        elif route is None:
+            await self._send_sound_mode_command(name, spec.prefix)
         elif not await self._set_sound_mode_by_act(name) and not await self._pick_sound_mode(name):
             await self._step_to_sound_mode(name, route, spec.prefix)
         await self._refresh_current_sound_modes()
+
+    async def _send_sound_mode_command(self, name: str, prefix: str) -> None:
+        """Send a mode's own MS command; where nothing answers it, step there.
+
+        An AVR-X2600H with a Dolby 2.0 signal took neither MSNEURAL:X nor
+        MSDTS VIRTUAL:X for the 'DTS Neural:X' and 'DTS Virtual:X' it listed
+        (diagnostics of 2026-12-06). The steps start at the list's first mode.
+        """
+
+        command = f"{prefix}{self._resolve_sound_mode_wire(name)}"
+        replies = await self._send_and_collect(command, lambda line: line.startswith(prefix), SOUND_MODE_REPLY)
+        modes = list(self._discovery.current_sound_modes)
+        if replies or name not in modes or modes.index(name) == 0:
+            return
+        if self._state.values.get("sound_mode_display") == name:
+            return
+        _LOGGER.debug("%s did not take %s; stepping to %s", self._host, command, name)
+        first = self._resolve_sound_mode_wire(modes[0])
+        await self._step_to_sound_mode(name, (first, modes.index(name)), prefix)
 
     def _needs_its_group(self, name: str) -> bool:
         """A mode without a command of its own that only another group lists."""
@@ -1026,9 +1047,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         values = self._profile.sound_mode_act_values.get(name)
         if not values or not self._sound_mode_act:
             return False
+        started = asyncio.get_running_loop().time()
         status, text = await self._upnp.async_act("GetAudioConfig", act.GET_AUDIO_CONFIG)
         config = act.parse_audio_config(text if status == 200 else None)
-        self._record_sound_mode_request("ACT GetAudioConfig", act.summary(status, config))
+        self._record_sound_mode_request("ACT GetAudioConfig", act.summary(status, config, text), started)
         if config is None:
             self._sound_mode_act = False
             return False
@@ -1038,8 +1060,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         if config.available and not listed:
             return False
         value = (listed or values)[0]
+        started = asyncio.get_running_loop().time()
         status, text = await self._upnp.async_act("SetAudioConfig", act.set_audio_config(value))
-        self._record_sound_mode_request(f"ACT SetAudioConfig {value}", f"HTTP {status}: {(text or '')[:400]}")
+        self._record_sound_mode_request(f"ACT SetAudioConfig {value}", f"HTTP {status}: {(text or '')[:400]}", started)
+        if status is None:
+            # No answer at all (an AVR-X2600H, diagnostics of 2026-12-06):
+            # each try would cost the whole timeout again.
+            self._sound_mode_act = False
         if status != 200:
             return False
         return await self._chosen_now(name)
@@ -1057,7 +1084,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         await self._read_current_sound_modes(query)
         return self._state.values.get("sound_mode_display") == name
 
-    def _record_sound_mode_request(self, request: str, answer: str | None) -> None:
+    def _record_sound_mode_request(self, request: str, answer: str | None, started: float | None = None) -> None:
+        if started is not None:
+            took = round((asyncio.get_running_loop().time() - started) * 1000)
+            request = f"{request} ({took} ms)"
         self._sound_mode_http.append({"request": request, "answer": answer})
 
     async def _pick_sound_mode(self, name: str) -> bool:

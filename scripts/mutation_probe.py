@@ -337,8 +337,8 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D20", "ACT without a soundMode is asked again at every choice",
         "avr/device.py",
-        "            self._sound_mode_act = False\n",
-        "",
+        "        if config is None:\n            self._sound_mode_act = False\n",
+        "        if config is None:\n",
         ("tests/test_avr_device.py",),
     ),
     Mutation(
@@ -346,6 +346,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         "avr/device.py",
         "        value = (listed or values)[0]\n",
         "        value = values[0]\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D22", "a mode whose MS command is not answered is not stepped to",
+        "avr/device.py",
+        "        if replies or name not in modes or modes.index(name) == 0:\n",
+        "        if True:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D23", "a SetAudioConfig without an answer is tried again at every choice",
+        "avr/device.py",
+        "        if status is None:\n",
+        "        if False:\n",
         ("tests/test_avr_device.py",),
     ),
     Mutation(
