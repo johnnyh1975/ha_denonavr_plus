@@ -4,6 +4,12 @@ labels: ["device support"]
 body:
   - type: markdown
     attributes:
+      value: >-
+        A security vulnerability? Please report it
+        [privately](https://github.com/johnnyh1975/ha_denonavr_plus/security/advisories/new),
+        not here.
+  - type: markdown
+    attributes:
       value: >
         The integration builds its entities from what the receiver reports,
         so the diagnostics file is what makes support possible. Without it

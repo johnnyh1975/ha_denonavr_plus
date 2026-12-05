@@ -2,6 +2,12 @@ name: Feature request
 description: Something the integration should be able to do.
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: >-
+        A security vulnerability? Please report it
+        [privately](https://github.com/johnnyh1975/ha_denonavr_plus/security/advisories/new),
+        not here.
   - type: textarea
     id: what
     attributes:
