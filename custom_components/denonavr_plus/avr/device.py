@@ -43,6 +43,7 @@ from .profile import (
     load_profile,
 )
 from . import (
+    act,
     appcommand,
     capability_check,
     command_test,
@@ -222,6 +223,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         self._seen_triggers: set[str] = set()
         # The last sound mode requests over HTTP and their answers (diagnostics).
         self._sound_mode_http: deque[dict[str, str | None]] = deque(maxlen=SOUND_MODE_HTTP_KEPT)
+        # False once a way to pick a sound mode turned out not to answer:
+        # ACT without a soundMode, AppCommand0300 with an empty <rx>.
+        self._sound_mode_act = True
+        self._sound_mode_appcommand = True
         # The last line of each `on_new_line` prefix of the refresh groups.
         self._last_lines: dict[str, str] = {}
         # When the full sound mode list was last asked for: its END is then
@@ -950,7 +955,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         route = self._sound_mode_route(name)
         if route is None or not self._telnet.connected:
             await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
-        elif not await self._pick_sound_mode(name):
+        elif not await self._set_sound_mode_by_act(name) and not await self._pick_sound_mode(name):
             await self._step_to_sound_mode(name, route, spec.prefix)
         await self._refresh_current_sound_modes()
 
@@ -1006,6 +1011,55 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             last=lambda line: line.strip() == end,
         )
 
+    async def _set_sound_mode_by_act(self, name: str) -> bool:
+        """Set a mode as Denon's HEOS app does: ACT SetAudioConfig (port 60006).
+
+        claude/apk-analysis.md section 14. The ID comes from the profile
+        (sound_mode_act_values); where it has two, the one the receiver lists
+        in availableSoundModes. True once the receiver's list marks the mode
+        as chosen (OPSML ?). False, and not tried again until the next start,
+        where GetAudioConfig gives no soundMode; False for a mode without an
+        ID, one the receiver does not list, or a locked control. The answers
+        go to the diagnostics.
+        """
+
+        values = self._profile.sound_mode_act_values.get(name)
+        if not values or not self._sound_mode_act:
+            return False
+        status, text = await self._upnp.async_act("GetAudioConfig", act.GET_AUDIO_CONFIG)
+        config = act.parse_audio_config(text if status == 200 else None)
+        self._record_sound_mode_request("ACT GetAudioConfig", act.summary(status, config))
+        if config is None:
+            self._sound_mode_act = False
+            return False
+        if config.disabled:
+            return False
+        listed = [value for value in values if value in config.available]
+        if config.available and not listed:
+            return False
+        value = (listed or values)[0]
+        status, text = await self._upnp.async_act("SetAudioConfig", act.set_audio_config(value))
+        self._record_sound_mode_request(f"ACT SetAudioConfig {value}", f"HTTP {status}: {(text or '')[:400]}")
+        if status != 200:
+            return False
+        return await self._chosen_now(name)
+
+    async def _chosen_now(self, name: str) -> bool:
+        """Whether the receiver's list marks the mode as chosen, a moment after a set.
+
+        It sends no MS line for a mode set over HTTP; OPSML ? shows it.
+        """
+
+        query = self._current_sound_modes_query()
+        if query is None:
+            return True
+        await asyncio.sleep(SOUND_MODE_SETTLE)
+        await self._read_current_sound_modes(query)
+        return self._state.values.get("sound_mode_display") == name
+
+    def _record_sound_mode_request(self, request: str, answer: str | None) -> None:
+        self._sound_mode_http.append({"request": request, "answer": answer})
+
     async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
 
@@ -1023,7 +1077,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         level = self._discovery.device.comm_api_version
         if level is None or level < appcommand.SETUP_FROM:
             return False
-        await self._post_sound_mode_request(appcommand.SOUND_MODE_GROUP_QUERY)
+        if not self._sound_mode_appcommand:
+            return False
+        groups = await self._post_sound_mode_request(appcommand.SOUND_MODE_GROUP_QUERY)
+        if appcommand.unanswered(groups):
+            # Nothing to pick from: not asked again until the next start.
+            self._sound_mode_appcommand = False
+            return False
         group = self._state.values.get("sound_mode_genre") or self._group_of(name)
         genre = appcommand.SOUND_MODE_GENRE_NUMBERS.get(str(group))
         if genre is not None:
@@ -1036,18 +1096,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         answer = await self._post_sound_mode_request(appcommand.sound_mode_list_request(number))
         if answer is None or appcommand.refused(answer):
             return False
-        query = self._current_sound_modes_query()
-        if query is None:
-            return True
-        await asyncio.sleep(SOUND_MODE_SETTLE)
-        await self._read_current_sound_modes(query)
-        return self._state.values.get("sound_mode_display") == name
+        return await self._chosen_now(name)
 
     async def _post_sound_mode_request(self, body: str) -> str | None:
         """POST a sound mode request to AppCommand0300.xml and keep the answer."""
 
         answer = await self._goform.async_post(appcommand.SETUP_PATH, body)
-        self._sound_mode_http.append({"request": appcommand.request_name(body), "answer": (answer or "")[:600] or None})
+        self._record_sound_mode_request(appcommand.request_name(body), (answer or "")[:600] or None)
         return answer
 
     @property

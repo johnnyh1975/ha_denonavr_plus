@@ -10,7 +10,7 @@ client in every case.
 | 23/tcp | Telnet control and events | Documented | Documented; Tested on AVR-X3600H | yes, primary |
 | 80/tcp | goform web interface, `AppCommand.xml` | Documented (recorded responses) | To test (newer firmware may redirect to HTTPS) | no |
 | 8080/tcp | goform web interface, `AppCommand.xml` | UPnP `/description.xml` only | Documented; Tested on AVR-X3600H | yes, discovery and reconciliation poll |
-| 60006/tcp | UPnP/AIOS device description | Absent | Documented; Tested on AVR-X3600H | yes, firmware and serial at setup |
+| 60006/tcp | UPnP/AIOS device description, service ACT | Absent | Documented; Tested on AVR-X3600H | yes, firmware and serial at setup; ACT for sound modes without a telnet command |
 | 1900/udp | SSDP discovery | Documented | Documented | yes, discovery |
 | 1255/tcp | HEOS CLI | Absent | Sourced (HEOS Built-in) | yes, now playing |
 | 10443/tcp | Setup config API, HTTPS | Absent | To test; Tested on AVR-X3600H | yes, graphic EQ, video setup, amp assign |
@@ -177,7 +177,8 @@ The same description lists the service
 sets the audio configuration, the zone status and the speaker setup
 (`GetAudioConfig`, `GetAvrZoneStatus`, `GetSurroundSpeakerConfig`;
 **App**, see [manufacturer apps](12-manufacturer-apps.md#heos-generation-upnp-service-act)).
-This integration does not use it.
+This integration uses it only to set a sound mode that has no telnet command
+of its own (see [command reference](03-command-reference.md)).
 
 ## SSDP (UDP 1900)
 

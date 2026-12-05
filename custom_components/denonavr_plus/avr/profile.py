@@ -242,6 +242,12 @@ class ProtocolProfile:
         }
         # Remote entity: command name -> telnet command ("doc" left out).
         self.remote_commands: dict[str, str] = dict(raw.get("remote", {}).get("commands", {}))
+        # Display name -> the IDs of the ACT action SetAudioConfig (avr/act.py).
+        self.sound_mode_act_values: dict[str, list[str]] = {
+            name: list(values)
+            for name, values in raw.get("sound_mode_act_values", {}).items()
+            if name != "doc"
+        }
         self.sound_mode_genre_commands: dict[str, str] = {
             code: value
             for code, value in raw.get("sound_mode_genre_commands", {}).items()

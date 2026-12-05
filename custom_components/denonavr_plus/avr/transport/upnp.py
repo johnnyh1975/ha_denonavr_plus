@@ -22,6 +22,11 @@ _DESCRIPTION_PATH = "/upnp/desc/aios_device/aios_device.xml"
 # themselves here instead (denonavr library, const.DESCRIPTION_TYPES).
 OLDER_PORT = 8080
 OLDER_DESCRIPTION_PATH = "/description.xml"
+# The ACT service of the HEOS module, which Denon's HEOS app sets the sound
+# mode through (claude/apk-analysis.md section 14; path as recorded in the
+# descriptions of an AVR-X3600H and an AVC-X3900H).
+ACT_CONTROL_PATH = "/ACT/control"
+ACT_SERVICE = "urn:schemas-denon-com:service:ACT:1"
 
 
 class UpnpClient:
@@ -36,6 +41,7 @@ class UpnpClient:
     ) -> None:
         self._session = session
         self._url = f"http://{host}:{port}{path}"
+        self._act_url = f"http://{host}:{_PORT}{ACT_CONTROL_PATH}"
 
     async def async_get_description(self) -> str | None:
         """Fetch the UPnP device description XML, or None on failure."""
@@ -52,3 +58,24 @@ class UpnpClient:
         except (aiohttp.ClientError, TimeoutError) as err:
             _LOGGER.debug("GET %s failed: %s", self._url, err)
             return None
+
+    async def async_act(self, action: str, body: str) -> tuple[int | None, str | None]:
+        """Call an action of the ACT service: the HTTP status and the answer.
+
+        A SOAP fault comes back with status 500 and its text, kept for the
+        diagnostics; (None, None) when the receiver cannot be reached.
+        """
+
+        headers = {
+            "Content-Type": 'text/xml; charset="utf-8"',
+            "SOAPACTION": f'"{ACT_SERVICE}#{action}"',
+        }
+        try:
+            timeout = aiohttp.ClientTimeout(total=HTTP_TIMEOUT)
+            async with self._session.post(
+                self._act_url, data=body.encode(), headers=headers, timeout=timeout
+            ) as response:
+                return response.status, await response.text()
+        except (aiohttp.ClientError, TimeoutError) as err:
+            _LOGGER.debug("POST %s (%s) failed: %s", self._act_url, action, err)
+            return None, None

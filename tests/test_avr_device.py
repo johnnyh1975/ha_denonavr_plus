@@ -22,13 +22,13 @@ from custom_components.denonavr_plus.avr.errors import (
     SettingNotTaken,
     SourceNotTaken,
 )
-from custom_components.denonavr_plus.avr.transport import GoformClient
+from custom_components.denonavr_plus.avr.transport import GoformClient, UpnpClient
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 
 from .common import (
     x2000_answering,
 )
-from .fakes import FakeTelnet
+from .fakes import FakeTelnet, audio_config_answer
 
 
 async def test_a_raw_command_to_an_unreachable_receiver_raises(
@@ -208,6 +208,8 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
 
     async def post(_self: Any, path: str, body: str) -> str:
         posted.append(body)
+        if "<name>GetSoundMode</name>" in body:
+            return '<rx><cmd><list><param name="music" control="1">1</param></list></cmd></rx>'
         if "GetSoundModeList" in body:
             # The receiver's own list; its positions count, as in the app,
             # even where they differ from the OPSML numbers (3 there).
@@ -236,7 +238,8 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    requests = ["GetSoundMode", "SetSoundMode", "GetSoundModeList", "SetSoundModeList"]
+    # ACT first (the HEOS app's way); it answers nothing here.
+    requests = ["ACT GetAudioConfig", "GetSoundMode", "SetSoundMode", "GetSoundModeList", "SetSoundModeList"]
     assert [entry["request"] for entry in device.sound_mode_http] == requests
     assert '<param name="genre">2</param>' in posted[1]
     assert '<param name="listno">2</param>' in posted[3]
@@ -260,6 +263,131 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
         with patch.object(GoformClient, "async_post", refused):
             await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     assert posted and _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+
+
+def _act(available: str, *, disabled: bool = False, answers: list[str] | None = None) -> Any:
+    """An ACT service with the X2600H's list; SetAudioConfig is answered 200."""
+
+    def config() -> str:
+        lock = "<soundModeDisable/>" if disabled else ""
+        return audio_config_answer(
+            f"<AudioConfig><soundMode>MULTI_CH_STEREO</soundMode>{lock}"
+            f"<availableSoundModes>{available}</availableSoundModes></AudioConfig>"
+        )
+
+    async def call(_self: Any, action: str, body: str) -> tuple[int, str]:
+        if answers is not None:
+            answers.append(body)
+        if action == "GetAudioConfig":
+            return 200, config()
+        return 200, "<ok/>"
+
+    return call
+
+
+@pytest.mark.assumed(
+    "SetAudioConfig with DOLBY_AUDIO_DD_DSUR is how Denon's HEOS app sets the mode "
+    "(claude/apk-analysis.md section 14); that an AVR-X2600H takes it and lists "
+    "it in availableSoundModes is not tried (T2, T3 there)"
+)
+async def test_a_combined_sound_mode_is_set_over_act_first(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """As the HEOS app: no telnet step and no AppCommand0300 request."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    send = telnet.async_send
+    calls: list[str] = []
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "OPSML ?" and any("SetAudioConfig" in body for body in calls):
+            telnet.push(*[line.replace("051", "050").replace("030", "031") for line in _X2600H_DOLBY_LIST])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    telnet.sent.clear()
+    posted = AsyncMock(return_value=None)
+    with (
+        patch.object(UpnpClient, "async_act", _act("STEREO,DOLBY_AUDIO_DD_DSUR_FY23,DOLBY_AUDIO_DD_DSUR", answers=calls)),
+        patch.object(GoformClient, "async_post", posted),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert _ms(telnet) == []
+    posted.assert_not_called()
+    # The first ID of the profile that the receiver lists.
+    assert "DOLBY_AUDIO_DD_DSUR&lt;" in calls[-1]
+    assert [entry["request"] for entry in device.sound_mode_http] == [
+        "ACT GetAudioConfig",
+        "ACT SetAudioConfig DOLBY_AUDIO_DD_DSUR",
+    ]
+
+
+async def test_act_takes_the_id_the_receiver_lists(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Only the FY23 variant listed: that one is sent."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    calls: list[str] = []
+    with (
+        patch.object(UpnpClient, "async_act", _act("DOLBY_AUDIO_DD_DSUR_FY23", answers=calls)),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert "DOLBY_AUDIO_DD_DSUR_FY23" in calls[1]
+
+
+@pytest.mark.parametrize(
+    ("available", "disabled"),
+    [("STEREO,DOLBY_AUDIO_DD", False), ("DOLBY_AUDIO_DD_DSUR", True)],
+)
+async def test_act_is_not_set_where_the_receiver_does_not_offer_it(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, available: str, disabled: bool
+) -> None:
+    """A mode it does not list, or a locked control: on to the other ways."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    calls: list[str] = []
+    telnet.sent.clear()
+    with (
+        patch.object(UpnpClient, "async_act", _act(available, disabled=disabled, answers=calls)),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert len(calls) == 1
+    assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+
+
+async def test_ways_that_answer_nothing_are_not_asked_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-05 with 2.0.5: AppCommand0300 answered
+    every sound mode request with an empty rx, four requests, a second of waiting
+    and a list read for each choice before the steps."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+    acted = AsyncMock(return_value=(500, "<fault/>"))
+    posted = AsyncMock(return_value='<?xml version="1.0" encoding="utf-8" ?><rx></rx>')
+    with (
+        patch.object(UpnpClient, "async_act", acted),
+        patch.object(GoformClient, "async_post", posted),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+        await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
+    assert acted.await_count == 1
+    assert posted.await_count == 1
+    assert [entry["request"] for entry in device.sound_mode_http] == ["ACT GetAudioConfig", "GetSoundMode"]
+    assert device.sound_mode_http[0]["answer"] == "HTTP 500: no soundMode"
 
 
 async def test_the_list_read_after_a_pick_ends_at_its_end_line(

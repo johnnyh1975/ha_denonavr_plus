@@ -121,6 +121,17 @@ def request_name(body: str) -> str:
     return match.group(1) if match else ""
 
 
+def unanswered(text: str | None) -> bool:
+    """Whether the answer is an empty <rx></rx>: the receiver knows nothing of it.
+
+    An AVR-X2600H (firmware 3.139.175) answers all four sound mode requests
+    of Denon's app this way (diagnostics of 2026-12-05).
+    """
+
+    root = _root(text)
+    return root is not None and len(root) == 0 and not (root.text or "").strip()
+
+
 def refused(text: str | None) -> bool:
     """Whether the answer to a set request is NG (the receiver did not take it).
 

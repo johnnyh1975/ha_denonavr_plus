@@ -262,7 +262,7 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D9", "a combined sound mode is not picked by its number first",
         "avr/device.py",
-        "        elif not await self._pick_sound_mode(name):\n",
+        "        elif not await self._set_sound_mode_by_act(name) and not await self._pick_sound_mode(name):\n",
         "        elif True:\n",
         ("tests/test_avr_device.py",),
     ),
@@ -326,6 +326,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         "            if command not in self._queries:\n                self._queries.append(command)\n",
         "            self._queries.append(command)\n",
         ("tests/test_avr_telnet.py",),
+    ),
+    Mutation(
+        "D19", "an empty rx to GetSoundMode is asked again at every choice",
+        "avr/device.py",
+        "            self._sound_mode_appcommand = False\n",
+        "",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D20", "ACT without a soundMode is asked again at every choice",
+        "avr/device.py",
+        "            self._sound_mode_act = False\n",
+        "",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D21", "ACT sends the first ID of the profile, not the one the receiver lists",
+        "avr/device.py",
+        "        value = (listed or values)[0]\n",
+        "        value = values[0]\n",
+        ("tests/test_avr_device.py",),
     ),
     Mutation(
         "D10", "the communication log holds only five minutes of tests",

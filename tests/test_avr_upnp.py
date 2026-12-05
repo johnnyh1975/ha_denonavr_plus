@@ -34,3 +34,25 @@ async def test_an_unreachable_receiver_gives_nothing(
     aioclient_mock.get(URL, exc=ClientError())
     client = UpnpClient(async_get_clientsession(hass), "192.0.2.10")
     assert await client.async_get_description() is None
+
+
+ACT_URL = "http://192.0.2.10:60006/ACT/control"
+
+
+async def test_an_act_action_gives_its_status_and_answer(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A SOAP fault (status 500) is kept for the diagnostics."""
+    aioclient_mock.post(ACT_URL, status=500, text="<fault/>")
+    client = UpnpClient(async_get_clientsession(hass), "192.0.2.10")
+    assert await client.async_act("SetAudioConfig", "<x/>") == (500, "<fault/>")
+    headers = aioclient_mock.mock_calls[0][3]
+    assert headers["SOAPACTION"] == '"urn:schemas-denon-com:service:ACT:1#SetAudioConfig"'
+
+
+async def test_an_act_action_of_an_unreachable_receiver_gives_nothing(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.post(ACT_URL, exc=ClientError())
+    client = UpnpClient(async_get_clientsession(hass), "192.0.2.10")
+    assert await client.async_act("GetAudioConfig", "<x/>") == (None, None)

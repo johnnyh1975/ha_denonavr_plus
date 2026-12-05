@@ -152,13 +152,24 @@ Denon's app picks a mode by its number in the current group's list over
 HTTP: `SetSoundModeList` with `listno` on `/goform/AppCommand0300.xml`
 (recorded by the denonavr library, `doc/XML_data_dump.txt`); the number is
 the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). An AVR-X2600H
-did not take a pick with only `SetSoundModeList`, and answered
-`GetSoundModeList` alone with an empty `<rx>`. The integration therefore
-sends the app's whole order: `GetSoundMode`, `SetSoundMode` with the current
-group's `genre`, `GetSoundModeList`, then `SetSoundModeList` with the position
-in that list. It asks `OPSML ?` again to see whether the mode is chosen (the
-flag digit after the number). The diagnostics keep the requests and the
-receiver's answers.
+(firmware 3.139.175) answers all four sound mode requests of that app
+(`GetSoundMode`, `SetSoundMode`, `GetSoundModeList`, `SetSoundModeList`)
+with an empty `<rx></rx>`.
+
+Denon's HEOS app sets the mode through the UPnP service ACT on port 60006
+instead: `SetAudioConfig` with `<AudioConfig><soundMode>ID</soundMode></AudioConfig>`
+as its argument, where the ID is one of the HEOS SDK (`DOLBY_AUDIO_DD_DSUR`
+and the like); `GetAudioConfig` gives the current one and the receiver's
+own list (`availableSoundModes`). **App**; whether the AVR-X2600H takes it
+is not confirmed yet.
+
+For a mode without a command of its own, the integration therefore tries
+in turn: ACT with the ID from its profile (`sound_mode_act_values`, the one
+the receiver lists), Denon's app's order over `AppCommand0300.xml`, and the
+steps described below. A way that answers nothing (no `soundMode`, an empty
+`<rx>`) is not tried again until the next start. After ACT and after a pick
+it asks `OPSML ?` to see whether the mode is chosen (the flag digit after the
+number). The diagnostics keep the requests and the receiver's answers.
 
 Denon's app itself (3.13.4) sends no telnet command for sound modes: it
 sets the group with `SetSoundMode` (`genre` 1 Movie, 2 Music, 3 Game, 4

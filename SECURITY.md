@@ -15,8 +15,9 @@ Fixes go into the newest version only. Update through HACS.
 
 - **The receiver, on the local network only:** telnet (port 23), its web
   interface (80 or 8080), its setup interface (HTTPS 10443, with the
-  receiver's own self-signed certificate, so it is not verified) and HEOS
-  (1255). Home Assistant always opens the connection; nothing listens for
+  receiver's own self-signed certificate, so it is not verified), its UPnP
+  interface (60006: the device description, and the ACT service to choose a
+  sound mode) and HEOS (1255). Home Assistant always opens the connection; nothing listens for
   the receiver.
 - **Cover art:** HEOS names the picture of what plays as an address on the
   music service's image server, and Home Assistant fetches it from there to

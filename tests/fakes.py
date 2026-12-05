@@ -14,6 +14,7 @@ from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 from unittest.mock import AsyncMock, patch
 
 from custom_components.denonavr_plus.avr import DenonAvrDevice
@@ -208,7 +209,18 @@ def receiver_network_patches() -> Iterator[None]:
         patch.object(GoformClient, "async_get_status", AsyncMock(return_value=None)),
         patch.object(GoformClient, "async_post", AsyncMock(return_value=None)),
         patch.object(UpnpClient, "async_get_description", AsyncMock(return_value=None)),
+        patch.object(UpnpClient, "async_act", AsyncMock(return_value=(None, None))),
         patch.object(WebConfigClient, "async_get", AsyncMock(return_value=None)),
         patch.object(DenonAvrDevice, "async_await_ready", _await_ready_without_waiting),
     ):
         yield
+
+
+def audio_config_answer(inner: str) -> str:
+    """A GetAudioConfig answer of the ACT service, the AudioConfig XML escaped in its argument."""
+    return (
+        '<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">'
+        '<s:Body><u:GetAudioConfigResponse xmlns:u="urn:schemas-denon-com:service:ACT:1">'
+        f"<AudioConfig>{escape(inner)}</AudioConfig>"
+        "</u:GetAudioConfigResponse></s:Body></s:Envelope>"
+    )

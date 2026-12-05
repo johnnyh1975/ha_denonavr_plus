@@ -341,6 +341,7 @@ PROFILE = Struct(
     {
         "profile_version": INT,
         "sound_mode_wire_overrides": MapOf(STR),
+        "sound_mode_act_values": MapOf(STRINGS),
         "sound_mode_genre_commands": MapOf(STR),
         "listed_sound_modes": MapOf(STR),
         "source_names": MapOf(STR),
