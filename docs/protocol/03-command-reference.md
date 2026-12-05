@@ -156,12 +156,21 @@ sends no `MS` line after it; that it took the request is inferred from its
 answer to the next command, so the integration asks `OPSML ?` again and
 reads the chosen entry (the flag digit after the number).
 
+Denon's app itself (3.13.4) sends no telnet command for sound modes: it
+sets the group with `SetSoundMode` (`genre` 1 Movie, 2 Music, 3 Game, 4
+Pure), reads that group's list with `GetSoundModeList` and picks with
+`SetSoundModeList`; it reads only `OK` or `NG` back
+(`claude/apk-analysis.md` of the project, section 13).
+
 This integration therefore takes the selectable list from the receiver,
 keeps a few overrides in its profile (`sound_mode_wire_overrides`), and
 picks a mode named with ` - ` or `+` that has none by its number; where the
 list does not show it chosen, it steps on with `MSRIGHT` from the chosen
 mode if that is before it, else from the nearest mode before it that has a
-command of its own (Stereo on the AVR-X2600H).
+command of its own (Stereo on the AVR-X2600H). A mode that only another
+group lists is reached as the app reaches it: the group first (`MSMOVIE`
+and the like), then its list, then the number. An `NG` answer goes to the
+steps at once.
 
 ## Quick Select and Smart Select
 

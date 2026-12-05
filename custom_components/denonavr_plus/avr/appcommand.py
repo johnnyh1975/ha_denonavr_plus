@@ -60,6 +60,18 @@ def sound_mode_list_request(number: int) -> str:
     )
 
 
+def refused(text: str | None) -> bool:
+    """Whether the answer to a set request is NG (the receiver did not take it).
+
+    The app reads the text under <rx>: OK, NG or anything else
+    (JNI_setSendCommand, claude/apk-analysis.md section 13). No answer of a
+    receiver is recorded yet.
+    """
+
+    root = _root(text)
+    return root is not None and (root.text or "").strip() == "NG"
+
+
 #: The value keys each request can report.
 STATUS_KEYS = frozenset({"sound_mode_display", "tone_control", "bass", "treble"})
 AUDYSSEY_KEYS = frozenset({"multeq", "dynamic_eq", "dynamic_volume"})

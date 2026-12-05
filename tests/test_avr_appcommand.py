@@ -72,3 +72,15 @@ def test_the_requests_ask_for_what_is_parsed() -> None:
     assert "GetToneControl" in appcommand.STATUS_REQUEST
     for name in ("multeq", "dynamiceq", "dynamicvol"):
         assert f'name="{name}"' in appcommand.AUDYSSEY_REQUEST
+
+
+@pytest.mark.assumed(
+    "OK and NG under <rx> are what Denon's app reads (JNI_setSendCommand, "
+    "claude/apk-analysis.md section 13); no receiver's answer is recorded, "
+    "test T2/T3 there would settle it"
+)
+def test_a_refused_set_request() -> None:
+    assert appcommand.refused('<?xml version="1.0" encoding="utf-8" ?><rx>NG</rx>')
+    assert not appcommand.refused("<rx>OK</rx>")
+    assert not appcommand.refused("<rx><cmd><name>x</name></cmd></rx>")
+    assert not appcommand.refused(None)

@@ -247,6 +247,77 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
     assert posted and _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
 
 
+async def test_a_refused_pick_steps_at_once(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An NG answer is no reason to wait and ask the list (section 13)."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DOLBY_LIST)
+    telnet.echo = True
+
+    async def refused(_self: Any, path: str, body: str) -> str:
+        return "<rx>NG</rx>"
+
+    telnet.sent.clear()
+    with (
+        patch.object(GoformClient, "async_post", refused),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 30),
+    ):
+        async with asyncio.timeout(10):
+            await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert "OPSML ?" not in telnet.sent[: telnet.sent.index("MSSTEREO")]
+    assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+
+
+@pytest.mark.assumed(
+    "the order group, list, number is Denon's app's (claude/apk-analysis.md "
+    "section 13); that MSMUSIC answers as SetSoundMode genre=2 does and the "
+    "list follows at once is not tried on an AVR-X2600H (tests T4, T5 there)"
+)
+async def test_a_mode_of_another_group_is_picked_in_its_group(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The app sets the group, reads its list, then picks the number."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(
+        "OPSMLALL MOV010Stereo",
+        "OPSMLALL MOV021Multi Ch Stereo",
+        "OPSMLALL MUS030Stereo",
+        "OPSMLALL MUS040Dolby Audio - DD + DSur",
+        "OPSMLALL END",
+        "OPSML 010Stereo",
+        "OPSML 021Multi Ch Stereo",
+        "OPSML END",
+    )
+    posted: list[str] = []
+
+    async def post(_self: Any, path: str, body: str) -> str:
+        posted.append(body)
+        return "<rx>OK</rx>"
+
+    send = telnet.async_send
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "MSMUSIC":
+            telnet.push("MSMCH STEREO")
+        elif command == "OPSML ?":
+            chosen = "1" if posted else "0"
+            telnet.push("OPSML 011Stereo", f"OPSML 02{chosen}Dolby Audio - DD + DSur", "OPSML END")
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    telnet.sent.clear()
+    with (
+        patch.object(GoformClient, "async_post", post),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+    ):
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert _ms(telnet) == ["MSMUSIC"]
+    assert len(posted) == 1 and '<param name="listno">2</param>' in posted[0]
+
+
 async def test_steps_stop_where_the_receiver_stops(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

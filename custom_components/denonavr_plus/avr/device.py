@@ -933,12 +933,49 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         spec = self._profile.control("sound_mode")
         if spec is None:
             return
+        if self._telnet.connected and self._needs_its_group(name):
+            # As Denon's app does: the group first, then the mode in its list.
+            await self._switch_to_group_of(name, spec.prefix)
         route = self._sound_mode_route(name)
         if route is None or not self._telnet.connected:
             await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
         elif not await self._pick_sound_mode(name):
             await self._step_to_sound_mode(name, route, spec.prefix)
         await self._refresh_current_sound_modes()
+
+    def _needs_its_group(self, name: str) -> bool:
+        """A mode without a command of its own that only another group lists."""
+
+        if name in self._discovery.current_sound_modes or self._has_sound_mode_command(name):
+            return False
+        return self._group_of(name) is not None
+
+    def _group_of(self, name: str) -> str | None:
+        """The genre code of the group whose list holds the mode (OPSMLALL)."""
+
+        for code, modes in self._discovery.sound_mode_groups.items():
+            if name in modes and code in self._profile.sound_mode_genre_commands:
+                return code
+        return None
+
+    async def _switch_to_group_of(self, name: str, prefix: str) -> None:
+        """Switch to the mode's group and read its list, so its number is known.
+
+        Denon's app picks a mode of another group the same way: SetSoundMode
+        with the group, then the group's list, then SetSoundModeList
+        (claude/apk-analysis.md, section 13). The group goes out as telnet's
+        MSMOVIE and the like, which the receiver reports back.
+        """
+
+        code = self._group_of(name)
+        if code is None:
+            return
+        wire = self._profile.sound_mode_genre_commands[code]
+        replies = await self._send_and_collect(f"{prefix}{wire}", lambda line: line.startswith(prefix), SOUND_MODE_REPLY)
+        query = self._current_sound_modes_query()
+        if replies and query is not None:
+            await asyncio.sleep(SOUND_MODE_SETTLE)
+            await self._send_and_collect(query, lambda line: line.startswith(query[:5]), SOUND_MODE_REPLY)
 
     async def _pick_sound_mode(self, name: str) -> bool:
         """Pick a mode by its number in the current list (SetSoundModeList).
@@ -954,7 +991,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         level = self._discovery.device.comm_api_version
         if number is None or level is None or level < appcommand.SETUP_FROM:
             return False
-        if await self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number)) is None:
+        answer = await self._goform.async_post(appcommand.SETUP_PATH, appcommand.sound_mode_list_request(number))
+        if answer is None or appcommand.refused(answer):
             return False
         query = self._current_sound_modes_query()
         if query is None:

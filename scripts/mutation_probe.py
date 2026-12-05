@@ -281,6 +281,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D13", "a mode of another group is picked without its group first",
+        "avr/device.py",
+        "        if self._telnet.connected and self._needs_its_group(name):\n",
+        "        if False:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D14", "an NG answer to SetSoundModeList is waited out",
+        "avr/device.py",
+        "        if answer is None or appcommand.refused(answer):\n",
+        "        if answer is None:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",
