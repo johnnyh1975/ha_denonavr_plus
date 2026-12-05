@@ -4,10 +4,13 @@ Compares the main zone's video input and output (the video sensors: the
 setup interface, or the lines the receiver sends over telnet) and says in
 plain words when the output is worse: a lower resolution, HDR or Dolby
 Vision lost. Where it can tell why, it says so: the receiver's HDMI output
-resolution set lower, or the TV reporting it does not take more. The TV's
-abilities come from the HDMI diagnosis the receiver sends by itself
-(SYHDMIDIAG..., AVR-X2600H); what each line means is read from its name and
-not confirmed. Nothing is changed.
+resolution set lower. Otherwise it names what to check.
+
+The HDMI diagnosis the receiver sends by itself (SYHDMIDIAG..., kept as
+state.hdmi_sink and in the diagnostics) is not used: on an AVR-X2600H it
+gave a 4K HDR TV, with the zone on TV Audio, at most 1080p and no HDR,
+while the receiver had sent it 4K before. What it describes is not
+known. Nothing is changed.
 
 Offered as the action denonavr_plus.picture_check and as a button on the
 receiver that posts the result as a notification.
@@ -93,8 +96,6 @@ def findings(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[
     if not out or out.strip() == "---":
         # The TV is off or not connected, or the receiver does not say.
         return [Finding("no_output", {"input": str(inp)})]
-    sink = data.hdmi_sink
-    tv_lines = lines(sink.get("MAXRES"))
     found: list[Finding] = []
     if out_lines is not None and out_lines < in_lines:
         setting = str(data.values.get(RESOLUTION_CONTROL) or "")
@@ -102,17 +103,13 @@ def findings(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[
         words = {"input": str(inp), "output": str(out)}
         if set_lines is not None and set_lines < in_lines:
             found.append(Finding("resolution_setting", words | {"setting": setting}))
-        elif tv_lines is not None and tv_lines < in_lines:
-            found.append(Finding("resolution_tv", words | {"tv": str(sink.get("MAXRES"))}))
         else:
             found.append(Finding("resolution_lower", words))
     in_hdr, out_hdr = hdr_value(signal.get("video_input_hdr")), hdr_value(signal.get("video_output_hdr"))
     if in_hdr and _dolby_vision(in_hdr) and not _dolby_vision(out_hdr):
-        key = "dolby_vision_tv" if sink.get("DVN") == "NO" else "dolby_vision_lost"
-        found.append(Finding(key, {"input": in_hdr, "output": out_hdr or "SDR"}))
+        found.append(Finding("dolby_vision_lost", {"input": in_hdr, "output": out_hdr or "SDR"}))
     elif in_hdr and not out_hdr:
-        key = "hdr_tv" if sink.get("HDR") == "NO" else "hdr_lost"
-        found.append(Finding(key, {"input": in_hdr}))
+        found.append(Finding("hdr_lost", {"input": in_hdr}))
     if found:
         return found
     shown = f"{inp} {in_hdr}" if in_hdr else str(inp)

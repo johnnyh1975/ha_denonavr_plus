@@ -876,11 +876,11 @@ plain words what makes it worse. It compares the main zone's video input and
 output, as the video sensors show them (the setup interface, or the lines the
 receiver sends over telnet): a lower resolution, HDR lost, Dolby Vision lost.
 Where it can tell why, it says so: the receiver's HDMI output resolution set
-below the input, or the TV reporting that it takes no more. The TV's abilities
-come from the HDMI diagnosis the receiver sends by itself (`SYHDMIDIAG…`, seen
-on an AVR-X2600H; what each line means is read from its name, not yet
-confirmed). Otherwise it names what to check: the 4K signal format
+below the input. Otherwise it names what to check: the 4K signal format
 (*Enhanced*) on the receiver and the TV, the output resolution and the cable.
+It draws no conclusion about the TV from the HDMI diagnosis the receiver sends
+by itself (`SYHDMIDIAG…`): on an AVR-X2600H that gave a 4K HDR TV at most
+1080p and no HDR. The diagnosis is in the diagnostics as `hdmi_sink`.
 When the receiver reports nothing on its output (the TV off or not
 connected), it says that instead of comparing. When the picture comes out as it
 goes in, it says so; HDR10+ coming out as HDR10 counts as HDR. It needs the main
@@ -895,8 +895,8 @@ target:
 response_variable: result
 ```
 
-The response lists the findings: `check` (a key such as `hdr_tv`) and
-`message`. The HDMI diagnosis is in the diagnostics as `hdmi_sink`.
+The response lists the findings: `check` (a key such as `hdr_lost`) and
+`message`.
 
 ### Start activity (`denonavr_plus.start_activity`)
 

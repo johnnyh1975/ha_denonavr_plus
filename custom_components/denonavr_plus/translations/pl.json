@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "Obraz przychodzi jako {input}, a wychodzi jako {output}: rozdzielczość wyjścia HDMI amplitunera jest ustawiona na {setting}. Ustaw Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "Obraz przychodzi jako {input}, a wychodzi jako {output}: telewizor zgłasza, że przyjmuje najwyżej {tv}. Sprawdź wejście HDMI telewizora (często format sygnału „rozszerzony” lub „4K”) i kabel HDMI."
-    },
     "picture_check_resolution_lower": {
       "message": "Obraz przychodzi jako {input}, a wychodzi jako {output}. Sprawdź format sygnału 4K (Rozszerzony) w amplitunerze i telewizorze, rozdzielczość wyjścia HDMI i kabel."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Przychodzi Dolby Vision, ale wychodzi jako {output}: telewizor zgłasza, że nie przyjmuje Dolby Vision."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Przychodzi Dolby Vision, ale wychodzi jako {output}. Sprawdź format sygnału 4K (Rozszerzony) w amplitunerze i telewizorze."
-    },
-    "picture_check_hdr_tv": {
-      "message": "Przychodzi {input}, ale obraz wychodzi bez HDR: telewizor zgłasza, że nie przyjmuje HDR."
     },
     "picture_check_hdr_lost": {
       "message": "Przychodzi {input}, ale obraz wychodzi bez HDR. Sprawdź format sygnału 4K (Rozszerzony) w amplitunerze i telewizorze oraz kabel."

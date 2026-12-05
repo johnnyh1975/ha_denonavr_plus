@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "Het beeld komt binnen als {input} en gaat eruit als {output}: de HDMI-uitgangsresolutie van de receiver staat op {setting}. Zet die op Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "Het beeld komt binnen als {input} en gaat eruit als {output}: de tv meldt dat hij hoogstens {tv} aanneemt. Controleer de HDMI-ingang van de tv (vaak een signaalformaat 'verbeterd' of '4K') en de HDMI-kabel."
-    },
     "picture_check_resolution_lower": {
       "message": "Het beeld komt binnen als {input} en gaat eruit als {output}. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv, de HDMI-uitgangsresolutie en de kabel."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Dolby Vision komt binnen, maar gaat eruit als {output}: de tv meldt dat hij geen Dolby Vision aanneemt."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Dolby Vision komt binnen, maar gaat eruit als {output}. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv."
-    },
-    "picture_check_hdr_tv": {
-      "message": "{input} komt binnen, maar het beeld gaat eruit zonder HDR: de tv meldt dat hij geen HDR aanneemt."
     },
     "picture_check_hdr_lost": {
       "message": "{input} komt binnen, maar het beeld gaat eruit zonder HDR. Controleer het 4K-signaalformaat (Verbeterd) op de receiver en de tv, en de kabel."

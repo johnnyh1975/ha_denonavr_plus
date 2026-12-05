@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "Das Bild kommt als {input} an und geht als {output} hinaus: Die HDMI-Ausgangsauflösung des Receivers steht auf {setting}. Stell sie auf Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "Das Bild kommt als {input} an und geht als {output} hinaus: Der Fernseher meldet, dass er höchstens {tv} annimmt. Prüf den HDMI-Eingang des Fernsehers (oft ein Signalformat „erweitert“ oder „4K“) und das HDMI-Kabel."
-    },
     "picture_check_resolution_lower": {
       "message": "Das Bild kommt als {input} an und geht als {output} hinaus. Prüf das 4K-Signalformat (Erweitert) am Receiver und am Fernseher, die HDMI-Ausgangsauflösung und das Kabel."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Dolby Vision kommt an, geht aber als {output} hinaus: Der Fernseher meldet, dass er kein Dolby Vision annimmt."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Dolby Vision kommt an, geht aber als {output} hinaus. Prüf das 4K-Signalformat (Erweitert) am Receiver und am Fernseher."
-    },
-    "picture_check_hdr_tv": {
-      "message": "{input} kommt an, das Bild geht aber ohne HDR hinaus: Der Fernseher meldet, dass er kein HDR annimmt."
     },
     "picture_check_hdr_lost": {
       "message": "{input} kommt an, das Bild geht aber ohne HDR hinaus. Prüf das 4K-Signalformat (Erweitert) am Receiver und am Fernseher und das Kabel."

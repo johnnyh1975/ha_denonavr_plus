@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "L'image arrive en {input} et sort en {output} : la résolution de sortie HDMI de l'ampli est réglée sur {setting}. Réglez-la sur Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "L'image arrive en {input} et sort en {output} : le téléviseur indique accepter au plus {tv}. Vérifiez l'entrée HDMI du téléviseur (souvent un format de signal « amélioré » ou « 4K ») et le câble HDMI."
-    },
     "picture_check_resolution_lower": {
       "message": "L'image arrive en {input} et sort en {output}. Vérifiez le format de signal 4K (Amélioré) sur l'ampli et le téléviseur, la résolution de sortie HDMI et le câble."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Le Dolby Vision arrive, mais sort en {output} : le téléviseur indique ne pas accepter le Dolby Vision."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Le Dolby Vision arrive, mais sort en {output}. Vérifiez le format de signal 4K (Amélioré) sur l'ampli et le téléviseur."
-    },
-    "picture_check_hdr_tv": {
-      "message": "{input} arrive, mais l'image sort sans HDR : le téléviseur indique ne pas accepter le HDR."
     },
     "picture_check_hdr_lost": {
       "message": "{input} arrive, mais l'image sort sans HDR. Vérifiez le format de signal 4K (Amélioré) sur l'ampli et le téléviseur, et le câble."

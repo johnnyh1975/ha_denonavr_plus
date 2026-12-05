@@ -224,6 +224,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         "if True or code in configured or",
         ("tests/test_setup_report.py",),
     ),
+    Mutation(
+        "D4", "the picture check blames the TV from the receiver's HDMI diagnosis",
+        "picture_check.py",
+        '        found.append(Finding("hdr_lost", {"input": in_hdr}))',
+        '        found.append(Finding("hdr_tv" if data.hdmi_sink.get("HDR") == "NO" else "hdr_lost", {"input": in_hdr}))',
+        ("tests/test_picture_check.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

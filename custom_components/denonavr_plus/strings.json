@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "The picture arrives as {input} and leaves as {output}: the receiver's HDMI output resolution is set to {setting}. Set it to Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "The picture arrives as {input} and leaves as {output}: the TV reports it takes at most {tv}. Check the TV's HDMI input (often an \"enhanced\" or \"4K\" signal format) and the HDMI cable."
-    },
     "picture_check_resolution_lower": {
       "message": "The picture arrives as {input} and leaves as {output}. Check the 4K signal format (Enhanced) on the receiver and the TV, the HDMI output resolution and the cable."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Dolby Vision arrives, but leaves as {output}: the TV reports it does not take Dolby Vision."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Dolby Vision arrives, but leaves as {output}. Check the 4K signal format (Enhanced) on the receiver and the TV."
-    },
-    "picture_check_hdr_tv": {
-      "message": "{input} arrives, but the picture leaves without HDR: the TV reports it takes no HDR."
     },
     "picture_check_hdr_lost": {
       "message": "{input} arrives, but the picture leaves without HDR. Check the 4K signal format (Enhanced) on the receiver and the TV, and the cable."

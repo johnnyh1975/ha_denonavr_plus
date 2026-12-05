@@ -1685,20 +1685,11 @@
     "picture_check_resolution_setting": {
       "message": "A imagem chega como {input} e sai como {output}: a resolução de saída HDMI do recetor está em {setting}. Ponha-a em Auto."
     },
-    "picture_check_resolution_tv": {
-      "message": "A imagem chega como {input} e sai como {output}: a TV indica que aceita no máximo {tv}. Verifique a entrada HDMI da TV (muitas vezes um formato de sinal «melhorado» ou «4K») e o cabo HDMI."
-    },
     "picture_check_resolution_lower": {
       "message": "A imagem chega como {input} e sai como {output}. Verifique o formato de sinal 4K (Melhorado) no recetor e na TV, a resolução de saída HDMI e o cabo."
     },
-    "picture_check_dolby_vision_tv": {
-      "message": "Chega Dolby Vision, mas sai como {output}: a TV indica que não aceita Dolby Vision."
-    },
     "picture_check_dolby_vision_lost": {
       "message": "Chega Dolby Vision, mas sai como {output}. Verifique o formato de sinal 4K (Melhorado) no recetor e na TV."
-    },
-    "picture_check_hdr_tv": {
-      "message": "Chega {input}, mas a imagem sai sem HDR: a TV indica que não aceita HDR."
     },
     "picture_check_hdr_lost": {
       "message": "Chega {input}, mas a imagem sai sem HDR. Verifique o formato de sinal 4K (Melhorado) no recetor e na TV, e o cabo."
