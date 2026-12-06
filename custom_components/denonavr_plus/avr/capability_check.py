@@ -21,7 +21,7 @@ CHECK_VERSION = 5
 
 #: Models whose capabilities have been checked on a receiver. Others get the
 #: repair that asks for a check. Add a model once its check has been reviewed.
-KNOWN_MODELS = frozenset({"AVR-X2000", "AVR-X2600H", "AVR-X2700H", "AVR-X3600H"})
+KNOWN_MODELS = frozenset({"AVR-X2000", "AVR-X2600H", "AVR-X2700H", "AVR-X3600H", "AVR-X4000"})
 
 #: Siblings of a checked model, mapped to it. They are treated like known
 #: models (no check offered, no repair), but nobody has checked them yet, so
