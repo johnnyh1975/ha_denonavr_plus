@@ -462,6 +462,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_media_player.py",),
     ),
     Mutation(
+        "D38", "DTS Neural:X has no ACT ID and goes the app's slower way (AVR-X2600H)",
+        "avr/protocol_profile.json",
+        '    "DTS Neural:X": ["NEURAL_X", "DTS_NEURAL_X"],\n',
+        "",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

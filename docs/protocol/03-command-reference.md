@@ -165,9 +165,11 @@ Denon's app picks a mode by its number in the current group's list over
 HTTP: `SetSoundModeList` with `listno` on `/goform/AppCommand0300.xml`
 (recorded by the denonavr library, `doc/XML_data_dump.txt`); the number is
 the one `OPSML` gives (`030Dolby Audio - DD + DSur` is 3). An AVR-X2600H
-(firmware 3.139.175) answers all four sound mode requests of that app
-(`GetSoundMode`, `SetSoundMode`, `GetSoundModeList`, `SetSoundModeList`)
-with an empty `<rx></rx>`.
+(firmware 3.139.175) answers these requests with an empty `<rx></rx>` when
+they are written compactly; written as Denon's AVR Remote app writes them
+(below) it answers them and takes the pick, in the app's order: the groups
+(`GetSoundMode`), the group (`SetSoundMode`, about 0.9 s), its list
+(`GetSoundModeList`, about 0.7 s) and the number (`SetSoundModeList`).
 
 Denon's HEOS app sets the mode through the UPnP service ACT on port 60006
 instead: `SetAudioConfig` with `<AudioConfig><soundMode>ID</soundMode></AudioConfig>`
@@ -175,10 +177,15 @@ as its argument, where the ID is one of the HEOS SDK (`DOLBY_AUDIO_DD_DSUR`
 and the like); `GetAudioConfig` gives the current one and the receiver's
 own list (`availableSoundModes`). **App**. An AVR-X2600H (firmware
 3.139.175) answers `GetAudioConfig` with its mode and list (with a Dolby 2.0
-signal: `STEREO`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`, `VIRTUAL_X`,
-`MULTI_CH_STEREO`, `MONO_MOVIE`, `VIRTUAL`, `ROCK_ARENA`, `JAZZ_CLUB`,
-`MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`), but gave no answer to
-`SetAudioConfig` with `DOLBY_AUDIO_SURROUND` (diagnostics of 2026-12-06).
+signal: `STEREO`, `DOLBY_AUDIO_DD`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`,
+`VIRTUAL_X`, `MULTI_CH_STEREO`, `MONO_MOVIE`, `VIRTUAL`, `ROCK_ARENA`,
+`JAZZ_CLUB`, `MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`). It takes
+`SetAudioConfig` in the SDK's form with `DOLBY_AUDIO_DD` and
+`DOLBY_AUDIO_SURROUND`, answers within 80 ms and reports the new mode with
+an MS line (`MSDOLBY AUDIO-DD`, `MSDOLBY AUDIO-DSUR`). For *DTS Neural:X* and
+*DTS Virtual:X* the SDK has two IDs each (`NEURAL_X` and `DTS_NEURAL_X`,
+`VIRTUAL_X` and `DTS_VIRTUAL_X`); the AVR-X2600H lists `NEURAL_X` and
+`VIRTUAL_X`, and the integration sends the one the receiver lists.
 The HEOS SDK (libupnp 1.6.25) writes the request without an XML declaration,
 with CRLF after each element, and only the header fields `HOST`,
 `CONTENT-LENGTH`, `CONTENT-TYPE`, `SOAPACTION` and its own `USER-AGENT`;
@@ -194,10 +201,10 @@ receiver answers that app's `AppCommand0300.xml` requests. The app writes
 them with a line break after the header and each element on a line of its
 own, indented by one space per level, through the CyberLink HTTP library,
 to the port in `DMH:X_WebAPIPort` of the UPnP description. Which of these
-the receiver needs is not confirmed: after an empty answer the integration
-asks `GetSoundMode` again in the app's layout, then also with the library's
-agent, then on that port, keeps the first that answers and names it in the
-diagnostics.
+the AVR-X2600H needs is the layout: it answers that alone, on port 8080 and
+without the agent. After an empty answer the integration asks `GetSoundMode`
+again in the app's layout, then also with the library's agent, then on that
+port, keeps the first that answers and names it in the diagnostics.
 
 For a mode the receiver lists whose token is not one of the documented
 commands, the integration therefore tries in turn: ACT with the ID from its

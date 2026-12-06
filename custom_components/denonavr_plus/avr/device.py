@@ -1132,8 +1132,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             self._record_sound_mode_request(f"ACT SetAudioConfig {label}", f"HTTP {status}: {(text or '')[:400]}", started)
             answer["status"] = status
             if status is None:
-                # No answer at all (an AVR-X2600H, diagnostics of 2026-12-06):
-                # each try would cost the whole wait again.
+                # No answer at all (an AVR-X2600H to an earlier form of the
+                # request, diagnostics of 2026-12-06; it answers the SDK's form
+                # within 80 ms): each try would cost the whole wait again.
                 self._sound_mode_act = False
 
         task = asyncio.ensure_future(send())
@@ -1147,7 +1148,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
     async def _chosen_now(self, name: str) -> bool:
         """Whether the receiver's list marks the mode as chosen, a moment after a set.
 
-        It sends no MS line for a mode set over HTTP; OPSML ? shows it.
+        An MS line does not always follow a mode set over HTTP (an AVR-X2600H
+        sent none after a pick on 2026-12-05, one after ACT and after a pick
+        on 2026-12-06); OPSML ? shows it either way.
         """
 
         query = self._current_sound_modes_query()
@@ -1170,8 +1173,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         groups (GetSoundMode), the group set (SetSoundMode genre), its list
         (GetSoundModeList), and the mode picked by its position in it. An
         AVR-X2600H answered GetSoundModeList with an empty rx while the
-        integration left out the first two (diagnostics of 2026-12-05). True once the receiver's list marks the mode as chosen
-        (OPSML ?, it sends no MS line for a pick). False where it has no
+        integration left out the first two (diagnostics of 2026-12-05); in
+        this order it took the pick (diagnostics of 2026-12-06). True once the
+        receiver's list marks the mode as chosen (OPSML ?). False where it has no
         AppCommand0300.xml, the mode has no number, or it did not become the
         chosen one (the caller steps there instead). The answers go to the
         diagnostics.

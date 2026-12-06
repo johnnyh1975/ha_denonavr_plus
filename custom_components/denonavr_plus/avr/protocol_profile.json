@@ -35,11 +35,13 @@
     "Dolby Audio - ": "DOLBY DIGITAL"
   },
   "sound_mode_act_values": {
-    "doc": "Display name (as OPSML lists it) -> the IDs Denon's HEOS app sends for it with the ACT action SetAudioConfig (claude/apk-analysis.md section 14; the HEOS SDK table s_sound_mode_list in claude/apk-inventar.md section 10). Only for modes without an MS command of their own. Where the SDK has two IDs (the FY23 variants of the Dolby Surround upmixer), the one the receiver lists in availableSoundModes is sent. The names are those an AVR-X2600H lists (diagnostics of 2026-12-05) and those of the recordings in tests/fixtures; which ID a receiver takes is not confirmed.",
+    "doc": "Display name (as OPSML lists it) -> the IDs Denon's HEOS app sends for it with the ACT action SetAudioConfig (claude/apk-analysis.md section 14; the HEOS SDK table s_sound_mode_list in claude/apk-inventar.md section 10). Only for modes without an MS command of their own. Where the SDK has two IDs (the FY23 variants of the Dolby Surround upmixer), the one the receiver lists in availableSoundModes is sent. For DTS Neural:X and DTS Virtual:X the SDK has two IDs each and only that list decides; an AVR-X2600H lists NEURAL_X and VIRTUAL_X. The names are those an AVR-X2600H lists (diagnostics of 2026-12-05) and those of the recordings in tests/fixtures. An AVR-X2600H (firmware 3.139.175) took DOLBY_AUDIO_DD and DOLBY_AUDIO_SURROUND, answered within 80 ms and reported the new mode with an MS line (diagnostics of 2026-12-06); the other IDs are not confirmed.",
     "Dolby Audio - Dolby Digital": ["DOLBY_AUDIO_DD"],
     "Dolby Audio - DD + DSur": ["DOLBY_AUDIO_DD_DSUR", "DOLBY_AUDIO_DD_DSUR_FY23"],
     "Dolby Audio - DD + Neural:X": ["DOLBY_AUDIO_DD_NEURAL_X"],
     "Dolby Audio - Dolby Surround": ["DOLBY_AUDIO_SURROUND"],
+    "DTS Neural:X": ["NEURAL_X", "DTS_NEURAL_X"],
+    "DTS Virtual:X": ["VIRTUAL_X", "DTS_VIRTUAL_X"],
     "Multi In + DSurr": ["M_CH_IN_DSUR", "M_CH_IN_DSUR_FY23"],
     "Multi In + Neural:X": ["M_CH_IN_NEURAL_X"],
     "Multi In + Virtual:X": ["M_CH_IN_VIRTUAL_X"]

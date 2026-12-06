@@ -197,9 +197,9 @@ async def test_a_combined_sound_mode_is_reached_by_steps(
 
 @pytest.mark.assumed(
     "SetSoundModeList with the list number is the request of Denon's app as "
-    "the denonavr library recorded it (doc/XML_data_dump.txt); the AVR-X2600H "
-    "sent no MS line after it, and that it took it is inferred from its next "
-    "answer; the list asked again after picking would settle it"
+    "the denonavr library recorded it (doc/XML_data_dump.txt); an AVR-X2600H "
+    "took it in the app's order (MSNEURAL:X, OPSML 041, diagnostics of "
+    "2026-12-06); that it refuses a mode with an empty rx is not tried"
 )
 async def test_a_combined_sound_mode_is_picked_by_its_number_first(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -296,8 +296,9 @@ def _act(available: str, *, disabled: bool = False, answers: list[str] | None = 
 
 @pytest.mark.assumed(
     "SetAudioConfig with DOLBY_AUDIO_DD_DSUR is how Denon's HEOS app sets the mode "
-    "(claude/apk-analysis.md section 14); that an AVR-X2600H takes it and lists "
-    "it in availableSoundModes is not tried (T2, T3 there)"
+    "(claude/apk-analysis.md section 14); an AVR-X2600H took DOLBY_AUDIO_DD and "
+    "DOLBY_AUDIO_SURROUND (diagnostics of 2026-12-06), DOLBY_AUDIO_DD_DSUR with a "
+    "Dolby 5.1 signal is not tried"
 )
 async def test_a_combined_sound_mode_is_set_over_act_first(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -350,6 +351,41 @@ async def test_act_takes_the_id_the_receiver_lists(
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     assert "DOLBY_AUDIO_DD_DSUR_FY23" in calls[1]
+
+
+@pytest.mark.assumed(
+    "an AVR-X2600H lists NEURAL_X and VIRTUAL_X in availableSoundModes and took "
+    "DOLBY_AUDIO_DD and DOLBY_AUDIO_SURROUND over ACT (diagnostics of 2026-12-06); "
+    "that it takes NEURAL_X is not tried, a switch to DTS Neural:X would settle it"
+)
+async def test_dts_neural_x_is_set_over_act_with_the_id_the_receiver_lists(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-06: without an ID, DTS Neural:X went
+    the app's way, about 1.5 s of requests more than over ACT."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    send = telnet.async_send
+    calls: list[str] = []
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "OPSML ?" and any("SetAudioConfig" in body for body in calls):
+            telnet.push(*[line.replace("051", "050").replace("030", "031") for line in _X2600H_DSUR_LIST])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    telnet.sent.clear()
+    posted = AsyncMock(return_value=None)
+    with (
+        patch.object(UpnpClient, "async_act", _act("STEREO,DOLBY_AUDIO_SURROUND,NEURAL_X,VIRTUAL_X", answers=calls)),
+        patch.object(GoformClient, "async_post", posted),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+    ):
+        await device.async_select_sound_mode("DTS Neural:X")
+    assert _ms(telnet) == []
+    posted.assert_not_called()
+    assert "&gt;NEURAL_X&lt;" in calls[-1]
 
 
 @pytest.mark.parametrize(
@@ -559,8 +595,8 @@ async def test_act_counts_when_the_list_shows_the_mode_before_the_answer(
 
 @pytest.mark.assumed(
     "the whole configuration with only the mode changed is how the hellOS app "
-    "sets the mode on the original Denon HEOS AVR; that an AVR-X2600H takes "
-    "either form is not tried"
+    "sets the mode on the original Denon HEOS AVR; an AVR-X2600H took the SDK's "
+    "form (diagnostics of 2026-12-06), the whole configuration is not tried"
 )
 async def test_act_sends_the_whole_config_when_the_mode_alone_does_not_take(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -635,9 +671,9 @@ async def test_act_without_an_answer_to_the_set_is_not_tried_again(
 
 
 @pytest.mark.assumed(
-    "Denon's AVR Remote sets sound modes on an AVR-X2600H (the user, 2026-12-06) "
-    "that answered the integration's compact request with an empty rx; which of "
-    "layout, agent or port makes the difference is not tried (T5 to T7)"
+    "an AVR-X2600H answered the compact request with an empty rx and the app's "
+    "layout in full (diagnostics of 2026-12-06), so the layout makes the "
+    "difference; that agent or port would where the layout does not is not tried"
 )
 async def test_a_request_written_as_the_app_writes_it_is_kept(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
