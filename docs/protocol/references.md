@@ -15,13 +15,22 @@ actually sent; community sources are leads, never the only evidence.
 | Denon AVR control protocol v7.4.0, AVR-2112CI/1912, 2011 | Volume minimum `99`, Dynamic Volume `NGT/EVE/DAY` | <https://assets.denon.com/documentmaster/master/avr2112ci_avr1912_protocol_v740.pdf> |
 | HEOS CLI Protocol Specification 1.14, 2019 | HEOS commands, events, errors, limits | Project sources (`heos_cli_protocolspecification-version.pdf`) |
 | Denon AVR control protocol V06, AVR-S700W to AVR-X7200W, 2014 | Dates the encoding changes to 2014 (volume minimum, `CVEND`, picture values, tuner presets, `MNZST?`, `STBY`/`ECO`/`DIM`/`TR`, `PSSWL`, `VSMONI`) | <https://www.mikrocontroller.net/attachment/343965/IP_Protocol_AVR-Xx100.pdf>; read through an automated text extract, not page by page |
-| AVR-X6400H … S730H protocol V01, 2017 | HEOS-era command set | Formerly `assets.denon.com/DocumentMaster/us/AVR-X6400H_X4400H_X3400H_X2400H_X1400H_S930H_S730H_PROTOCOL_V01.xlsx`; Denon no longer serves it (checked November 2026); no copy found |
+| AVR-X6400H … S730H protocol V01 (Ver.03), last update 16 June 2017 | AVR-X6400H, X4400H, X3400H, X2400H, X1400H, S930H, S730H: commands, values and per-model availability; Dolby Surround combinations reported as `MSDOLBY D+DS` and the like, the names before 2019 | Formerly `assets.denon.com/DocumentMaster/us/AVR-X6400H_X4400H_X3400H_X2400H_X1400H_S930H_S730H_PROTOCOL_V01.xlsx`, no longer served (checked November 2026); read from a copy in the project sources, sheet "COMMAND and RESPONSE list" |
 | AVC-X6500H … S640H protocol V01, 2018 | Includes the AVR-X2500H, the direct predecessor of the AVR-X2600H | Named in the IPSymconDenon project; no working link found |
 | LaserGuruGuy/denon_avr 1.3.1 (MIT), recordings of an AVR-X3600H (3.139.173) and an AVC-X3900H (3.139.174), November 2026 | Telnet answers, Deviceinfo, UPnP and setup-interface documents of both; quick select blocks, `OPALS`, two-digit volume limit, up to four subwoofers | <https://github.com/LaserGuruGuy/denon_avr>; copied to `tests/fixtures/recordings/` |
 | Denon AVR Remote app, compatibility list by year (App Store, checked November 2026) | Which models are of the same year: 2019 is AVR-X3600H, X2600H, X1600H, S950H, S750H, S650H and the stereo DRA-800H; used for the related models in `avr/capability_check.py` | <https://apps.apple.com/app/id982072900> |
 | Marantz FY20 AVR control protocol, Ver 3, last saved 27 August 2019 | NR1200, NR1510, NR1710, SR5014, SR6014: commands, values and per-model availability. Matches Denon's 2019 set where compared (`PSCLV`, `PSLFE 00`–`10`, `Z2SOURCE`, `MNZST ON/OFF`); lists Auto Lip Sync as `SSHOSALS`, where the AVR-X2600H answers `SSALS`; M-DAX as `PSMDAX OFF/LOW/MID/HI` (the denonavr library has `MED`); IMAX filters add 70 Hz | <https://www.marantz.com/en-us/product/archive-av-receivers/sr6014/SR6014.html> (download "Marantz_FY20_SR_NR_PROTOCOL_V03"); read from a downloaded copy, sheet "Command List" |
 | FY21 AVR control protocol, Ver.02, last update 12 May 2020 | AVR-X2700H, X3700H, X4700H, X6700H and S960H: commands, values and per-model availability; the newest Denon document known and the closest to the AVR-X2600H (2019) | <https://assets.denon.com/documentmaster/us/fy21avr_denon_protocol_v02.xlsx>; read from a downloaded copy, sheet "COMMAND and RESPONSE list" |
 | CY2022 AVR control protocol, Ver.02, last update 13 October 2022 | AVR-X2800H, X3800H, X4800H, A1H and S970H | A PDF print of the spreadsheet, attached to an AVS Forum thread ("Denon IP and RS232 Commands"); read from a downloaded copy |
+
+Every one of these documents from 2013 to 2022 has a column for the command
+and one for what the receiver reports. For sound modes the command column
+holds a short, fixed list (`MSMOVIE`, `MSMUSIC`, `MSGAME`, `MSDIRECT`,
+`MSPURE DIRECT`, `MSSTEREO`, `MSAUTO`, `MSSTANDARD`, `MSDOLBY DIGITAL`,
+`MSDTS SURROUND`, `MSMCH STEREO`, the DSP modes, `MSAURO3D`, `MSAURO2DSURR`,
+`MSLEFT`, `MSRIGHT`); every decoder form and combination (`MSDOLBY AUDIO-DD+DSUR`,
+`MSNEURAL:X`, `MSDTS:X`, `MSMULTI CH IN` …) is in the report column only. The
+same holds for `SDARC` and `SDEARC`, marked "EVENT only".
 
 ## Manufacturer apps
 

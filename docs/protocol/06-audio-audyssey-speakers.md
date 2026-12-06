@@ -9,7 +9,7 @@ receiver's own menu.
 
 | | AVR-X2000 | AVR-X2600H |
 |---|---|---|
-| Set commands | `MSMOVIE`, `MSMUSIC`, `MSGAME`, `MSDIRECT`, `MSPURE DIRECT`, `MSSTEREO`, `MSSTANDARD`, `MSDOLBY DIGITAL`, `MSDTS SURROUND`, `MSMCH STEREO`, DSP modes (`ROCK ARENA`, `JAZZ CLUB`, `MONO MOVIE`, `MATRIX`, `VIDEO GAME`, `VIRTUAL`) — Documented | adds `MSAUTO`, `MSDOLBY ATMOS`, `MSDTS:X`, `MSNEURAL:X`, Dolby Surround and Neural:X combinations (2015 doc); Dolby Atmos and DTS:X Sourced |
+| Set commands | `MSMOVIE`, `MSMUSIC`, `MSGAME`, `MSDIRECT`, `MSPURE DIRECT`, `MSSTEREO`, `MSSTANDARD`, `MSDOLBY DIGITAL`, `MSDTS SURROUND`, `MSMCH STEREO`, DSP modes (`ROCK ARENA`, `JAZZ CLUB`, `MONO MOVIE`, `MATRIX`, `VIDEO GAME`, `VIRTUAL`) — Documented | adds `MSAUTO` (2015 doc); `MSDOLBY ATMOS`, `MSDTS:X`, `MSNEURAL:X` and the Dolby Surround and Neural:X combinations are reported forms only, in every document from 2015 to 2022 — Documented |
 | Reported decoder modes | Pro Logic II/IIx/IIz and Neo:6 combinations, Dolby TrueHD, DTS-HD | Atmos, DTS:X, `+DS`, `+NEURAL:X` combinations |
 | Mode list from the receiver | Not expected (To test) | `OPSML`/`OPSMLALL` (Tested on AVR-X3600H) |
 | Genre groups | Deviceinfo lists MOVIE/MUSIC/GAME/PURE | `MSSMG`/`SSSMG` (undocumented, Tested on AVR-X3600H) |
