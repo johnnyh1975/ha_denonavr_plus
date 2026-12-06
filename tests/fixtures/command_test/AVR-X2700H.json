@@ -48,8 +48,18 @@
         "dynamic_eq": false,
         "tone_control": true
       },
-      "result": "no_value",
-      "lines": []
+      "before": 0.0,
+      "written": 1.0,
+      "after": 1.0,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSTRE 50",
+        "PSTRE 51",
+        "PSTRE 51",
+        "PSTRE 50",
+        "PSTRE 50"
+      ]
     },
     "tone_control": {
       "group": "quiet",
@@ -319,6 +329,27 @@
         "PSSWL 485",
         "PSSWL 485",
         "PSSWL 48",
+        "PSSWL 48"
+      ]
+    },
+    "subwoofer_2_level": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": [
+        "PSSWL 48"
+      ]
+    },
+    "subwoofer_3_level": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": [
+        "PSSWL 48"
+      ]
+    },
+    "subwoofer_4_level": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": [
         "PSSWL 48"
       ]
     },
@@ -823,8 +854,27 @@
     },
     "zone2_follow_main": {
       "group": "audible",
-      "result": "no_value",
-      "lines": []
+      "before": "SOURCE",
+      "written": "NET",
+      "after": "NET",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "Z2OFF",
+        "Z2SOURCE",
+        "Z240",
+        "Z2NET",
+        "Z2ON",
+        "Z2SLPOFF",
+        "Z2ON",
+        "Z2NET",
+        "Z240",
+        "Z2SLPOFF",
+        "Z2SOURCE",
+        "Z2OFF",
+        "Z2SOURCE",
+        "Z240"
+      ]
     },
     "tuner_frequency": {
       "group": "audible",
@@ -837,5 +887,5 @@
       "reason": "tuner_not_playing"
     }
   },
-  "tested_at": "2026-11-29T12:20:22.359463+00:00"
+  "tested_at": "2026-12-06T15:44:21.146960+00:00"
 }
