@@ -231,7 +231,7 @@
           "source_shortcuts": "Quick selects and favorites in the source menu"
         },
         "data_description": {
-          "source_shortcuts": "The main zone's quick selects and HEOS favorites follow the inputs in its source menu."
+          "source_shortcuts": "The main zone's quick selects, favorite stations (receivers from 2012 to 2014) and HEOS favorites follow the inputs in its source menu."
         }
       },
       "source_names": {
