@@ -455,6 +455,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_telnet.py",),
     ),
     Mutation(
+        "D37", "the favorite stations of an AVR-X4000 are not in the source menu",
+        "media_player.py",
+        "        extra = [*self._quick_select_sources(), *self._favorite_station_sources(), *self._favorite_sources()]\n",
+        "        extra = [*self._quick_select_sources(), *self._favorite_sources()]\n",
+        ("tests/test_media_player.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

@@ -156,8 +156,9 @@ network service) get a readable one: *Network*, *Tuner*, *Internet Radio*,
 *Media Server*, *iPod/USB* instead of NET, TUNER, IRADIO, SERVER, USB/IPOD. Selecting all keeps sources the
 receiver gains later. Renamed sources can still be selected by their receiver
 name, so older automations keep working. **Quick selects and favorites in the
-source menu** (on by default) adds the main zone's quick selects and HEOS
-favorites after the inputs.
+source menu** (on by default) adds the main zone's quick selects, the
+favorite stations of receivers from 2012 to 2014 (*Favorite Station 1* to
+*4*, as many as the receiver lists) and HEOS favorites after the inputs.
 
 **Sound modes** (needs the receiver connected): which sound modes the main
 zone's media player offers, and their names. The receiver only offers the
@@ -471,7 +472,8 @@ AVC‑A10H describes it as 0–15).
   signal (decoder and sample rate, such as `DOLBY TRUEHD · 48 kHz`) below it,
   and a source‑aware **input icon** (TV, disc, tuner, Bluetooth, USB, cast, …).
   The main zone's **quick selects** follow the inputs in the source menu, by
-  their names; picking one recalls it.
+  their names, and on receivers from 2012 to 2014 their **favorite
+  stations**; picking one recalls it.
   Play, pause and skip show only while a network source plays (on the tuner,
   skip only). Zone 2 on the main zone's source (or on a network source) shows
   what plays there and takes play, pause and skip too. An input with a

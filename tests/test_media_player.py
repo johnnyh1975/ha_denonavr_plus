@@ -677,6 +677,35 @@ async def test_quick_selects_sit_in_the_source_menu(
     assert telnet.sent == ["MSQUICK3"]
 
 
+@pytest.mark.assumed(
+    "ZMFAVORITE1-3 are in the documents of AVR-1713, AVR-2113 and AVR-X2000; the "
+    "fourth station of an AVR-X4000 is only in its Deviceinfo.xml (MaxFavorites 4)"
+)
+async def test_favorite_stations_sit_in_the_source_menu(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An AVR-X4000 (2013, no HEOS) lists Favorite Station1-4 in Deviceinfo.xml."""
+    discovery = loaded_entry.runtime_data.device.discovery
+    stations = {f"Favorite Station{n}" for n in range(1, 5)}
+    with patch.object(discovery, "features", discovery.features | stations):
+        await _push(hass, "PWON", "ZMON", "SICD")
+        main = entity_id(hass, loaded_entry, "media_player_main")
+        sources = hass.states.get(main).attributes["source_list"]
+        assert sources[-4:] == [f"Favorite Station {n}" for n in range(1, 5)]
+        zone2 = entity_id(hass, loaded_entry, "media_player_zone2")
+        assert "Favorite Station 1" not in hass.states.get(zone2).attributes["source_list"]
+
+        telnet = FakeTelnet.instances[-1]
+        telnet.sent.clear()
+        await hass.services.async_call(
+            "media_player",
+            "select_source",
+            {"entity_id": main, "source": "Favorite Station 4"},
+            blocking=True,
+        )
+    assert telnet.sent == ["ZMFAVORITE4"]
+
+
 async def test_an_input_shows_its_signal_below(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

@@ -354,6 +354,10 @@
       "queries": ["SSQS1 ?", "SSQS2 ?", "SSQS3 ?", "SSQS4 ?"],
       "prefix": "SSQS"
     },
+    "favorite_station": {
+      "doc": "Favorite stations of the receivers of 2012 to 2014 (Deviceinfo.xml block FavoriteStation, FuncName 'Favorite Station<n>', MaxFavorites 3 or 4; an AVR-X4000 lists 4). Recalled with ZMFAVORITE<n>: the documents of AVR-1713, AVR-2113 and AVR-X2000 give 1-3 ('FAVORITE STATION 1-3 MODE SELECT'); their Zone 2 rows repeat ZMFAVORITE, so Zone 2 is left out.",
+      "prefix": "ZMFAVORITE"
+    },
     "quick_select": {
       "query": "MSQUICK ?",
       "prefix": "MSQUICK",

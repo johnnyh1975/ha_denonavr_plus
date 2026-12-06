@@ -479,10 +479,11 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
 
     @property
     def source_list(self) -> list[str]:
-        """The zone's inputs, then the main zone's quick selects by name.
+        """The zone's inputs, then the main zone's shortcuts by name.
 
-        Picking a quick select from the source menu recalls it, as the HEOS
-        integration does with its favorites.
+        Quick selects, favorite stations (2012 to 2014) and HEOS favorites:
+        picking one from the source menu recalls it, as the HEOS integration
+        does with its favorites.
         """
 
         discovery, options = self._device.discovery, self._entry_options
@@ -495,7 +496,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
         ]
         if not self._entry_options.get(choices.OPT_SOURCE_SHORTCUTS, True):
             return sources
-        extra = [*self._quick_select_sources(), *self._favorite_sources()]
+        extra = [*self._quick_select_sources(), *self._favorite_station_sources(), *self._favorite_sources()]
         return sources + [name for name in dict.fromkeys(extra) if name not in sources]
 
     def _favorite_sources(self) -> dict[str, int]:
@@ -515,6 +516,20 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
             if name and name not in taken:
                 named.setdefault(name, number)
         return named
+
+    def _favorite_station_sources(self) -> dict[str, int]:
+        """Favorite station name -> number, for the main zone's source menu.
+
+        The receivers of 2012 to 2014 keep favorite stations of their own
+        (no HEOS); a name already taken by an input or a quick select stays out.
+        """
+
+        if not self._zone.is_main:
+            return {}
+        taken = set(choices.source_list(self._device.discovery, self._entry_options, self._zone.id))
+        taken |= set(self._quick_select_sources())
+        named = {f"Favorite Station {number}": number for number in self._device.favorite_stations}
+        return {name: number for name, number in named.items() if name not in taken}
 
     def _quick_select_sources(self) -> dict[str, int]:
         """Quick select name -> number, for the main zone's source menu."""
@@ -926,11 +941,16 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
         if code is None and not self._zone.is_main and key == choices.normalized(FOLLOW_MAIN):
             code = FOLLOW_MAIN
         quick = _named(self._quick_select_sources(), key) if code is None else None
+        station = (
+            _named(self._favorite_station_sources(), key) if code is None and quick is None else None
+        )
         heos = self._device.heos
         favorite = (
-            _named(self._favorite_sources(), key) if code is None and quick is None else None
+            _named(self._favorite_sources(), key)
+            if code is None and quick is None and station is None
+            else None
         )
-        if code is None and quick is None and (favorite is None or heos is None):
+        if code is None and quick is None and station is None and (favorite is None or heos is None):
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="unknown_source",
@@ -944,6 +964,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
             await self._ensure_on()
         if quick is not None:
             await self._device.async_select_quick_select(quick)
+            return
+        if station is not None:
+            await self._device.async_select_favorite_station(station)
             return
         if favorite is not None and heos is not None:
             await heos_media.async_play(heos, f"heos_favorite/{favorite}", None)
@@ -959,7 +982,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
     def _input_in_standby(self) -> bool:
         """The main zone is off and takes an input without turning on (option).
 
-        Only inputs: a quick select or a HEOS favorite plays, so it turns on.
+        Only inputs: a quick select, a favorite station or a HEOS favorite
+        plays, so it turns on.
         """
 
         return (

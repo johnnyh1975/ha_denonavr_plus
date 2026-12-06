@@ -51,7 +51,7 @@ which is why this integration uses HEOS.
 | `NSC<nn>` | Store network preset | 00–55 | 00–35, reply `NSCOK` |
 | `NSH` | Preset names, one `NSH<nn><name>` line each | Documented | Documented |
 | `NSFV MEM` | Add to favorites | — | Documented |
-| `ZMFAVORITE1`–`3`, `… MEMORY` | Favorite stations (also for Zone 2) | Documented | — |
+| `ZMFAVORITE1`–`3`, `… MEMORY` | Favorite stations; the Zone 2 rows repeat `ZMFAVORITE`. An AVR-X4000 lists four in `Deviceinfo.xml` (`FavoriteStation`, `MaxFavorites` 4). This integration offers the ones the receiver lists in the main zone's source menu | Documented | — |
 | `SIIRP`, `SIFVP` | Switch to network and start the last internet radio / favorites | Documented | Documented |
 
 On HEOS-era receivers, HEOS Favorites are the presets

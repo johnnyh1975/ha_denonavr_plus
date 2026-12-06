@@ -93,6 +93,9 @@ FOLLOW_MAIN = "SOURCE"
 #: ignored settings while it was starting up (the command test waits 3 s).
 #: Not the pause after PWON the documents ask for (avr/const.py).
 MAIN_ZONE_SETTLE = 3.0
+
+#: The FuncName of a favorite station in Deviceinfo.xml, before its number.
+FAVORITE_STATION = "Favorite Station"
 #: How long the main zone, turned on for a setting, may take to report on.
 POWER_ON_WAIT = 15.0
 
@@ -383,6 +386,23 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """MSQUICK, or MSSMART on a Marantz receiver."""
 
         return str(self._profile.introspection.get("quick_select", {}).get("prefix", "MSQUICK"))
+
+    @property
+    def favorite_stations(self) -> list[int]:
+        """The favorite stations the receiver lists, by number (2012 to 2014)."""
+
+        numbers = (
+            feature.removeprefix(FAVORITE_STATION)
+            for feature in self._discovery.features
+            if feature.startswith(FAVORITE_STATION)
+        )
+        return sorted(int(number) for number in numbers if number.isdigit())
+
+    async def async_select_favorite_station(self, number: int) -> None:
+        """Recall a favorite station of the main zone (ZMFAVORITE<n>)."""
+
+        prefix = self._profile.introspection.get("favorite_station", {}).get("prefix", "ZMFAVORITE")
+        await self._send(f"{prefix}{int(number)}")
 
     async def async_save_quick_select(self, number: int) -> None:
         """Store the current settings in a main zone quick select preset."""
