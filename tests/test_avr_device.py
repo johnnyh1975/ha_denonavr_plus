@@ -281,7 +281,7 @@ def _act(available: str, *, disabled: bool = False, answers: list[str] | None = 
             f"<availableSoundModes>{available}</availableSoundModes></AudioConfig>"
         )
 
-    async def call(_self: Any, action: str, body: str) -> tuple[int, str]:
+    async def call(_self: Any, action: str, body: str, _wait: float = 0) -> tuple[int, str]:
         if answers is not None:
             answers.append(body)
         if action == "GetAudioConfig":
@@ -326,7 +326,8 @@ async def test_a_combined_sound_mode_is_set_over_act_first(
     assert "DOLBY_AUDIO_DD_DSUR&lt;" in calls[-1]
     assert _requests(device) == [
         "ACT GetAudioConfig",
-        "ACT SetAudioConfig DOLBY_AUDIO_DD_DSUR",
+        "ACT SCPD SetAudioConfig in",
+        "ACT SetAudioConfig DOLBY_AUDIO_DD_DSUR [SDK]",
     ]
 
 
@@ -448,6 +449,99 @@ async def test_a_mode_whose_command_is_not_answered_is_stepped_to(
     assert _ms(telnet) == ["MSSTEREO", "MSSTEREO", "MSNEURAL:X"]
 
 
+@pytest.mark.assumed(
+    "that an AVR-X2600H switches on SetAudioConfig without answering it is not "
+    "tried; it gave no answer within 8 s (diagnostics of 2026-12-06)"
+)
+async def test_act_counts_when_the_list_shows_the_mode_before_the_answer(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The pick does not wait the whole answer time; the answer is kept when it comes."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    send = telnet.async_send
+    late = asyncio.Event()
+    config = audio_config_answer(
+        "<AudioConfig><soundMode>MULTI_CH_STEREO</soundMode>"
+        "<availableSoundModes>STEREO,DOLBY_AUDIO_SURROUND</availableSoundModes></AudioConfig>"
+    )
+
+    async def act_call(_self: Any, action: str, body: str, _wait: float = 0) -> tuple[int | None, str]:
+        if action == "GetAudioConfig":
+            return 200, config
+        await late.wait()
+        return 200, "<late/>"
+
+    async def answer(command: str) -> None:
+        await send(command)
+        if command == "OPSML ?":
+            telnet.push(*[line.replace("051", "050").replace("020", "021") for line in _X2600H_DSUR_LIST])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    telnet.sent.clear()
+    with (
+        patch.object(UpnpClient, "async_act", act_call),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        async with asyncio.timeout(5):
+            await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
+        assert _ms(telnet) == []
+        late.set()
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+    assert _requests(device)[-1] == "ACT SetAudioConfig DOLBY_AUDIO_SURROUND [SDK]"
+    assert device.sound_mode_http[-1]["answer"] == "HTTP 200: <late/>"
+
+
+@pytest.mark.assumed(
+    "the whole configuration with only the mode changed is how the hellOS app "
+    "sets the mode on the original Denon HEOS AVR; that an AVR-X2600H takes "
+    "either form is not tried"
+)
+async def test_act_sends_the_whole_config_when_the_mode_alone_does_not_take(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    send = telnet.async_send
+    sets: list[str] = []
+    config = audio_config_answer(
+        "<AudioConfig><soundMode>MULTI_CH_STEREO</soundMode><highpass>80</highpass>"
+        "<availableSoundModes>STEREO,DOLBY_AUDIO_SURROUND</availableSoundModes></AudioConfig>"
+    )
+
+    async def act_call(_self: Any, action: str, body: str, _wait: float = 0) -> tuple[int | None, str]:
+        if action == "GetAudioConfig":
+            return 200, config
+        sets.append(body)
+        return 200, "<ok/>"
+
+    async def answer(command: str) -> None:
+        await send(command)
+        # Only the whole configuration takes.
+        if command == "OPSML ?" and any("highpass" in body for body in sets):
+            telnet.push(*[line.replace("051", "050").replace("020", "021") for line in _X2600H_DSUR_LIST])
+
+    telnet.async_send = answer  # type: ignore[method-assign]
+    with (
+        patch.object(UpnpClient, "async_act", act_call),
+        patch(f"{type(device).__module__}.SOUND_MODE_SETTLE", 0),
+        patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
+    ):
+        telnet.sent.clear()
+        await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
+        assert _ms(telnet) == []
+        assert "&lt;highpass&gt;80" in sets[1] and "DOLBY_AUDIO_SURROUND" in sets[1]
+        assert "highpass" not in sets[0]
+        # The form that worked goes first next time.
+        sets.clear()
+        await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
+    assert "highpass" in sets[0]
+
+
 async def test_act_without_an_answer_to_the_set_is_not_tried_again(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
@@ -463,7 +557,7 @@ async def test_act_without_an_answer_to_the_set_is_not_tried_again(
         "<availableSoundModes>STEREO,DOLBY_AUDIO_SURROUND</availableSoundModes></AudioConfig>"
     )
 
-    async def act_call(_self: Any, action: str, body: str) -> tuple[int | None, str]:
+    async def act_call(_self: Any, action: str, body: str, _wait: float = 0) -> tuple[int | None, str]:
         calls.append(action)
         return (200, config) if action == "GetAudioConfig" else (None, "TimeoutError")
 
@@ -474,7 +568,8 @@ async def test_act_without_an_answer_to_the_set_is_not_tried_again(
         await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
         await device.async_select_sound_mode("Dolby Audio - Dolby Surround")
     assert calls == ["GetAudioConfig", "SetAudioConfig"]
-    assert device.sound_mode_http[1]["answer"] == "HTTP None: TimeoutError"
+    assert device.sound_mode_http[1]["answer"] == "not read"
+    assert device.sound_mode_http[2]["answer"] == "HTTP None: TimeoutError"
 
 
 @pytest.mark.assumed(

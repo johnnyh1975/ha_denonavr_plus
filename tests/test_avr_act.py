@@ -63,3 +63,48 @@ def test_the_requests_as_the_sdk_builds_them() -> None:
     assert "<u:SetAudioConfig" in body
     assert "&lt;AudioConfig&gt;&lt;soundMode&gt;DOLBY_AUDIO_DD_DSUR&lt;/soundMode&gt;&lt;/AudioConfig&gt;" in body
     assert "<u:GetAudioConfig" in act.GET_AUDIO_CONFIG
+
+
+def test_the_envelope_as_libupnp_writes_it() -> None:
+    """No declaration, CRLF after each element (claude/apk-analysis.md section 14)."""
+    assert act.set_audio_config("DOLBY_AUDIO_DD_DSUR") == (
+        '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"'
+        ' s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n'
+        '<s:Body><u:SetAudioConfig xmlns:u="urn:schemas-denon-com:service:ACT:1">\r\n'
+        "<AudioConfig>&lt;AudioConfig&gt;&lt;soundMode&gt;DOLBY_AUDIO_DD_DSUR"
+        "&lt;/soundMode&gt;&lt;/AudioConfig&gt;</AudioConfig>\r\n"
+        "</u:SetAudioConfig>\r\n"
+        "</s:Body>\r\n</s:Envelope>\r\n\r\n"
+    )
+    assert act.GET_AUDIO_CONFIG.count("\r\n") == 6
+
+
+def test_the_in_arguments_of_an_action() -> None:
+    scpd = (
+        '<scpd xmlns="urn:schemas-upnp-org:service-1-0"><actionList>'
+        "<action><name>GetAudioConfig</name><argumentList><argument><name>AudioConfig</name>"
+        "<direction>out</direction></argument></argumentList></action>"
+        "<action><name>SetAudioConfig</name><argumentList><argument><name>AudioConfig</name>"
+        "<direction>in</direction></argument></argumentList></action>"
+        "</actionList></scpd>"
+    )
+    assert act.input_arguments(scpd, "SetAudioConfig") == ["AudioConfig"]
+    assert act.input_arguments(scpd, "GetAudioConfig") == []
+    assert act.input_arguments(scpd, "Other") is None
+    assert act.input_arguments("<broken", "SetAudioConfig") is None
+    assert act.input_arguments(None, "SetAudioConfig") is None
+
+
+def test_the_whole_config_with_only_the_mode_changed() -> None:
+    config = act.parse_audio_config(audio_config_answer(_CONFIG))
+    assert config is not None
+    body = act.set_audio_config_document(config.document, "DOLBY_AUDIO_DD")
+    assert "&lt;soundMode&gt;DOLBY_AUDIO_DD&lt;/soundMode&gt;" in body
+    assert "&lt;soundModeDisplay&gt;Multi Ch Stereo" in body
+    unescaped = act.parse_audio_config(
+        audio_config_answer("").replace(
+            "<AudioConfig></AudioConfig>",
+            "<AudioConfig><AudioConfig><soundMode>STEREO</soundMode></AudioConfig></AudioConfig>",
+        )
+    )
+    assert unescaped is not None and unescaped.document == "<AudioConfig><soundMode>STEREO</soundMode></AudioConfig>"

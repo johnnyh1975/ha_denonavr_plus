@@ -166,6 +166,15 @@ signal: `STEREO`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`, `VIRTUAL_X`,
 `MULTI_CH_STEREO`, `MONO_MOVIE`, `VIRTUAL`, `ROCK_ARENA`, `JAZZ_CLUB`,
 `MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`), but gave no answer to
 `SetAudioConfig` with `DOLBY_AUDIO_SURROUND` (diagnostics of 2026-12-06).
+The HEOS SDK (libupnp 1.6.25) writes the request without an XML declaration,
+with CRLF after each element, and only the header fields `HOST`,
+`CONTENT-LENGTH`, `CONTENT-TYPE`, `SOAPACTION` and its own `USER-AGENT`;
+the integration sends it the same way, over a socket of its own. The open
+source hellOS app instead sends the receiver's whole configuration back
+with only `soundMode` changed (for the original Denon HEOS AVR). The
+integration tries the SDK's form, then that one, keeps the one that works,
+and does not wait for the answer: the receiver's list shows whether it
+switched.
 
 Denon's AVR Remote app does set modes on the same AVR-X2600H, so the
 receiver answers that app's `AppCommand0300.xml` requests. The app writes

@@ -12,33 +12,72 @@ here; the transport is UpnpClient.async_act.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from xml.sax.saxutils import escape
 
 from .transport.upnp import ACT_SERVICE
 
-_ENVELOPE = (
-    '<?xml version="1.0" encoding="utf-8"?>'
+# The envelope as libupnp's SoapSendAction writes it: no XML declaration,
+# CRLF after the envelope's start tag and after each element, two at the end.
+_ENVELOPE_START = (
     '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"'
-    ' s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">'
-    "<s:Body>{body}</s:Body></s:Envelope>"
+    ' s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n<s:Body>'
 )
+_ENVELOPE_END = "</s:Body>\r\n</s:Envelope>\r\n\r\n"
+# ixml escapes quotes too.
+_QUOTES = {'"': "&quot;", "'": "&apos;"}
 
-GET_AUDIO_CONFIG = _ENVELOPE.format(body=f'<u:GetAudioConfig xmlns:u="{ACT_SERVICE}"/>')
+
+def _action(name: str, arguments: list[tuple[str, str]]) -> str:
+    inner = "".join(f"<{key}>{escape(value, _QUOTES)}</{key}>\r\n" for key, value in arguments)
+    return f'{_ENVELOPE_START}<u:{name} xmlns:u="{ACT_SERVICE}">\r\n{inner}</u:{name}>\r\n{_ENVELOPE_END}'
+
+
+GET_AUDIO_CONFIG = _action("GetAudioConfig", [])
 
 
 def set_audio_config(sound_mode: str) -> str:
     """SetAudioConfig with only the sound mode, as the HEOS SDK builds it."""
 
-    inner = f"<AudioConfig><soundMode>{sound_mode}</soundMode></AudioConfig>"
-    return _ENVELOPE.format(
-        body=(
-            f'<u:SetAudioConfig xmlns:u="{ACT_SERVICE}">'
-            f"<AudioConfig>{escape(inner)}</AudioConfig>"
-            "</u:SetAudioConfig>"
-        )
-    )
+    return _action("SetAudioConfig", [("AudioConfig", f"<AudioConfig><soundMode>{sound_mode}</soundMode></AudioConfig>")])
+
+
+def set_audio_config_document(document: str, sound_mode: str) -> str:
+    """SetAudioConfig with the whole configuration the receiver gave, only the mode changed.
+
+    How the open source hellOS app sets the mode on the original Denon HEOS
+    AVR (AvrAudioClient.setSoundMode, github.com/D4RK463/hellOS_app); the
+    HEOS SDK sends the sound mode alone.
+    """
+
+    changed = re.sub(r"<soundMode>[^<]*</soundMode>", f"<soundMode>{sound_mode}</soundMode>", document, count=1)
+    return _action("SetAudioConfig", [("AudioConfig", changed)])
+
+
+def input_arguments(scpd: str | None, action: str) -> list[str] | None:
+    """The names of an action's in arguments in the service description.
+
+    The SDK sends every one of them (UPNPActionCtl::performActionAsync); None
+    where the description cannot be read or lacks the action.
+    """
+
+    if not scpd:
+        return None
+    try:
+        root = ET.fromstring(scpd)
+    except ET.ParseError:
+        return None
+    for element in root.iter():
+        if _local(element.tag) != "action" or _child_text(element, "name") != action:
+            continue
+        names: list[str] = []
+        for argument in element.iter():
+            if _local(argument.tag) == "argument" and _child_text(argument, "direction") == "in":
+                names.append(_child_text(argument, "name") or "")
+        return names
+    return None
 
 
 @dataclass
@@ -50,6 +89,8 @@ class AudioConfig:
     available: list[str] = field(default_factory=list)
     # The SDK takes the control as locked while the element is there.
     disabled: bool = False
+    # The configuration as the receiver wrote it, to send it back whole.
+    document: str = ""
 
 
 def _local(tag: str) -> str:
@@ -85,6 +126,7 @@ def parse_audio_config(text: str | None) -> AudioConfig | None:
     inner = next((e for e in config if _local(e.tag) == "AudioConfig"), None)
     if inner is not None:
         config = inner
+        embedded = ET.tostring(inner, encoding="unicode")
     sound_mode = _child_text(config, "soundMode")
     if sound_mode is None:
         return None
@@ -94,6 +136,7 @@ def parse_audio_config(text: str | None) -> AudioConfig | None:
         display=_child_text(config, "soundModeDisplay"),
         available=[value.strip() for value in available.split(",") if value.strip()],
         disabled=any(_local(e.tag) == "soundModeDisable" for e in config),
+        document=embedded,
     )
 
 

@@ -210,6 +210,7 @@ def receiver_network_patches() -> Iterator[None]:
         patch.object(GoformClient, "async_post", AsyncMock(return_value=None)),
         patch.object(UpnpClient, "async_get_description", AsyncMock(return_value=None)),
         patch.object(UpnpClient, "async_act", AsyncMock(return_value=(None, None))),
+        patch.object(UpnpClient, "async_get_scpd", AsyncMock(return_value=None)),
         patch.object(WebConfigClient, "async_get", AsyncMock(return_value=None)),
         patch.object(DenonAvrDevice, "async_await_ready", _await_ready_without_waiting),
     ):

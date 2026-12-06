@@ -377,6 +377,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
+        "D26", "the pick waits for the whole answer of SetAudioConfig",
+        "avr/device.py",
+        "        await asyncio.wait({task}, timeout=SOUND_MODE_REPLY)\n",
+        "        await task\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D27", "ACT goes out without the HEOS SDK's agent",
+        "avr/transport/upnp.py",
+        '            f"USER-AGENT: {SDK_AGENT}\\r\\n\\r\\n"\n',
+        '            "\\r\\n"\n',
+        ("tests/test_avr_upnp.py",),
+    ),
+    Mutation(
+        "D28", "the whole configuration is not tried when the mode alone does not take",
+        "avr/device.py",
+        "        if config.document:\n",
+        "        if False:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

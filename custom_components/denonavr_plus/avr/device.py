@@ -107,7 +107,10 @@ SOUND_MODE_STEP = "RIGHT"
 #: How long the receiver has to report a sound mode command (MS...).
 SOUND_MODE_REPLY = 3.0
 #: How many sound mode requests over HTTP the diagnostics keep.
-SOUND_MODE_HTTP_KEPT = 12
+SOUND_MODE_HTTP_KEPT = 16
+# How long a SetAudioConfig may take to be answered; the pick does not wait
+# for it (an AVR-X2600H gave no answer within 8 s, diagnostics of 2026-12-06).
+ACT_SET_WAIT = 30.0
 #: How long a mode picked over HTTP takes before the list shows it.
 SOUND_MODE_SETTLE = 1.0
 #: A mode that combines a decoder with an upmixer or names its decoder
@@ -226,6 +229,12 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # False once a way to pick a sound mode turned out not to answer:
         # ACT without a soundMode, AppCommand0300 with an empty <rx>.
         self._sound_mode_act = True
+        # The in arguments of SetAudioConfig in the receiver's ACT description,
+        # read once (None until then).
+        self._act_arguments: list[str] | None = None
+        # The form of SetAudioConfig that worked: the SDK's sound mode alone,
+        # or the whole configuration as hellOS sends it.
+        self._act_form = "SDK"
         self._sound_mode_appcommand = True
         # How AppCommand0300.xml is written for the sound mode: compact, or as
         # Denon's AVR Remote app writes it (label, port, app format, agent).
@@ -1040,7 +1049,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
 
         claude/apk-analysis.md section 14. The ID comes from the profile
         (sound_mode_act_values); where it has two, the one the receiver lists
-        in availableSoundModes. True once the receiver's list marks the mode
+        in availableSoundModes. First as the SDK sends it (the mode alone),
+        then the receiver's whole configuration with only the mode changed;
+        the form that worked goes first next time. True once the receiver's list marks the mode
         as chosen (OPSML ?). False, and not tried again until the next start,
         where GetAudioConfig gives no soundMode; False for a mode without an
         ID, one the receiver does not list, or a locked control. The answers
@@ -1063,14 +1074,48 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         if config.available and not listed:
             return False
         value = (listed or values)[0]
-        started = asyncio.get_running_loop().time()
-        status, text = await self._upnp.async_act("SetAudioConfig", act.set_audio_config(value))
-        self._record_sound_mode_request(f"ACT SetAudioConfig {value}", f"HTTP {status}: {(text or '')[:400]}", started)
-        if status is None:
-            # No answer at all (an AVR-X2600H, diagnostics of 2026-12-06):
-            # each try would cost the whole timeout again.
-            self._sound_mode_act = False
-        if status != 200:
+        if self._act_arguments is None:
+            arguments = act.input_arguments(await self._upnp.async_get_scpd(), "SetAudioConfig")
+            self._act_arguments = arguments or []
+            described = "not read" if arguments is None else ", ".join(arguments)
+            self._record_sound_mode_request("ACT SCPD SetAudioConfig in", described)
+        forms = [("SDK", act.set_audio_config(value))]
+        if config.document:
+            forms.append(("whole config", act.set_audio_config_document(config.document, value)))
+        if self._act_form == "whole config":
+            forms.reverse()
+        for label, body in forms:
+            if not self._sound_mode_act:
+                break
+            if await self._set_audio_config(name, f"{value} [{label}]", body):
+                self._act_form = label
+                return True
+        return False
+
+    async def _set_audio_config(self, name: str, label: str, body: str) -> bool:
+        """Send one SetAudioConfig; True once the receiver's list shows the mode.
+
+        The answer may come late or not at all while the receiver switches
+        anyway: the list shows it, and the answer is kept when it comes.
+        """
+
+        answer: dict[str, int | None] = {}
+
+        async def send() -> None:
+            started = asyncio.get_running_loop().time()
+            status, text = await self._upnp.async_act("SetAudioConfig", body, ACT_SET_WAIT)
+            self._record_sound_mode_request(f"ACT SetAudioConfig {label}", f"HTTP {status}: {(text or '')[:400]}", started)
+            answer["status"] = status
+            if status is None:
+                # No answer at all (an AVR-X2600H, diagnostics of 2026-12-06):
+                # each try would cost the whole wait again.
+                self._sound_mode_act = False
+
+        task = asyncio.ensure_future(send())
+        self._pending_tasks.add(task)
+        task.add_done_callback(self._pending_tasks.discard)
+        await asyncio.wait({task}, timeout=SOUND_MODE_REPLY)
+        if task.done() and answer.get("status") != 200:
             return False
         return await self._chosen_now(name)
 
