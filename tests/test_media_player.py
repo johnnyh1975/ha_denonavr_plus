@@ -677,14 +677,14 @@ async def test_quick_selects_sit_in_the_source_menu(
     assert telnet.sent == ["MSQUICK3"]
 
 
-@pytest.mark.assumed(
-    "ZMFAVORITE1-3 are in the documents of AVR-1713, AVR-2113 and AVR-X2000; the "
-    "fourth station of an AVR-X4000 is only in its Deviceinfo.xml (MaxFavorites 4)"
-)
 async def test_favorite_stations_sit_in_the_source_menu(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    """An AVR-X4000 (2013, no HEOS) lists Favorite Station1-4 in Deviceinfo.xml."""
+    """An AVR-X4000 (2013, no HEOS) lists Favorite Station1-4 in Deviceinfo.xml.
+
+    The documents of AVR-1713, AVR-2113 and AVR-X2000 give ZMFAVORITE1-3; the
+    tester's AVR-X4000 recalled all four with 2.0.9, the fourth included
+    (Discussion #5)."""
     discovery = loaded_entry.runtime_data.device.discovery
     stations = {f"Favorite Station{n}" for n in range(1, 5)}
     with patch.object(discovery, "features", discovery.features | stations):
