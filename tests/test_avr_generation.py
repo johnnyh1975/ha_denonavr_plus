@@ -65,3 +65,10 @@ def test_a_receiver_without_deviceinfo() -> None:
     system = legacy_device_info("M-CR603", "Marantz", None)
     assert generation_of(system) is None
     assert legacy_device_info(None, None, None).model_name is None
+
+
+def test_only_the_receivers_of_2010_to_2012_wait_4_s_after_power_on() -> None:
+    """Their documents of 2011 ask for 4 s after PWON; those of 2012 to 2022 for 1 s."""
+    pauses = {generation.key: generation.power_on_settle for generation in GENERATIONS}
+    assert pauses.pop("2010_2012") == 4.0
+    assert set(pauses.values()) == {1.0}

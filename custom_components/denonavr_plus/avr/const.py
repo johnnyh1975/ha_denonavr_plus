@@ -13,11 +13,12 @@ from typing import Final
 
 # Telnet pacing (docs/protocol/02-network-and-protocols.md, "Timing"). After
 # each command the client waits for the receiver's reply, so the gap follows
-# the receiver's own response time. The 2015 protocol document asks for at
-# least 50 ms between commands; owners of a Marantz Cinema 70s report drops
-# below 80 ms, so the floor is 80 ms.
+# the receiver's own response time. Denon's and Marantz's documents from 2015
+# to 2022 ask for at least 50 ms between commands; owners of a Marantz Cinema
+# 70s report drops below 80 ms, so the floor is 80 ms.
 COMMAND_SPACING: Final = 0.08
-# Both protocol documents promise a reply to a query within 200 ms. The wait
+# Every protocol document from 2011 to 2022 promises a reply to a query
+# within 200 ms. The wait
 # for a reply adapts to the measured response time within these bounds; a
 # command that changes nothing gets no reply at all, so the wait must stay short.
 REPLY_TIMEOUT_MIN: Final = 0.2
@@ -40,7 +41,8 @@ CHECK_REPLY_FIRST: Final = 0.6
 # The protocol documents allow at most 135 bytes per message, the closing
 # carriage return included.
 MAX_MESSAGE_LENGTH: Final = 135
-# Both protocol documents ask to wait 1 s after PWON before the next command.
+# The documents from 2012 to 2022 ask to wait 1 s after PWON before the next
+# command; those of 2011 (AVR-1912 to AVR-3312) 4 s (Generation.power_on_settle).
 POWER_ON_SETTLE: Final = 1.0
 CONNECT_TIMEOUT: Final = 5.0
 HTTP_TIMEOUT: Final = 8.0

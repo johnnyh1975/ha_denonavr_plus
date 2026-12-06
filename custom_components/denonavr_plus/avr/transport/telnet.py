@@ -188,6 +188,8 @@ class TelnetClient:
         self._on_line = on_line
         self._on_connected = on_connected
         self._on_availability = on_availability
+        #: The pause after PWON; set from the receiver's generation once known.
+        self.power_on_settle = POWER_ON_SETTLE
 
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
@@ -433,7 +435,7 @@ class TelnetClient:
                 self._silent_since = sent
             await self._await_reply(sent)
             self._awaiting = None
-            gap = POWER_ON_SETTLE if command == _POWER_ON_COMMAND else COMMAND_SPACING
+            gap = self.power_on_settle if command == _POWER_ON_COMMAND else COMMAND_SPACING
             remaining = sent + gap - loop.time()
             if remaining > 0:
                 await asyncio.sleep(remaining)

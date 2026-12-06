@@ -144,6 +144,7 @@ _CONTROL_KEYS: dict[str, Spec] = {
     "exact_enum": BOOL,
     "range_from": OneOf((STR, STRINGS)),
     "listed_only": STRINGS,
+    "reported_only": STRINGS,
     "listed_as": STRINGS,
     "published_from": STRINGS,
     "variants": ListOf(Struct({"prefix": STR, "query": STR}, frozenset({"prefix", "query"}))),
@@ -341,6 +342,8 @@ PROFILE = Struct(
     {
         "profile_version": INT,
         "sound_mode_wire_overrides": MapOf(STR),
+        "sound_mode_commands": Struct({"commands": STRINGS}, frozenset({"commands"})),
+        "sound_mode_family_commands": MapOf(STR),
         "sound_mode_act_values": MapOf(STRINGS),
         "sound_mode_genre_commands": MapOf(STR),
         "listed_sound_modes": MapOf(STR),

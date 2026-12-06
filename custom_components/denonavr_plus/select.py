@@ -12,7 +12,7 @@ from __future__ import annotations
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -186,6 +186,13 @@ class DenonAvrSelect(ProfileControlEntity, SelectEntity):
     @receiver_action
     async def async_select_option(self, option: str) -> None:
         value = self._key_to_value.get(option)
+        if value in self._spec.reported_only:
+            # Shown when the receiver reports it, but no command sets it.
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="reported_only",
+                translation_placeholders={"option": option},
+            )
         if value is not None:
             await self._async_write(value)
 

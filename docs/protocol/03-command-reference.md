@@ -126,8 +126,21 @@ page. All are To test.
 
 ## Sound mode tokens: set form and reported form
 
-The token a receiver reports is not always the token it accepts.
-Community tests on a Marantz Cinema 70s:
+The token a receiver reports is not always the token it accepts. Denon's
+and Marantz's documents from 2013 to 2022 give a short, fixed list of
+commands: `MSMOVIE`, `MSMUSIC`, `MSGAME`, `MSDIRECT`, `MSPURE DIRECT`,
+`MSSTEREO`, `MSAUTO`, `MSSTANDARD`, `MSDOLBY DIGITAL`, `MSDTS SURROUND`,
+`MSMCH STEREO`, the DSP modes (`MSWIDE SCREEN`, `MSSUPER STADIUM`,
+`MSROCK ARENA`, `MSJAZZ CLUB`, `MSCLASSIC CONCERT`, `MSMONO MOVIE`,
+`MSMATRIX`, `MSVIDEO GAME`, `MSVIRTUAL`), `MSAURO3D`, `MSAURO2DSURR`, and
+`MSLEFT`/`MSRIGHT` for the previous and next mode ("same as left/right
+turn operation of front knob", 2017 and 2020). Every decoder form and
+combination (`MSDOLBY AUDIO-DD+DSUR`, `MSNEURAL:X`, `MSDTS:X`, `MSMULTI CH
+IN` …) is in the column of what the receiver reports only. The profile
+keeps this list (`sound_mode_commands`).
+
+Community tests on a Marantz Cinema 70s found two of the reported forms
+taken as commands, which no document gives:
 
 | Mode | Works as a set command | Reported as | Did not work |
 |---|---|---|---|
@@ -186,17 +199,19 @@ asks `GetSoundMode` again in the app's layout, then also with the library's
 agent, then on that port, keeps the first that answers and names it in the
 diagnostics.
 
-For a mode without a command of its own, the integration therefore tries
-in turn: ACT with the ID from its profile (`sound_mode_act_values`, the one
-the receiver lists), Denon's app's order over `AppCommand0300.xml`, and the
-steps described below. A way that answers nothing (no `soundMode`, no
-answer to `SetAudioConfig`, an empty `<rx>`) is not tried again until the
-next start. A mode with a command of its own that the receiver does not
-answer is stepped to from the list's first mode: the AVR-X2600H with a Dolby
-2.0 signal answered neither `MSNEURAL:X` nor `MSDTS VIRTUAL:X` for the
-*DTS Neural:X* and *DTS Virtual:X* it listed. After ACT and after a pick
-it asks `OPSML ?` to see whether the mode is chosen (the flag digit after the
-number). The diagnostics keep the requests and the receiver's answers.
+For a mode the receiver lists whose token is not one of the documented
+commands, the integration therefore tries in turn: ACT with the ID from its
+profile (`sound_mode_act_values`, the one the receiver lists), Denon's
+app's order over `AppCommand0300.xml`, and the steps described below. A
+way that answers nothing (no `soundMode`, no answer to `SetAudioConfig`, an
+empty `<rx>`) is not tried again until the next start. It never sends such
+a mode as its name: the AVR-X2600H with a Dolby 2.0 signal answered neither
+`MSNEURAL:X` nor `MSDTS VIRTUAL:X` for the *DTS Neural:X* and *DTS
+Virtual:X* it listed. A documented command the receiver does not answer
+(a mode not offered for the signal) is stepped to as well. After ACT and
+after a pick it asks `OPSML ?` to see whether the mode is chosen (the flag
+digit after the number). The diagnostics keep the requests and the
+receiver's answers.
 
 Denon's app itself (3.13.4) sends no telnet command for sound modes: it
 sets the group with `SetSoundMode` (`genre` 1 Movie, 2 Music, 3 Game, 4
@@ -206,10 +221,15 @@ Pure), reads that group's list with `GetSoundModeList` and picks with
 
 This integration therefore takes the selectable list from the receiver,
 keeps a few overrides in its profile (`sound_mode_wire_overrides`), and
-picks a mode named with ` - ` or `+` that has none by its number; where the
-list does not show it chosen, it steps on with `MSRIGHT` from the chosen
-mode if that is before it, else from the nearest mode before it that has a
-command of its own (Stereo on the AVR-X2600H). A mode that only another
+picks a mode without a documented command by its number; where the list
+does not show it chosen, it steps there. Each step is one change of mode,
+about 1.1 s on an AVR-X2600H, so it takes the way with the fewest: steps
+from the current mode, `MSRIGHT` forward or `MSLEFT` back, or a mode with a
+command of its own and steps from there. `MSDOLBY DIGITAL` is the way into
+the Dolby modes (`sound_mode_family_commands`): from outside them it went to
+the first one on the AVR-X2600H, from inside to the next, so it is used
+only from outside. Of two ways equally short it takes the one with fewer
+`MSLEFT`, the step not yet tried on a receiver. A mode that only another
 group lists is reached as the app reaches it: the group first (`MSMOVIE`
 and the like), then its list, then the number. An `NG` answer goes to the
 steps at once.

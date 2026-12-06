@@ -134,6 +134,12 @@ class ControlSpec:
         return self._strings("listed_only")
 
     @property
+    def reported_only(self) -> list[str]:
+        """Values the receiver reports but takes no command for ("EVENT only")."""
+
+        return self._strings("reported_only")
+
+    @property
     def published_from(self) -> list[str]:
         """The FuncNames under which Deviceinfo.xml lists the control's values."""
 
@@ -257,6 +263,16 @@ class ProtocolProfile:
             name: value
             for name, value in raw.get("sound_mode_wire_overrides", {}).items()
             if name != "doc"
+        }
+        # The MS tokens that set a sound mode (the documents' command column).
+        self.sound_mode_commands: frozenset[str] = frozenset(
+            raw.get("sound_mode_commands", {}).get("commands", [])
+        )
+        # Name prefix of a family of modes -> the MS token that enters it.
+        self.sound_mode_family_commands: dict[str, str] = {
+            prefix: value
+            for prefix, value in raw.get("sound_mode_family_commands", {}).items()
+            if prefix != "doc"
         }
         # Function name in Deviceinfo -> MS wire token, for receivers that do
         # not list their sound modes over telnet.

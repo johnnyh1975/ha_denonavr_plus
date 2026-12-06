@@ -979,10 +979,7 @@
           "off": "Désactivé",
           "15_min": "15 min",
           "30_min": "30 min",
-          "60_min": "60 min",
-          "2_h": "2 h",
-          "4_h": "4 h",
-          "8_h": "8 h"
+          "60_min": "60 min"
         }
       },
       "speaker_preset": {
@@ -1711,6 +1708,9 @@
     },
     "quiet_mode_held": {
       "message": "Le mode silencieux reste actif tant que l'un d'eux est allumé : {entities}."
+    },
+    "reported_only": {
+      "message": "Le récepteur règle {option} lui-même et n'accepte aucune commande pour cela."
     }
   },
   "issues": {

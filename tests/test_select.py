@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, State
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -88,6 +88,36 @@ async def test_fixed_options_are_keys_shown_translated(
     await _push(hass, "DIM DAR")
     state = hass.states.get(select)
     assert state is not None and state.state == "dark"
+
+
+async def test_arc_and_earc_are_shown_but_never_sent(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """SDARC and SDEARC are "EVENT only" in every document from 2015 to 2022."""
+    await async_enable(hass, loaded_entry, "select_input_mode")
+    select = entity_id(hass, loaded_entry, "select_input_mode")
+    await _push(hass, "SDEARC")
+    state = hass.states.get(select)
+    assert state is not None and state.state == "earc"
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": select, "option": "arc"}, blocking=True
+        )
+    assert err.value.translation_key == "reported_only"
+    assert not [line for line in telnet.sent if line.startswith("SD")]
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "auto"}, blocking=True
+    )
+    assert "SDAUTO" in telnet.sent
+
+
+def test_the_main_zone_auto_standby_has_only_its_documented_times() -> None:
+    """2 h, 4 h and 8 h are Zone 2 and Zone 3 values (Z2STBY, Z3STBY) only."""
+    spec = load_profile().control("auto_standby")
+    assert spec is not None
+    assert spec.values == ["OFF", "15M", "30M", "60M"]
 
 
 def _fixed_options() -> dict[str, list[str]]:

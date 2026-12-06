@@ -26,7 +26,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 
 from . import choices, linked_players
-from .avr.device import POWER_ON_SETTLE
+from .avr.device import MAIN_ZONE_SETTLE
 from .const import DOMAIN
 
 if TYPE_CHECKING:
@@ -260,7 +260,7 @@ async def async_check(
         fixed = fix and await async_fix(coordinator, zone_id, finding, tv_entity)
         if fixed and finding.fix == FIX_POWER:
             # A receiver still starting up drops what comes next (AVR-X2000).
-            await asyncio.sleep(POWER_ON_SETTLE)
+            await asyncio.sleep(MAIN_ZONE_SETTLE)
         result.append(
             {"check": finding.key, "message": message(texts, finding, fixed), "fixed": fixed}
         )

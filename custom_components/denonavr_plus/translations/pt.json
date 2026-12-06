@@ -979,10 +979,7 @@
           "off": "Desligado",
           "15_min": "15 min",
           "30_min": "30 min",
-          "60_min": "60 min",
-          "2_h": "2 h",
-          "4_h": "4 h",
-          "8_h": "8 h"
+          "60_min": "60 min"
         }
       },
       "speaker_preset": {
@@ -1711,6 +1708,9 @@
     },
     "quiet_mode_held": {
       "message": "O modo silencioso continua ativo enquanto um destes estiver ligado: {entities}."
+    },
+    "reported_only": {
+      "message": "O recetor define {option} sozinho e não aceita nenhum comando para isso."
     }
   },
   "issues": {

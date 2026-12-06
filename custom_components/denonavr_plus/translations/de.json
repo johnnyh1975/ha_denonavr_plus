@@ -979,10 +979,7 @@
           "off": "Aus",
           "15_min": "15 Min.",
           "30_min": "30 Min.",
-          "60_min": "60 Min.",
-          "2_h": "2 Std.",
-          "4_h": "4 Std.",
-          "8_h": "8 Std."
+          "60_min": "60 Min."
         }
       },
       "speaker_preset": {
@@ -1711,6 +1708,9 @@
     },
     "quiet_mode_held": {
       "message": "Der Rücksichtsmodus bleibt an, solange eines davon an ist: {entities}."
+    },
+    "reported_only": {
+      "message": "{option} stellt der Receiver selbst ein; dafür nimmt er keinen Befehl an."
     }
   },
   "issues": {

@@ -168,9 +168,10 @@ def test_a_different_value_for_each_kind(profile: Any) -> None:
     assert alternative(control("dimmer"), "OFF") == "DAR"
     assert alternative(control("dimmer"), "XYZ") == "BRI"
     # Not 15 minutes: the receiver would switch off if it were not put back.
-    # 60 minutes, not 8 hours: an AVR-X2600H ignored STBY8H.
+    # The main zone has no 2, 4 or 8 hours (Zone 2 and 3 only; an AVR-X2600H
+    # ignored STBY8H): 60 minutes, and from there the one before.
     assert alternative(control("auto_standby"), "OFF") == "60M"
-    assert alternative(control("auto_standby"), "60M") == "2H"
+    assert alternative(control("auto_standby"), "60M") == "30M"
     # Auto exists for every input; Digital does not on one with HDMI only.
     assert alternative(control("input_mode"), "HDMI") == "AUTO"
     assert alternative(control("effect_level"), 3) == 4

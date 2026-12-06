@@ -255,8 +255,8 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D8", "a combined sound mode is sent as its name, which an AVR-X2600H ignores",
         "avr/device.py",
-        "        route = self._sound_mode_route(name)\n",
-        "        route = None\n",
+        "        commandless = self._without_sound_mode_command(name)\n",
+        "        commandless = False\n",
         ("tests/test_avr_device.py",),
     ),
     Mutation(
@@ -274,10 +274,10 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_device.py",),
     ),
     Mutation(
-        "D12", "the steps start at the cycling MSDOLBY DIGITAL",
+        "D12", "Dolby Digital counts as its own command, though MSDOLBY DIGITAL cycles inside the family",
         "avr/protocol_profile.json",
-        '    "Multi Ch Stereo": "MCH STEREO",\n',
-        '    "Multi Ch Stereo": "MCH STEREO",\n    "Dolby Audio - Dolby Digital": "DOLBY DIGITAL",\n',
+        '    "Multi Ch Stereo": "MCH STEREO"\n',
+        '    "Multi Ch Stereo": "MCH STEREO",\n    "Dolby Audio - Dolby Digital": "DOLBY DIGITAL"\n',
         ("tests/test_avr_device.py",),
     ),
     Mutation(
@@ -351,7 +351,7 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D22", "a mode whose MS command is not answered is not stepped to",
         "avr/device.py",
-        "        if replies or name not in modes or modes.index(name) == 0:\n",
+        '        if replies or self._state.values.get("sound_mode_display") == name:\n',
         "        if True:\n",
         ("tests/test_avr_device.py",),
     ),
@@ -396,6 +396,63 @@ MUTATIONS: tuple[Mutation, ...] = (
         "        if config.document:\n",
         "        if False:\n",
         ("tests/test_avr_device.py",),
+    ),
+    # ── Protocol tables (2.0.8): commands, not reports ──
+    Mutation(
+        "D29", "a mode whose token the documents give only as a report is sent as its name",
+        "avr/protocol_profile.json",
+        '"commands": ["MOVIE",',
+        '"commands": ["NEURAL:X", "DTS VIRTUAL:X", "MOVIE",',
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D30", "a mode before the current one is not reached backwards with MSLEFT",
+        "avr/device.py",
+        "        if current in modes and current != name:\n",
+        "        if current in modes and modes.index(current) < target:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D31", "MSDOLBY DIGITAL is taken as the way in from inside the Dolby modes",
+        "avr/device.py",
+        "            if family and family[0] == mode and not current.startswith(prefix):\n",
+        "            if family and family[0] == mode:\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D32", "the first way found is taken, not the one with the fewest changes of mode",
+        "avr/device.py",
+        "        return min(ways, key=lambda way: (len(way), way.count(SOUND_MODE_STEP_BACK))) if ways else None\n",
+        "        return ways[0] if ways else None\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D33", "ARC and eARC, reported only, are sent as SDARC and SDEARC",
+        "select.py",
+        "        if value in self._spec.reported_only:\n",
+        "        if False:\n",
+        ("tests/test_select.py",),
+    ),
+    Mutation(
+        "D34", "the main zone offers the Zone 2 auto standby times",
+        "avr/protocol_profile.json",
+        '"values": ["OFF", "15M", "30M", "60M"], "labels": ["Off", "15 min", "30 min", "60 min"]',
+        '"values": ["OFF", "15M", "30M", "60M", "2H"], "labels": ["Off", "15 min", "30 min", "60 min", "2 h"]',
+        ("tests/test_select.py",),
+    ),
+    Mutation(
+        "D35", "the receivers of 2010 to 2012 get 1 s after PWON, not the 4 s of their documents",
+        "avr/device.py",
+        "            self._telnet.power_on_settle = generation.power_on_settle\n",
+        "            pass\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D36", "the telnet client keeps 1 s after PWON whatever it is told",
+        "avr/transport/telnet.py",
+        "            gap = self.power_on_settle if command == _POWER_ON_COMMAND else COMMAND_SPACING\n",
+        "            gap = POWER_ON_SETTLE if command == _POWER_ON_COMMAND else COMMAND_SPACING\n",
+        ("tests/test_avr_telnet.py",),
     ),
     Mutation(
         "D10", "the communication log holds only five minutes of tests",

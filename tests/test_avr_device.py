@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 from unittest.mock import AsyncMock, patch
@@ -161,8 +162,9 @@ async def _no_http(_self: Any, _path: str, _body: str, _agent: str | None = None
 
 
 @pytest.mark.assumed(
-    "MSRIGHT went one entry on (Dolby Audio - DD to DD + DSur) on an "
-    "AVR-X2600H; that the list's order is the knob's beyond that is not tried"
+    "MSRIGHT went one entry on (Dolby Audio - DD to DD + DSur) and MSDOLBY "
+    "DIGITAL from Multi Ch Stereo to the first Dolby mode on an AVR-X2600H; "
+    "that the list's order is the knob's beyond that is not tried"
 )
 async def test_a_combined_sound_mode_is_reached_by_steps(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
@@ -170,8 +172,9 @@ async def test_a_combined_sound_mode_is_reached_by_steps(
     """AVR-X2600H diagnostics of 2026-12-05: the Dolby modes jumped back.
 
     The receiver ignored MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS and MSDOLBY
-    AUDIO-DSUR; it went on one mode with MSRIGHT. MSDOLBY DIGITAL cycles
-    through the Dolby modes, so the way there starts at Stereo.
+    AUDIO-DSUR; it went on one mode with MSRIGHT. From outside the Dolby
+    modes MSDOLBY DIGITAL went to the first of them; inside, it went on to
+    the next, so it is a way in only from outside.
     """
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
@@ -180,7 +183,7 @@ async def test_a_combined_sound_mode_is_reached_by_steps(
     telnet.sent.clear()
     with patch.object(GoformClient, "async_post", _no_http):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-        assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+        assert _ms(telnet) == ["MSDOLBY DIGITAL", "MSRIGHT"]
         # From a mode before it, the steps start where the receiver is.
         telnet.push("OPSML 021Dolby Audio - Dolby Digital")
         telnet.sent.clear()
@@ -268,7 +271,7 @@ async def test_a_combined_sound_mode_is_picked_by_its_number_first(
 
         with patch.object(GoformClient, "async_post", refused):
             await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    assert posted and _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+    assert posted and _ms(telnet) == ["MSDOLBY DIGITAL", "MSRIGHT"]
 
 
 def _act(available: str, *, disabled: bool = False, answers: list[str] | None = None) -> Any:
@@ -369,7 +372,7 @@ async def test_act_is_not_set_where_the_receiver_does_not_offer_it(
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + DSur")
     assert len(calls) == 1
-    assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+    assert _ms(telnet) == ["MSDOLBY DIGITAL", "MSRIGHT"]
 
 
 async def test_ways_that_answer_nothing_are_not_asked_again(
@@ -416,37 +419,96 @@ _X2600H_DSUR_LIST = (
 
 
 @pytest.mark.assumed(
-    "an AVR-X2600H with a Dolby 2.0 signal answered neither MSNEURAL:X nor "
-    "MSDTS VIRTUAL:X (diagnostics of 2026-12-06); that MSRIGHT reaches them "
-    "from Stereo in the listed order is not tried"
+    "that MSLEFT goes back one mode of the receiver's list is Denon's 2017 and "
+    "2020 documents ('same as left turn operation of front knob'); not tried "
+    "on a receiver"
 )
+async def test_a_mode_without_a_documented_command_is_not_sent_as_its_name(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """MSNEURAL:X and MSDTS VIRTUAL:X are reports in every document 2013-2022.
+
+    An AVR-X2600H with a Dolby 2.0 signal answered neither (diagnostics of
+    2026-12-06); the mode is reached the shortest way through the list.
+    """
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(*_X2600H_DSUR_LIST)
+    telnet.echo = True
+    telnet.sent.clear()
+    with patch.object(GoformClient, "async_post", _no_http):
+        await device.async_select_sound_mode("DTS Virtual:X")
+        assert _ms(telnet) == ["MSLEFT"]
+        telnet.push("OPSML 011Stereo", "OPSML 020Dolby Audio - Dolby Surround", "OPSML 030DTS Neural:X", "OPSML END")
+        telnet.sent.clear()
+        await device.async_select_sound_mode("DTS Neural:X")
+    assert _ms(telnet) == ["MSRIGHT", "MSRIGHT"]
+
+
 async def test_a_mode_whose_command_is_not_answered_is_stepped_to(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
+    """A documented command can go unanswered for a signal; the list decides."""
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
     telnet.push(*_X2600H_DSUR_LIST)
     send = telnet.async_send
-    replies = {"MSSTEREO": "MSSTEREO", "MSRIGHT": "MSDOLBY AUDIO-DSUR"}
 
     async def answer(command: str) -> None:
         await send(command)
-        if command in replies:
-            telnet.push(replies[command])
+        if command in ("MSSTEREO", "MSRIGHT"):
+            telnet.push(command)
 
     telnet.async_send = answer  # type: ignore[method-assign]
     telnet.sent.clear()
     with patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05):
-        await device.async_select_sound_mode("DTS Virtual:X")
-        assert _ms(telnet) == ["MSDTS VIRTUAL:X", "MSSTEREO", "MSRIGHT", "MSRIGHT", "MSRIGHT"]
+        await device.async_select_sound_mode("Virtual")
+        assert _ms(telnet) == ["MSVIRTUAL", "MSRIGHT", "MSRIGHT"]
         # Answered, or already chosen: no steps.
         telnet.sent.clear()
         await device.async_select_sound_mode("Stereo")
         telnet.push("OPSML 011Stereo", "OPSML 020Dolby Audio - Dolby Surround", "OPSML 030DTS Neural:X", "OPSML END")
         await device.async_select_sound_mode("Stereo")
-        telnet.push("OPSML 010Stereo", "OPSML 020Dolby Audio - Dolby Surround", "OPSML 031DTS Neural:X", "OPSML END")
-        await device.async_select_sound_mode("DTS Neural:X")
-    assert _ms(telnet) == ["MSSTEREO", "MSSTEREO", "MSNEURAL:X"]
+    assert _ms(telnet) == ["MSSTEREO", "MSSTEREO"]
+
+
+@pytest.mark.assumed(
+    "MSLEFT as the documents give it (2017, 2020), not tried on a receiver; "
+    "MSDOLBY DIGITAL went on to the next Dolby mode from DD + DSur on an "
+    "AVR-X2600H (diagnostics of 2026-12-05)"
+)
+async def test_a_mode_before_the_current_one_is_reached_backwards(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Inside the Dolby modes MSDOLBY DIGITAL cycles, so it is no way back."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push(
+        "OPSML 010Stereo",
+        "OPSML 020Dolby Audio - Dolby Digital",
+        "OPSML 031Dolby Audio - DD + DSur",
+        "OPSML 040Dolby Audio - DD + Neural:X",
+        "OPSML 050Multi Ch Stereo",
+        "OPSML END",
+    )
+    telnet.echo = True
+    telnet.sent.clear()
+    with patch.object(GoformClient, "async_post", _no_http):
+        await device.async_select_sound_mode("Dolby Audio - Dolby Digital")
+        assert _ms(telnet) == ["MSLEFT"]
+        # Far inside the Dolby modes the way starts at Stereo, not at MSDOLBY DIGITAL.
+        telnet.push(
+            "OPSML 010Stereo",
+            "OPSML 020Dolby Audio - Dolby Digital",
+            "OPSML 030Dolby Audio - DD + DSur",
+            "OPSML 040Dolby Audio - Dolby Digital Plus",
+            "OPSML 050Dolby Audio - DD+ + Neural:X",
+            "OPSML 061Dolby Audio - DD+ + DSur",
+            "OPSML END",
+        )
+        telnet.sent.clear()
+        await device.async_select_sound_mode("Dolby Audio - DD + DSur")
+    assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
 
 
 @pytest.mark.assumed(
@@ -674,8 +736,8 @@ async def test_a_refused_pick_steps_at_once(
     ):
         async with asyncio.timeout(10):
             await device.async_select_sound_mode("Dolby Audio - DD + DSur")
-    assert "OPSML ?" not in telnet.sent[: telnet.sent.index("MSSTEREO")]
-    assert _ms(telnet) == ["MSSTEREO", "MSRIGHT", "MSRIGHT"]
+    assert "OPSML ?" not in telnet.sent[: telnet.sent.index("MSDOLBY DIGITAL")]
+    assert _ms(telnet) == ["MSDOLBY DIGITAL", "MSRIGHT"]
 
 
 @pytest.mark.assumed(
@@ -740,7 +802,7 @@ async def test_steps_stop_where_the_receiver_stops(
         patch(f"{type(device).__module__}.SOUND_MODE_REPLY", 0.05),
     ):
         await device.async_select_sound_mode("Dolby Audio - DD + Neural:X")
-    assert _ms(telnet) == ["MSSTEREO"]
+    assert _ms(telnet) == ["MSLEFT"]
 
 
 async def test_receiver_facts_for_the_ui(
@@ -943,7 +1005,7 @@ async def test_a_setting_in_standby_can_turn_the_main_zone_on_first(
     telnet.echo = True
     telnet.sent.clear()
     with (
-        patch("custom_components.denonavr_plus.avr.device.POWER_ON_SETTLE", 0),
+        patch("custom_components.denonavr_plus.avr.device.MAIN_ZONE_SETTLE", 0),
         patch("custom_components.denonavr_plus.avr.device.CONFIRM_WAIT", 0.05),
     ):
         await device.async_set_control_confirmed("dynamic_eq", True, turn_on=True)
@@ -1011,3 +1073,17 @@ async def test_the_stored_hdmi_setup_is_the_own_setting(
     assert device.own_setting("arc") is None
     assert device.own_setting("bass") is None
 
+
+
+async def test_a_receiver_of_2011_gets_4_s_after_power_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The documents of 2011 (AVR-1912 to AVR-3312) ask for 4 s, later ones 1 s."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    assert telnet.power_on_settle == 1.0
+    # Without Deviceinfo.xml (no interface level): the generation of 2010 to 2012.
+    device.discovery.device = replace(device.discovery.device, comm_api_version=None)
+    await device.async_stop()
+    await device.async_start()
+    assert telnet.power_on_settle == 4.0

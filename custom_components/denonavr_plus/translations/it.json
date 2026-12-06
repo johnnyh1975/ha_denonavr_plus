@@ -979,10 +979,7 @@
           "off": "Disattivato",
           "15_min": "15 min",
           "30_min": "30 min",
-          "60_min": "60 min",
-          "2_h": "2 ore",
-          "4_h": "4 ore",
-          "8_h": "8 ore"
+          "60_min": "60 min"
         }
       },
       "speaker_preset": {
@@ -1711,6 +1708,9 @@
     },
     "quiet_mode_held": {
       "message": "La modalità silenziosa resta attiva finché uno di questi è acceso: {entities}."
+    },
+    "reported_only": {
+      "message": "Il ricevitore imposta {option} da solo e non accetta alcun comando per farlo."
     }
   },
   "issues": {

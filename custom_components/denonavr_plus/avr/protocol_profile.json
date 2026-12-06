@@ -23,9 +23,16 @@
     "labels so a mismatch can never cause a wrong command to be sent."
   ],
   "sound_mode_wire_overrides": {
-    "doc": "Display name -> MS command for modes whose command differs from the upper-cased display name. MSMCH STEREO is taken on an AVR-X2600H. NEURAL:X is the command of the 2015 X-series document and of Denon's 2022 document. A mode named with ' - ' or '+' has no entry: it is picked by its number or stepped to (avr/device.py). The AVR-X2600H took none of MSDOLBY AUDIO-DSUR, MSDOLBY AUDIO-DD+DSUR and MSDOLBY D+DS, and MSDOLBY DIGITAL went from Multi Ch Stereo to Dolby Audio - DD but, with DD + DSur chosen, on to DD + Neural:X, like a button that cycles (diagnostics of 2026-12-05).",
-    "Multi Ch Stereo": "MCH STEREO",
-    "DTS Neural:X": "NEURAL:X"
+    "doc": "Display name -> MS command for a mode whose command differs from the upper-cased display name. MSMCH STEREO is taken on an AVR-X2600H.",
+    "Multi Ch Stereo": "MCH STEREO"
+  },
+  "sound_mode_commands": {
+    "doc": "The MS commands that set a sound mode, as the command column of Denon's and Marantz's protocol documents gives them from 2013 to 2022 (AVR-X2000 2013, X-W series 2015, AVR-X6400H to S730H 2017, Marantz FY20 2019, FY21 2020, CY2022). Every other form (MSDOLBY AUDIO-DD+DSUR, MSNEURAL:X, MSDTS:X, MSMULTI CH IN ...) is only in the column of what the receiver reports; an AVR-X2600H took none of MSDOLBY AUDIO-DSUR, MSDOLBY AUDIO-DD+DSUR, MSDOLBY D+DS, MSNEURAL:X and MSDTS VIRTUAL:X (diagnostics of 2026-12-05 and 2026-12-06). A mode whose wire token is not one of these is set over ACT, picked by its number or stepped to (avr/device.py).",
+    "commands": ["MOVIE", "MUSIC", "GAME", "DIRECT", "PURE DIRECT", "STEREO", "AUTO", "STANDARD", "DOLBY DIGITAL", "DTS SURROUND", "MCH STEREO", "WIDE SCREEN", "SUPER STADIUM", "ROCK ARENA", "JAZZ CLUB", "CLASSIC CONCERT", "MONO MOVIE", "MATRIX", "VIDEO GAME", "VIRTUAL", "AURO3D", "AURO2DSURR"]
+  },
+  "sound_mode_family_commands": {
+    "doc": "Name prefix of a family of modes -> the MS command that enters it. From a mode outside the family, MSDOLBY DIGITAL went to the first Dolby mode of the receiver's list (AVR-X2600H, Multi Ch Stereo to Dolby Audio - Dolby Digital); from a mode inside it, it went on to the next one, like MSRIGHT (diagnostics of 2026-12-05). So it is a way in only from outside the family.",
+    "Dolby Audio - ": "DOLBY DIGITAL"
   },
   "sound_mode_act_values": {
     "doc": "Display name (as OPSML lists it) -> the IDs Denon's HEOS app sends for it with the ACT action SetAudioConfig (claude/apk-analysis.md section 14; the HEOS SDK table s_sound_mode_list in claude/apk-inventar.md section 10). Only for modes without an MS command of their own. Where the SDK has two IDs (the FY23 variants of the Dolby Surround upmixer), the one the receiver lists in availableSoundModes is sent. The names are those an AVR-X2600H lists (diagnostics of 2026-12-05) and those of the recordings in tests/fixtures; which ID a receiver takes is not confirmed.",
@@ -1205,8 +1212,8 @@
       "prefix": "SD",
       "values": ["NO", "AUTO", "HDMI", "DIGITAL", "ANALOG", "7.1IN", "ARC", "EARC"],
       "labels": ["None", "Auto", "HDMI", "Digital", "Analog", "7.1CH In", "ARC", "eARC"],
-      "listed_as": ["No Input", "Auto", "HDMI", "Digital", "Analog", "7.1CH IN", "ARC", "eARC"],
-      "doc": "Audio input mode for the current source (how audio is received). This is the eARC/ARC selector for the TV Audio source. EARC verified live (the source stayed locked to the active eARC signal, so the other values could not be cycle-verified); the rest are the documented Denon SD tokens. Order matches the Deviceinfo Input Mode list."
+      "listed_as": ["No Input", "Auto", "HDMI", "Digital", "Analog", "7.1CH IN", "ARC", "eARC"], "reported_only": ["ARC", "EARC"],
+      "doc": "Audio input mode for the current source (how audio is received). ARC and eARC are what the receiver reports for the TV Audio source while a TV sends its sound back over HDMI: every Denon and Marantz document from 2015 to 2022 marks SDARC and SDEARC \"EVENT only\", so they are shown but not sent (reported_only). The others are the documented SD commands. Order matches the Deviceinfo Input Mode list."
     },
     "channel_level": {
       "group": "speaker",
@@ -1218,7 +1225,7 @@
       "set_prefix": "CV",
       "doc": "Per channel volume trim. Configured channels, their names and their dB ranges are all discovered from the receiver; live trims are read/written via CV<code>."
     },
-    "auto_standby": {"group": "system", "scope": "answered", "kind": "enum", "query": "STBY?", "prefix": "STBY", "values": ["OFF", "15M", "30M", "60M", "2H", "4H", "8H"], "labels": ["Off", "15 min", "30 min", "60 min", "2 h", "4 h", "8 h"], "doc": "Auto standby. Command format from the denonavr library (const.py, TelnetCommands). An AVR-X2600H answers STBY15M and ignored STBY8H in the command test (tests/fixtures/command_test): 2H/4H/8H may be Zone 2 values only; unconfirmed. Shown only when the receiver answers the query at setup."},
+    "auto_standby": {"group": "system", "scope": "answered", "kind": "enum", "query": "STBY?", "prefix": "STBY", "values": ["OFF", "15M", "30M", "60M"], "labels": ["Off", "15 min", "30 min", "60 min"], "doc": "Main zone auto standby: STBY15M, 30M, 60M and OFF, the same in every Denon and Marantz document from 2015 to 2022. 2H, 4H and 8H are the values of Z2STBY and Z3STBY only; an AVR-X2600H answers STBY15M and ignored STBY8H in the command test (tests/fixtures/command_test). Shown only when the receiver answers the query at setup."},
     "trigger_1": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR1 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 1. TR? answers both triggers. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},
     "trigger_2": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR2 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 2. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},
     "speaker_preset": {"group": "speaker", "scope": "answered", "kind": "enum", "query": "SPPR ?", "prefix": "SPPR ", "values": ["1", "2"], "labels": ["Preset 1", "Preset 2"], "doc": "Speaker preset. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},

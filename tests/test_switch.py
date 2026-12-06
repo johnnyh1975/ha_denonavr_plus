@@ -218,7 +218,7 @@ async def test_with_the_option_a_switch_in_standby_turns_the_receiver_on(
     await hass.async_block_till_done()
     telnet.echo = True
     telnet.sent.clear()
-    with patch("custom_components.denonavr_plus.avr.device.POWER_ON_SETTLE", 0):
+    with patch("custom_components.denonavr_plus.avr.device.MAIN_ZONE_SETTLE", 0):
         await hass.services.async_call(
             "switch", "turn_on", {"entity_id": entity_id(hass, loaded_entry, "switch_dynamic_eq")},
             blocking=True,

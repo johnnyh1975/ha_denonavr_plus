@@ -979,10 +979,7 @@
           "off": "Off",
           "15_min": "15 min",
           "30_min": "30 min",
-          "60_min": "60 min",
-          "2_h": "2 h",
-          "4_h": "4 h",
-          "8_h": "8 h"
+          "60_min": "60 min"
         }
       },
       "speaker_preset": {
@@ -1711,6 +1708,9 @@
     },
     "quiet_mode_held": {
       "message": "Quiet mode stays on as long as one of these is on: {entities}."
+    },
+    "reported_only": {
+      "message": "The receiver sets {option} by itself and takes no command for it."
     }
   },
   "issues": {

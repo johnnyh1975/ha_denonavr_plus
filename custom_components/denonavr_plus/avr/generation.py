@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .const import POWER_ON_SETTLE
 from .models import DeviceInfo
 
 #: ProductCategory of an AV receiver; 2 is a system (M-CR510, DRA-N4).
@@ -30,12 +31,15 @@ class Generation:
     level: int | None
     years: str
     port: int
+    #: The pause after PWON before the next command (seconds).
+    power_on_settle: float = POWER_ON_SETTLE
 
 
 GENERATIONS: tuple[Generation, ...] = (
     # No Deviceinfo.xml: AVR-1912, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4810
-    # (their main zone documents are recorded in the denonavr library).
-    Generation("2010_2012", None, "2010-2012", 80),
+    # (their main zone documents are recorded in the denonavr library). Their
+    # protocol documents of 2011 ask for 4 s after PWON, the later ones 1 s.
+    Generation("2010_2012", None, "2010-2012", 80, power_on_settle=4.0),
     # AVR-X2000 (tested), AVR-X4000, AVR-1713, AVR-3313, NR1604, SR5008.
     Generation("2013", 210, "2013", 80),
     # AVR-X1100W.

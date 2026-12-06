@@ -449,7 +449,9 @@ Select options follow what the receiver lists in its device description:
 an AVR‑X2600H offers no Manual for MultEQ, Video Mode Bypass and the 8K
 resolution appear only on receivers that list them (AVR‑X2600H, AVC‑X3700H,
 AVC‑A10H), and Input Mode leaves eARC out where the receiver's list does
-(AVC‑8500H, SR6011; some receivers without eARC still list it). Number
+(AVC‑8500H, SR6011; some receivers without eARC still list it). ARC and
+eARC are shown when the receiver reports them, but cannot be chosen: the
+receiver switches to them by itself, and no command sets them. Number
 ranges do too: levels in dB as the receiver publishes them, and Audio Delay,
 Containment Amount and Dialog Control by the values it publishes. Bass and
 Treble on a receiver that publishes no range (AVR‑X2000 and older) go from

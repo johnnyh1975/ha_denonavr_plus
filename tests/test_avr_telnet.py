@@ -200,6 +200,20 @@ async def test_power_on_is_given_time_to_settle(receiver: FakeReceiver) -> None:
     assert second - first >= POWER_ON_SETTLE - 0.05
 
 
+async def test_the_pause_after_power_on_is_the_generation_s(receiver: FakeReceiver) -> None:
+    def commands(client: TelnetClient) -> list[str]:
+        client.power_on_settle = 1.5
+        return ["PWON", "MV?"]
+
+    client = await _connected_client(receiver, commands)
+    try:
+        await receiver.wait_for(2)
+    finally:
+        await client.async_stop()
+    (first, _), (second, _) = receiver.received
+    assert second - first >= 1.45
+
+
 async def test_the_queue_is_dropped_with_the_link() -> None:
     server = FakeReceiver(close_after=1)
     dropped = asyncio.Event()

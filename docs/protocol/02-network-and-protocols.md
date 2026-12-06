@@ -59,13 +59,13 @@ nothing.
 
 ### Timing
 
-| Rule | AVR-X2000 document (2013) | X-W document (2015) | This integration |
-|---|---|---|---|
-| Gap between commands | not stated | at least 50 ms | waits for the reply, at least 80 ms |
-| Response to a query | within 200 ms | within 200 ms | waits 0.2–1 s, four times the measured response time |
-| Event after a state change | not stated | within 5 s | push, plus poll on 8080 |
-| After `PWON` | wait 1 s | wait 1 s | waits 1 s |
-| Commands while events are sent | accepted | accepted | — |
+| Rule | Documents of 2011 (AVR-1912 to AVR-3312) | 2012 and 2013 (AVR-1713, AVR-2113CI, AVR-X2000) | 2015 to 2022 (X-W series to CY2022) | This integration |
+|---|---|---|---|---|
+| Gap between commands | not stated | not stated | at least 50 ms | waits for the reply, at least 80 ms |
+| Response to a query | within 200 ms | within 200 ms | within 200 ms | waits 0.2–1 s, four times the measured response time |
+| Event after a state change | not stated | not stated | within 5 s | push, plus poll on 8080 |
+| After `PWON` | wait 4 s | wait 1 s | wait 1 s | waits 4 s on the receivers of 2010 to 2012 (no `Deviceinfo.xml`), 1 s on all others |
+| Commands while events are sent | accepted | accepted | accepted | — |
 
 Community measurements on a Marantz Cinema 70s suggest 80–100 ms between
 commands and 3–5 s for a full boot after `PWON`. The receiver drops

@@ -58,6 +58,7 @@ class FakeTelnet:
         self.log: list[str] = []
         # Answer each command with itself, as a receiver that takes it does.
         self.echo = False
+        self.power_on_settle = 1.0
         FakeTelnet.instances.append(self)
 
     async def async_start(self) -> None:
