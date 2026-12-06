@@ -262,8 +262,8 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D9", "a combined sound mode is not picked by its number first",
         "avr/device.py",
-        "        elif not await self._set_sound_mode_by_act(name) and not await self._pick_sound_mode(name):\n",
-        "        elif True:\n",
+        "        elif await self._set_sound_mode_by_act(name) or await self._pick_sound_mode(name):\n",
+        "        elif False:\n",
         ("tests/test_avr_device.py",),
     ),
     Mutation(
@@ -467,6 +467,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         '    "DTS Neural:X": ["NEURAL_X", "DTS_NEURAL_X"],\n',
         "",
         ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D39", "the mode list is read twice more after ACT already showed the mode (AVR-X2600H)",
+        "avr/device.py",
+        "            # per switch (diagnostics of 2026-12-06).\n            return\n",
+        "            # per switch (diagnostics of 2026-12-06).\n            pass\n",
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D40", "every mode change reads the whole speaker setup again (AVR-X2600H)",
+        "avr/protocol_profile.json",
+        '        "queries": ["CV?"],\n        "on": ["MS", "SI"],',
+        '        "queries": ["CV?", "SSLEV ?", "SSSPC ?", "SSCFR ?", "SSSDE ?"],\n        "on": ["MS", "SI"],',
+        ("tests/test_avr_refresh.py",),
     ),
     Mutation(
         "D10", "the communication log holds only five minutes of tests",

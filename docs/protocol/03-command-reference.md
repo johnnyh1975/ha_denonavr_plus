@@ -180,9 +180,11 @@ own list (`availableSoundModes`). **App**. An AVR-X2600H (firmware
 signal: `STEREO`, `DOLBY_AUDIO_DD`, `DOLBY_AUDIO_SURROUND`, `NEURAL_X`,
 `VIRTUAL_X`, `MULTI_CH_STEREO`, `MONO_MOVIE`, `VIRTUAL`, `ROCK_ARENA`,
 `JAZZ_CLUB`, `MATRIX`, `VIDEO_GAME`, `DIRECT`, `PURE_DIRECT`). It takes
-`SetAudioConfig` in the SDK's form with `DOLBY_AUDIO_DD` and
-`DOLBY_AUDIO_SURROUND`, answers within 80 ms and reports the new mode with
-an MS line (`MSDOLBY AUDIO-DD`, `MSDOLBY AUDIO-DSUR`). For *DTS Neural:X* and
+`SetAudioConfig` in the SDK's form with `DOLBY_AUDIO_DD`,
+`DOLBY_AUDIO_SURROUND` and `NEURAL_X`, answers within 100 ms, switches about
+1 s later (as long as `MSMCH STEREO` takes over telnet) and reports the new
+mode with an MS line (`MSDOLBY AUDIO-DD`, `MSDOLBY AUDIO-DSUR`,
+`MSNEURAL:X`). The `display` of `GetAudioConfig` stays on the mode before. For *DTS Neural:X* and
 *DTS Virtual:X* the SDK has two IDs each (`NEURAL_X` and `DTS_NEURAL_X`,
 `VIRTUAL_X` and `DTS_VIRTUAL_X`); the AVR-X2600H lists `NEURAL_X` and
 `VIRTUAL_X`, and the integration sends the one the receiver lists.

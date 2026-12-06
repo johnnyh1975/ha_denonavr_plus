@@ -47,6 +47,23 @@ async def test_a_repeated_signal_line_starts_no_new_query(
     assert "OPSMLALL ?" not in telnet.sent
 
 
+async def test_a_new_sound_mode_reads_the_channels_not_the_speaker_setup(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """AVR-X2600H diagnostics of 2026-12-06: after each of five mode changes
+    the speaker setup (SSLEV, SSSPC, SSCFR, SSSDE) came back unchanged, about
+    100 lines and 1.2 s each time. The channels in use do change (CV?)."""
+    telnet = FakeTelnet.instances[-1]
+    # The answer to the resync, then a change of mode.
+    telnet.push("MSMCH STEREO")
+    await asyncio.sleep(0.05)
+    telnet.sent.clear()
+    telnet.push("MSDOLBY AUDIO-DD")
+    await asyncio.sleep(1.4)  # the group's debounce
+    assert "CV?" in telnet.sent
+    assert not {"SSLEV ?", "SSSPC ?", "SSCFR ?", "SSSDE ?"} & set(telnet.sent)
+
+
 @pytest.mark.assumed(
     "that a speaker preset holds the whole speaker setup comes from "
     "LaserGuruGuy/denon_avr (AVC-X3900H); neither the AVR-X2600H nor the "

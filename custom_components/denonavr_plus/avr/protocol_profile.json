@@ -35,7 +35,7 @@
     "Dolby Audio - ": "DOLBY DIGITAL"
   },
   "sound_mode_act_values": {
-    "doc": "Display name (as OPSML lists it) -> the IDs Denon's HEOS app sends for it with the ACT action SetAudioConfig (claude/apk-analysis.md section 14; the HEOS SDK table s_sound_mode_list in claude/apk-inventar.md section 10). Only for modes without an MS command of their own. Where the SDK has two IDs (the FY23 variants of the Dolby Surround upmixer), the one the receiver lists in availableSoundModes is sent. For DTS Neural:X and DTS Virtual:X the SDK has two IDs each and only that list decides; an AVR-X2600H lists NEURAL_X and VIRTUAL_X. The names are those an AVR-X2600H lists (diagnostics of 2026-12-05) and those of the recordings in tests/fixtures. An AVR-X2600H (firmware 3.139.175) took DOLBY_AUDIO_DD and DOLBY_AUDIO_SURROUND, answered within 80 ms and reported the new mode with an MS line (diagnostics of 2026-12-06); the other IDs are not confirmed.",
+    "doc": "Display name (as OPSML lists it) -> the IDs Denon's HEOS app sends for it with the ACT action SetAudioConfig (claude/apk-analysis.md section 14; the HEOS SDK table s_sound_mode_list in claude/apk-inventar.md section 10). Only for modes without an MS command of their own. Where the SDK has two IDs (the FY23 variants of the Dolby Surround upmixer), the one the receiver lists in availableSoundModes is sent. For DTS Neural:X and DTS Virtual:X the SDK has two IDs each and only that list decides; an AVR-X2600H lists NEURAL_X and VIRTUAL_X. The names are those an AVR-X2600H lists (diagnostics of 2026-12-05) and those of the recordings in tests/fixtures. An AVR-X2600H (firmware 3.139.175) took DOLBY_AUDIO_DD, DOLBY_AUDIO_SURROUND and NEURAL_X, answered within 100 ms, switched about 1 s later and reported the new mode with an MS line (diagnostics of 2026-12-06); the other IDs are not confirmed.",
     "Dolby Audio - Dolby Digital": ["DOLBY_AUDIO_DD"],
     "Dolby Audio - DD + DSur": ["DOLBY_AUDIO_DD_DSUR", "DOLBY_AUDIO_DD_DSUR_FY23"],
     "Dolby Audio - DD + Neural:X": ["DOLBY_AUDIO_DD_NEURAL_X"],
@@ -418,7 +418,7 @@
     }
   },
   "refresh": {
-    "doc": "Coalesced re-query groups. When a pushed line's prefix matches an entry in 'on', that group's 'queries' are re-sent after 'debounce' seconds; a burst of matching events collapses into a single re-query. This keeps derived state the receiver does not push on every relevant change in sync: the sound mode lists follow a signal change; the audio information (format/decoder/rate/mode) and the channel/speaker layout follow a sound mode or source change, which the receiver reports (MS/SI) but without re-sending the dependent state.",
+    "doc": "Coalesced re-query groups. When a pushed line's prefix matches an entry in 'on', that group's 'queries' are re-sent after 'debounce' seconds; a burst of matching events collapses into a single re-query. This keeps derived state the receiver does not push on every relevant change in sync: the sound mode lists follow a signal change; the audio information (format/decoder/rate/mode) and the channels in use follow a sound mode or source change, which the receiver reports (MS/SI) but without re-sending the dependent state.",
     "groups": {
       "sound_mode_lists": {
         "queries": ["OPSMLALL ?", "OPSML ?"],
@@ -433,7 +433,8 @@
         "debounce": 1.0
       },
       "speaker_channel": {
-        "queries": ["CV?", "SSLEV ?", "SSSPC ?", "SSCFR ?", "SSSDE ?"],
+        "doc": "The channels in use follow the sound mode and the source (CV? lists only those: CVFL, CVFR and CVSW in Dolby Digital 2.0 on an AVR-X2600H, also CVC, CVSL and CVSR in Multi Ch Stereo). The speaker setup does not: an AVR-X2600H answered SSLEV, SSSPC, SSCFR and SSSDE the same after five mode changes, about 100 lines and 1.2 s each time (diagnostics of 2026-12-06); a preset switch reads them again (speaker_preset).",
+        "queries": ["CV?"],
         "on": ["MS", "SI"],
         "debounce": 1.2
       },

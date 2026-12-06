@@ -353,16 +353,13 @@ async def test_act_takes_the_id_the_receiver_lists(
     assert "DOLBY_AUDIO_DD_DSUR_FY23" in calls[1]
 
 
-@pytest.mark.assumed(
-    "an AVR-X2600H lists NEURAL_X and VIRTUAL_X in availableSoundModes and took "
-    "DOLBY_AUDIO_DD and DOLBY_AUDIO_SURROUND over ACT (diagnostics of 2026-12-06); "
-    "that it takes NEURAL_X is not tried, a switch to DTS Neural:X would settle it"
-)
 async def test_dts_neural_x_is_set_over_act_with_the_id_the_receiver_lists(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     """AVR-X2600H diagnostics of 2026-12-06: without an ID, DTS Neural:X went
-    the app's way, about 1.5 s of requests more than over ACT."""
+    the app's way, about 1.5 s of requests more than over ACT. With 2.0.10 it
+    took NEURAL_X (MSNEURAL:X, OPSML 041). The list is read once, to see the
+    mode chosen; two more reads cost about 1.1 s of lines per switch."""
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
     telnet.push(*_X2600H_DSUR_LIST)
@@ -386,6 +383,7 @@ async def test_dts_neural_x_is_set_over_act_with_the_id_the_receiver_lists(
     assert _ms(telnet) == []
     posted.assert_not_called()
     assert "&gt;NEURAL_X&lt;" in calls[-1]
+    assert telnet.sent.count("OPSML ?") == 1
 
 
 @pytest.mark.parametrize(

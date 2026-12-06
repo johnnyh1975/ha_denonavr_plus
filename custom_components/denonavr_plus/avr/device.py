@@ -999,7 +999,12 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             await self._send(f"{spec.prefix}{self._resolve_sound_mode_wire(name)}")
         elif not commandless:
             await self._send_sound_mode_command(name, spec.prefix)
-        elif not await self._set_sound_mode_by_act(name) and not await self._pick_sound_mode(name):
+        elif await self._set_sound_mode_by_act(name) or await self._pick_sound_mode(name):
+            # The list was just read to see the mode chosen (_chosen_now);
+            # reading it twice more cost an AVR-X2600H about 1.1 s of lines
+            # per switch (diagnostics of 2026-12-06).
+            return
+        else:
             await self._step_to_sound_mode(name, spec.prefix)
         await self._refresh_current_sound_modes()
 
