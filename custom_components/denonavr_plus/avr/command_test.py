@@ -135,6 +135,7 @@ _NO_WRITE_BACK = frozenset({"zone2_quick_select"})
 #: control off, and the picture adjustments outside the custom picture mode.
 #: An AVR-X2600H with Audyssey on did not take tone control while Dynamic EQ
 #: was on, so tone control (and bass and treble with it) need Dynamic EQ off.
+#: An AVR-X4000 ignored the containment amount with LFC off.
 _TONE = (("dynamic_eq", False), ("tone_control", True))
 _CUSTOM_PICTURE = (("picture_mode", "CTM"),)
 REQUIRES: dict[str, tuple[tuple[str, Any], ...]] = {
@@ -146,6 +147,7 @@ REQUIRES: dict[str, tuple[tuple[str, Any], ...]] = {
     "saturation": _CUSTOM_PICTURE,
     "enhancer": _CUSTOM_PICTURE,
     "noise_reduction": _CUSTOM_PICTURE,
+    "containment_amount": (("low_frequency_containment", True),),
 }
 
 #: A requirement that only matters in some states: Dynamic EQ does nothing

@@ -627,7 +627,7 @@
       "prefix": "PSRSZ ",
       "values": ["S", "MS", "M", "ML", "L"],
       "labels": ["Small", "Medium Small", "Medium", "Medium Large", "Large"],
-      "doc": "Audyssey DSX room size. Wire tokens from the Denon protocol document; labels from Deviceinfo when published. Candidate: silent on the X3600H '?' probe (a no-op/inapplicable state also yields silence), gated on the advertised RoomSize capability."
+      "doc": "Room size. The 2012-2015 documents list it among the surround parameters (with panorama, dimension and center width), not with Audyssey; an AVR-X2000 and an AVR-X4000 (in Dolby PL2 Music) answered PSRSZ N and ignored PSRSZ S, so the sound mode decides whether it applies. Wire tokens from the Denon protocol document; labels from Deviceinfo when published. Candidate: silent on the X3600H '?' probe (a no-op/inapplicable state also yields silence), gated on the advertised RoomSize capability."
     },
     "dialog_level": {
       "group": "audio",

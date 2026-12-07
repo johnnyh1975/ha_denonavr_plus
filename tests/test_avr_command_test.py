@@ -927,6 +927,21 @@ async def test_tone_control_needs_dynamic_eq_off_with_audyssey_on(
     assert (receiver.settings["PSDYNEQ "], receiver.settings["PSTONE CTRL "]) == ("ON", "OFF")
 
 
+async def test_the_containment_amount_is_tried_with_lfc_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None
+) -> None:
+    """An AVR-X4000 kept PSCNTAMT 04 when the test wrote 05 with LFC off."""
+    settings = {"PSLFC ": "OFF", "PSCNTAMT ": "04"}
+    receiver = Receiver(hass, settings, {"PSCNTAMT ?": ["PSCNTAMT "]})
+    receiver.telnet.push("ZMON", "PSMULTEQ:AUDYSSEY", "PSLFC OFF", "PSCNTAMT 04")
+    result = await _run(hass, loaded_entry, receiver, "containment_amount")
+    assert result["tests"]["containment_amount"]["result"] == "confirmed"
+    assert result["tests"]["containment_amount"]["requires"] == {"low_frequency_containment": True}
+    sent = receiver.telnet.sent
+    assert sent.index("PSLFC ON") < sent.index("PSCNTAMT 05")
+    assert (receiver.settings["PSLFC "], receiver.settings["PSCNTAMT "]) == ("OFF", "04")
+
+
 async def test_dynamic_eq_is_left_alone_with_audyssey_off(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None
 ) -> None:

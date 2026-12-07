@@ -483,6 +483,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_refresh.py",),
     ),
     Mutation(
+        "D41", "the receiver test writes the containment amount with LFC off (AVR-X4000)",
+        "avr/command_test.py",
+        '    "containment_amount": (("low_frequency_containment", True),),\n',
+        "",
+        ("tests/test_avr_command_test.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",
