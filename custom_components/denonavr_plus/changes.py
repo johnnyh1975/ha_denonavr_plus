@@ -62,6 +62,12 @@ def _text(value: object) -> str | None:
     return text or None
 
 
+def video_format(signal: dict[str, str | None]) -> str | None:
+    """The input's resolution with its HDR, as one value ("3840x2160p 60Hz HDR10")."""
+
+    return _video(signal)
+
+
 def _video(signal: dict[str, str | None]) -> str | None:
     """The input's resolution with its HDR, as one value ("3840x2160p 60Hz HDR10")."""
 

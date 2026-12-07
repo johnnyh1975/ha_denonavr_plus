@@ -79,7 +79,7 @@ be installed; only one should control a receiver at a time. As of November
 | **Zones** | Zone 2 and 3 as media players of the receiver | Each zone its own device, for its own room; zone 2 can join the main zone |
 | **Sources** | As the receiver names them; option to show deleted ones | As the receiver names and hides them; per zone choice and renaming; quick selects and HEOS favorites in the list |
 | **Sound modes** | One list, matched by the library; unknown modes as `sound_mode_raw` | Genre group and the modes the current signal allows, from the receiver; choice and renaming |
-| **Volume** | 1 % per dB from −80 dB, at most +18 dB | 0–100 % over the receiver's range (or the official scale), plus a dB number; maximum, turn-on, step and announcement volume per zone |
+| **Volume** | 1 % per dB from −80 dB, at most +18 dB | 0–100 % over the receiver's range (or the official scale), plus a dB number; maximum, turn-on, step and announcement volume per zone; big jumps up as a ramp; fade out before off and before the sleep timer; off when the room is empty |
 | **Audyssey and audio** | Dynamic EQ as attribute and action | MultEQ, Dynamic EQ, Dynamic Volume, reference level, LFC, tone, dialogue and more as entities |
 | **Speakers** | — | Levels, distances, crossovers, sizes, subwoofers, amp assign |
 | **Video and HDMI** | — | Video mode, HDMI output and audio, HDMI setup (CEC, ARC), picture adjustment, signal sensors |
@@ -88,8 +88,8 @@ be installed; only one should control a receiver at a time. As of November
 | **Devices on the inputs** | — | A linked media player per input (an Apple TV, a streamer): its title, cover and buttons on the receiver's player; switch to its input when it starts, switch it on and off with the input, keep it at full volume, pause it when the zone is switched off; voice search finds its media (Music Assistant's library) |
 | **Tuner** | — | Preset select and FM frequency |
 | **Activities** | — | Per zone, set in the options: input, sound mode, volume, HDMI output, audio delay, speech clarity and devices to switch on, started from a select, an action or by voice |
-| **Voice and AI agents** | Home Assistant's media player intents | Those, plus intents to start an activity, set the sound mode and ask why there is no sound, offered to AI agents as tools; example sentences in English and German |
-| **Actions** | Raw HTTP command, Dynamic EQ, Audyssey refresh | Raw command, start activity, why no sound, volume ramp, snapshot and restore, tuner preset, HEOS queue; remote with the menu keys; device trigger; two blueprints |
+| **Voice and AI agents** | Home Assistant's media player intents | Those, plus intents to start an activity, set the sound mode, ask why there is no sound and what is playing, offered to AI agents as tools; example sentences in English and German |
+| **Actions** | Raw HTTP command, Dynamic EQ, Audyssey refresh | Raw command, start activity, why no sound, volume ramp, wake up, duck, snapshot and restore, tuner preset, HEOS queue; remote with the menu keys; device trigger; three blueprints |
 | **Setup** | Discovery or address | Discovery or address; follows a new address by itself; reconfigure |
 | **Help when something is off** | Log messages, diagnostics | A *Why no sound?* button per zone that names the cause and fixes power, mute and HDMI audio, a *Picture check* that says why 4K or HDR does not reach the TV; repairs, diagnostics without addresses, a receiver test that puts every setting back, the reason when the receiver keeps a setting, firmware updates under Settings → Updates |
 | **Languages** | Home Assistant's translations | Eight languages, English entity IDs |

@@ -74,6 +74,33 @@ def zone_options(options: dict[str, Any], zone_id: str) -> ZoneVolumeOptions:
     )
 
 
+#: The largest raise at once; more is ramped (media_player_fade.py).
+OPT_LARGEST_JUMP = "largest_jump"
+#: The options of fading and turning off, per zone: {"main": {...}}.
+OPT_TURN_OFF = "turn_off"
+OPT_FADE_OUT = "fade_out"
+OPT_SLEEP_FADE = "sleep_fade"
+
+
+def largest_jump(options: dict[str, Any], zone_id: str) -> float | None:
+    section = options.get(zone_id)
+    value = section.get(OPT_LARGEST_JUMP) if isinstance(section, dict) else None
+    return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+
+def turn_off_options(options: dict[str, Any], zone_id: str) -> dict[str, Any]:
+    """The zone's section of Configure → Fade and turn off."""
+
+    sections = options.get(OPT_TURN_OFF)
+    section = sections.get(zone_id) if isinstance(sections, dict) else None
+    return section if isinstance(section, dict) else {}
+
+
+def fade_seconds(options: dict[str, Any], zone_id: str, key: str) -> float:
+    value = turn_off_options(options, zone_id).get(key)
+    return float(value) if isinstance(value, (int, float)) and value > 0 else 0.0
+
+
 def uses_official_scale(options: dict[str, Any]) -> bool:
     return bool(options.get(OPT_OFFICIAL_SCALE, False))
 

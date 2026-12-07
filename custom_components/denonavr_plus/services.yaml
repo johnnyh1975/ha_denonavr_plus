@@ -47,6 +47,41 @@ volume_ramp:
           step: 1
           unit_of_measurement: s
           mode: box
+wake_up:
+  target:
+    entity:
+      integration: denonavr_plus
+      domain: media_player
+  fields:
+    source:
+      example: Internet Radio
+      selector:
+        text:
+    volume_level:
+      required: true
+      example: 0.35
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+          mode: slider
+    duration:
+      default: 300
+      selector:
+        number:
+          min: 0
+          max: 3600
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    start_volume_level:
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+          mode: slider
 duck:
   target:
     entity:

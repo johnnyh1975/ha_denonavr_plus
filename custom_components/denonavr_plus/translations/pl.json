@@ -98,7 +98,8 @@
           "tests_start": "Testuj amplituner",
           "move_back": "Cofnij przeniesienie",
           "quiet": "Tryb cichy",
-          "sound_rules": "Dźwięk według sygnału"
+          "sound_rules": "Dźwięk według sygnału",
+          "turn_off": "Wyciszanie i wyłączanie"
         },
         "menu_option_descriptions": {
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
@@ -106,7 +107,8 @@
           "playback": "Odtwarzacze powiązane z wejściami, odtwarzanie według sygnału wejściowego",
           "activities": "Jeden wybór, który ustawia wejście, tryb dźwięku, głośność i więcej",
           "quiet": "Niższy limit i wyraźniejsza mowa, gdy ktoś śpi lub rozmawia przez telefon",
-          "sound_rules": "Tryb dźwięku dla stereo, wielokanałowego, Atmos i DTS:X"
+          "sound_rules": "Tryb dźwięku dla stereo, wielokanałowego, Atmos i DTS:X",
+          "turn_off": "Wyciszanie przed wyłączeniem i przed wyłącznikiem czasowym, wyłączenie przy pustym pokoju"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Głośność komunikatów",
               "volume_per_input": "Zapamiętaj głośność dla każdego wejścia",
               "announce_chime": "Gong przed komunikatami",
-              "chime_url": "Własny gong (URL)"
+              "chime_url": "Własny gong (URL)",
+              "largest_jump": "Największy skok w górę"
             },
             "data_description": {
               "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
@@ -138,7 +141,8 @@
               "announce_volume": "Głośność komunikatów (zamiana tekstu na mowę z announce), w dB. Puste: bieżąca głośność. Po komunikacie głośność, wejście i zasilanie są przywracane.",
               "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
               "announce_chime": "HEOS najpierw odtwarza krótki gong, a komunikat po jego zakończeniu.",
-              "chime_url": "Własny dźwięk zamiast gongu integracji. Puste: gong integracji udostępniany przez Home Assistant; amplituner musi mieć dostęp do lokalnego adresu Home Assistant."
+              "chime_url": "Własny dźwięk zamiast gongu integracji. Puste: gong integracji udostępniany przez Home Assistant; amplituner musi mieć dostęp do lokalnego adresu Home Assistant.",
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Maksymalna głośność",
               "turn_on_volume": "Głośność po włączeniu",
               "volume_step": "Krok głośności",
-              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia"
+              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia",
+              "largest_jump": "Największy skok w górę"
             },
             "data_description": {
               "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
               "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo."
+              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Maksymalna głośność",
               "turn_on_volume": "Głośność po włączeniu",
               "volume_step": "Krok głośności",
-              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia"
+              "volume_per_input": "Zapamiętaj głośność dla każdego wejścia",
+              "largest_jump": "Największy skok w górę"
             },
             "data_description": {
               "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
               "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo."
+              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Sygnał Dolby Atmos.",
           "sound_for_dts_x": "Sygnał DTS:X.",
           "sound_rules_skip": "Wejścia, na których tryb dźwięku pozostaje bez zmian, np. gramofon."
+        }
+      },
+      "turn_off": {
+        "title": "Wyciszanie i wyłączanie",
+        "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
+        "sections": {
+          "main": {
+            "name": "Strefa główna",
+            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
+            "data": {
+              "fade_out": "Wyciszanie przed wyłączeniem",
+              "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",
+              "empty_room": "Wyłącz, gdy pokój jest pusty",
+              "empty_minutes": "Minuty pustego pokoju"
+            },
+            "data_description": {
+              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
+              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+            }
+          },
+          "zone2": {
+            "name": "Strefa 2",
+            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
+            "data": {
+              "fade_out": "Wyciszanie przed wyłączeniem",
+              "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",
+              "empty_room": "Wyłącz, gdy pokój jest pusty",
+              "empty_minutes": "Minuty pustego pokoju"
+            },
+            "data_description": {
+              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
+              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+            }
+          },
+          "zone3": {
+            "name": "Strefa 3",
+            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
+            "data": {
+              "fade_out": "Wyciszanie przed wyłączeniem",
+              "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",
+              "empty_room": "Wyłącz, gdy pokój jest pusty",
+              "empty_minutes": "Minuty pustego pokoju"
+            },
+            "data_description": {
+              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
+              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "Amplituner ustawia {option} sam i nie przyjmuje do tego żadnego polecenia."
+    },
+    "intent_playing_off": {
+      "message": "{zone} jest wyłączona."
+    },
+    "intent_playing_on": {
+      "message": "{zone} jest włączona."
+    },
+    "intent_playing_source": {
+      "message": "{zone} gra {source}."
+    },
+    "intent_playing_title": {
+      "message": "Teraz: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Teraz: {title}, {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Tryb dźwięku {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Dźwięk {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Obraz {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Raport konfiguracji",
       "description": "Zwraca konfigurację głośników i pomieszczenia zgłaszaną przez amplituner: głośniki, częstotliwości podziału, odległości, poziomy oraz ustawienia Audyssey, barwy i subwoofera, z czytelnym tekstem."
+    },
+    "wake_up": {
+      "name": "Budzenie",
+      "description": "Włącza strefę cicho na wybranym źródle i pozwala głośności rosnąć do poziomu przez kilka minut, do budzenia z radiem. Zmiana głośności zatrzymuje narastanie w miejscu.",
+      "fields": {
+        "source": {
+          "name": "Źródło",
+          "description": "Źródło, szybki wybór lub ulubiony, tak jak nazywa je lista źródeł. Puste: źródło, które gra strefa."
+        },
+        "volume_level": {
+          "name": "Głośność",
+          "description": "Poziom końcowy, od 0 do 1, jak w media_player.volume_set."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Sekundy narastania; 0 ustawia głośność od razu."
+        },
+        "start_volume_level": {
+          "name": "Głośność początkowa",
+          "description": "Poziom początkowy, od 0 do 1. Puste: 30 dB poniżej końcowego."
+        }
+      }
     }
   },
   "device_automation": {

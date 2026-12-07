@@ -55,8 +55,13 @@ from .choices import (
     OPT_SOURCES,
     OPT_ZONES,
 )
+from . import empty_room
 from .volume import (
     OPT_ANNOUNCE_VOLUME,
+    OPT_FADE_OUT,
+    OPT_LARGEST_JUMP,
+    OPT_SLEEP_FADE,
+    OPT_TURN_OFF,
     OPT_MAX_VOLUME,
     OPT_OFFICIAL_SCALE,
     OPT_TURN_ON_VOLUME,
@@ -69,6 +74,9 @@ from .options_playback import PlaybackSteps
 
 from .options_base import (
     DB_SELECTOR,
+    FADE_SELECTOR,
+    JUMP_SELECTOR,
+    MINUTES_SELECTOR,
     STEP_SELECTOR,
     ZONE_ORDER,
     OptionsFlowBase,
@@ -88,7 +96,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         # Only what can be done now: steps that need the receiver appear while
         # it is connected, entities only with a group to show or hide.
         discovery = self._discovery()
-        options = ["volume", "zones", "quiet"]
+        options = ["volume", "turn_off", "zones", "quiet"]
         if discovery is not None:
             options.append("sources")
             if self._known_sound_modes(discovery):
@@ -221,6 +229,10 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     OPT_VOLUME_PER_INPUT,
                     default=bool(current.get(OPT_VOLUME_PER_INPUT, False)),
                 ): BooleanSelector(),
+                vol.Optional(
+                    OPT_LARGEST_JUMP,
+                    description={"suggested_value": current.get(OPT_LARGEST_JUMP)},
+                ): JUMP_SELECTOR,
             }
             if zone == "main":
                 # Announcements play on the main zone (over HEOS).
@@ -248,6 +260,51 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         return self.async_show_form(
             step_id="volume", data_schema=vol.Schema(fields), errors=errors
         )
+
+    # Fading and turning off (media_player_fade.py, empty_room.py) --------------
+
+    async def async_step_turn_off(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        zones = zones_of(self.hass, self.config_entry)
+        if user_input is not None:
+            values = {
+                zone: {key: value for key, value in (user_input.get(zone) or {}).items() if value}
+                for zone in zones
+            }
+            return self._save({OPT_TURN_OFF: values})
+        stored = self.config_entry.options.get(OPT_TURN_OFF)
+        sections = stored if isinstance(stored, dict) else {}
+        fields: dict[Any, Any] = {}
+        for zone in zones:
+            found = sections.get(zone)
+            current: dict[str, Any] = found if isinstance(found, dict) else {}
+            zone_fields = {
+                vol.Optional(
+                    OPT_FADE_OUT, description={"suggested_value": current.get(OPT_FADE_OUT)}
+                ): FADE_SELECTOR,
+                vol.Optional(
+                    OPT_SLEEP_FADE, description={"suggested_value": current.get(OPT_SLEEP_FADE)}
+                ): FADE_SELECTOR,
+                vol.Optional(
+                    empty_room.OPT_EMPTY_ROOM,
+                    description={"suggested_value": current.get(empty_room.OPT_EMPTY_ROOM)},
+                ): EntitySelector(
+                    EntitySelectorConfig(domain=list(empty_room.ROOM_DOMAINS), multiple=True)
+                ),
+                vol.Optional(
+                    empty_room.OPT_EMPTY_MINUTES,
+                    description={
+                        "suggested_value": current.get(
+                            empty_room.OPT_EMPTY_MINUTES, empty_room.DEFAULT_MINUTES
+                        )
+                    },
+                ): MINUTES_SELECTOR,
+            }
+            fields[vol.Required(zone)] = section(
+                vol.Schema(zone_fields), {"collapsed": zone != "main"}
+            )
+        return self.async_show_form(step_id="turn_off", data_schema=vol.Schema(fields))
 
     # Zones -----------------------------------------------------------------
 

@@ -59,8 +59,11 @@ class VolumeRampMixin(MediaPlayerBase):
             f"denonavr_plus volume ramp {self._zone.id}",
         )
 
-    async def _ramp_volume(self, start: float, target: float, duration: float) -> None:
-        """Step from start to target, one device step at a time where time allows."""
+    async def _ramp_volume(self, start: float, target: float, duration: float) -> bool:
+        """Step from start to target, one device step at a time where time allows.
+
+        True when it got there, False when it stopped on the way.
+        """
 
         step = self._device.volume_step
         steps = max(1, round(abs(target - start) / step))
@@ -72,7 +75,7 @@ class VolumeRampMixin(MediaPlayerBase):
                 await asyncio.sleep(interval)
                 if self._ramp_interrupted(sent, before):
                     _LOGGER.debug("Zone %s volume ramp stopped; changed elsewhere", self._zone.id)
-                    return
+                    return False
                 raw = (
                     target
                     if number == steps
@@ -84,6 +87,8 @@ class VolumeRampMixin(MediaPlayerBase):
         except CommandNotSent:
             # A background task: the receiver went away; nothing to report to.
             _LOGGER.debug("Zone %s volume ramp stopped; receiver unreachable", self._zone.id)
+            return False
+        return True
 
     def _ramp_interrupted(self, sent: float, before: float) -> bool:
         """Whether the zone was switched off or its volume set by something else.

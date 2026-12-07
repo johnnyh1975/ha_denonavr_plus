@@ -18,6 +18,7 @@ from custom_components.denonavr_plus import activities
 from custom_components.denonavr_plus.intent import (
     INTENT_SET_SOUND_MODE,
     INTENT_START_ACTIVITY,
+    INTENT_WHAT_IS_PLAYING,
     INTENT_WHY_NO_SOUND,
 )
 
@@ -223,3 +224,29 @@ async def test_the_answer_comes_in_the_language_of_the_request(
             language="de",
         )
     assert str(err.value) == "Keine Zone hat eine Aktivität Disco. Aktivitäten: Film."
+
+
+async def test_what_is_playing_names_input_sound_mode_and_formats(
+    hass: HomeAssistant, with_intents: MockConfigEntry
+) -> None:
+    await _push(
+        hass, "PWON", "ZMON", "SIDVD", "MSSTEREO", "SYSDA Dolby Audio - DD", "SYSDVIN 4K:60Hz", "Z2OFF"
+    )
+    response = await _handle(hass, INTENT_WHAT_IS_PLAYING)
+    assert response.response_type is intent.IntentResponseType.QUERY_ANSWER
+    speech = response.speech["plain"]["speech"]
+    assert speech.startswith("AVC-X3700H plays DVD. Sound mode")
+    # The input and the sound mode, shown as title and artist, are said once.
+    assert "Now:" not in speech
+    assert "Audio Dolby Audio - DD." in speech
+    assert "Video 4K:60Hz." in speech
+    assert response.speech_slots["source"] == "DVD"
+
+
+async def test_what_is_playing_without_a_name_takes_the_zone_that_is_on(
+    hass: HomeAssistant, with_intents: MockConfigEntry
+) -> None:
+    await _push(hass, "PWSTANDBY", "ZMOFF", "Z2ON", "Z2CD")
+    response = await _handle(hass, INTENT_WHAT_IS_PLAYING)
+    assert response.speech["plain"]["speech"].endswith("plays CD.")
+    assert "Zone 2" in response.speech_slots["zone"]

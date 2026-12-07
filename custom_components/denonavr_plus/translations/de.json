@@ -98,7 +98,8 @@
           "tests_start": "Receiver prüfen",
           "move_back": "Umzug rückgängig machen",
           "quiet": "Rücksichtsmodus",
-          "sound_rules": "Klang nach Signal"
+          "sound_rules": "Klang nach Signal",
+          "turn_off": "Ausblenden und Ausschalten"
         },
         "menu_option_descriptions": {
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
@@ -106,7 +107,8 @@
           "playback": "Verknüpfte Player an Eingängen, Wiedergabe nach Eingangssignal",
           "activities": "Eine Auswahl, die Eingang, Klangmodus, Lautstärke und mehr setzt",
           "quiet": "Eine niedrigere Grenze und klarere Sprache, solange jemand schläft oder telefoniert",
-          "sound_rules": "Ein Klangmodus für Stereo, Mehrkanal, Atmos und DTS:X"
+          "sound_rules": "Ein Klangmodus für Stereo, Mehrkanal, Atmos und DTS:X",
+          "turn_off": "Vor dem Ausschalten und vor dem Sleep-Timer ausblenden, aus bei leerem Raum"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Lautstärke für Durchsagen",
               "volume_per_input": "Lautstärke je Eingang merken",
               "announce_chime": "Gong vor Durchsagen",
-              "chime_url": "Eigener Gong (URL)"
+              "chime_url": "Eigener Gong (URL)",
+              "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
@@ -138,7 +141,8 @@
               "announce_volume": "Lautstärke von Durchsagen (Sprachausgabe mit announce), in dB. Leer: die Lautstärke, wie sie ist. Nach der Durchsage werden Lautstärke, Eingang und Ein/Aus zurückgestellt.",
               "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
               "announce_chime": "HEOS spielt erst einen kurzen Gong und die Durchsage, sobald er verklungen ist.",
-              "chime_url": "Ein eigener Ton statt des Gongs der Integration. Leer: der Gong der Integration, von Home Assistant bereitgestellt; der Receiver muss die lokale URL von Home Assistant erreichen."
+              "chime_url": "Ein eigener Ton statt des Gongs der Integration. Leer: der Gong der Integration, von Home Assistant bereitgestellt; der Receiver muss die lokale URL von Home Assistant erreichen.",
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Maximale Lautstärke",
               "turn_on_volume": "Einschaltlautstärke",
               "volume_step": "Lautstärke-Schritt",
-              "volume_per_input": "Lautstärke je Eingang merken"
+              "volume_per_input": "Lautstärke je Eingang merken",
+              "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
               "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang."
+              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Maximale Lautstärke",
               "turn_on_volume": "Einschaltlautstärke",
               "volume_step": "Lautstärke-Schritt",
-              "volume_per_input": "Lautstärke je Eingang merken"
+              "volume_per_input": "Lautstärke je Eingang merken",
+              "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
               "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
               "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang."
+              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Ein Dolby-Atmos-Signal.",
           "sound_for_dts_x": "Ein DTS:X-Signal.",
           "sound_rules_skip": "Eingänge, auf denen der Klangmodus bleibt, etwa ein Plattenspieler."
+        }
+      },
+      "turn_off": {
+        "title": "Ausblenden und Ausschalten",
+        "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
+        "sections": {
+          "main": {
+            "name": "Hauptzone",
+            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
+            "data": {
+              "fade_out": "Vor dem Ausschalten ausblenden",
+              "sleep_fade": "Vor dem Sleep-Timer ausblenden",
+              "empty_room": "Aus, wenn der Raum leer ist",
+              "empty_minutes": "Minuten, die der Raum leer ist"
+            },
+            "data_description": {
+              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
+              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
+              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+            }
+          },
+          "zone2": {
+            "name": "Zone 2",
+            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
+            "data": {
+              "fade_out": "Vor dem Ausschalten ausblenden",
+              "sleep_fade": "Vor dem Sleep-Timer ausblenden",
+              "empty_room": "Aus, wenn der Raum leer ist",
+              "empty_minutes": "Minuten, die der Raum leer ist"
+            },
+            "data_description": {
+              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
+              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
+              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+            }
+          },
+          "zone3": {
+            "name": "Zone 3",
+            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
+            "data": {
+              "fade_out": "Vor dem Ausschalten ausblenden",
+              "sleep_fade": "Vor dem Sleep-Timer ausblenden",
+              "empty_room": "Aus, wenn der Raum leer ist",
+              "empty_minutes": "Minuten, die der Raum leer ist"
+            },
+            "data_description": {
+              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
+              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
+              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "{option} stellt der Receiver selbst ein; dafür nimmt er keinen Befehl an."
+    },
+    "intent_playing_off": {
+      "message": "{zone} ist aus."
+    },
+    "intent_playing_on": {
+      "message": "{zone} ist an."
+    },
+    "intent_playing_source": {
+      "message": "{zone} spielt {source}."
+    },
+    "intent_playing_title": {
+      "message": "Gerade: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Gerade: {title} von {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Klangmodus {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Ton {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Bild {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Einrichtungsbericht",
       "description": "Gibt die Lautsprecher- und Raumeinrichtung des Receivers zurück, wie er sie meldet: Lautsprecher, Übergangsfrequenzen, Abstände, Pegel sowie Audyssey-, Klang- und Subwoofer-Einstellungen, mit lesbarem Text."
+    },
+    "wake_up": {
+      "name": "Wecken",
+      "description": "Schaltet die Zone leise mit einer Quelle ein und lässt die Lautstärke über einige Minuten auf einen Pegel steigen, zum Wecken mit Radio. Wer die Lautstärke ändert, hält den Anstieg dort an.",
+      "fields": {
+        "source": {
+          "name": "Quelle",
+          "description": "Eine Quelle, ein Quick Select oder ein Favorit, wie die Quellenliste sie nennt. Leer: die Quelle, die die Zone spielt."
+        },
+        "volume_level": {
+          "name": "Lautstärke",
+          "description": "Der Pegel am Ende, von 0 bis 1, wie bei media_player.volume_set."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden, die der Anstieg dauert; 0 setzt die Lautstärke sofort."
+        },
+        "start_volume_level": {
+          "name": "Startlautstärke",
+          "description": "Der Pegel am Anfang, von 0 bis 1. Leer: 30 dB unter dem Ende."
+        }
+      }
     }
   },
   "device_automation": {

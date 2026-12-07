@@ -31,6 +31,7 @@ from . import (
     choices,
     entity_groups,
     entity_plan,
+    empty_room,
     idle_off,
     input_volume,
     layout_repair,
@@ -148,6 +149,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(linked_players.LinkedPlayers(hass, entry).async_start())
     # Zones that turn off after their linked player has been quiet a while.
     entry.async_on_unload(idle_off.IdleOff(hass, entry).async_start())
+    # Zones that turn off when their room has been empty a while, where set.
+    entry.async_on_unload(empty_room.EmptyRoom(hass, entry).async_start())
     # The main zone on and off with the TV, where an input is set for it.
     entry.async_on_unload(tv_follow.TvFollow(hass, entry).async_start())
     # Each input's volume comes back when a zone switches to it, where set.

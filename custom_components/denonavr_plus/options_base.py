@@ -44,6 +44,18 @@ STEP_SELECTOR = NumberSelector(
         min=0.5, max=5.0, step=0.5, unit_of_measurement="dB", mode=NumberSelectorMode.BOX
     )
 )
+#: The largest raise at once (media_player_fade.py).
+JUMP_SELECTOR = NumberSelector(
+    NumberSelectorConfig(min=1.0, max=40.0, step=1.0, unit_of_measurement="dB", mode=NumberSelectorMode.BOX)
+)
+#: Seconds a fade takes (media_player_fade.py).
+FADE_SELECTOR = NumberSelector(
+    NumberSelectorConfig(min=1, max=120, step=1, unit_of_measurement="s", mode=NumberSelectorMode.BOX)
+)
+#: Minutes a room is empty before its zone turns off (empty_room.py).
+MINUTES_SELECTOR = NumberSelector(
+    NumberSelectorConfig(min=1, max=240, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
+)
 # Zones in the order the options show them; the receiver decides which exist.
 ZONE_ORDER = ("main", "zone2", "zone3")
 ZONE_MARKER = "_media_player_"

@@ -30,7 +30,7 @@ class MediaPlayerBase(DenonAvrEntity, MediaPlayerEntity):
     _players: dict[str, DenonAvrMediaPlayer]
     _announcement: Announcement
     _snapshot: ZoneSnapshot | None
-    _ramp_task: asyncio.Task[None] | None
+    _ramp_task: asyncio.Task[Any] | None
     _sound_mode_words: dict[str, str]
     _linked_tracked: frozenset[str]
     _unsub_linked: CALLBACK_TYPE | None
@@ -51,3 +51,7 @@ class MediaPlayerBase(DenonAvrEntity, MediaPlayerEntity):
         async def _async_announce(self, media_id: str, extra: dict[str, Any]) -> None: ...
 
         async def _ensure_on(self) -> None: ...
+
+        def _source_target(self, source: str) -> tuple[str | None, Any, Any, Any]: ...
+
+        async def async_select_source(self, source: str) -> None: ...

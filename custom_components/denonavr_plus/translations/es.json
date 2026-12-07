@@ -98,7 +98,8 @@
           "tests_start": "Probar el receptor",
           "move_back": "Deshacer el traslado",
           "quiet": "Modo silencioso",
-          "sound_rules": "Sonido según la señal"
+          "sound_rules": "Sonido según la señal",
+          "turn_off": "Atenuar y apagar"
         },
         "menu_option_descriptions": {
           "tests_start": "Tres pasos, unos seis minutos; todo se restablece.",
@@ -106,7 +107,8 @@
           "playback": "Reproductores vinculados a entradas, reproducción según la señal de entrada",
           "activities": "Una elección que fija entrada, modo de sonido, volumen y más",
           "quiet": "Un límite más bajo y voces más claras mientras alguien duerme o habla por teléfono",
-          "sound_rules": "Un modo de sonido para estéreo, multicanal, Atmos y DTS:X"
+          "sound_rules": "Un modo de sonido para estéreo, multicanal, Atmos y DTS:X",
+          "turn_off": "Atenuar antes de apagar y antes del temporizador, apagar con la sala vacía"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Volumen de los avisos",
               "volume_per_input": "Recordar el volumen por entrada",
               "announce_chime": "Aviso sonoro antes de los anuncios",
-              "chime_url": "Aviso propio (URL)"
+              "chime_url": "Aviso propio (URL)",
+              "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido.",
               "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
               "announce_chime": "HEOS reproduce primero un breve aviso sonoro y el anuncio cuando termina.",
-              "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant."
+              "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant.",
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Volumen máximo",
               "turn_on_volume": "Volumen al encender",
               "volume_step": "Paso de volumen",
-              "volume_per_input": "Recordar el volumen por entrada"
+              "volume_per_input": "Recordar el volumen por entrada",
+              "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Volumen máximo",
               "turn_on_volume": "Volumen al encender",
               "volume_step": "Paso de volumen",
-              "volume_per_input": "Recordar el volumen por entrada"
+              "volume_per_input": "Recordar el volumen por entrada",
+              "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
               "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad."
+              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Una señal Dolby Atmos.",
           "sound_for_dts_x": "Una señal DTS:X.",
           "sound_rules_skip": "Entradas en las que el modo de sonido se queda como está, como un tocadiscos."
+        }
+      },
+      "turn_off": {
+        "title": "Atenuar y apagar",
+        "description": "Por zona. Deja un campo vacío para no ajustarlo.",
+        "sections": {
+          "main": {
+            "name": "Zona principal",
+            "description": "Por zona. Deja un campo vacío para no ajustarlo.",
+            "data": {
+              "fade_out": "Atenuar antes de apagar",
+              "sleep_fade": "Atenuar antes del temporizador de apagado",
+              "empty_room": "Apagar con la sala vacía",
+              "empty_minutes": "Minutos con la sala vacía"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
+              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
+              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
+              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+            }
+          },
+          "zone2": {
+            "name": "Zona 2",
+            "description": "Por zona. Deja un campo vacío para no ajustarlo.",
+            "data": {
+              "fade_out": "Atenuar antes de apagar",
+              "sleep_fade": "Atenuar antes del temporizador de apagado",
+              "empty_room": "Apagar con la sala vacía",
+              "empty_minutes": "Minutos con la sala vacía"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
+              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
+              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
+              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+            }
+          },
+          "zone3": {
+            "name": "Zona 3",
+            "description": "Por zona. Deja un campo vacío para no ajustarlo.",
+            "data": {
+              "fade_out": "Atenuar antes de apagar",
+              "sleep_fade": "Atenuar antes del temporizador de apagado",
+              "empty_room": "Apagar con la sala vacía",
+              "empty_minutes": "Minutos con la sala vacía"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
+              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
+              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
+              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "El receptor ajusta {option} por sí mismo y no acepta ningún comando para ello."
+    },
+    "intent_playing_off": {
+      "message": "{zone} está apagada."
+    },
+    "intent_playing_on": {
+      "message": "{zone} está encendida."
+    },
+    "intent_playing_source": {
+      "message": "{zone} reproduce {source}."
+    },
+    "intent_playing_title": {
+      "message": "Ahora: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Ahora: {title} de {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Modo de sonido {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Audio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Vídeo {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Informe de configuración",
       "description": "Devuelve la configuración de altavoces y sala tal como la informa el receptor: altavoces, frecuencias de cruce, distancias, niveles y los ajustes de Audyssey, tono y subwoofer, con un texto legible."
+    },
+    "wake_up": {
+      "name": "Despertar",
+      "description": "Enciende la zona en silencio con una fuente y deja que el volumen suba a un nivel durante unos minutos, para despertar con la radio. Cambiar el volumen detiene la subida donde está.",
+      "fields": {
+        "source": {
+          "name": "Fuente",
+          "description": "Una fuente, selección rápida o favorito tal como lo nombra la lista de fuentes. Vacío: la fuente que reproduce la zona."
+        },
+        "volume_level": {
+          "name": "Volumen",
+          "description": "El nivel final, de 0 a 1, como en media_player.volume_set."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos que dura la subida; 0 fija el volumen de inmediato."
+        },
+        "start_volume_level": {
+          "name": "Volumen inicial",
+          "description": "El nivel inicial, de 0 a 1. Vacío: 30 dB por debajo del final."
+        }
+      }
     }
   },
   "device_automation": {

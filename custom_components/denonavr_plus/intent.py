@@ -1,5 +1,5 @@
-"""Intents: start an activity, choose the sound mode and ask why a zone is
-silent, by voice or LLM.
+"""Intents: start an activity, choose the sound mode, ask why a zone is
+silent and what it plays, by voice or LLM.
 
 Home Assistant sets this platform up with its intent integration. The
 default conversation agent reaches the intents through sentences the user
@@ -26,13 +26,14 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 
-from . import no_sound
+from . import no_sound, whats_playing
 from .const import DOMAIN
 from .entity import unique_id
 
 INTENT_START_ACTIVITY = "DenonAvrStartActivity"
 INTENT_WHY_NO_SOUND = "DenonAvrWhyNoSound"
 INTENT_SET_SOUND_MODE = "DenonAvrSetSoundMode"
+INTENT_WHAT_IS_PLAYING = "DenonAvrWhatIsPlaying"
 
 _TARGET_SLOTS = {
     vol.Optional("name"): cv.string,
@@ -49,6 +50,7 @@ async def async_setup_intents(hass: HomeAssistant) -> None:
     intent.async_register(hass, StartActivityHandler())
     intent.async_register(hass, WhyNoSoundHandler())
     intent.async_register(hass, SetSoundModeHandler())
+    intent.async_register(hass, WhatIsPlayingHandler())
 
 
 def _value(slots: dict[str, Any], name: str) -> Any:
@@ -283,4 +285,35 @@ class SetSoundModeHandler(intent.IntentHandler):
         )
         response.async_set_speech(_say(texts, "intent_sound_mode_set", sound_mode=shown))
         response.async_set_speech_slots({"sound_mode": shown})
+        return response
+
+
+class WhatIsPlayingHandler(intent.IntentHandler):
+    """Say what a zone plays: input, title, sound mode, audio and video format."""
+
+    intent_type = INTENT_WHAT_IS_PLAYING
+    description = (
+        "Tells what a zone of a Denon or Marantz receiver plays: its input, the "
+        "title and artist where known, and for the main zone the sound mode, the "
+        "audio format the receiver decodes and the video format at its input."
+    )
+    slot_schema = {**_TARGET_SLOTS}
+    platforms = {"media_player"}
+
+    async def async_handle(self, intent_obj: intent.Intent) -> intent.IntentResponse:
+        hass = intent_obj.hass
+        slots = self.async_validate_slots(intent_obj.slots)
+        texts = await _texts(intent_obj)
+        players = _prefer_area(hass, _players(hass, intent_obj, slots), slots)
+        if not slots.get("name") and not slots.get("area") and len(players) > 1:
+            # Without a name: the zones that are on, then the main zones.
+            on = [player for player in players if player.coordinator.data.zone(player.zone_id).power]
+            main = [player for player in (on or players) if player.zone_id == "main"]
+            players = main or on or players
+        player = _one(hass, texts, players)
+        speech, parts = whats_playing.describe(hass, player, texts)
+        response = intent_obj.create_response()
+        response.response_type = intent.IntentResponseType.QUERY_ANSWER
+        response.async_set_speech(speech)
+        response.async_set_speech_slots(parts)
         return response

@@ -98,7 +98,8 @@
           "tests_start": "Testar o recetor",
           "move_back": "Anular a mudança",
           "quiet": "Modo silencioso",
-          "sound_rules": "Som conforme o sinal"
+          "sound_rules": "Som conforme o sinal",
+          "turn_off": "Desvanecer e desligar"
         },
         "menu_option_descriptions": {
           "tests_start": "Três passos, cerca de seis minutos; tudo é reposto.",
@@ -106,7 +107,8 @@
           "playback": "Leitores associados às entradas, reprodução pelo sinal de entrada",
           "activities": "Uma escolha que define entrada, modo de som, volume e mais",
           "quiet": "Um limite mais baixo e vozes mais claras enquanto alguém dorme ou está ao telefone",
-          "sound_rules": "Um modo de som para estéreo, multicanal, Atmos e DTS:X"
+          "sound_rules": "Um modo de som para estéreo, multicanal, Atmos e DTS:X",
+          "turn_off": "Desvanecer antes de desligar e antes do temporizador, desligar com a sala vazia"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Volume dos anúncios",
               "volume_per_input": "Memorizar o volume por entrada",
               "announce_chime": "Sinal antes dos anúncios",
-              "chime_url": "Sinal próprio (URL)"
+              "chime_url": "Sinal próprio (URL)",
+              "largest_jump": "Maior salto para cima"
             },
             "data_description": {
               "max_volume": "O Home Assistant nunca define o volume desta zona acima disto, em dB como o recetor o mostra (0 dB é a referência). Os botões do recetor não são limitados.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volume dos anúncios (texto para voz com announce), em dB. Vazio: o volume atual. Depois do anúncio, o volume, a entrada e a ligação são repostos.",
               "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
               "announce_chime": "O HEOS toca primeiro um sinal curto e o anúncio quando ele termina.",
-              "chime_url": "Um som seu em vez do sinal da integração. Vazio: o sinal da integração, servido pelo Home Assistant; o recetor tem de alcançar o URL local do Home Assistant."
+              "chime_url": "Um som seu em vez do sinal da integração. Vazio: o sinal da integração, servido pelo Home Assistant; o recetor tem de alcançar o URL local do Home Assistant.",
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Volume máximo",
               "turn_on_volume": "Volume ao ligar",
               "volume_step": "Passo do volume",
-              "volume_per_input": "Memorizar o volume por entrada"
+              "volume_per_input": "Memorizar o volume por entrada",
+              "largest_jump": "Maior salto para cima"
             },
             "data_description": {
               "max_volume": "O Home Assistant nunca define o volume desta zona acima disto, em dB como o recetor o mostra (0 dB é a referência). Os botões do recetor não são limitados.",
               "turn_on_volume": "Definido quando o Home Assistant liga esta zona, em dB.",
               "volume_step": "dB por cada subida ou descida do volume a partir do Home Assistant. Vazio: o passo do recetor (0,5 dB).",
-              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade."
+              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Volume máximo",
               "turn_on_volume": "Volume ao ligar",
               "volume_step": "Passo do volume",
-              "volume_per_input": "Memorizar o volume por entrada"
+              "volume_per_input": "Memorizar o volume por entrada",
+              "largest_jump": "Maior salto para cima"
             },
             "data_description": {
               "max_volume": "O Home Assistant nunca define o volume desta zona acima disto, em dB como o recetor o mostra (0 dB é a referência). Os botões do recetor não são limitados.",
               "turn_on_volume": "Definido quando o Home Assistant liga esta zona, em dB.",
               "volume_step": "dB por cada subida ou descida do volume a partir do Home Assistant. Vazio: o passo do recetor (0,5 dB).",
-              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade."
+              "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Um sinal Dolby Atmos.",
           "sound_for_dts_x": "Um sinal DTS:X.",
           "sound_rules_skip": "Entradas onde o modo de som fica como está, como um gira-discos."
+        }
+      },
+      "turn_off": {
+        "title": "Desvanecer e desligar",
+        "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
+        "sections": {
+          "main": {
+            "name": "Zona principal",
+            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
+            "data": {
+              "fade_out": "Desvanecer antes de desligar",
+              "sleep_fade": "Desvanecer antes do temporizador de desligar",
+              "empty_room": "Desligar com a sala vazia",
+              "empty_minutes": "Minutos com a sala vazia"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante os quais desligar a zona a partir do Home Assistant primeiro a baixa 40 dB. Mexer no volume ou ligar a zona entretanto mantém-na ligada. Quando a zona voltar a ligar com o volume desvanecido, regressa o volume de antes.",
+              "sleep_fade": "Segundos antes do fim do temporizador de desligar do recetor durante os quais a zona baixa 40 dB; depois o recetor desliga-se sozinho.",
+              "empty_room": "Sensores de ocupação, movimento ou presença que estão ligados enquanto alguém está na sala. Quando todos estiverem desligados durante os minutos abaixo, a zona desliga-se, com o seu desvanecimento. Indisponível conta como alguém presente.",
+              "empty_minutes": "Minutos em que todos os sensores têm de estar desligados. Uma mudança de volume ou de entrada entretanto recomeça a espera."
+            }
+          },
+          "zone2": {
+            "name": "Zona 2",
+            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
+            "data": {
+              "fade_out": "Desvanecer antes de desligar",
+              "sleep_fade": "Desvanecer antes do temporizador de desligar",
+              "empty_room": "Desligar com a sala vazia",
+              "empty_minutes": "Minutos com a sala vazia"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante os quais desligar a zona a partir do Home Assistant primeiro a baixa 40 dB. Mexer no volume ou ligar a zona entretanto mantém-na ligada. Quando a zona voltar a ligar com o volume desvanecido, regressa o volume de antes.",
+              "sleep_fade": "Segundos antes do fim do temporizador de desligar do recetor durante os quais a zona baixa 40 dB; depois o recetor desliga-se sozinho.",
+              "empty_room": "Sensores de ocupação, movimento ou presença que estão ligados enquanto alguém está na sala. Quando todos estiverem desligados durante os minutos abaixo, a zona desliga-se, com o seu desvanecimento. Indisponível conta como alguém presente.",
+              "empty_minutes": "Minutos em que todos os sensores têm de estar desligados. Uma mudança de volume ou de entrada entretanto recomeça a espera."
+            }
+          },
+          "zone3": {
+            "name": "Zona 3",
+            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
+            "data": {
+              "fade_out": "Desvanecer antes de desligar",
+              "sleep_fade": "Desvanecer antes do temporizador de desligar",
+              "empty_room": "Desligar com a sala vazia",
+              "empty_minutes": "Minutos com a sala vazia"
+            },
+            "data_description": {
+              "fade_out": "Segundos durante os quais desligar a zona a partir do Home Assistant primeiro a baixa 40 dB. Mexer no volume ou ligar a zona entretanto mantém-na ligada. Quando a zona voltar a ligar com o volume desvanecido, regressa o volume de antes.",
+              "sleep_fade": "Segundos antes do fim do temporizador de desligar do recetor durante os quais a zona baixa 40 dB; depois o recetor desliga-se sozinho.",
+              "empty_room": "Sensores de ocupação, movimento ou presença que estão ligados enquanto alguém está na sala. Quando todos estiverem desligados durante os minutos abaixo, a zona desliga-se, com o seu desvanecimento. Indisponível conta como alguém presente.",
+              "empty_minutes": "Minutos em que todos os sensores têm de estar desligados. Uma mudança de volume ou de entrada entretanto recomeça a espera."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "O recetor define {option} sozinho e não aceita nenhum comando para isso."
+    },
+    "intent_playing_off": {
+      "message": "{zone} está desligada."
+    },
+    "intent_playing_on": {
+      "message": "{zone} está ligada."
+    },
+    "intent_playing_source": {
+      "message": "{zone} reproduz {source}."
+    },
+    "intent_playing_title": {
+      "message": "Agora: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Agora: {title} de {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Modo de som {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Áudio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Vídeo {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Relatório de configuração",
       "description": "Devolve a configuração de colunas e sala tal como o recetor a indica: colunas, frequências de corte, distâncias, níveis e as definições de Audyssey, tonalidade e subwoofer, com um texto legível."
+    },
+    "wake_up": {
+      "name": "Despertar",
+      "description": "Liga a zona baixinho numa fonte e deixa o volume subir até um nível ao longo de alguns minutos, para acordar com a rádio. Mexer no volume para a subida onde está.",
+      "fields": {
+        "source": {
+          "name": "Fonte",
+          "description": "Uma fonte, seleção rápida ou favorito tal como a lista de fontes o nomeia. Vazio: a fonte que a zona reproduz."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "O nível final, de 0 a 1, como em media_player.volume_set."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Segundos que a subida demora; 0 define o volume de imediato."
+        },
+        "start_volume_level": {
+          "name": "Volume inicial",
+          "description": "O nível inicial, de 0 a 1. Vazio: 30 dB abaixo do final."
+        }
+      }
     }
   },
   "device_automation": {

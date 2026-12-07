@@ -98,7 +98,8 @@
           "tests_start": "Test the receiver",
           "move_back": "Undo the move",
           "quiet": "Quiet mode",
-          "sound_rules": "Sound by signal"
+          "sound_rules": "Sound by signal",
+          "turn_off": "Fade and turn off"
         },
         "menu_option_descriptions": {
           "tests_start": "Three steps, about six minutes; everything is put back.",
@@ -106,7 +107,8 @@
           "playback": "Linked players on inputs, playing by input signal",
           "activities": "One choice that sets input, sound mode, volume and more",
           "quiet": "A lower limit and clearer speech while someone sleeps or is on the phone",
-          "sound_rules": "A sound mode for stereo, multichannel, Atmos and DTS:X"
+          "sound_rules": "A sound mode for stereo, multichannel, Atmos and DTS:X",
+          "turn_off": "Fade out before off and before the sleep timer, off when the room is empty"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Announcement volume",
               "volume_per_input": "Remember the volume per input",
               "announce_chime": "Chime before announcements",
-              "chime_url": "Own chime (URL)"
+              "chime_url": "Own chime (URL)",
+              "largest_jump": "Largest jump up"
             },
             "data_description": {
               "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volume of announcements (text to speech with announce), in dB. Empty: the volume as it is. After the announcement the volume, input and power are put back.",
               "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
               "announce_chime": "HEOS plays a short chime first and the announcement once it has ended.",
-              "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL."
+              "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL.",
+              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Maximum volume",
               "turn_on_volume": "Turn-on volume",
               "volume_step": "Volume step",
-              "volume_per_input": "Remember the volume per input"
+              "volume_per_input": "Remember the volume per input",
+              "largest_jump": "Largest jump up"
             },
             "data_description": {
               "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins."
+              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
+              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Maximum volume",
               "turn_on_volume": "Turn-on volume",
               "volume_step": "Volume step",
-              "volume_per_input": "Remember the volume per input"
+              "volume_per_input": "Remember the volume per input",
+              "largest_jump": "Largest jump up"
             },
             "data_description": {
               "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins."
+              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
+              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "A Dolby Atmos signal.",
           "sound_for_dts_x": "A DTS:X signal.",
           "sound_rules_skip": "Inputs where the sound mode stays as it is, such as a turntable."
+        }
+      },
+      "turn_off": {
+        "title": "Fade and turn off",
+        "description": "Per zone. Leave a field empty for no setting.",
+        "sections": {
+          "main": {
+            "name": "Main zone",
+            "description": "Per zone. Leave a field empty for no setting.",
+            "data": {
+              "fade_out": "Fade out before off",
+              "sleep_fade": "Fade out before the sleep timer",
+              "empty_room": "Off when the room is empty",
+              "empty_minutes": "Minutes the room is empty"
+            },
+            "data_description": {
+              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
+              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
+              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
+              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+            }
+          },
+          "zone2": {
+            "name": "Zone 2",
+            "description": "Per zone. Leave a field empty for no setting.",
+            "data": {
+              "fade_out": "Fade out before off",
+              "sleep_fade": "Fade out before the sleep timer",
+              "empty_room": "Off when the room is empty",
+              "empty_minutes": "Minutes the room is empty"
+            },
+            "data_description": {
+              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
+              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
+              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
+              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+            }
+          },
+          "zone3": {
+            "name": "Zone 3",
+            "description": "Per zone. Leave a field empty for no setting.",
+            "data": {
+              "fade_out": "Fade out before off",
+              "sleep_fade": "Fade out before the sleep timer",
+              "empty_room": "Off when the room is empty",
+              "empty_minutes": "Minutes the room is empty"
+            },
+            "data_description": {
+              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
+              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
+              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
+              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "The receiver sets {option} by itself and takes no command for it."
+    },
+    "intent_playing_off": {
+      "message": "{zone} is off."
+    },
+    "intent_playing_on": {
+      "message": "{zone} is on."
+    },
+    "intent_playing_source": {
+      "message": "{zone} plays {source}."
+    },
+    "intent_playing_title": {
+      "message": "Now: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Now: {title} by {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Sound mode {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Audio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Video {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Setup report",
       "description": "Returns the receiver's speaker and room setup as it reports it: speakers, crossovers, distances, levels, and the Audyssey, tone and subwoofer settings, with a readable text."
+    },
+    "wake_up": {
+      "name": "Wake up",
+      "description": "Switches the zone on quietly on a source and lets the volume rise to a level over some minutes, for waking up to the radio. Touching the volume stops the rise where it is.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "A source, quick select or favorite as the source list names it. Empty: the source the zone plays."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "The level to end at, from 0 to 1, as for media_player.volume_set."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds the rise takes; 0 sets the volume at once."
+        },
+        "start_volume_level": {
+          "name": "Start volume",
+          "description": "The level to start at, from 0 to 1. Empty: 30 dB below the end."
+        }
+      }
     }
   },
   "device_automation": {

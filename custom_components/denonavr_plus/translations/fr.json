@@ -98,7 +98,8 @@
           "tests_start": "Tester le récepteur",
           "move_back": "Annuler le transfert",
           "quiet": "Mode silencieux",
-          "sound_rules": "Son selon le signal"
+          "sound_rules": "Son selon le signal",
+          "turn_off": "Fondu et extinction"
         },
         "menu_option_descriptions": {
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
@@ -106,7 +107,8 @@
           "playback": "Lecteurs liés aux entrées, lecture selon le signal d'entrée",
           "activities": "Un choix qui règle entrée, mode son, volume et plus",
           "quiet": "Une limite plus basse et des voix plus claires pendant que quelqu'un dort ou téléphone",
-          "sound_rules": "Un mode sonore pour stéréo, multicanal, Atmos et DTS:X"
+          "sound_rules": "Un mode sonore pour stéréo, multicanal, Atmos et DTS:X",
+          "turn_off": "Fondu avant l'extinction et avant la mise en veille programmée, extinction quand la pièce est vide"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Volume des annonces",
               "volume_per_input": "Mémoriser le volume par entrée",
               "announce_chime": "Carillon avant les annonces",
-              "chime_url": "Carillon personnel (URL)"
+              "chime_url": "Carillon personnel (URL)",
+              "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volume des annonces (synthèse vocale avec announce), en dB. Vide : le volume tel quel. Après l'annonce, le volume, l'entrée et l'alimentation sont rétablis.",
               "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
               "announce_chime": "HEOS joue d'abord un court carillon, puis l'annonce une fois qu'il est terminé.",
-              "chime_url": "Un son à vous à la place du carillon de l'intégration. Vide : le carillon de l'intégration, servi par Home Assistant ; l'ampli doit atteindre l'URL locale de Home Assistant."
+              "chime_url": "Un son à vous à la place du carillon de l'intégration. Vide : le carillon de l'intégration, servi par Home Assistant ; l'ampli doit atteindre l'URL locale de Home Assistant.",
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Volume maximal",
               "turn_on_volume": "Volume à l'allumage",
               "volume_step": "Pas du volume",
-              "volume_per_input": "Mémoriser le volume par entrée"
+              "volume_per_input": "Mémoriser le volume par entrée",
+              "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Volume maximal",
               "turn_on_volume": "Volume à l'allumage",
               "volume_step": "Pas du volume",
-              "volume_per_input": "Mémoriser le volume par entrée"
+              "volume_per_input": "Mémoriser le volume par entrée",
+              "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
               "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte."
+              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Un signal Dolby Atmos.",
           "sound_for_dts_x": "Un signal DTS:X.",
           "sound_rules_skip": "Entrées où le mode sonore reste tel quel, comme une platine vinyle."
+        }
+      },
+      "turn_off": {
+        "title": "Fondu et extinction",
+        "description": "Par zone. Laissez un champ vide pour aucun réglage.",
+        "sections": {
+          "main": {
+            "name": "Zone principale",
+            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
+            "data": {
+              "fade_out": "Fondu avant l'extinction",
+              "sleep_fade": "Fondu avant la mise en veille programmée",
+              "empty_room": "Éteindre quand la pièce est vide",
+              "empty_minutes": "Minutes de pièce vide"
+            },
+            "data_description": {
+              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
+              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
+              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+            }
+          },
+          "zone2": {
+            "name": "Zone 2",
+            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
+            "data": {
+              "fade_out": "Fondu avant l'extinction",
+              "sleep_fade": "Fondu avant la mise en veille programmée",
+              "empty_room": "Éteindre quand la pièce est vide",
+              "empty_minutes": "Minutes de pièce vide"
+            },
+            "data_description": {
+              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
+              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
+              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+            }
+          },
+          "zone3": {
+            "name": "Zone 3",
+            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
+            "data": {
+              "fade_out": "Fondu avant l'extinction",
+              "sleep_fade": "Fondu avant la mise en veille programmée",
+              "empty_room": "Éteindre quand la pièce est vide",
+              "empty_minutes": "Minutes de pièce vide"
+            },
+            "data_description": {
+              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
+              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
+              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "Le récepteur règle {option} lui-même et n'accepte aucune commande pour cela."
+    },
+    "intent_playing_off": {
+      "message": "{zone} est éteinte."
+    },
+    "intent_playing_on": {
+      "message": "{zone} est allumée."
+    },
+    "intent_playing_source": {
+      "message": "{zone} joue {source}."
+    },
+    "intent_playing_title": {
+      "message": "En ce moment : {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "En ce moment : {title} de {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Mode sonore {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Audio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Vidéo {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Rapport de configuration",
       "description": "Renvoie la configuration des enceintes et de la pièce telle que l'ampli l'indique : enceintes, fréquences de coupure, distances, niveaux et réglages Audyssey, tonalité et caisson, avec un texte lisible."
+    },
+    "wake_up": {
+      "name": "Réveil",
+      "description": "Allume la zone doucement sur une source et laisse le volume monter jusqu'à un niveau en quelques minutes, pour se réveiller avec la radio. Toucher au volume arrête la montée là où elle est.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "Une source, une sélection rapide ou un favori tel que la liste des sources le nomme. Vide : la source que joue la zone."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "Le niveau final, de 0 à 1, comme pour media_player.volume_set."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Secondes que dure la montée ; 0 règle le volume tout de suite."
+        },
+        "start_volume_level": {
+          "name": "Volume de départ",
+          "description": "Le niveau de départ, de 0 à 1. Vide : 30 dB sous le niveau final."
+        }
+      }
     }
   },
   "device_automation": {

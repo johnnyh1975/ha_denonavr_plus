@@ -29,6 +29,10 @@ _INPUTS = {
         "dynamic_volume_day": "off",
         "speech_clarity": ["switch.avr_x2600h_speech_clarity"],
     },
+    "wake_up.yaml": {
+        "receiver": "media_player.avr_x2600h",
+        "source": "Internet Radio",
+    },
 }
 
 
@@ -167,3 +171,47 @@ async def test_night_mode_switches_speech_clarity_on_at_night_and_off_by_day(
     async_fire_time_changed(hass, morning)
     await hass.async_block_till_done()
     assert [call.data["entity_id"] for call in turn_off] == [["switch.avr_x2600h_speech_clarity"]]
+
+
+# The automation's next time trigger stays scheduled when the test ends.
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_wake_up_rises_on_the_chosen_days_only(hass: HomeAssistant, freezer: Any) -> None:
+    from datetime import timedelta
+
+    from homeassistant.setup import async_setup_component
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import (
+        async_fire_time_changed,
+        async_mock_service,
+    )
+
+    path = ROOT / "blueprints" / "automation" / "denonavr_plus" / "wake_up.yaml"
+    blueprint = models.Blueprint(
+        yaml.load_yaml(str(path)), expected_domain="automation", schema=BLUEPRINT_SCHEMA
+    )
+    inputs = {**_INPUTS["wake_up.yaml"], "time": "06:30:00", "weekdays": ["mon"], "volume": 40, "minutes": 5}
+    config = models.BlueprintInputs(
+        blueprint, {"use_blueprint": {"path": path.name, "input": inputs}}
+    ).async_substitute()
+    config["id"] = "wake_up"
+    wake = async_mock_service(hass, "denonavr_plus", "wake_up")
+    # A Sunday, just before the time.
+    sunday = dt_util.now().replace(hour=6, minute=29, second=59, microsecond=0)
+    sunday += timedelta(days=(6 - sunday.weekday()) % 7)
+    freezer.move_to(sunday)
+    assert await async_setup_component(hass, "automation", {"automation": [config]})
+    await hass.async_block_till_done()
+
+    for day in (sunday, sunday + timedelta(days=1)):
+        moment = day + timedelta(seconds=1)
+        freezer.move_to(moment)
+        async_fire_time_changed(hass, moment)
+        await hass.async_block_till_done()
+    # Monday only.
+    assert len(wake) == 1
+    assert wake[0].data == {
+        "entity_id": ["media_player.avr_x2600h"],
+        "volume_level": 0.4,
+        "duration": 300.0,
+        "source": "Internet Radio",
+    }

@@ -83,7 +83,7 @@ async def test_steps_that_need_the_receiver_are_offered_only_with_it(
 
     result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
     assert result["menu_options"] == [
-        "volume", "zones", "quiet", "sources", "playback", "activities", "connection", "entities",
+        "volume", "turn_off", "zones", "quiet", "sources", "playback", "activities", "connection", "entities",
         "tests_start",
     ]
     hass.config_entries.options.async_abort(result["flow_id"])
@@ -91,7 +91,7 @@ async def test_steps_that_need_the_receiver_are_offered_only_with_it(
     entry = MockConfigEntry(domain=DOMAIN, minor_version=CONFIG_MINOR_VERSION, data={CONF_HOST: "192.0.2.11"})
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["menu_options"] == ["volume", "zones", "quiet", "connection"]
+    assert result["menu_options"] == ["volume", "turn_off", "zones", "quiet", "connection"]
     result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
     assert "tests_start" not in result["menu_options"]
 
@@ -482,3 +482,56 @@ async def test_the_options_step_stores_the_rules(
     assert loaded_entry.options["sound_for_atmos"] == modes[0]
     assert loaded_entry.options["sound_for_stereo"] is None
     assert loaded_entry.options["sound_rules_skip"] == ["PHONO"]
+
+
+async def test_fading_and_turning_off_are_kept_per_zone(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Configure → Fade and turn off: empty fields are left out, other options stay."""
+    from custom_components.denonavr_plus import empty_room, volume
+
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={**loaded_entry.options, "main": {volume.OPT_MAX_VOLUME: -10}}
+    )
+    result = await options_step(hass, loaded_entry, "turn_off")
+    assert result["step_id"] == "turn_off"
+    await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "main": {
+                volume.OPT_FADE_OUT: 8,
+                volume.OPT_SLEEP_FADE: 60,
+                empty_room.OPT_EMPTY_ROOM: ["binary_sensor.living_room"],
+                empty_room.OPT_EMPTY_MINUTES: 20,
+            },
+            "zone2": {empty_room.OPT_EMPTY_ROOM: [], empty_room.OPT_EMPTY_MINUTES: 15},
+        },
+    )
+    assert loaded_entry.options[volume.OPT_TURN_OFF] == {
+        "main": {
+            volume.OPT_FADE_OUT: 8,
+            volume.OPT_SLEEP_FADE: 60,
+            empty_room.OPT_EMPTY_ROOM: ["binary_sensor.living_room"],
+            empty_room.OPT_EMPTY_MINUTES: 20,
+        },
+        "zone2": {empty_room.OPT_EMPTY_MINUTES: 15},
+    }
+    # The volume options of the zone are another step's.
+    assert loaded_entry.options["main"] == {volume.OPT_MAX_VOLUME: -10}
+    # Shown again with what was chosen.
+    result = await options_step(hass, loaded_entry, "turn_off")
+    schema = result["data_schema"].schema
+    main = next(value for key, value in schema.items() if str(key) == "main")
+    fade = next(key for key in main.schema.schema if str(key) == volume.OPT_FADE_OUT)
+    assert fade.description == {"suggested_value": 8}
+
+
+async def test_the_largest_jump_is_a_volume_option(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from custom_components.denonavr_plus import volume
+
+    result = await options_step(hass, loaded_entry, "volume")
+    schema = result["data_schema"].schema
+    main = next(value for key, value in schema.items() if str(key) == "main")
+    assert volume.OPT_LARGEST_JUMP in [str(key) for key in main.schema.schema]

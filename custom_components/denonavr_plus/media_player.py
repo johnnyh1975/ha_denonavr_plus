@@ -79,7 +79,7 @@ from .entity import add_planned, receiver_action, zone_device
 from .media_browser import _TUNER_PRESET, MediaBrowserMixin
 from .media_player_base import MediaPlayerBase
 from .media_player_linked import LinkedPlayerMixin
-from .media_player_duck import DuckMixin
+from .media_player_fade import FadeMixin
 from . import chime, setup_report
 
 _LOGGER = logging.getLogger(__name__)
@@ -191,7 +191,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(add_planned(coordinator, Platform.MEDIA_PLAYER, planned(coordinator, dict(entry.options))))
 
-class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, MediaPlayerBase):
+class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, MediaPlayerBase):
     """A media player representing one zone of the receiver."""
 
     _attr_device_class = MediaPlayerDeviceClass.RECEIVER
@@ -207,7 +207,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
         self._players = players
         self._announcement = Announcement(coordinator, zone.id)
         self._snapshot: ZoneSnapshot | None = None
-        self._ramp_task: asyncio.Task[None] | None = None
+        self._ramp_task: asyncio.Task[Any] | None = None
         self._sound_mode_words: dict[str, str] = dict(sound_modes.WORDS)
         self._linked_tracked: frozenset[str] = frozenset()
         self._unsub_linked: CALLBACK_TYPE | None = None
@@ -248,6 +248,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
             )
         self.async_on_remove(self._cancel_volume_ramp)
         self.async_on_remove(self._cancel_duck_end)
+        self.async_on_remove(self._cancel_sleep_fade)
         self.async_on_remove(self._untrack_linked)
         self.async_on_remove(self._announcement.cancel)
         self._track_linked()
@@ -261,6 +262,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
         if self._duck is not None and not self._zone_state.power:
             # Switched off while ducked: nothing to bring back.
             self._end_duck()
+        self._follow_power_and_sleep()
         super()._handle_coordinator_update()
 
     # Linked player (linked_players.py) ------------------------------------
@@ -826,6 +828,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
 
     @receiver_action
     async def async_turn_on(self) -> None:
+        # Switched on during a fade before off: it stays on.
+        self._stop_fading_off()
         if not self._reachable and self._turn_on_action:
             _LOGGER.debug("%s is unreachable; running the turn-on automation", self.entity_id)
             await self._turn_on_action.async_run(self.hass, self._context)
@@ -865,6 +869,12 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
             # automation that switches everything off must not fail here.
             return
         whole = bool(self._zone.is_main and self._entry_options.get(choices.OPT_MAIN_OFF_STANDBY))
+        if self._start_fade(self._fade_seconds(), lambda: self._async_switch_off(whole)):
+            # Off once the fade has run (media_player_fade.py).
+            return
+        await self._async_switch_off(whole)
+
+    async def _async_switch_off(self, whole: bool) -> None:
         left = self._linked_left_playing(whole)
         if whole:
             # The whole receiver: no other zone keeps playing.
@@ -878,6 +888,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
     async def async_set_volume_level(self, volume: float) -> None:
         self._cancel_volume_ramp()
         raw = _volume.raw_from_level(self._device, self._zone.id, volume, self._entry_options)
+        if self._jump_ramp(raw):
+            # Too far up at once: a ramp (media_player_fade.py).
+            return
         await self._device.async_set_volume_raw(self._zone.id, raw)
 
     @receiver_action
@@ -934,8 +947,10 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
     async def async_mute_volume(self, mute: bool) -> None:
         await self._device.async_set_mute(self._zone.id, mute)
 
-    @receiver_action
-    async def async_select_source(self, source: str) -> None:
+    def _source_target(self, source: str) -> tuple[str | None, Any, Any, Any]:
+        """What a source name means: an input code, a quick select, a favorite
+        station or a HEOS favorite; raises when it is none of them."""
+
         code = choices.source_code_for(self._device.discovery, self._entry_options, source)
         key = choices.normalized(source)
         if code is None and not self._zone.is_main and key == choices.normalized(FOLLOW_MAIN):
@@ -960,6 +975,12 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, DuckMixin, Media
                     "options": ", ".join(self.source_list),
                 },
             )
+        return code, quick, station, favorite
+
+    @receiver_action
+    async def async_select_source(self, source: str) -> None:
+        code, quick, station, favorite = self._source_target(source)
+        heos = self._device.heos
         if code is None or not self._input_in_standby:
             await self._ensure_on()
         if quick is not None:

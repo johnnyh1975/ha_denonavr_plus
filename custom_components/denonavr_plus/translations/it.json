@@ -98,7 +98,8 @@
           "tests_start": "Prova il ricevitore",
           "move_back": "Annulla il trasferimento",
           "quiet": "Modalità silenziosa",
-          "sound_rules": "Suono secondo il segnale"
+          "sound_rules": "Suono secondo il segnale",
+          "turn_off": "Dissolvenza e spegnimento"
         },
         "menu_option_descriptions": {
           "tests_start": "Tre passi, circa sei minuti; tutto viene ripristinato.",
@@ -106,7 +107,8 @@
           "playback": "Lettori collegati agli ingressi, riproduzione in base al segnale",
           "activities": "Una scelta che imposta ingresso, modalità audio, volume e altro",
           "quiet": "Un limite più basso e voci più chiare mentre qualcuno dorme o è al telefono",
-          "sound_rules": "Una modalità audio per stereo, multicanale, Atmos e DTS:X"
+          "sound_rules": "Una modalità audio per stereo, multicanale, Atmos e DTS:X",
+          "turn_off": "Dissolvenza prima dello spegnimento e prima del timer di spegnimento, spento con la stanza vuota"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Volume degli annunci",
               "volume_per_input": "Ricorda il volume per ingresso",
               "announce_chime": "Segnale prima degli annunci",
-              "chime_url": "Segnale personale (URL)"
+              "chime_url": "Segnale personale (URL)",
+              "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volume degli annunci (sintesi vocale con announce), in dB. Vuoto: il volume attuale. Dopo l'annuncio vengono ripristinati volume, ingresso e accensione.",
               "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
               "announce_chime": "HEOS riproduce prima un breve segnale e l'annuncio quando è finito.",
-              "chime_url": "Un suono tuo al posto del segnale dell'integrazione. Vuoto: il segnale dell'integrazione, fornito da Home Assistant; il ricevitore deve raggiungere l'URL locale di Home Assistant."
+              "chime_url": "Un suono tuo al posto del segnale dell'integrazione. Vuoto: il segnale dell'integrazione, fornito da Home Assistant; il ricevitore deve raggiungere l'URL locale di Home Assistant.",
+              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Volume massimo",
               "turn_on_volume": "Volume all'accensione",
               "volume_step": "Passo del volume",
-              "volume_per_input": "Ricorda il volume per ingresso"
+              "volume_per_input": "Ricorda il volume per ingresso",
+              "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
               "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
+              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Volume massimo",
               "turn_on_volume": "Volume all'accensione",
               "volume_step": "Passo del volume",
-              "volume_per_input": "Ricorda il volume per ingresso"
+              "volume_per_input": "Ricorda il volume per ingresso",
+              "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
               "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
               "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza."
+              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
+              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Un segnale Dolby Atmos.",
           "sound_for_dts_x": "Un segnale DTS:X.",
           "sound_rules_skip": "Ingressi in cui la modalità audio resta com'è, come un giradischi."
+        }
+      },
+      "turn_off": {
+        "title": "Dissolvenza e spegnimento",
+        "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
+        "sections": {
+          "main": {
+            "name": "Zona principale",
+            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
+            "data": {
+              "fade_out": "Dissolvenza prima dello spegnimento",
+              "sleep_fade": "Dissolvenza prima del timer di spegnimento",
+              "empty_room": "Spegni con la stanza vuota",
+              "empty_minutes": "Minuti di stanza vuota"
+            },
+            "data_description": {
+              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
+              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
+              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+            }
+          },
+          "zone2": {
+            "name": "Zona 2",
+            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
+            "data": {
+              "fade_out": "Dissolvenza prima dello spegnimento",
+              "sleep_fade": "Dissolvenza prima del timer di spegnimento",
+              "empty_room": "Spegni con la stanza vuota",
+              "empty_minutes": "Minuti di stanza vuota"
+            },
+            "data_description": {
+              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
+              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
+              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+            }
+          },
+          "zone3": {
+            "name": "Zona 3",
+            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
+            "data": {
+              "fade_out": "Dissolvenza prima dello spegnimento",
+              "sleep_fade": "Dissolvenza prima del timer di spegnimento",
+              "empty_room": "Spegni con la stanza vuota",
+              "empty_minutes": "Minuti di stanza vuota"
+            },
+            "data_description": {
+              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
+              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
+              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "Il ricevitore imposta {option} da solo e non accetta alcun comando per farlo."
+    },
+    "intent_playing_off": {
+      "message": "{zone} è spenta."
+    },
+    "intent_playing_on": {
+      "message": "{zone} è accesa."
+    },
+    "intent_playing_source": {
+      "message": "{zone} riproduce {source}."
+    },
+    "intent_playing_title": {
+      "message": "Ora: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Ora: {title} di {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Modalità audio {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Audio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Video {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Rapporto di configurazione",
       "description": "Restituisce la configurazione di diffusori e stanza come la riporta il ricevitore: diffusori, frequenze di crossover, distanze, livelli e impostazioni Audyssey, tono e subwoofer, con un testo leggibile."
+    },
+    "wake_up": {
+      "name": "Sveglia",
+      "description": "Accende la zona piano su una sorgente e fa salire il volume fino a un livello in alcuni minuti, per svegliarsi con la radio. Toccare il volume ferma la salita dov'è.",
+      "fields": {
+        "source": {
+          "name": "Sorgente",
+          "description": "Una sorgente, una selezione rapida o un preferito come li chiama l'elenco delle sorgenti. Vuoto: la sorgente che la zona riproduce."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "Il livello finale, da 0 a 1, come per media_player.volume_set."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Secondi della salita; 0 imposta subito il volume."
+        },
+        "start_volume_level": {
+          "name": "Volume iniziale",
+          "description": "Il livello iniziale, da 0 a 1. Vuoto: 30 dB sotto il livello finale."
+        }
+      }
     }
   },
   "device_automation": {

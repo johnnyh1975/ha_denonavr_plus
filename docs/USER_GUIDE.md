@@ -31,6 +31,11 @@ Denon AVR Plus with the official integration.
 | turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
 | turn a zone off when the Apple TV has stopped for a while | **Configure → Playback**, the input's *Turn off after this many minutes without playing* ([Playback](#playback)) |
 | turn the receiver down for the doorbell or a call, and back after | the actions *Duck* and *Unduck* ([Reference](REFERENCE.md#duck-and-unduck-denonavr_plusduck-denonavr_plusunduck)) |
+| stop an automation or an AI agent from turning it up all at once | **Configure → Volume**, *Largest jump up* ([Volume](#volume)) |
+| fade out instead of a hard off, also before the sleep timer | **Configure → Fade and turn off** ([Fade and turn off](#fade-and-turn-off)) |
+| turn a zone off when nobody is in the room | **Configure → Fade and turn off**, *Off when the room is empty* ([Fade and turn off](#fade-and-turn-off)) |
+| wake up to the radio, getting louder slowly | the blueprint *wake up with the radio*, or the action *Wake up* ([Reference](REFERENCE.md#wake-up-denonavr_pluswake_up)) |
+| ask what the receiver plays | Assist: *what is playing on the receiver* ([section 10](#10-voice-assistants-and-apple-home)) |
 | keep it quiet while the children sleep or someone is on the phone | **Configure → Quiet mode**, and the *Quiet mode* switch ([Quiet mode](#quiet-mode)) |
 | switch to Dolby Surround for Atmos and to Stereo for music by itself | **Configure → Sound by signal** ([Reference](REFERENCE.md#options)) |
 | mute or turn off every zone at once | the *Mute all zones* and *All zones off* buttons on the receiver |
@@ -233,6 +238,9 @@ Per zone, in dB as the receiver shows it.
 >   its own after the console.
 > - Leave **Volume scale of the official integration** off, unless you
 >   moved over from the official integration (the move switches it on).
+> - Set a **largest jump up** (10 dB is a good start) if automations, voice
+>   assistants or an AI agent set the volume: a slip from 30 % to 90 % then
+>   rises over a few seconds, and you can stop it by touching the volume.
 
 ![The receiver's Power On Level, as a select and a level in dB](images/guide/power-on-level.png)
 
@@ -254,6 +262,23 @@ a zone you do not use: its device and entities go away, and come back when
 you switch it on again.
 
 ![Zones and power](images/guide/options-zones.png)
+
+### Fade and turn off
+
+Per zone, all off until you set them:
+
+- **Fade out before off**: turning the zone off from Home Assistant lowers
+  it first over the seconds you set (8 is gentle). Touch the volume during
+  the fade and it stays on.
+- **Fade out before the sleep timer**: the same before the receiver's own
+  sleep timer runs out; the receiver then switches itself off.
+- **Off when the room is empty**: choose the occupancy or motion sensors of
+  the room and the minutes. When none of them has seen anyone for that long,
+  the zone fades out and turns off. A sensor that is offline counts as
+  someone there, so the music never stops just because a sensor dropped out.
+
+After a fade the next start brings back the volume from before, unless a
+turn-on volume is set.
 
 ### Quiet mode
 
@@ -393,7 +418,7 @@ program needs that connection.
 
 ## 6. Automations that work well
 
-Two blueprints cover the most common ones; import them under
+Three blueprints cover the most common ones; import them under
 **Settings → Automations & scenes → Blueprints → Import** with the file's
 GitHub address:
 
@@ -404,6 +429,10 @@ GitHub address:
 - [Night mode](../blueprints/automation/denonavr_plus/night_mode.yaml):
   between two times the volume stays below a limit, and Dynamic Volume can
   switch to a night setting and speech clarity on, and back.
+- [Wake up with the radio](../blueprints/automation/denonavr_plus/wake_up.yaml):
+  on the days you choose, at a time, a zone comes on quietly with internet
+  radio, a favorite or the tuner and gets louder over some minutes. Touch
+  the volume and it stays where it is.
 
 Good practice for your own:
 
@@ -576,14 +605,16 @@ the receiver's own 0.5 dB unless you set **Volume step** under **Configure →
 Volume**; 2 dB is easy to hear. A number (*set the volume to 30 percent*)
 sets the volume directly and does not use the step.
 
-**Activities, sound modes, speech clarity and *Why no sound?* by voice.** An
-LLM agent (with the Assist API) can start an activity, set the sound mode
-and say why a zone is silent as soon as the zone is exposed. The built-in
+**Activities, sound modes, speech clarity, *Why no sound?* and *what is
+playing* by voice.** An LLM agent (with the Assist API) can start an
+activity, set the sound mode, say why a zone is silent and what it plays
+(input, title, sound mode, audio and video format) as soon as the zone is
+exposed. The built-in
 Assist agent needs sentences for that: put a file such as this one in
 `config/custom_sentences/en/denonavr_plus.yaml` and restart Home Assistant.
 *Start the film activity*, *start the music activity in the living room*,
-*set the sound mode to stereo*, *make the voices clearer*, *why is there no sound* and *fix
-the sound in the kitchen* then work; a name the zone does not have is said
+*set the sound mode to stereo*, *make the voices clearer*, *why is there no sound*, *fix
+the sound in the kitchen* and *what is playing on the receiver* then work; a name the zone does not have is said
 back with the ones it has. Keep the word *activity* (*Aktivität*) and *sound
 mode* (*Klangmodus*) in these sentences: a sentence of your own wins over
 Home Assistant's, and *start {activity}* alone would also catch *start a
@@ -610,6 +641,11 @@ intents:
     data:
       - sentences:
           - "(set|switch) [the] sound mode to {sound_mode} [(in|on) [the] {area}]"
+  DenonAvrWhatIsPlaying:
+    data:
+      - sentences:
+          - "what is playing on the receiver"
+          - "what is the receiver playing [(in|on) [the] {area}]"
   HassTurnOn:
     data:
       - sentences:
@@ -650,6 +686,10 @@ intents:
     data:
       - sentences:
           - "(stelle|schalte) [den] Klangmodus auf {sound_mode} [(im|in der) {area}]"
+  DenonAvrWhatIsPlaying:
+    data:
+      - sentences:
+          - "was (läuft|spielt) [gerade] (auf dem|der) Receiver [(im|in der) {area}]"
   HassTurnOn:
     data:
       - sentences:

@@ -39,7 +39,7 @@ address must belong to the same receiver.
 
 Which settings are recommended, and why: [user guide, section 5](USER_GUIDE.md#5-tailor-it-in-the-options).
 
-**Configure** on the integration entry opens a menu: volume, zones, sources,
+**Configure** on the integration entry opens a menu: volume, fade and turn off, zones, sources,
 sound modes, playback, activities, connection, entities, and **Test the receiver** (see
 [user guide, section 7](USER_GUIDE.md#7-test-a-receiver-model)). Apart from that test, nothing in it changes the receiver; it
 changes what Home Assistant shows and does. The menu offers only what can be
@@ -73,6 +73,12 @@ it is submitted.
     only for a while (a duck, quiet mode's limit, an activity's highest
     volume while it runs) is not remembered. The
     volumes are kept with the entry and survive restarts.
+  - **Largest jump up** in dB (empty: no limit): a `media_player.volume_set`
+    that would raise the zone by more at once (an automation, a voice
+    assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a
+    second instead, in the background; touching the volume meanwhile stops
+    the ramp where it is. Down, volume up and down, the volume number, the
+    turn-on volume and activities go at once.
   - **Volume step**: dB per volume up or down from Home Assistant (the
     buttons of the media player card, and Assist's *turn up the volume*
     without a number), 0.5 to 5 dB. Empty: the receiver's own step of 0.5 dB.
@@ -124,6 +130,32 @@ Assistant starts, or comes back from unavailable, switches nothing, nor does
 one during an announcement. For where HDMI-CEC does not do this, or is off. A
 receiver with one zone shows only these switches, the television and its
 input.
+
+**Fade and turn off**, per zone (each empty field is no setting):
+
+- **Fade out before off** in seconds: turning the zone off from Home
+  Assistant (its player, an automation, voice, *All zones off*) first lowers
+  it by 40 dB over that time, then switches it off; the action returns at
+  once. Touching the volume or switching the zone on during the fade keeps it
+  on. Switching off at the receiver or by its remote does not fade.
+- **Fade out before the sleep timer** in seconds: the same, timed from the
+  receiver's sleep timer so that it ends when the timer runs out (`SLP`,
+  `Z2SLP`); the receiver then switches itself off. The end is counted from
+  each report of the timer; whether a receiver reports the minutes left
+  is not yet confirmed, and one that only repeats the time set fades later
+  rather than earlier.
+- After a fade the receiver would start at the faded volume next time. When
+  the zone comes on again at exactly that volume, the volume from before the
+  fade comes back a second later, within the zone's limit. A turn-on volume
+  from the options, the receiver's own Power On Level or a hand on the knob
+  wins. Kept with the entry, so it holds over a restart.
+- **Off when the room is empty**: sensors that are on while someone is in
+  the room (occupancy, motion, presence: binary sensors, helpers, switches),
+  and **minutes the room is empty** (default 15). When all of them have been
+  off that long while the zone is on, it turns off through its own action,
+  with its fade. A sensor that is unavailable or unknown counts as someone
+  there; a change of volume or input in between starts the wait over. The
+  wait lives in memory: after a restart it starts over.
 
 **Quiet mode**: a lower limit and clearer speech while someone sleeps or is
 on the phone. **Zones** it holds for (without one there is no *Quiet mode*
@@ -929,7 +961,7 @@ data:
 
 ### Voice: intents and LLM tools
 
-Three intents for Assist and for LLM agents:
+Four intents for Assist and for LLM agents:
 
 - **`DenonAvrStartActivity`** (slot `activity`, and optionally `name`,
   `area` or `floor` for the zone): starts the activity. Without a zone it
@@ -945,8 +977,14 @@ Three intents for Assist and for LLM agents:
   `area` or `floor`): sets the main zone's sound mode by a name of its list
   (renamed and readable names, or the receiver's own), in any case. An
   unknown name is answered with the names the list has.
+- **`DenonAvrWhatIsPlaying`** (optionally `name`, `area` or `floor`): says
+  what the zone plays: its input, the title and artist where known, and for
+  the main zone the sound mode, the audio format the receiver decodes and the
+  video format at its input. Without a zone it takes the zones that are on,
+  then the main zone or the one in the satellite's area. Parts the receiver
+  has not reported are left out; an LLM agent also gets them one by one.
 
-All three look only at this integration's media players exposed to the
+All four look only at this integration's media players exposed to the
 assistant; naming Zone 2 for the sound mode means its receiver. An LLM agent with the Assist API gets them as tools while one of
 those players is exposed. The default conversation agent needs sentences
 for them, in `config/custom_sentences/<language>/`; the user guide has
@@ -980,6 +1018,32 @@ target:
 data:
   volume_level: 0.45
   duration: 120
+```
+
+### Wake up (`denonavr_plus.wake_up`)
+
+Switches a zone on quietly on a source and lets the volume rise over some
+minutes, for waking up to the radio. The zone comes on (with its turn-on
+volume, if set), goes to the start volume, switches to the source and rises
+to the end in the background, as `volume_ramp` does: touching the volume
+stops the rise where it is. The blueprint *wake up with the radio* runs it
+on chosen days at a time.
+
+| Field | Required | Description |
+|---|---|---|
+| `source` | no | A source, quick select or favorite as the zone's source list names it; empty: the source the zone plays. |
+| `volume_level` | yes | The level to end at, 0 to 1, as for `media_player.volume_set`. |
+| `duration` | no | Seconds the rise takes, 0 to 3600; 300 if left out. |
+| `start_volume_level` | no | The level to start at, 0 to 1; 30 dB below the end if left out, never above it. |
+
+```yaml
+action: denonavr_plus.wake_up
+target:
+  entity_id: media_player.avr_x2600h
+data:
+  source: Internet Radio
+  volume_level: 0.35
+  duration: 600
 ```
 
 ### Duck and unduck (`denonavr_plus.duck`, `denonavr_plus.unduck`)
@@ -1221,7 +1285,7 @@ actions:
 
 How to build on them: [user guide, sections 4 and 6](USER_GUIDE.md#4-everyday-use).
 
-Two automation blueprints, to import in Home Assistant (Settings → Automations
+Three automation blueprints, to import in Home Assistant (Settings → Automations
 & scenes → Blueprints → Import, with the file's GitHub address):
 
 - [TV on, receiver on](../blueprints/automation/denonavr_plus/tv_on.yaml): the
@@ -1231,6 +1295,9 @@ Two automation blueprints, to import in Home Assistant (Settings → Automations
 - [Night mode](../blueprints/automation/denonavr_plus/night_mode.yaml): between
   two times the volume stays below a limit and, if set, Dynamic Volume
   switches to a night setting and speech clarity switches on, and back.
+- [Wake up with the radio](../blueprints/automation/denonavr_plus/wake_up.yaml):
+  on chosen days at a time, `wake_up` switches a zone on quietly on a source
+  and lets it rise to a volume over some minutes.
 
 [An example dashboard view](../examples/dashboard.yaml) shows what the standard
 cards do with this integration: the media control card with the cover or the

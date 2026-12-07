@@ -1,0 +1,86 @@
+blueprint:
+  name: Denon AVR Plus – wake up with the radio
+  description: >-
+    On the chosen days at a time, switch a receiver zone on quietly on a source
+    (internet radio, a favorite, a quick select or the tuner) and let the
+    volume rise over some minutes. Touching the volume stops the rise where
+    it is.
+  domain: automation
+  source_url: https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/blueprints/automation/denonavr_plus/wake_up.yaml
+  input:
+    receiver:
+      name: Receiver zone
+      selector:
+        entity:
+          filter:
+            - integration: denonavr_plus
+              domain: media_player
+    time:
+      name: Wake-up time
+      default: "06:30:00"
+      selector:
+        time: {}
+    weekdays:
+      name: Days
+      default: [mon, tue, wed, thu, fri]
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    source:
+      name: Source
+      description: >-
+        As the zone's source list names it: an input, a quick select or a
+        favorite. Empty: the source the zone played last.
+      default: ""
+      selector:
+        text: {}
+    volume:
+      name: Volume at the end
+      description: The media player's volume to rise to, 0 to 100 %.
+      default: 35
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    minutes:
+      name: Minutes to rise
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
+mode: single
+trigger:
+  - trigger: time
+    at: !input time
+condition:
+  - condition: time
+    weekday: !input weekdays
+variables:
+  source: !input source
+  volume: !input volume
+  minutes: !input minutes
+action:
+  - action: denonavr_plus.wake_up
+    target:
+      entity_id: !input receiver
+    data: >-
+      {{ dict(volume_level=volume | float / 100, duration=minutes | float * 60,
+      **({'source': source} if source else {})) }}

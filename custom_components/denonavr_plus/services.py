@@ -14,6 +14,9 @@ and change the HEOS queue, as the HEOS integration's actions do.
 `denonavr_plus.volume_ramp` moves a zone's volume to a level over a few
 seconds, in the receiver's own steps, as a wake-up or a fade-out would.
 
+`denonavr_plus.wake_up` switches a zone on quietly on a source and lets it
+rise to a volume over some minutes (media_player_fade.py).
+
 `denonavr_plus.duck` lowers a zone by some dB for a moment (the doorbell, a
 call) and `denonavr_plus.unduck` brings it back (media_player_duck.py).
 
@@ -58,6 +61,9 @@ SERVICE_RESTORE = "restore"
 ATTR_PRESET = "preset"
 SERVICE_VOLUME_RAMP = "volume_ramp"
 SERVICE_DUCK = "duck"
+SERVICE_WAKE_UP = "wake_up"
+ATTR_SOURCE = "source"
+ATTR_START_VOLUME_LEVEL = "start_volume_level"
 SERVICE_UNDUCK = "unduck"
 SERVICE_SETUP_REPORT = "setup_report"
 SERVICE_WHY_NO_SOUND = "why_no_sound"
@@ -89,6 +95,15 @@ _VOLUME_RAMP_SCHEMA: VolDictType = {
     vol.Optional(ATTR_DURATION, default=10): vol.All(
         vol.Coerce(float), vol.Range(min=0, max=MAX_RAMP_DURATION)
     ),
+}
+
+_WAKE_UP_SCHEMA: VolDictType = {
+    vol.Optional(ATTR_SOURCE): cv.string,
+    vol.Required(ATTR_VOLUME_LEVEL): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),
+    vol.Optional(ATTR_DURATION, default=300): vol.All(
+        vol.Coerce(float), vol.Range(min=0, max=MAX_RAMP_DURATION)
+    ),
+    vol.Optional(ATTR_START_VOLUME_LEVEL): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),
 }
 
 _DUCK_SCHEMA: VolDictType = {
@@ -201,6 +216,15 @@ async def _async_volume_ramp(entity: DenonAvrEntity, call: ServiceCall) -> None:
     )
 
 
+async def _async_wake_up(entity: DenonAvrEntity, call: ServiceCall) -> None:
+    await entity.async_wake_up(  # type: ignore[attr-defined]
+        call.data.get(ATTR_SOURCE),
+        call.data[ATTR_VOLUME_LEVEL],
+        call.data[ATTR_DURATION],
+        call.data.get(ATTR_START_VOLUME_LEVEL),
+    )
+
+
 async def _async_duck(entity: DenonAvrEntity, call: ServiceCall) -> None:
     await entity.async_duck(  # type: ignore[attr-defined]
         call.data[ATTR_DB], call.data.get(ATTR_DURATION)
@@ -271,6 +295,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entity_domain=MEDIA_PLAYER_DOMAIN,
         schema=_VOLUME_RAMP_SCHEMA,
         func=_async_volume_ramp,
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        SERVICE_WAKE_UP,
+        entity_domain=MEDIA_PLAYER_DOMAIN,
+        schema=_WAKE_UP_SCHEMA,
+        func=_async_wake_up,
     )
     service.async_register_platform_entity_service(
         hass,

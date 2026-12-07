@@ -98,7 +98,8 @@
           "tests_start": "Receiver testen",
           "move_back": "Verhuizing ongedaan maken",
           "quiet": "Stille modus",
-          "sound_rules": "Geluid naar signaal"
+          "sound_rules": "Geluid naar signaal",
+          "turn_off": "Uitfaden en uitschakelen"
         },
         "menu_option_descriptions": {
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
@@ -106,7 +107,8 @@
           "playback": "Gekoppelde spelers aan ingangen, afspelen volgens het ingangssignaal",
           "activities": "Eén keuze die ingang, geluidsmodus, volume en meer instelt",
           "quiet": "Een lagere grens en duidelijkere stemmen terwijl iemand slaapt of belt",
-          "sound_rules": "Een geluidsmodus voor stereo, meerkanaals, Atmos en DTS:X"
+          "sound_rules": "Een geluidsmodus voor stereo, meerkanaals, Atmos en DTS:X",
+          "turn_off": "Uitfaden voor het uitschakelen en voor de slaaptimer, uit als de kamer leeg is"
         }
       },
       "volume": {
@@ -129,7 +131,8 @@
               "announce_volume": "Volume van meldingen",
               "volume_per_input": "Volume per ingang onthouden",
               "announce_chime": "Gong voor aankondigingen",
-              "chime_url": "Eigen gong (URL)"
+              "chime_url": "Eigen gong (URL)",
+              "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
@@ -138,7 +141,8 @@
               "announce_volume": "Volume van meldingen (tekst-naar-spraak met announce), in dB. Leeg: het volume zoals het is. Na de melding worden volume, ingang en aan/uit teruggezet.",
               "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
               "announce_chime": "HEOS speelt eerst een korte gong en de aankondiging zodra die klaar is.",
-              "chime_url": "Een eigen geluid in plaats van de gong van de integratie. Leeg: de gong van de integratie, aangeboden door Home Assistant; de receiver moet de lokale URL van Home Assistant bereiken."
+              "chime_url": "Een eigen geluid in plaats van de gong van de integratie. Leeg: de gong van de integratie, aangeboden door Home Assistant; de receiver moet de lokale URL van Home Assistant bereiken.",
+              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
             }
           },
           "zone2": {
@@ -148,13 +152,15 @@
               "max_volume": "Maximaal volume",
               "turn_on_volume": "Volume bij inschakelen",
               "volume_step": "Volumestap",
-              "volume_per_input": "Volume per ingang onthouden"
+              "volume_per_input": "Volume per ingang onthouden",
+              "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
               "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor."
+              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
+              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
             }
           },
           "zone3": {
@@ -164,13 +170,15 @@
               "max_volume": "Maximaal volume",
               "turn_on_volume": "Volume bij inschakelen",
               "volume_step": "Volumestap",
-              "volume_per_input": "Volume per ingang onthouden"
+              "volume_per_input": "Volume per ingang onthouden",
+              "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
               "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
               "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor."
+              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
+              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
             }
           }
         }
@@ -452,6 +460,60 @@
           "sound_for_atmos": "Een Dolby Atmos-signaal.",
           "sound_for_dts_x": "Een DTS:X-signaal.",
           "sound_rules_skip": "Ingangen waar de geluidsmodus blijft zoals hij is, zoals een platenspeler."
+        }
+      },
+      "turn_off": {
+        "title": "Uitfaden en uitschakelen",
+        "description": "Per zone. Laat een veld leeg voor geen instelling.",
+        "sections": {
+          "main": {
+            "name": "Hoofdzone",
+            "description": "Per zone. Laat een veld leeg voor geen instelling.",
+            "data": {
+              "fade_out": "Uitfaden voor het uitschakelen",
+              "sleep_fade": "Uitfaden voor de slaaptimer",
+              "empty_room": "Uit als de kamer leeg is",
+              "empty_minutes": "Minuten dat de kamer leeg is"
+            },
+            "data_description": {
+              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
+              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
+              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
+              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+            }
+          },
+          "zone2": {
+            "name": "Zone 2",
+            "description": "Per zone. Laat een veld leeg voor geen instelling.",
+            "data": {
+              "fade_out": "Uitfaden voor het uitschakelen",
+              "sleep_fade": "Uitfaden voor de slaaptimer",
+              "empty_room": "Uit als de kamer leeg is",
+              "empty_minutes": "Minuten dat de kamer leeg is"
+            },
+            "data_description": {
+              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
+              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
+              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
+              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+            }
+          },
+          "zone3": {
+            "name": "Zone 3",
+            "description": "Per zone. Laat een veld leeg voor geen instelling.",
+            "data": {
+              "fade_out": "Uitfaden voor het uitschakelen",
+              "sleep_fade": "Uitfaden voor de slaaptimer",
+              "empty_room": "Uit als de kamer leeg is",
+              "empty_minutes": "Minuten dat de kamer leeg is"
+            },
+            "data_description": {
+              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
+              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
+              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
+              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+            }
+          }
         }
       }
     },
@@ -1711,6 +1773,30 @@
     },
     "reported_only": {
       "message": "De receiver stelt {option} zelf in en neemt daarvoor geen opdracht aan."
+    },
+    "intent_playing_off": {
+      "message": "{zone} is uit."
+    },
+    "intent_playing_on": {
+      "message": "{zone} is aan."
+    },
+    "intent_playing_source": {
+      "message": "{zone} speelt {source}."
+    },
+    "intent_playing_title": {
+      "message": "Nu: {title}."
+    },
+    "intent_playing_title_artist": {
+      "message": "Nu: {title} van {artist}."
+    },
+    "intent_playing_sound_mode": {
+      "message": "Geluidsmodus {sound_mode}."
+    },
+    "intent_playing_audio": {
+      "message": "Audio {audio}."
+    },
+    "intent_playing_video": {
+      "message": "Video {video}."
     }
   },
   "issues": {
@@ -2033,6 +2119,28 @@
     "setup_report": {
       "name": "Instelrapport",
       "description": "Geeft de luidspreker- en ruimte-instelling van de receiver zoals hij die meldt: luidsprekers, kantelfrequenties, afstanden, niveaus en de Audyssey-, toon- en subwooferinstellingen, met een leesbare tekst."
+    },
+    "wake_up": {
+      "name": "Wekken",
+      "description": "Schakelt de zone zachtjes in op een bron en laat het volume in enkele minuten stijgen tot een niveau, om met de radio wakker te worden. Wie het volume verandert, stopt de stijging waar hij is.",
+      "fields": {
+        "source": {
+          "name": "Bron",
+          "description": "Een bron, snelkeuze of favoriet zoals de bronnenlijst hem noemt. Leeg: de bron die de zone speelt."
+        },
+        "volume_level": {
+          "name": "Volume",
+          "description": "Het eindniveau, van 0 tot 1, zoals bij media_player.volume_set."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Seconden die de stijging duurt; 0 zet het volume meteen."
+        },
+        "start_volume_level": {
+          "name": "Beginvolume",
+          "description": "Het beginniveau, van 0 tot 1. Leeg: 30 dB onder het einde."
+        }
+      }
     }
   },
   "device_automation": {
