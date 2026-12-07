@@ -142,7 +142,7 @@
               "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
               "announce_chime": "HEOS spielt erst einen kurzen Gong und die Durchsage, sobald er verklungen ist.",
               "chime_url": "Ein eigener Ton statt des Gongs der Integration. Leer: der Gong der Integration, von Home Assistant bereitgestellt; der Receiver muss die lokale URL von Home Assistant erreichen.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
               "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
               "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
               "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
               "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
             }
           }
         }

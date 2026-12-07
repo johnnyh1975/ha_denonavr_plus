@@ -92,13 +92,13 @@ class InputVolume:
         }
 
     def _temporary(self, zone_id: str, volume: float) -> bool:
-        """The volume holds only for a while: ducked, or at the limit of quiet mode or an activity.
+        """The volume holds only for a while: ducked, fading or rising, or at the limit of quiet mode or an activity.
 
         Below such a limit it is the listener's own and is remembered.
         """
 
         coordinator = self._entry.runtime_data
-        if zone_id in coordinator.ducked:
+        if zone_id in coordinator.ducked or zone_id in coordinator.moving:
             return True
         quiet = coordinator.quiet
         limited = zone_id in coordinator.activity_limits or (

@@ -380,3 +380,228 @@ async def test_wake_up_with_an_unknown_source_switches_nothing_on(
     with pytest.raises(ServiceValidationError):
         await _wake(hass, source="Radio Nowhere", volume_level=0.45)
     assert telnet.sent == []
+
+
+# What else happens during a fade ----------------------------------------------------
+
+
+def _entity(hass: HomeAssistant, player: str = PLAYER) -> Any:
+    return hass.data["media_player"].get_entity(player)
+
+
+def _below(telnet: FakeTelnet, level: float) -> bool:
+    """A main zone volume below `level` was sent (MV495 is 49.5)."""
+    return any(
+        line[2:].isdigit() and int(line[2:]) / (10 if len(line) == 5 else 1) < level
+        for line in telnet.sent
+        if line.startswith("MV")
+    )
+
+
+async def test_a_second_off_during_the_fade_keeps_the_first_start(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The second fade owns the zone: on still keeps it on, 50 comes back later."""
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_FADE_OUT: 5}}})
+    telnet = await _on_at_50(hass)
+    with patch(_RAMP_INTERVAL, 0.01):
+        await _player(hass, "turn_off")
+        await _eventually(lambda: _below(telnet, 50))
+        await _player(hass, "turn_off")
+        await asyncio.sleep(0.05)
+        assert _entity(hass)._fading_off
+        assert _faded(loaded_entry) == {"before": 50.0, "after": None}
+        await _player(hass, "turn_on")
+        await asyncio.sleep(0.2)
+    assert "ZMOFF" not in telnet.sent
+
+
+async def test_a_duck_during_the_fade_before_off_lets_it_go_off(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_FADE_OUT: 0.3}}})
+    telnet = await _on_at_50(hass)
+    with patch(_RAMP_INTERVAL, 0.01):
+        await _player(hass, "turn_off")
+        await hass.services.async_call(
+            "denonavr_plus", "duck", {"entity_id": PLAYER, "db": 20}, blocking=True
+        )
+        await _eventually(lambda: "ZMOFF" in telnet.sent)
+    assert "main" not in loaded_entry.runtime_data.ducked
+
+
+async def test_an_announcement_during_the_fade_before_off_switches_off_first(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Off at once, so the announcement puts the zone back off when it is done."""
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_FADE_OUT: 5}}})
+    telnet = await _on_at_50(hass)
+    with patch(_RAMP_INTERVAL, 0.01):
+        await _player(hass, "turn_off")
+        await _eventually(lambda: _below(telnet, 50))
+        await hass.services.async_call(
+            "media_player",
+            "play_media",
+            {
+                "entity_id": PLAYER,
+                "media_content_type": "music",
+                "media_content_id": "http://example.com/tts.mp3",
+                "announce": True,
+            },
+            blocking=True,
+        )
+    assert "ZMOFF" in telnet.sent
+    assert telnet.sent.index("ZMOFF") < telnet.sent.index("ZMON")
+    assert _faded(loaded_entry)["before"] == 50.0
+    _entity(hass)._announcement.cancel()
+
+
+async def test_no_volume_comes_back_while_an_announcement_switches_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    _options(hass, loaded_entry)
+    loaded_entry.runtime_data.markers.set(fade.FADED, {"main": {"before": 50.0, "after": 10.0}})
+    await _push(hass, "PWON", "ZMOFF", "MV10")
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    loaded_entry.runtime_data.announcing.add("main")
+    with patch.object(fade, "RESTORE_SETTLE", 0):
+        await _push(hass, "ZMON")
+        await asyncio.sleep(0.1)
+    assert "MV50" not in telnet.sent
+    # Kept for the next real start.
+    assert _faded(loaded_entry) == {"before": 50.0, "after": 10.0}
+    loaded_entry.runtime_data.announcing.discard("main")
+
+
+@pytest.mark.parametrize("how", ["source", "music"])
+async def test_a_source_or_music_during_the_fade_keeps_it_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, how: str
+) -> None:
+    from .common import async_enable, entity_id
+
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_FADE_OUT: 0.5}}})
+    if how == "music":
+        await async_enable(hass, loaded_entry, "switch_music_main")
+    telnet = await _on_at_50(hass)
+    with patch(_RAMP_INTERVAL, 0.01):
+        await _player(hass, "turn_off")
+        await asyncio.sleep(0.05)
+        if how == "source":
+            await _player(hass, "select_source", source="DVD")
+        else:
+            await hass.services.async_call(
+                "switch",
+                "turn_on",
+                {"entity_id": entity_id(hass, loaded_entry, "switch_music_main")},
+                blocking=True,
+            )
+        await asyncio.sleep(0.7)
+    assert "ZMOFF" not in telnet.sent
+    assert _faded(loaded_entry) is None
+
+
+async def test_the_steps_of_a_fade_are_no_input_volume(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from custom_components.denonavr_plus import input_volume
+
+    _options(
+        hass,
+        loaded_entry,
+        main={"volume_per_input": True},
+        **{volume.OPT_TURN_OFF: {"main": {volume.OPT_FADE_OUT: 0.8}}},
+    )
+    telnet = await _on_at_50(hass)
+    await _push(hass, "MV51")
+    assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["CD"] == 51.0
+    # Steps slower than the debounce of the receiver's reports: each one is seen.
+    with patch(_RAMP_INTERVAL, 0.2):
+        await _player(hass, "turn_off")
+        await _eventually(lambda: "ZMOFF" in telnet.sent, timeout=5)
+    assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["CD"] == 51.0
+    await _push(hass, "ZMOFF")
+    assert "main" not in loaded_entry.runtime_data.moving
+
+
+async def test_wake_up_is_not_overruled_by_the_inputs_own_volume(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from custom_components.denonavr_plus import input_volume
+
+    _options(hass, loaded_entry, main={"volume_per_input": True})
+    telnet = await _on_at_50(hass)
+    loaded_entry.runtime_data.markers.set(input_volume.MARKER, {"main": {"CD": 50.0, "DVD": 70.0}})
+    with patch(_RAMP_INTERVAL, 0.01), patch.object(input_volume, "TURN_ON_GRACE", 0.0), patch.object(
+        input_volume, "RESTORE_DELAY", 0.05
+    ):
+        await _wake(hass, source="DVD", volume_level=0.45, start_volume_level=0.20, duration=0.3)
+        await _push(hass, "SIDVD")
+        await _eventually(lambda: "MV45" in telnet.sent)
+        await asyncio.sleep(0.2)
+    assert "MV70" not in telnet.sent
+    assert loaded_entry.runtime_data.markers.get(input_volume.MARKER)["main"]["DVD"] in (70.0, 45.0)
+
+
+async def test_later_sleep_reports_leave_a_running_fade_alone(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_SLEEP_FADE: 5}}})
+    telnet = await _on_at_50(hass)
+    # Steps slower than the debounce of the receiver's reports: SLP001 is seen.
+    with patch(_RAMP_INTERVAL, 0.3), patch(
+        "custom_components.denonavr_plus.media_player_fade.async_call_later"
+    ) as later:
+        await _push(hass, "SLP002")
+        later.call_args.args[2](None)
+        await _eventually(lambda: _below(telnet, 50))
+        await _push(hass, "SLP001")
+        await asyncio.sleep(0.2)
+        assert loaded_entry.runtime_data.data.values.get("sleep_timer") == 1
+        later.assert_called_once()
+        assert _faded(loaded_entry) == {"before": 50.0, "after": None}
+        _entity(hass)._cancel_volume_ramp()
+
+
+async def test_off_during_a_sleep_fade_keeps_the_volume_to_bring_back(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"main": {volume.OPT_SLEEP_FADE: 5}}})
+    telnet = await _on_at_50(hass)
+    with patch(_RAMP_INTERVAL, 0.01), patch(
+        "custom_components.denonavr_plus.media_player_fade.async_call_later"
+    ) as later:
+        await _push(hass, "SLP001")
+        later.call_args.args[2](None)
+        await _eventually(lambda: _below(telnet, 50))
+        await _player(hass, "turn_off")
+    assert "ZMOFF" in telnet.sent
+    faded = _faded(loaded_entry)
+    assert faded["before"] == 50.0
+    assert faded["after"] is not None and faded["after"] < 50.0
+
+
+async def test_zone_2_fades_before_its_own_sleep_timer(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from .common import entity_id
+
+    _options(hass, loaded_entry, **{volume.OPT_TURN_OFF: {"zone2": {volume.OPT_SLEEP_FADE: 0.2}}})
+    await _push(hass, "PWON", "Z2ON", "Z250")
+    telnet = FakeTelnet.instances[-1]
+    telnet.echo = True
+    telnet.sent.clear()
+    zone2 = entity_id(hass, loaded_entry, "media_player_zone2")
+    assert zone2 is not None
+    with patch(_RAMP_INTERVAL, 0.01), patch(
+        "custom_components.denonavr_plus.media_player_fade.async_call_later"
+    ) as later:
+        # The main zone's timer is not zone 2's.
+        await _push(hass, "SLP001")
+        later.assert_not_called()
+        await _push(hass, "Z2SLP001")
+        later.assert_called_once()
+        later.call_args.args[2](None)
+        await _eventually(lambda: "Z210" in telnet.sent)
+    faded = (loaded_entry.runtime_data.markers.get(fade.FADED) or {}).get("zone2")
+    assert faded == {"before": 50.0, "after": 10.0}

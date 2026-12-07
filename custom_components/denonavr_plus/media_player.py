@@ -862,6 +862,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
 
     @receiver_action
     async def async_turn_off(self) -> None:
+        # A fade that runs (a second off, a sleep fade) hands on the volume
+        # to bring back later (media_player_fade.py).
+        before = self._fade_before()
         self._cancel_volume_ramp()
         self._announcement.cancel()
         if not self._reachable:
@@ -869,9 +872,12 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
             # automation that switches everything off must not fail here.
             return
         whole = bool(self._zone.is_main and self._entry_options.get(choices.OPT_MAIN_OFF_STANDBY))
-        if self._start_fade(self._fade_seconds(), lambda: self._async_switch_off(whole)):
+        if self._start_fade(self._fade_seconds(), lambda: self._async_switch_off(whole), before):
             # Off once the fade has run (media_player_fade.py).
             return
+        if before is not None and (volume := self._zone_state.volume_raw) is not None:
+            # Off in the middle of a fade: it starts where the fade got to.
+            self._remember_fade(before, volume)
         await self._async_switch_off(whole)
 
     async def _async_switch_off(self, whole: bool) -> None:
@@ -980,6 +986,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
     @receiver_action
     async def async_select_source(self, source: str) -> None:
         code, quick, station, favorite = self._source_target(source)
+        # A source chosen during a fade before off: the zone stays on.
+        self._stop_fading_off()
         heos = self._device.heos
         if code is None or not self._input_in_standby:
             await self._ensure_on()
@@ -1264,6 +1272,9 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         announcement before then keeps the first snapshot.
         """
 
+        if self._device.heos is not None and self._fading_off:
+            # Going off anyway: off now, so the announcement puts it back off.
+            await self._async_off_now()
         self._cancel_volume_ramp()
 
         if self._device.heos is None:

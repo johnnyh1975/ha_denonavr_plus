@@ -142,7 +142,7 @@
               "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
               "announce_chime": "HEOS reproduce primero un breve aviso sonoro y el anuncio cuando termina.",
               "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
               "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
               "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }
           }
         }

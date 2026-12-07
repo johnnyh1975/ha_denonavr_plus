@@ -447,6 +447,9 @@ class MediaBrowserMixin(MediaPlayerBase):
     ) -> None:
         """A quick select, a source, a linked player's media, or a URL (also TTS)."""
 
+        if not kwargs.get(ATTR_MEDIA_ANNOUNCE):
+            # Something to play during a fade before off: the zone stays on.
+            self._stop_fading_off()
         if media_id.startswith(_LINKED):
             await self._async_play_linked(media_type, media_id, kwargs)
             return

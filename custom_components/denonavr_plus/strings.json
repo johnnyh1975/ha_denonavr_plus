@@ -142,7 +142,7 @@
               "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
               "announce_chime": "HEOS plays a short chime first and the announcement once it has ended.",
               "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
               "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
               "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
           }
         }

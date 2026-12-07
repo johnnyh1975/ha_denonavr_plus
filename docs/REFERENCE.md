@@ -74,8 +74,8 @@ it is submitted.
     volume while it runs) is not remembered. The
     volumes are kept with the entry and survive restarts.
   - **Largest jump up** in dB (empty: no limit): a `media_player.volume_set`
-    that would raise the zone by more at once (an automation, a voice
-    assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a
+    that would raise the zone by more at once (the player's slider, an
+    automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a
     second instead, in the background; touching the volume meanwhile stops
     the ramp where it is. Down, volume up and down, the volume number, the
     turn-on volume and activities go at once.
@@ -136,24 +136,35 @@ input.
 - **Fade out before off** in seconds: turning the zone off from Home
   Assistant (its player, an automation, voice, *All zones off*) first lowers
   it by 40 dB over that time, then switches it off; the action returns at
-  once. Touching the volume or switching the zone on during the fade keeps it
-  on. Switching off at the receiver or by its remote does not fade.
-- **Fade out before the sleep timer** in seconds: the same, timed from the
-  receiver's sleep timer so that it ends when the timer runs out (`SLP`,
-  `Z2SLP`); the receiver then switches itself off. The end is counted from
-  each report of the timer; whether a receiver reports the minutes left
-  is not yet confirmed, and one that only repeats the time set fades later
-  rather than earlier.
+  once. Touching the volume, switching the zone on, choosing a source,
+  playing something or switching the *Music* switch on during the fade keeps
+  it on; turning it off again goes on from where the fade is. A duck during
+  the fade is skipped. An announcement during the fade switches the zone off
+  at once and plays; afterwards the zone is off again. Switching off at the
+  receiver, by its remote, by the *Remote* entity or by the *Music* switch
+  does not fade. A restart or reload of the integration during the fade stops
+  it: the zone stays on at the volume the fade had reached.
+- **Fade out before the sleep timer** in seconds (main zone and zone 2; zone 3
+  has no sleep timer): the same, timed from the receiver's sleep timer so that
+  it ends when the timer runs out (`SLP`, `Z2SLP`); the receiver then switches
+  itself off. The end is counted from each report of the timer until the fade
+  starts; whether a receiver reports the minutes left is not yet confirmed,
+  and one that only repeats the time set fades later rather than earlier. A
+  fade runs once per timer; turning the zone off during it still brings back
+  the volume from before.
+- While a fade or a wake-up's rise runs, *Volume per input* neither remembers
+  the steps nor sets the input's own volume.
 - After a fade the receiver would start at the faded volume next time. When
   the zone comes on again at exactly that volume, the volume from before the
   fade comes back a second later, within the zone's limit. A turn-on volume
   from the options, the receiver's own Power On Level or a hand on the knob
-  wins. Kept with the entry, so it holds over a restart.
+  wins; an announcement that switches the zone on for a moment leaves it for
+  the next start. Kept with the entry, so it holds over a restart.
 - **Off when the room is empty**: sensors that are on while someone is in
   the room (occupancy, motion, presence: binary sensors, helpers, switches),
   and **minutes the room is empty** (default 15). When all of them have been
-  off that long while the zone is on, it turns off through its own action,
-  with its fade. A sensor that is unavailable or unknown counts as someone
+  off that long while the zone is on, it turns off through its own action:
+  with a fade if *Fade out before off* is set, otherwise at once. A sensor that is unavailable or unknown counts as someone
   there; a change of volume or input in between starts the wait over. The
   wait lives in memory: after a restart it starts over.
 

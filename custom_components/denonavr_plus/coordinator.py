@@ -13,6 +13,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta
 from enum import StrEnum
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -149,6 +150,11 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # Zones ducked now (media_player_duck.py): their volume is no one's
         # lasting choice (input_volume.py does not remember it).
         self.ducked: set[str] = set()
+        # Zones whose volume the integration moves now (a fade, a wake-up's
+        # rise; media_player_fade.py): not remembered per input either.
+        self.moving: set[str] = set()
+        # Zones fading out before off, with what keeps them on instead.
+        self.fading_off: dict[str, Callable[[], None]] = {}
         # The activity whose limit holds on a zone: its name, the input it
         # plays, and whether the zone has reported that input since it started.
         self.activity_limits: dict[str, list[Any]] = {}

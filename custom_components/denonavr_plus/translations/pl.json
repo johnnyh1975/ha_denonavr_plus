@@ -142,7 +142,7 @@
               "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
               "announce_chime": "HEOS najpierw odtwarza krótki gong, a komunikat po jego zakończeniu.",
               "chime_url": "Własny dźwięk zamiast gongu integracji. Puste: gong integracji udostępniany przez Home Assistant; amplituner musi mieć dostęp do lokalnego adresu Home Assistant.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
               "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
               "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
               "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
               "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
             }
           }
         }

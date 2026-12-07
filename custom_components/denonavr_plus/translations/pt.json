@@ -142,7 +142,7 @@
               "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
               "announce_chime": "O HEOS toca primeiro um sinal curto e o anúncio quando ele termina.",
               "chime_url": "Um som seu em vez do sinal da integração. Vazio: o sinal da integração, servido pelo Home Assistant; o recetor tem de alcançar o URL local do Home Assistant.",
-              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (um controlo deslizante, uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Definido quando o Home Assistant liga esta zona, em dB.",
               "volume_step": "dB por cada subida ou descida do volume a partir do Home Assistant. Vazio: o passo do recetor (0,5 dB).",
               "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
-              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (um controlo deslizante, uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Definido quando o Home Assistant liga esta zona, em dB.",
               "volume_step": "dB por cada subida ou descida do volume a partir do Home Assistant. Vazio: o passo do recetor (0,5 dB).",
               "volume_per_input": "Quando a zona, ligada, muda para outra entrada, volta o volume com que reproduziu essa entrada da última vez. Ao ligar mantém-se o volume de ligação; o volume próprio de uma atividade tem prioridade.",
-              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
+              "largest_jump": "Se uma ordem de volume fosse subir esta zona mais dB de uma vez (um controlo deslizante, uma automação, um assistente de voz, um agente de IA, Music Assistant), em vez disso sobe a 5 dB por segundo. Descer é imediato. Vazio: sem limite."
             }
           }
         }

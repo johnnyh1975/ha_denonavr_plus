@@ -142,7 +142,7 @@
               "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
               "announce_chime": "HEOS joue d'abord un court carillon, puis l'annonce une fois qu'il est terminé.",
               "chime_url": "Un son à vous à la place du carillon de l'intégration. Vide : le carillon de l'intégration, servi par Home Assistant ; l'ampli doit atteindre l'URL locale de Home Assistant.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           },
           "zone2": {
@@ -160,7 +160,7 @@
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
               "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           },
           "zone3": {
@@ -178,7 +178,7 @@
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
               "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
               "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
             }
           }
         }

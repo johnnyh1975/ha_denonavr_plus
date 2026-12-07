@@ -56,6 +56,7 @@ from .choices import (
     OPT_ZONES,
 )
 from . import empty_room
+from .media_player_fade import SLEEP_TIMER_ZONES
 from .volume import (
     OPT_ANNOUNCE_VOLUME,
     OPT_FADE_OUT,
@@ -284,9 +285,6 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     OPT_FADE_OUT, description={"suggested_value": current.get(OPT_FADE_OUT)}
                 ): FADE_SELECTOR,
                 vol.Optional(
-                    OPT_SLEEP_FADE, description={"suggested_value": current.get(OPT_SLEEP_FADE)}
-                ): FADE_SELECTOR,
-                vol.Optional(
                     empty_room.OPT_EMPTY_ROOM,
                     description={"suggested_value": current.get(empty_room.OPT_EMPTY_ROOM)},
                 ): EntitySelector(
@@ -301,6 +299,13 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     },
                 ): MINUTES_SELECTOR,
             }
+            if zone in SLEEP_TIMER_ZONES:
+                # Zone 3 has no sleep timer the integration reads.
+                zone_fields[
+                    vol.Optional(
+                        OPT_SLEEP_FADE, description={"suggested_value": current.get(OPT_SLEEP_FADE)}
+                    )
+                ] = FADE_SELECTOR
             fields[vol.Required(zone)] = section(
                 vol.Schema(zone_fields), {"collapsed": zone != "main"}
             )

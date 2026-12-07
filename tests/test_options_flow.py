@@ -535,3 +535,26 @@ async def test_the_largest_jump_is_a_volume_option(
     schema = result["data_schema"].schema
     main = next(value for key, value in schema.items() if str(key) == "main")
     assert volume.OPT_LARGEST_JUMP in [str(key) for key in main.schema.schema]
+
+
+async def test_only_zones_with_a_sleep_timer_offer_its_fade(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from unittest.mock import patch
+
+    from custom_components.denonavr_plus import volume
+
+    with patch(
+        "custom_components.denonavr_plus.options_flow.zones_of",
+        return_value=["main", "zone2", "zone3"],
+    ):
+        result = await options_step(hass, loaded_entry, "turn_off")
+    schema = result["data_schema"].schema
+    fields = {
+        str(key): [str(field) for field in value.schema.schema] for key, value in schema.items()
+    }
+    assert volume.OPT_SLEEP_FADE in fields["main"]
+    assert volume.OPT_SLEEP_FADE in fields["zone2"]
+    # Zone 3 has no sleep timer to fade before.
+    assert volume.OPT_SLEEP_FADE not in fields["zone3"]
+    assert volume.OPT_FADE_OUT in fields["zone3"]

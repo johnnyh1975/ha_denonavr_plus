@@ -215,6 +215,9 @@ class DenonAvrMusicSwitch(DenonAvrEntity, SwitchEntity):
     @receiver_action
     async def async_turn_on(self, **kwargs: Any) -> None:
         device = self.coordinator.device
+        if (stop := self.coordinator.fading_off.get(self._zone.id)) is not None:
+            # Music during a fade before off: the zone stays on.
+            stop()
         await volume.async_zone_on(
             device,
             self._zone.id,

@@ -268,13 +268,15 @@ you switch it on again.
 Per zone, all off until you set them:
 
 - **Fade out before off**: turning the zone off from Home Assistant lowers
-  it first over the seconds you set (8 is gentle). Touch the volume during
-  the fade and it stays on.
-- **Fade out before the sleep timer**: the same before the receiver's own
-  sleep timer runs out; the receiver then switches itself off.
+  it first over the seconds you set (8 is gentle). Touch the volume, choose a
+  source or start music during the fade and it stays on. The receiver's own
+  remote and the *Music* switch turn off at once.
+- **Fade out before the sleep timer** (main zone and zone 2): the same before
+  the receiver's own sleep timer runs out; the receiver then switches itself
+  off.
 - **Off when the room is empty**: choose the occupancy or motion sensors of
   the room and the minutes. When none of them has seen anyone for that long,
-  the zone fades out and turns off. A sensor that is offline counts as
+  the zone turns off, with a fade if you set *Fade out before off*. A sensor that is offline counts as
   someone there, so the music never stops just because a sensor dropped out.
 
 After a fade the next start brings back the volume from before, unless a
