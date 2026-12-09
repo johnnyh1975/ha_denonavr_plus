@@ -95,10 +95,6 @@ _SNAPSHOT_VERSION = 1
 SNAPSHOT_SAVE_DELAY = 10.0
 
 
-class ModelNotNamedYet(ConnectionError):
-    """The receiver answered, still without the model it named before."""
-
-
 def snapshot_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
     """Where the last discovery of an entry is kept (see async_setup)."""
 
@@ -218,6 +214,17 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         ]
         try:
             await self.device.async_discover(known, snapshot)
+            if not self.device.discovery.device.model_name and (
+                (snapshot or {}).get("device") or {}
+            ).get("model_name"):
+                # A receiver still starting answers without its model (as the
+                # official integration found, core #193612); an AVR-X2000 in
+                # standby can keep doing so. Entities set up now would be named
+                # "Denon AVR": start from the last discovery instead, and set
+                # up in full once it names its model. One that never named it
+                # (no ModelName, or a UPnP description without it) is set up
+                # as "Denon AVR", as the config flow named it.
+                raise ConnectionError("the receiver did not name its model yet")
         except ConnectionError:
             # A receiver off without network standby does not answer. With the
             # last discovery the media players can still be set up (shown off,
@@ -227,22 +234,12 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             self.device.restore_discovery(snapshot)
             self.start_path = StartPath.OFFLINE
             _LOGGER.info(
-                "%s does not answer; starting its media players from the last "
+                "%s does not answer in full; starting its media players from the last "
                 "discovery until it does",
                 self.device.discovery.device.model_name or "Denon AVR",
             )
             await self.device.async_start()
             return
-        if not self.device.discovery.device.model_name and (
-            (snapshot or {}).get("device") or {}
-        ).get("model_name"):
-            # A receiver still starting answers without its model (as the
-            # official integration found, core #193612). Entities and devices
-            # set up now would be named "Denon AVR"; try again a little later.
-            # Only for a receiver that named it before: one that never does
-            # (no ModelName, or a UPnP description without it) is set up as
-            # "Denon AVR", as the config flow named it.
-            raise ModelNotNamedYet("the receiver did not name its model yet")
         # A model-dependent control answered once stays: one late reply at a
         # start (or a receiver in standby) must not drop its entity.
         self.device.discovery.answered |= set((snapshot or {}).get("answered", []))
@@ -652,7 +649,10 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
 
         assert self.config_entry is not None
         try:
-            await self.device.async_fetch_identity()
+            identity = await self.device.async_fetch_identity()
+            if not identity.model_name and self.device.discovery.device.model_name:
+                # Still without the model it named before (see async_setup).
+                raise ConnectionError("the receiver did not name its model yet")
         except Exception as err:  # noqa: BLE001 - a background task must not raise
             _LOGGER.debug("Receiver answers, but not its device description yet: %s", err)
             self._identify_after = dt_util.utcnow() + RECONCILE_INTERVAL

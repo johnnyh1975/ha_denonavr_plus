@@ -60,7 +60,8 @@ class UpnpClient:
                     )
                     return None
                 return await response.text()
-        except (aiohttp.ClientError, TimeoutError) as err:
+        except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
+            # A garbled document is no answer.
             _LOGGER.debug("GET %s failed: %s", self._url, err)
             return None
 
@@ -72,7 +73,8 @@ class UpnpClient:
             timeout = aiohttp.ClientTimeout(total=HTTP_TIMEOUT)
             async with self._session.get(url, timeout=timeout) as response:
                 return await response.text() if response.status == 200 else None
-        except (aiohttp.ClientError, TimeoutError) as err:
+        except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
+            # A garbled document is no answer.
             _LOGGER.debug("GET %s failed: %s", url, err)
             return None
 

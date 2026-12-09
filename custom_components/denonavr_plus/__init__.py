@@ -57,7 +57,6 @@ from .const import (
 from .coordinator import (
     DenonAvrConfigEntry,
     DenonAvrCoordinator,
-    ModelNotNamedYet,
     connection_options,
     snapshot_store,
 )
@@ -106,9 +105,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
         await coordinator.async_shutdown()
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
-            translation_key=(
-                "model_not_named_yet" if isinstance(err, ModelNotNamedYet) else "cannot_reach"
-            ),
+            translation_key="cannot_reach",
             translation_placeholders={"host": host, "error": str(err)},
         ) from err
     except Exception:

@@ -501,12 +501,13 @@ async def test_linking_a_player_to_the_network_input_shows_the_music_switches(
     )
 
 
-async def test_a_receiver_without_its_model_yet_is_tried_again(
+async def test_a_receiver_without_its_model_yet_starts_from_the_last_discovery(
     hass: HomeAssistant, receiver_network: Any
 ) -> None:
-    """Still starting, it answers without the model it named before: tried again.
+    """Still starting (or stuck), it answers without the model it named before.
 
-    No entities named "Denon AVR", and the reason says it was reached.
+    No entities or devices named "Denon AVR": it starts from the last discovery,
+    and sets up in full once it names its model (tests/test_coordinator.py).
     """
     import re
 
@@ -522,9 +523,10 @@ async def test_a_receiver_without_its_model_yet_is_tried_again(
     with patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=text)):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-    assert entry.state is ConfigEntryState.SETUP_RETRY
-    assert entry.reason is not None and "not named its model" in entry.reason
-    assert not er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.started_offline
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert devices and all(device.name != "Denon AVR" for device in devices)
 
 
 async def test_a_receiver_that_never_names_its_model_is_set_up(

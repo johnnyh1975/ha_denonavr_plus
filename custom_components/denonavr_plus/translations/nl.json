@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "De receiver op {host} is niet bereikbaar ({error}). Het instellen wordt opnieuw geprobeerd."
     },
-    "model_not_named_yet": {
-      "message": "De receiver op {host} antwoordt, maar heeft zijn model nog niet genoemd; hij start waarschijnlijk nog op. De installatie wordt opnieuw geprobeerd."
-    },
     "play_url_unsupported": {
       "message": "De {model} speelt geen webadressen af: hij heeft geen HEOS. Kies in plaats daarvan een bron of een snelkeuze."
     },

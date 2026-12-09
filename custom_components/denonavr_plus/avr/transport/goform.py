@@ -152,7 +152,8 @@ class GoformClient:
                     _LOGGER.debug("POST %s returned HTTP %s", url, response.status)
                     return None
                 return await response.text()
-        except (aiohttp.ClientError, TimeoutError) as err:
+        except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
+            # A garbled answer is no answer.
             _LOGGER.debug("POST %s failed: %s", url, err)
             return None
 
@@ -172,6 +173,11 @@ class GoformClient:
                 return await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
             _LOGGER.debug("GET %s failed: %s", url, err)
+            return None
+        except UnicodeDecodeError as err:
+            # A garbled document (an AVR-X2000 sent one with stray bytes after
+            # running for weeks) is no answer; it must not end the setup.
+            _LOGGER.debug("GET %s answered with a garbled document: %s", url, err)
             return None
 
     @staticmethod

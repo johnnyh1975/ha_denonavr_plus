@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "No se puede contactar con el receptor en {host} ({error}). La configuración se reintenta."
     },
-    "model_not_named_yet": {
-      "message": "El receptor en {host} responde, pero aún no ha indicado su modelo; probablemente todavía se está iniciando. Se reintentará la configuración."
-    },
     "play_url_unsupported": {
       "message": "El {model} no reproduce direcciones web: no tiene HEOS. Elige una fuente o un Quick Select."
     },

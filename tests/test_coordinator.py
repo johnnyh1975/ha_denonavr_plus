@@ -30,7 +30,7 @@ from custom_components.denonavr_plus.const import (
 )
 
 from .common import entity_id
-from .fakes import FakeHeos, FakeTelnet
+from .fakes import RECORDING, FakeHeos, FakeTelnet, deviceinfo
 
 HTTP_OK: dict[str, Any] = {"power": True, "volume_db": -40.0}
 
@@ -410,6 +410,52 @@ async def test_telnet_alone_does_not_reload_in_a_loop(
     assert coordinator._identify_after > dt_util.utcnow() + timedelta(seconds=50)
     coordinator._identify_after = dt_util.utcnow() - timedelta(seconds=1)
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        telnet.push("PWON")
+        await _settle(hass)
+    reload.assert_called_once_with(loaded_entry.entry_id)
+
+
+async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An AVR-X2000 in standby answered, but without the model it named before.
+
+    No setup retried for good with every entity gone: the media players come up
+    from the last discovery, named as before, and the full setup follows once
+    the receiver names its model again.
+    """
+    import re
+
+    full = deviceinfo(RECORDING)
+    nameless = re.sub(r"<ModelName>[^<]*</ModelName>", "<ModelName></ModelName>", full)
+    assert nameless != full
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    without_model = AsyncMock(return_value=nameless)
+    with patch.object(GoformClient, "async_get_device_info", without_model):
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+        assert loaded_entry.state is ConfigEntryState.LOADED
+        coordinator = loaded_entry.runtime_data
+        assert coordinator.started_offline
+        from homeassistant.helpers import entity_registry as er
+
+        player = er.async_get(hass).async_get(entity_id(hass, loaded_entry, "media_player_main"))
+        assert player is not None and player.device_id is not None
+        device = dr.async_get(hass).async_get(player.device_id)
+        assert device is not None and device.name == "AVC-X3700H"
+        # Telnet answers, the description still without the model: no reload yet.
+        with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+            telnet = FakeTelnet.instances[-1]
+            telnet.connected = True
+            telnet.set_available(True)
+            await _settle(hass)
+        reload.assert_not_called()
+    # It names its model again: the full setup follows.
+    coordinator._identify_after = dt_util.utcnow() - timedelta(seconds=1)
+    with (
+        patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=full)),
+        patch.object(hass.config_entries, "async_schedule_reload") as reload,
+    ):
         telnet.push("PWON")
         await _settle(hass)
     reload.assert_called_once_with(loaded_entry.entry_id)

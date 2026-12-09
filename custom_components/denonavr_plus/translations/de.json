@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "Der Receiver unter {host} ist nicht erreichbar ({error}). Die Einrichtung wird wiederholt."
     },
-    "model_not_named_yet": {
-      "message": "Der Receiver unter {host} antwortet, hat sein Modell aber noch nicht genannt; vermutlich startet er noch. Die Einrichtung wird wiederholt."
-    },
     "play_url_unsupported": {
       "message": "Der {model} spielt keine Webadressen ab: Er hat kein HEOS. Wähle stattdessen eine Quelle oder ein Quick Select."
     },

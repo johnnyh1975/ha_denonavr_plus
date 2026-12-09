@@ -609,6 +609,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_graphic_eq.py",),
     ),
     Mutation(
+        "D59", "a receiver without its model is set up as Denon AVR instead of from the last discovery",
+        "coordinator.py",
+        "                # as \"Denon AVR\", as the config flow named it.\n                raise ConnectionError(\"the receiver did not name its model yet\")\n",
+        "                # as \"Denon AVR\", as the config flow named it.\n                pass\n",
+        ("tests/test_coordinator.py",),
+    ),
+    Mutation(
+        "D60", "the full setup follows before the receiver names its model again",
+        "coordinator.py",
+        "                # Still without the model it named before (see async_setup).\n                raise ConnectionError(\"the receiver did not name its model yet\")\n",
+        "                # Still without the model it named before (see async_setup).\n                pass\n",
+        ("tests/test_coordinator.py",),
+    ),
+    Mutation(
+        "D61", "a garbled Deviceinfo document ends the setup with an error",
+        "avr/transport/goform.py",
+        "        except UnicodeDecodeError as err:\n",
+        "        except ZeroDivisionError as err:\n",
+        ("tests/test_avr_goform.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

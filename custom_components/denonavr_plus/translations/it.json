@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "Impossibile raggiungere il sintoamplificatore a {host} ({error}). La configurazione viene ritentata."
     },
-    "model_not_named_yet": {
-      "message": "Il ricevitore su {host} risponde, ma non ha ancora indicato il suo modello; probabilmente si sta ancora avviando. La configurazione verrà ritentata."
-    },
     "play_url_unsupported": {
       "message": "Il {model} non riproduce indirizzi web: non ha HEOS. Scegli invece una sorgente o un Quick Select."
     },

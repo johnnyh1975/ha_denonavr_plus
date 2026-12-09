@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "Nie można połączyć się z amplitunerem pod adresem {host} ({error}). Konfiguracja zostanie ponowiona."
     },
-    "model_not_named_yet": {
-      "message": "Amplituner pod adresem {host} odpowiada, ale nie podał jeszcze swojego modelu; prawdopodobnie wciąż się uruchamia. Konfiguracja zostanie ponowiona."
-    },
     "play_url_unsupported": {
       "message": "{model} nie odtwarza adresów internetowych: nie ma HEOS. Wybierz źródło lub Quick Select."
     },

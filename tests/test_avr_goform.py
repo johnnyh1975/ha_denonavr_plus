@@ -206,3 +206,17 @@ async def test_an_app_command_not_answered_gives_nothing(
     aioclient_mock.post(re.compile(r"AppCommand0300\.xml$"), **answer)  # type: ignore[arg-type]
     client = GoformClient(async_get_clientsession(hass), HOST)
     assert await client.async_post("/goform/AppCommand0300.xml", "<tx></tx>") is None
+
+
+async def test_a_garbled_deviceinfo_is_no_answer(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """An AVR-X2000 sent Deviceinfo.xml with a stray byte: no crash, no answer.
+
+    The setup then starts from the last discovery instead of failing for good
+    with "Error setting up entry".
+    """
+    garbled = deviceinfo("AVR-X2000-Deviceinfo.xml").encode().replace(b"<ModelName>", b"<Mod\xe2\x41lName>")
+    aioclient_mock.get(URL_80, content=garbled)
+    client = GoformClient(async_get_clientsession(hass), HOST, 80)
+    assert await client.async_get_device_info() is None

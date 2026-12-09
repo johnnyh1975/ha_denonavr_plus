@@ -1543,9 +1543,6 @@
     "cannot_reach": {
       "message": "Cannot reach the receiver at {host} ({error}). Setup is retried."
     },
-    "model_not_named_yet": {
-      "message": "The receiver at {host} answers but has not named its model yet; it is probably still starting. Setup is retried."
-    },
     "play_url_unsupported": {
       "message": "The {model} plays no web addresses: it has no HEOS. Pick a source or a quick select instead."
     },

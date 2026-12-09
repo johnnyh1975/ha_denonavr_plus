@@ -109,7 +109,8 @@ class WebConfigClient:
                         _LOGGER.debug("%s returned HTTP %s", path, response.status)
                         return None
                     return await response.text()
-            except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            except (aiohttp.ClientError, asyncio.TimeoutError, UnicodeDecodeError) as err:
+                # A garbled document is no answer.
                 _LOGGER.debug("GET %s on port %s failed: %s", path, port, err)
         # Nothing answered: try every port again next time.
         self._port = None
