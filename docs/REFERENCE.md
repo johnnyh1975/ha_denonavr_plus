@@ -805,10 +805,13 @@ enum's values.
 ### Graphic equalizer card
 
 The graphic EQ is exposed as plain entities (one number per band, plus the
-speaker‑selection and channel selects), so any card can drive it. For a proper
-fader look, this integration does **not** ship a card (an integration must not);
-instead install a mixer/fader card from HACS — for example **`wrodie/mixer-card`**
-— and point it at the band numbers. A minimal Lovelace example:
+speaker‑selection and channel selects), so any card can drive it. The
+entities are disabled by default; enable them first. For a fader look, this
+integration ships no card; a fader card such as **`wrodie/mixer-card`** (added
+to HACS as a custom repository) takes the range from each band. Pointing a
+fader's `value_entity_id` at its own band shows the value in dB rather than
+percent. A fader can land between the receiver's 0.5 dB steps; the integration
+rounds each edit to the nearest step. A minimal Lovelace example:
 
 ```yaml
 type: vertical-stack
@@ -821,17 +824,27 @@ cards:
       - button.avr_x3600h_graphic_eq_apply
       - button.avr_x3600h_graphic_eq_copy_curve
       - button.avr_x3600h_graphic_eq_default
-  - type: custom:mixer-card
+  - type: custom:custom-mixer-card
+    showActiveButton: false
     faders:
       - entity_id: number.avr_x3600h_graphic_eq_63_hz
+        value_entity_id: number.avr_x3600h_graphic_eq_63_hz
       - entity_id: number.avr_x3600h_graphic_eq_125_hz
+        value_entity_id: number.avr_x3600h_graphic_eq_125_hz
       - entity_id: number.avr_x3600h_graphic_eq_250_hz
+        value_entity_id: number.avr_x3600h_graphic_eq_250_hz
       - entity_id: number.avr_x3600h_graphic_eq_500_hz
+        value_entity_id: number.avr_x3600h_graphic_eq_500_hz
       - entity_id: number.avr_x3600h_graphic_eq_1_khz
+        value_entity_id: number.avr_x3600h_graphic_eq_1_khz
       - entity_id: number.avr_x3600h_graphic_eq_2_khz
+        value_entity_id: number.avr_x3600h_graphic_eq_2_khz
       - entity_id: number.avr_x3600h_graphic_eq_4_khz
+        value_entity_id: number.avr_x3600h_graphic_eq_4_khz
       - entity_id: number.avr_x3600h_graphic_eq_8_khz
+        value_entity_id: number.avr_x3600h_graphic_eq_8_khz
       - entity_id: number.avr_x3600h_graphic_eq_16_khz
+        value_entity_id: number.avr_x3600h_graphic_eq_16_khz
 ```
 
 Pick a channel, adjust the nine faders, then press **Apply** to write that

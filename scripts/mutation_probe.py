@@ -602,6 +602,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_options_flow.py",),
     ),
     Mutation(
+        "D58", "an equalizer edit from a card is staged off the receiver's 0.5 dB grid",
+        "avr/graphic_eq.py",
+        "        self._pending[tag] = min(high, max(low, round(db / step) * step))\n",
+        "        self._pending[tag] = db\n",
+        ("tests/test_avr_graphic_eq.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

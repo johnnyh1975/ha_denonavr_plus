@@ -196,6 +196,21 @@ async def test_apply_sends_the_whole_block_with_the_edit() -> None:
     assert "<Eq16kHz>0</Eq16kHz>" in xml
 
 
+@pytest.mark.parametrize(
+    ("db", "staged", "sent"),
+    [(-8.56, -8.5, "-85"), (2.34, 2.5, "25"), (-0.2, 0.0, "0"), (7.3, 6.0, "60"), (-25.0, -20.0, "-200")],
+)
+async def test_an_edit_lands_on_the_receivers_grid(db: float, staged: float, sent: str) -> None:
+    """A dashboard card can send any value; the receiver takes 0.5 dB steps in its range."""
+    webconfig = FakeWebConfig(accept=True)
+    eq = _controller(webconfig)
+    await eq.set_band("Eq1kHz", db)
+
+    assert eq.band_value("Eq1kHz") == staged
+    await eq.apply()
+    assert f"<Eq1kHz>{sent}</Eq1kHz>" in webconfig.writes[-1][2]
+
+
 async def test_channel_and_mode_changes_drop_staged_edits() -> None:
     api = FakeSetupApi()
     eq = _eq(api)

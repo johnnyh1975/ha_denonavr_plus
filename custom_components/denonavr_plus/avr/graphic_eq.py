@@ -226,8 +226,13 @@ class GraphicEqController:
         await self.refresh()
 
     async def set_band(self, tag: str, db: float) -> None:
-        # Stage the edit; apply() writes the whole block for the channel.
-        self._pending[tag] = db
+        # Stage the edit; apply() writes the whole block for the channel. On the
+        # receiver's grid: a card that maps a fader to the range sends any
+        # value (-8.56), the receiver takes 0.5 dB steps within its range.
+        step = float(self._grammar.get("step_db", 0.5))
+        low = float(self._grammar.get("min_db", -20.0))
+        high = float(self._grammar.get("max_db", 6.0))
+        self._pending[tag] = min(high, max(low, round(db / step) * step))
         self._on_update()
 
     async def apply(self) -> None:
