@@ -159,6 +159,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # live control. The length-framed TCP status channel is used only for a
         # one-shot read at discovery (amp assignment).
         self._goform = GoformClient(session, host, http_port or DEFAULT_PORT)
+        # The last good Deviceinfo.xml, kept with the snapshot (discovery.py).
+        self._device_info_xml = None
         self._upnp = UpnpClient(session, host)
         # Setup-interface config API (HTTPS 10443 or HTTP 11080), used for the manual graphic
         # EQ per-band values, which are not on the telnet channel. The EQ

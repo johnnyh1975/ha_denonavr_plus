@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import logging
+import re
 from collections.abc import Awaitable, Sequence
 from dataclasses import asdict, fields
 from typing import Any
@@ -50,6 +51,21 @@ from .transport import (
 )
 from .device_base import DeviceBase
 _LOGGER = logging.getLogger(__name__)
+
+#: A ModelName element with a name in it.
+_MODEL_NAME = re.compile(r"<ModelName>\s*\*?\s*[^<\s]")
+
+
+def _kept_device_info(snapshot: dict[str, Any] | None) -> str | None:
+    """The last good Deviceinfo.xml of the snapshot, if it names the snapshot's model."""
+
+    if not snapshot:
+        return None
+    kept = snapshot.get("device_info_xml")
+    model = (snapshot.get("device") or {}).get("model_name")
+    if not isinstance(kept, str) or not model or model not in kept:
+        return None
+    return kept
 
 #: What a firmware update changes in the UPnP description (the device card
 #: and the update entity show them).
@@ -96,6 +112,9 @@ def parse_zone_names(text: str | None, zones: dict[str, str]) -> dict[str, str]:
 
 class DiscoveryMixin(DeviceBase):
     """Identity, capabilities, the snapshot and the wait for the first answers."""
+
+    #: The last good Deviceinfo.xml, kept with the snapshot.
+    _device_info_xml: str | None = None
 
     async def async_fetch_identity(self) -> DeviceInfo:
         """Fetch just the device identity (model name, MAC) over HTTP.
@@ -186,6 +205,43 @@ class DiscoveryMixin(DeviceBase):
             raise ConnectionError(f"No Deviceinfo response from {self._host}")
         return text
 
+    async def _async_device_info_or_kept(self, snapshot: dict[str, Any] | None) -> str:
+        """Deviceinfo.xml, or the one of the last start for the receiver it came from.
+
+        A receiver that has run for weeks can answer it garbled or without its
+        model (an AVR-X2000 did) while telnet works. A receiver known from the
+        last start is no problem then: its last good document stands in, and
+        the setup goes on as usual. Raises ConnectionError when nothing
+        answered (the receiver off), as before.
+        """
+
+        try:
+            text = await self._async_device_info()
+        except ConnectionError:
+            kept = _kept_device_info(snapshot)
+            if kept is None or not self._goform.last_garbled:
+                raise
+            _LOGGER.info(
+                "%s answered its device description garbled; using the one from the last start",
+                self._host,
+            )
+            self._device_info_xml = kept
+            return kept
+        if is_without_deviceinfo(text):
+            return text
+        if _MODEL_NAME.search(text):
+            self._device_info_xml = text
+            return text
+        kept = _kept_device_info(snapshot)
+        if kept is None:
+            return text
+        _LOGGER.info(
+            "%s answered its device description without its model; using the one from the last start",
+            self._host,
+        )
+        self._device_info_xml = kept
+        return kept
+
     async def async_discover(
         self,
         known_answers: Sequence[KnownAnswers] = (),
@@ -201,7 +257,7 @@ class DiscoveryMixin(DeviceBase):
         """
 
         started = asyncio.get_running_loop().time()
-        xml_text = await self._async_device_info()
+        xml_text = await self._async_device_info_or_kept(snapshot)
         self.setup_timings["deviceinfo"] = self._ms_since(started)
         # Tell the parser which feature blocks to read titles/labels from, using
         # the feature names the profile associates with its controls.
@@ -446,6 +502,9 @@ class DiscoveryMixin(DeviceBase):
             # The rest of what the entities are built from, for a start that
             # does not ask first (async_discover with the snapshot).
             "layout_version": LAYOUT_VERSION,
+            # The last good Deviceinfo.xml, for a start where the receiver
+            # answers it garbled or without its model.
+            "device_info_xml": self._device_info_xml,
             "speaker_config": {
                 group: sorted(values) for group, values in discovery.speaker_config.items()
             },
@@ -538,6 +597,8 @@ class DiscoveryMixin(DeviceBase):
             return {key: value for key, value in data.items() if key in names}
 
         discovery = self._discovery
+        kept = snapshot.get("device_info_xml")
+        self._device_info_xml = kept if isinstance(kept, str) else None
         discovery.device = DeviceInfo(**known(DeviceInfo, snapshot.get("device", {})))
         # The same variants as with the receiver answering: commands sent
         # once it does, and the values read, use its encodings.

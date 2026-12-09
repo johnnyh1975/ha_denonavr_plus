@@ -12,7 +12,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -415,10 +415,52 @@ async def test_telnet_alone_does_not_reload_in_a_loop(
     reload.assert_called_once_with(loaded_entry.entry_id)
 
 
-async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
+@pytest.mark.parametrize("answer", ["without_model", "garbled"])
+async def test_a_known_receiver_answering_badly_sets_up_in_full(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any], answer: str
+) -> None:
+    """An AVR-X2000 answered Deviceinfo.xml without its model, then garbled.
+
+    Known from the last start, that is no problem: its last good document
+    stands in and every entity comes up as before.
+    """
+    import re
+
+    key = f"{DOMAIN}.{loaded_entry.entry_id}.discovery"
+    assert "<ModelName>" in hass_storage[key]["data"]["device_info_xml"]
+    entities = {
+        entry.entity_id
+        for entry in er.async_entries_for_config_entry(er.async_get(hass), loaded_entry.entry_id)
+    }
+    nameless = re.sub(r"<ModelName>[^<]*</ModelName>", "", deviceinfo(RECORDING))
+
+    async def garbled(client: GoformClient) -> None:
+        client.last_garbled = True
+
+    reply: Any = AsyncMock(return_value=nameless) if answer == "without_model" else garbled
+    with patch.object(GoformClient, "async_get_device_info", reply):
+        assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+    assert loaded_entry.state is ConfigEntryState.LOADED
+    assert not loaded_entry.runtime_data.started_offline
+    assert loaded_entry.runtime_data.device.discovery.device.model_name == "AVC-X3700H"
+    assert {
+        entry.entity_id
+        for entry in er.async_entries_for_config_entry(er.async_get(hass), loaded_entry.entry_id)
+    } == entities
+
+
+async def test_a_receiver_switched_off_does_not_use_the_kept_description(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    """An AVR-X2000 in standby answered, but without the model it named before.
+    """Nothing answered at all: the media players wait, as before."""
+    await _start_offline(hass, loaded_entry)
+
+
+async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    """Without a kept description (a snapshot of an older version) and no model.
 
     No setup retried for good with every entity gone: the media players come up
     from the last discovery, named as before, and the full setup follows once
@@ -430,6 +472,7 @@ async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
     nameless = re.sub(r"<ModelName>[^<]*</ModelName>", "<ModelName></ModelName>", full)
     assert nameless != full
     assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    del hass_storage[f"{DOMAIN}.{loaded_entry.entry_id}.discovery"]["data"]["device_info_xml"]
     without_model = AsyncMock(return_value=nameless)
     with patch.object(GoformClient, "async_get_device_info", without_model):
         assert await hass.config_entries.async_setup(loaded_entry.entry_id)
@@ -437,8 +480,6 @@ async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
         assert loaded_entry.state is ConfigEntryState.LOADED
         coordinator = loaded_entry.runtime_data
         assert coordinator.started_offline
-        from homeassistant.helpers import entity_registry as er
-
         player = er.async_get(hass).async_get(entity_id(hass, loaded_entry, "media_player_main"))
         assert player is not None and player.device_id is not None
         device = dr.async_get(hass).async_get(player.device_id)

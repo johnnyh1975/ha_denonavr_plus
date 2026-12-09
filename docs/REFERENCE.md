@@ -1277,6 +1277,14 @@ integrations starting at the same time) and how the start went (`start_path`): `
 with part of it, `full` asking everything, `offline` while the receiver did
 not answer.
 
+A receiver that has run for a long time sometimes answers its device
+description (`Deviceinfo.xml`) garbled or without its model, while telnet
+keeps working. For a receiver known from an earlier start that is no
+problem: the last good description stands in and everything is set up as
+usual (logged at info level). Without one, the media players start from the
+last discovery and the rest follows once the receiver answers properly. If it
+keeps happening, unplug the receiver for a minute.
+
 ## Event: input followed
 
 When the main zone follows a linked player (**Main zone switches to this

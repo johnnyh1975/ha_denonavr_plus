@@ -630,6 +630,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_goform.py",),
     ),
     Mutation(
+        "D62", "a receiver switched off starts from the kept description as if it answered",
+        "avr/discovery.py",
+        "            if kept is None or not self._goform.last_garbled:\n",
+        "            if kept is None:\n",
+        ("tests/test_coordinator.py",),
+    ),
+    Mutation(
+        "D63", "a known receiver without its model is not set up from its kept description",
+        "avr/discovery.py",
+        "        kept = _kept_device_info(snapshot)\n        if kept is None:\n            return text\n",
+        "        kept = None\n        if kept is None:\n            return text\n",
+        ("tests/test_coordinator.py",),
+    ),
+    Mutation(
+        "D64", "the last good description is not kept with the snapshot",
+        "avr/discovery.py",
+        "            \"device_info_xml\": self._device_info_xml,\n",
+        "            \"device_info_xml\": None,\n",
+        ("tests/test_coordinator.py",),
+    ),
+    Mutation(
         "D10", "the communication log holds only five minutes of tests",
         "avr/transport/telnet.py",
         "LOG_LINES = 1500",

@@ -100,6 +100,8 @@ class GoformClient:
         self._session = session
         self._base = f"http://{host}:{port}"
         self.port = port
+        #: The last GET answered, but with a document that did not decode.
+        self.last_garbled = False
 
     async def async_get_device_info(self) -> str | None:
         """Fetch the raw Deviceinfo XML, or None on failure."""
@@ -161,6 +163,7 @@ class GoformClient:
         """Perform a GET against the goform base and return the body text."""
 
         url = f"{self._base}{path}"
+        self.last_garbled = False
         try:
             timeout = aiohttp.ClientTimeout(total=HTTP_TIMEOUT)
             # Never follow a redirect: newer firmware sends port 80 to HTTPS.
@@ -178,6 +181,7 @@ class GoformClient:
             # A garbled document (an AVR-X2000 sent one with stray bytes after
             # running for weeks) is no answer; it must not end the setup.
             _LOGGER.debug("GET %s answered with a garbled document: %s", url, err)
+            self.last_garbled = True
             return None
 
     @staticmethod
