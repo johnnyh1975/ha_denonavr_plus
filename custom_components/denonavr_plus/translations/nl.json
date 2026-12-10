@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Hoofdzone",
-            "description": "Per zone. Laat een veld leeg voor geen instelling.",
             "data": {
               "fade_out": "Uitfaden voor het uitschakelen",
               "sleep_fade": "Uitfaden voor de slaaptimer",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zone 2",
-            "description": "Per zone. Laat een veld leeg voor geen instelling.",
             "data": {
               "fade_out": "Uitfaden voor het uitschakelen",
               "sleep_fade": "Uitfaden voor de slaaptimer",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zone 3",
-            "description": "Per zone. Laat een veld leeg voor geen instelling.",
             "data": {
               "fade_out": "Uitfaden voor het uitschakelen",
               "sleep_fade": "Uitfaden voor de slaaptimer",

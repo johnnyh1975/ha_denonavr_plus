@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Zone principale",
-            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
             "data": {
               "fade_out": "Fondu avant l'extinction",
               "sleep_fade": "Fondu avant la mise en veille programmée",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zone 2",
-            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
             "data": {
               "fade_out": "Fondu avant l'extinction",
               "sleep_fade": "Fondu avant la mise en veille programmée",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zone 3",
-            "description": "Par zone. Laissez un champ vide pour aucun réglage.",
             "data": {
               "fade_out": "Fondu avant l'extinction",
               "sleep_fade": "Fondu avant la mise en veille programmée",

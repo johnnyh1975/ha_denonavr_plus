@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Strefa główna",
-            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
             "data": {
               "fade_out": "Wyciszanie przed wyłączeniem",
               "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Strefa 2",
-            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
             "data": {
               "fade_out": "Wyciszanie przed wyłączeniem",
               "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Strefa 3",
-            "description": "Dla każdej strefy. Puste pole oznacza brak ustawienia.",
             "data": {
               "fade_out": "Wyciszanie przed wyłączeniem",
               "sleep_fade": "Wyciszanie przed wyłącznikiem czasowym",

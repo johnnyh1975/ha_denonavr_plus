@@ -282,6 +282,8 @@ Per zone, all off until you set them:
 After a fade the next start brings back the volume from before, unless a
 turn-on volume is set.
 
+![Fade and turn off: a fade before off and before the sleep timer, and off when the room is empty](images/guide/options-turn-off.png)
+
 ### Quiet mode
 
 Choose the zones, the entities that switch it on (a child's room occupied,
@@ -435,6 +437,8 @@ GitHub address:
   on the days you choose, at a time, a zone comes on quietly with internet
   radio, a favorite or the tuner and gets louder over some minutes. Touch
   the volume and it stays where it is.
+
+  ![The blueprint wake up with the radio](images/guide/wake-up-blueprint.png)
 
 Good practice for your own:
 
@@ -623,6 +627,8 @@ Home Assistant's, and *start {activity}* alone would also catch *start a
 timer* or *start the vacuum*. For the two speech clarity sentences, expose the
 **Speech clarity** switch and give it the alias *speech clarity* (in German
 *Sprachverständlichkeit*) on its settings page.
+
+![Assist answers what the receiver plays](images/guide/assist-what-is-playing.png)
 
 ```yaml
 language: "en"

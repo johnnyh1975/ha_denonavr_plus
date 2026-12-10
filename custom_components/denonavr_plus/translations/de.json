@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Hauptzone",
-            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
             "data": {
               "fade_out": "Vor dem Ausschalten ausblenden",
               "sleep_fade": "Vor dem Sleep-Timer ausblenden",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zone 2",
-            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
             "data": {
               "fade_out": "Vor dem Ausschalten ausblenden",
               "sleep_fade": "Vor dem Sleep-Timer ausblenden",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zone 3",
-            "description": "Je Zone. Ein leeres Feld bedeutet: keine Einstellung.",
             "data": {
               "fade_out": "Vor dem Ausschalten ausblenden",
               "sleep_fade": "Vor dem Sleep-Timer ausblenden",

@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Zona principale",
-            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
             "data": {
               "fade_out": "Dissolvenza prima dello spegnimento",
               "sleep_fade": "Dissolvenza prima del timer di spegnimento",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zona 2",
-            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
             "data": {
               "fade_out": "Dissolvenza prima dello spegnimento",
               "sleep_fade": "Dissolvenza prima del timer di spegnimento",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zona 3",
-            "description": "Per zona. Lascia un campo vuoto per nessuna impostazione.",
             "data": {
               "fade_out": "Dissolvenza prima dello spegnimento",
               "sleep_fade": "Dissolvenza prima del timer di spegnimento",

@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Main zone",
-            "description": "Per zone. Leave a field empty for no setting.",
             "data": {
               "fade_out": "Fade out before off",
               "sleep_fade": "Fade out before the sleep timer",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zone 2",
-            "description": "Per zone. Leave a field empty for no setting.",
             "data": {
               "fade_out": "Fade out before off",
               "sleep_fade": "Fade out before the sleep timer",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zone 3",
-            "description": "Per zone. Leave a field empty for no setting.",
             "data": {
               "fade_out": "Fade out before off",
               "sleep_fade": "Fade out before the sleep timer",

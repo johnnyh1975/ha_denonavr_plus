@@ -468,7 +468,6 @@
         "sections": {
           "main": {
             "name": "Zona principal",
-            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
             "data": {
               "fade_out": "Desvanecer antes de desligar",
               "sleep_fade": "Desvanecer antes do temporizador de desligar",
@@ -484,7 +483,6 @@
           },
           "zone2": {
             "name": "Zona 2",
-            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
             "data": {
               "fade_out": "Desvanecer antes de desligar",
               "sleep_fade": "Desvanecer antes do temporizador de desligar",
@@ -500,7 +498,6 @@
           },
           "zone3": {
             "name": "Zona 3",
-            "description": "Por zona. Deixe um campo vazio para nenhuma definição.",
             "data": {
               "fade_out": "Desvanecer antes de desligar",
               "sleep_fade": "Desvanecer antes do temporizador de desligar",
