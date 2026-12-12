@@ -149,6 +149,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # The setup answers of this receiver, kept to skip asking at the next start.
         self.known_answers: KnownAnswers | None = None
         self._media_task: asyncio.Future[None] | None = None
+        self._tuner_names_asked: set[bool] = set()
         self._profile: ProtocolProfile = load_profile()
         self._discovery = Discovery()
         self._state = AvrState()

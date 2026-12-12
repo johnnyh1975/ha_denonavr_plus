@@ -169,6 +169,9 @@ _NETAUDIO_KEYS: dict[str, Spec] = {
     "tuner_presets": _TUNER_PRESETS,
     "tuner_queries": STRINGS,
     "tuner_sources": STRINGS,
+    "tuner_band": Struct({"prefix": STR, "bands": STRINGS}),
+    "dab": Struct({"band": STR, "query": STR, "lines": MapOf(STR)}),
+    "tuner_preset_names": Struct({"query": STR, "prefix": STR}),
 }
 NETAUDIO = Struct(
     {**_NETAUDIO_KEYS, **{variant: Struct(_NETAUDIO_KEYS) for variant in VARIANTS}}
@@ -182,6 +185,7 @@ _INTROSPECTION_KEYS: dict[str, Spec] = {
     "all_group": STR,
     "hidden_token": STR,
     "visible_token": STR,
+    "skip_prefix": STR,
 }
 INTROSPECTION_ITEM = Struct(
     {**_INTROSPECTION_KEYS, **{variant: Struct(_INTROSPECTION_KEYS) for variant in VARIANTS}}

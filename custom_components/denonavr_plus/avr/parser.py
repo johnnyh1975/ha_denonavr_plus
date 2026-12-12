@@ -59,8 +59,70 @@ APP_CONTROL_QUERIES = ("NSARA ?", "NSHEA ?")
 _SOUND_MODE_ENTRY = re.compile(r"^(\d{2})(\d)(.*)$")
 
 #: The elapsed time on the on-screen list (NSE5): [h:]mm:ss, maybe a percentage.
+#: Codes of the names HDMI devices give themselves (SSFUNGAR...), not inputs.
+_AUTO_RENAME = "GAR"
 _ELAPSED = re.compile(r"^(\d+):(\d{2})(?::(\d{2}))?(?:\s+(\d{1,3})%)?$")
 
+
+
+def frequency_label(frequency: int) -> str:
+    """A frequency in the protocol's unit (FM below 50000: MHz x 100), readable."""
+
+    if frequency < 50000:
+        return f"FM {frequency / 100:.2f} MHz"
+    return f"AM {frequency // 100} kHz"
+
+
+def preset_label(text: str) -> str | None:
+    """The name of a tuner preset from an OPTPN line, after its number.
+
+    A preset holding a frequency without a name reports the frequency (six
+    digits, as TFAN): it is shown as one. Where a frequency comes before a
+    name, the name.
+    """
+
+    words = text.split()
+    if not words:
+        return None
+    if len(words[0]) == 6 and words[0].isdigit():
+        if len(words) == 1:
+            return frequency_label(int(words[0])) if int(words[0]) else None
+        return " ".join(words[1:])
+    return " ".join(words)
+
+
+def _set_tuner_line(line: str, netaudio: Mapping[str, Any], state: AvrState) -> bool | None:
+    """The tuner's band, its DAB status and its presets' names; None for other lines."""
+
+    band = netaudio.get("tuner_band", {})
+    if (prefix := band.get("prefix")) and line.startswith(prefix):
+        value = line[len(prefix):].strip()
+        if value in band.get("bands", []):
+            state.values["tuner_band"] = value
+            return True
+        # The tuning mode (TMANAUTO, TMANMANUAL).
+        return None
+    dab = netaudio.get("dab", {})
+    for prefix, key in dab.get("lines", {}).items():
+        if line.startswith(prefix):
+            state.values[key] = line[len(prefix):].strip() or None
+            return True
+    names = netaudio.get("tuner_preset_names", {})
+    if (prefix := names.get("prefix")) and line.startswith(prefix):
+        rest = line[len(prefix):]
+        code = rest[:2]
+        if not code.isdigit():
+            return False
+        kept = state.values.get("tuner_preset_names")
+        known: dict[str, str] = dict(kept) if isinstance(kept, dict) else {}
+        label = preset_label(rest[2:])
+        if label:
+            known[code] = label
+        else:
+            known.pop(code, None)
+        state.values["tuner_preset_names"] = known
+        return True
+    return None
 
 
 def readable_sources(
@@ -78,6 +140,9 @@ def readable_sources(
         if source.code in names and (source.name == source.code or source.name in names)
         else source
         for source in sources
+        # The names HDMI devices give themselves, kept by an earlier version
+        # as inputs (SSFUNGAR..., profile source_names.skip_prefix).
+        if not source.code.startswith(_AUTO_RENAME)
     ]
 
 
@@ -613,6 +678,9 @@ class TelnetParser:
         if line.startswith("TFAN") and line[4:].strip().isdigit():
             state.values["tuner_frequency"] = int(line[4:].strip())
             return True
+        netaudio = self._profile.netaudio
+        if (handled := _set_tuner_line(line, netaudio, state)) is not None:
+            return handled
         if line.startswith("TPAN"):
             preset = line[4:].strip()
             if not preset.startswith("MEM"):
@@ -963,6 +1031,10 @@ class TelnetParser:
         remainder = remainder.strip()
         if not remainder or remainder.startswith(self._profile.list_terminator):
             return False
+        skip = self._profile.introspection["source_names"].get("skip_prefix")
+        if skip and remainder.startswith(skip):
+            # The names HDMI devices give themselves, after the list: no inputs.
+            return True
         code, _, name = remainder.partition(" ")
         self._upsert_source(code, name=name.strip() or None)
         return True

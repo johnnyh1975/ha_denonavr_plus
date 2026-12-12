@@ -343,18 +343,30 @@ class MediaBrowserMixin(MediaPlayerBase):
             for code in choices.source_codes(discovery, self._entry_options, self._zone.id)
         )
 
+    def _tuner_preset_names(self) -> dict[str, str]:
+        """The presets' names the receiver gave (OPTPN), by preset code."""
+
+        names = self.coordinator.data.values.get("tuner_preset_names")
+        if not isinstance(names, dict):
+            return {}
+        return {str(code): str(name) for code, name in names.items() if name}
+
+    def _tuner_preset_item(self, code: str, title: str) -> BrowseMedia:
+        return BrowseMedia(
+            media_class=MediaClass.MUSIC,
+            media_content_id=f"{_TUNER_PRESET}{code}",
+            media_content_type=MediaType.CHANNEL,
+            title=title,
+            can_play=True,
+            can_expand=False,
+        )
+
     def _tuner_preset_items(self) -> list[BrowseMedia]:
         if not self._has_tuner_presets:
             return []
+        names = self._tuner_preset_names()
         return [
-            BrowseMedia(
-                media_class=MediaClass.MUSIC,
-                media_content_id=f"{_TUNER_PRESET}{code}",
-                media_content_type=MediaType.CHANNEL,
-                title=code,
-                can_play=True,
-                can_expand=False,
-            )
+            self._tuner_preset_item(code, f"{code} {names[code]}" if code in names else code)
             for code in self._device.tuner_preset_codes
         ]
 
@@ -370,6 +382,13 @@ class MediaBrowserMixin(MediaPlayerBase):
 
         wanted = query.search_query.casefold().strip()
         candidates = [*self._quick_select_items(), *self._source_items()]
+        if self._has_tuner_presets:
+            # Named presets by their name: "play MNM".
+            candidates += [
+                self._tuner_preset_item(code, name)
+                for code, name in self._tuner_preset_names().items()
+                if code in self._device.tuner_preset_codes
+            ]
         heos = self._device.heos
         if self._zone.is_main and heos is not None:
             candidates += [

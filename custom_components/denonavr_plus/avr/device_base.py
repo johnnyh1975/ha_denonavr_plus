@@ -34,6 +34,9 @@ class DeviceBase:
     _http_port: int | None
     known_answers: KnownAnswers | None
     _media_task: asyncio.Future[None] | None
+    #: The tuner preset names were asked for (tuner.py): with the tuner idle,
+    #: and while it plays.
+    _tuner_names_asked: set[bool]
     _profile: ProtocolProfile
     _discovery: Discovery
     _state: AvrState

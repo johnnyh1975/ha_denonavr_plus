@@ -8,11 +8,12 @@ from typing import Any, cast
 
 import pytest
 
-from custom_components.denonavr_plus.avr.models import AvrState, Discovery
+from custom_components.denonavr_plus.avr.models import AvrState, Discovery, SourceDescriptor
 from custom_components.denonavr_plus.avr.parser import (
     TelnetParser,
     parse_device_info,
     parse_upnp_description,
+    readable_sources,
 )
 from custom_components.denonavr_plus.avr.profile import load_profile, profile_variant
 
@@ -1018,3 +1019,99 @@ def test_the_hdmi_diagnosis_is_kept(parser_and_state: tuple[TelnetParser, AvrSta
     for line in lines:
         assert not parser.feed(line, state)
     assert state.hdmi_sink == {"ERR": "NO", "MAXRES": "1080P", "HDR": "NO"}
+
+
+def test_the_names_hdmi_devices_give_themselves_are_no_inputs() -> None:
+    """A Marantz Cinema 60 follows SSFUN with SSFUNGAR... ended by SSFUNGAR END."""
+
+    discovery = Discovery()
+    parser, state = TelnetParser(load_profile(), discovery), AvrState()
+    for line in (
+        "SSFUNBD Blu-ray",
+        "SSFUNTUNER TUNER",
+        "SSFUNGARBD Google TV Stre",
+        "SSFUNGARMPLAY Media Player",
+        "SSFUNGAR END",
+        "SSFUN END",
+    ):
+        parser.feed(line, state)
+    assert [source.code for source in discovery.sources] == ["BD", "TUNER"]
+
+
+def test_inputs_kept_from_an_earlier_version_lose_the_hdmi_device_names() -> None:
+    """A snapshot written before the fix holds GAR... as inputs ("END" in the list)."""
+
+    kept = [
+        SourceDescriptor(code="BD", name="Blu-ray"),
+        SourceDescriptor(code="GARBD", name="Google TV Stre"),
+        SourceDescriptor(code="GAR", name="END"),
+    ]
+    assert [source.code for source in readable_sources(kept, {})] == ["BD"]
+
+
+def test_the_tuner_band_and_its_dab_station() -> None:
+    """A Marantz Cinema 60 on DAB: TMANDAB, then DA ? with padded fields."""
+
+    parser, state = parser_and_state_for_tuner()
+    parser.feed("TMANDAB", state)
+    for line in (
+        "DASTN TOP             ",
+        "DAPTY Pop      ",
+        "DAENL DAB+ nationaal  ",
+        "DAFRQ 11A:216.928MHz",
+    ):
+        parser.feed(line, state)
+    assert state.values["tuner_band"] == "DAB"
+    assert state.values["dab_station"] == "TOP"
+    assert state.values["dab_programme_type"] == "Pop"
+    assert state.values["dab_ensemble"] == "DAB+ nationaal"
+    # The tuning mode is no band.
+    parser.feed("TMANAUTO", state)
+    assert state.values["tuner_band"] == "DAB"
+    parser.feed("TMANFM", state)
+    assert state.values["tuner_band"] == "FM"
+
+
+def test_the_tuner_presets_by_name() -> None:
+    """OPTPN ? from a Marantz Cinema 60: names, and frequencies for presets without one."""
+
+    parser, state = parser_and_state_for_tuner()
+    for line in (
+        "OPTPN01         MNM     ",
+        "OPALSSET ON",
+        "OPTPN10         NOSTLGIE",
+        "OPTPN14         009010",
+        "OPTPN15         000000",
+        "OPTPN16         ",
+    ):
+        parser.feed(line, state)
+    assert state.values["tuner_preset_names"] == {
+        "01": "MNM",
+        "10": "NOSTLGIE",
+        "14": "FM 90.10 MHz",
+    }
+    # A preset stored again with another station.
+    parser.feed("OPTPN01         StuBru  ", state)
+    parser.feed("OPTPN10         ", state)
+    assert state.values["tuner_preset_names"] == {"01": "StuBru", "14": "FM 90.10 MHz"}
+
+
+@pytest.mark.assumed(
+    "how a preset holding an FM frequency with a station name looks is not yet "
+    "seen; a frequency before the name is taken as such"
+)
+def test_a_preset_with_a_frequency_and_a_name_shows_the_name() -> None:
+    parser, state = parser_and_state_for_tuner()
+    parser.feed("OPTPN02         008750 RADIO 1", state)
+    parser.feed("OPTPN03         052200", state)
+    assert state.values["tuner_preset_names"] == {"02": "RADIO 1", "03": "AM 522 kHz"}
+
+
+def test_other_op_lines_are_no_tuner_presets() -> None:
+    parser, state = parser_and_state_for_tuner()
+    assert not parser.feed("OPTPNXX         MNM", state)
+    assert "tuner_preset_names" not in state.values
+
+
+def parser_and_state_for_tuner() -> tuple[TelnetParser, AvrState]:
+    return TelnetParser(load_profile(), Discovery()), AvrState()

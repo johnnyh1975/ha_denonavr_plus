@@ -76,6 +76,8 @@ class TunerMixin(DeviceBase):
         if code not in self.tuner_preset_codes:
             raise ValueError(f"no tuner preset {code!r}")
         await self._send(f"{presets['prefix']}MEM{code}")
+        # Its name changes with the station: asked again.
+        self._tuner_names_asked = set()
 
     async def async_tuner_preset_step(self, up: bool) -> None:
         """The next or the previous tuner preset."""

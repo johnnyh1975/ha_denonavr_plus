@@ -85,11 +85,36 @@ class MediaMixin(DeviceBase):
             # Off the network source: nothing plays there any more.
             self._state.now_playing = NowPlaying()
             self._schedule_update()
-        if playing & set(grammar.get("tuner_sources", [])):
+        tuners = set(grammar.get("tuner_sources", []))
+        if playing & tuners:
             for query in grammar.get("tuner_queries", []):
                 await self._telnet.async_send(query)
+            dab = grammar.get("dab", {})
+            if dab and self._state.values.get("tuner_band") == dab.get("band"):
+                await self._telnet.async_send(dab["query"])
+        await self._async_ask_tuner_names(bool(playing & tuners))
         if self.telnet_media and network:
             await self._telnet.async_send(grammar["query"])
+
+    async def _async_ask_tuner_names(self, tuner_plays: bool) -> None:
+        """Ask for the tuner presets' names once idle and once while it plays.
+
+        Whether a receiver answers only while the tuner plays is not known: a
+        receiver that does not answer at all is asked twice per start.
+        """
+
+        names = self._profile.netaudio.get("tuner_preset_names", {})
+        tuners = set(self._profile.netaudio.get("tuner_sources", []))
+        if (
+            not names
+            or tuner_plays in self._tuner_names_asked
+            or self._state.values.get("tuner_preset_names")
+            and not tuner_plays
+            or not any(source.code in tuners for source in self._discovery.sources)
+        ):
+            return
+        self._tuner_names_asked.add(tuner_plays)
+        await self._telnet.async_send(names["query"])
 
     # Network media transport: over HEOS, or over telnet (NS9A-NS9E) on
     # receivers without HEOS. No-ops when nothing can take them.

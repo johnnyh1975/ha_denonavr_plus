@@ -196,7 +196,9 @@ alike do not block saving; a name given here must be unique. The names and hidde
 over; this narrows down and renames on top. Inputs the receiver lists without
 a name (the network input, the tuner, and on receivers before 2016 each
 network service) get a readable one: *Network*, *Tuner*, *Internet Radio*,
-*Media Server*, *iPod/USB* instead of NET, TUNER, IRADIO, SERVER, USB/IPOD. Selecting all keeps sources the
+*Media Server*, *iPod/USB* instead of NET, TUNER, IRADIO, SERVER, USB/IPOD.
+The names HDMI devices give themselves (the receiver's automatic renaming
+over CEC, listed after the inputs) are not inputs and stay out of the list. Selecting all keeps sources the
 receiver gains later. Renamed sources can still be selected by their receiver
 name, so older automations keep working. **Quick selects and favorites in the
 source menu** (on by default) adds the main zone's quick selects, the
@@ -509,8 +511,11 @@ AVC‑A10H describes it as 0–15).
   show **album art, track/artist/album and play/pause/next transport**, with
   position, repeat and shuffle (via HEOS). Receivers without HEOS (AVR-X2000
   and older) show title, artist, album, cover and the elapsed time from their
-  on-screen list and take play, pause, stop and skip over telnet. The tuner shows its station or
-  frequency and the recalled preset; skip steps through the presets. On any
+  on-screen list and take play, pause, stop and skip over telnet. The tuner shows its station,
+  the preset's name or the frequency, and the recalled preset; on DAB the
+  station with its programme type (as the artist) and ensemble (as the album),
+  as far as the receiver reports them (`DA ?`; the scrolling DAB text and the
+  slideshow stay on the receiver's screen). Skip steps through the presets. On any
   other input the player shows the input's name, with the sound mode and the
   signal (decoder and sample rate, such as `DOLBY TRUEHD · 48 kHz`) below it,
   and a source‑aware **input icon** (TV, disc, tuner, Bluetooth, USB, cast, …).
@@ -527,8 +532,10 @@ AVC‑A10H describes it as 0–15).
   source, so it follows every change of input. Leaving the group keeps the
   current input without following. Only the main zone leads.
 - **Media browser and `play_media`** on every zone: quick selects (zone 2
-  its own, numbered), sources and tuner presets (by number: the receiver gives
-  no preset names) to pick, each kind with its own icon; folders without a
+  its own, numbered), sources and tuner presets (by number, with the name
+  where the receiver gives one, such as `01 MNM`; a preset holding a
+  frequency without a name shows the frequency) to pick, each kind with its
+  own icon. Named presets are found by their name too ("play MNM"). Folders without a
   picture show the integration's logo. On receivers with
   HEOS the main zone also plays any URL and Home Assistant's own media sources
   (text to speech, radio, …), shown on the first level (HEOS `play_stream`,

@@ -70,6 +70,7 @@ from .announcement import Announcement
 from . import volume as _volume
 from .avr.device import FOLLOW_MAIN
 from .avr.errors import CommandNotSent, SourceNotTaken
+from .avr.parser import frequency_label
 from .avr.waiting import async_wait_for
 from .const import DOMAIN
 from .avr.models import NowPlaying, ZoneDescriptor, ZoneSnapshot, ZoneState
@@ -611,14 +612,28 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         if not self._device.is_tuner(self._source_code):
             return None
         values = self.coordinator.data.values
+        if station := self._dab_value("dab_station"):
+            return station
         if values.get("tuner_station"):
             return str(values["tuner_station"])
+        names = values.get("tuner_preset_names")
+        preset = values.get("tuner_preset")
+        if isinstance(names, dict) and preset and names.get(preset):
+            return str(names[preset])
         frequency = values.get("tuner_frequency")
         if not isinstance(frequency, int) or frequency <= 0:
             return None
-        if frequency < 50000:
-            return f"FM {frequency / 100:.2f} MHz"
-        return f"AM {frequency // 100} kHz"
+        return frequency_label(frequency)
+
+    def _dab_value(self, key: str) -> str | None:
+        """A DAB detail while the tuner plays on DAB (profile netaudio.dab)."""
+
+        if not self._device.is_tuner(self._source_code):
+            return None
+        values = self.coordinator.data.values
+        if values.get("tuner_band") != "DAB" or not values.get(key):
+            return None
+        return str(values[key])
 
     @property
     def media_content_id(self) -> str | None:
@@ -700,7 +715,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
             return now.artist
         if not self._zone_state.power:
             return None
-        return self.sound_mode
+        return self._dab_value("dab_programme_type") or self.sound_mode
 
     @property
     def media_album_name(self) -> str | None:
@@ -714,6 +729,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         now = self._now_playing
         if now and now.active:
             return now.album
+        if ensemble := self._dab_value("dab_ensemble"):
+            return ensemble
         if not self._zone.is_main or not self._zone_state.power or self._tuner_title:
             return None
         readonly = self.coordinator.data.readonly

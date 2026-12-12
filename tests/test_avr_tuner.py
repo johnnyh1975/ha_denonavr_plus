@@ -30,7 +30,7 @@ async def test_zone_2_on_the_tuner_and_the_older_preset_names(
     telnet.push("Z2TUNER")
     telnet.sent.clear()
     await device.async_poll_media()
-    assert telnet.sent == ["TFAN?", "TFANNAME?", "TPAN?"]
+    assert telnet.sent == ["TFAN?", "TFANNAME?", "TPAN?", "TMAN?"]
 
     codes = device.tuner_preset_codes
     assert (codes[0], codes[7], codes[8], codes[-1], len(codes)) == ("A1", "A8", "B1", "G8", 56)

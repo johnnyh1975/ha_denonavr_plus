@@ -1196,3 +1196,45 @@ async def test_an_activity_is_started_by_its_name(
         )
     assert err.value.translation_key == "unknown_activity"
     assert err.value.translation_placeholders["options"] == "Film"
+
+
+async def test_the_tuner_on_dab_shows_station_programme_type_and_ensemble(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """As a Marantz Cinema 60 answers on DAB: TMANDAB and DA ?."""
+    await _push(
+        hass,
+        "PWON",
+        "ZMON",
+        "SITUNER",
+        "MSSTEREO",
+        "TMANDAB",
+        "DASTN TOP     ",
+        "DAPTY Pop  ",
+        "DAENL DAB+ nationaal ",
+    )
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    attributes = hass.states.get(main).attributes
+    assert attributes["media_title"] == "TOP"
+    assert attributes["media_channel"] == "TOP"
+    assert attributes["media_artist"] == "Pop"
+    assert attributes["media_album_name"] == "DAB+ nationaal"
+    # Back on FM the DAB details no longer apply.
+    await _push(hass, "TMANFM", "TFAN009290")
+    attributes = hass.states.get(main).attributes
+    assert attributes["media_title"] == "FM 92.90 MHz"
+    assert attributes["media_artist"] == attributes["sound_mode"] == "Stereo"
+    assert "media_album_name" not in attributes
+
+
+async def test_a_named_preset_titles_the_tuner_without_a_station_name(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _push(hass, "PWON", "ZMON", "SITUNER", "TFAN009290", "OPTPN07         NOSTLGIE")
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    assert hass.states.get(main).attributes["media_title"] == "FM 92.90 MHz"
+    await _push(hass, "TPAN07")
+    assert hass.states.get(main).attributes["media_title"] == "NOSTLGIE"
+    # The station's own name wins.
+    await _push(hass, "TFANNAMEBayern 3")
+    assert hass.states.get(main).attributes["media_title"] == "Bayern 3"

@@ -50,7 +50,7 @@ async def test_an_older_receiver_plays_over_telnet(
     telnet.push("SITUNER")
     telnet.sent.clear()
     await device.async_poll_media()
-    assert telnet.sent == ["TFAN?", "TFANNAME?", "TPAN?"]
+    assert telnet.sent == ["TFAN?", "TFANNAME?", "TPAN?", "TMAN?"]
     # Off the network source, what played is cleared.
     assert device.state.now_playing.state is None
 
@@ -137,3 +137,70 @@ async def test_a_failing_now_playing_round_is_only_logged(
         await device._media_loop()
     assert failing.await_count == 2
     assert "for now playing failed: gone" in caplog.text
+
+
+async def test_the_tuner_on_dab_is_asked_for_its_station(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """TMAN? gives the band; DA ? follows on DAB (Marantz Cinema 60)."""
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = True
+    telnet.push("PWON", "ZMON", "SITUNER", "TMANFM")
+    telnet.sent.clear()
+    await device.async_poll_media()
+    assert "TMAN?" in telnet.sent and "DA ?" not in telnet.sent
+    telnet.push("TMANDAB")
+    telnet.sent.clear()
+    await device.async_poll_media()
+    assert telnet.sent[-1] == "DA ?"
+
+
+async def test_the_tuner_presets_names_are_asked_once_idle_and_once_playing(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = True
+    telnet.push("PWON", "ZMON", "SIDVD")
+    telnet.sent.clear()
+    for _ in range(2):
+        await device.async_poll_media()
+    assert telnet.sent.count("OPTPN ?") == 1
+    # Not answered idle: asked again once the tuner plays.
+    telnet.push("SITUNER")
+    telnet.sent.clear()
+    for _ in range(2):
+        await device.async_poll_media()
+    assert telnet.sent.count("OPTPN ?") == 1
+    # A preset stored with another station: its name is asked anew.
+    telnet.push("OPTPN01         MNM")
+    await device.async_store_tuner_preset("01")
+    telnet.sent.clear()
+    await device.async_poll_media()
+    assert telnet.sent.count("OPTPN ?") == 1
+
+
+async def test_names_known_are_not_asked_again_while_idle(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = True
+    telnet.push("PWON", "ZMON", "SIDVD", "OPTPN01         MNM")
+    telnet.sent.clear()
+    await device.async_poll_media()
+    assert "OPTPN ?" not in telnet.sent
+
+
+async def test_a_receiver_without_a_tuner_is_not_asked_for_preset_names(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry = await x2000_entry(hass)
+    device = entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = True
+    telnet.push("PWON", "ZMON", "SICD")
+    telnet.sent.clear()
+    await device.async_poll_media()
+    assert "OPTPN ?" not in telnet.sent

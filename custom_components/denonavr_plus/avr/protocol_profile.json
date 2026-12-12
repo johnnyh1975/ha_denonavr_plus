@@ -103,7 +103,10 @@
     "transport": {"play": "NS9A", "pause": "NS9B", "stop": "NS9C", "next": "NS9D", "previous": "NS9E"},
     "art_path": "/NetAudio/art.asp-jpg",
     "tuner_sources": ["TUNER"],
-    "tuner_queries": ["TFAN?", "TFANNAME?", "TPAN?"],
+    "tuner_queries": ["TFAN?", "TFANNAME?", "TPAN?", "TMAN?"],
+    "tuner_band": {"doc": "TMAN? gives the band (TMANAM, TMANFM, TMANDAB) or the tuning mode (TMANAUTO, TMANMANUAL). A Marantz Cinema 60 answered TMANDAB (2026-12-12).", "prefix": "TMAN", "bands": ["AM", "FM", "DAB"]},
+    "dab": {"doc": "DA ? gives the DAB status on DAB models (Denon FY21 and Marantz FY20 documents): DASTN station name, DAPTY programme type, DAENL ensemble, DAFRQ frequency, DAQUA quality, DAINF audio. A Marantz Cinema 60 answered 'DASTN TOP', 'DAPTY Pop', 'DAENL DAB+ nationaal', 'DAFRQ 11A:216.928MHz', 'DAQUA 76', 'DAINF STEREO' (2026-12-12). Asked while the band is DAB. The DAB text and slideshow the receiver shows on screen are not in the protocol.", "band": "DAB", "query": "DA ?", "lines": {"DASTN": "dab_station", "DAPTY": "dab_programme_type", "DAENL": "dab_ensemble"}},
+    "tuner_preset_names": {"doc": "OPTPN ? lists the tuner presets with their names: 'OPTPN<nn>' and the name after nine characters, 'OPTPN01         MNM     ' for a DAB preset, 'OPTPN14         009010' for one that holds a frequency without a name (FM 90.10 MHz, the TFAN encoding). Not in the protocol documents; the Denon app listens for OPTPN lines on HEOS-era receivers. Answered by a Marantz Cinema 60 (2026-12-12), 56 lines. How an FM preset with a station name looks is not yet seen.", "query": "OPTPN ?", "prefix": "OPTPN"},
     "tuner_presets": {"doc": "TPAN? gives the recalled preset (TPAN01, TPANOFF when none); TPAN<code> recalls one, TPANUP and TPANDOWN step through them, only while the source is the tuner. 56 presets, numbered 01-56 in the 2015 X-series document and confirmed by an AVR-X2600H (TPAN01).", "prefix": "TPAN", "up": "TPANUP", "down": "TPANDOWN", "format": "number", "count": 56},
     "2013": {"tuner_presets": {"doc": "The AVR-X2000/E400 (v03) and AVR-1912/2112CI documents name the 56 presets A1-G8 (eight per letter); the 2113CI document (v04, May 2013) and the 2015 X-series document use 01-56.", "prefix": "TPAN", "up": "TPANUP", "down": "TPANDOWN", "format": "letter", "count": 56}}
   },
@@ -308,7 +311,8 @@
     "source_names": {
       "query": "SSFUN ?",
       "prefix": "SSFUN",
-      "doc": "One line per input: 'SSFUN<CODE> <display name>'. Provides the SI source code and the (possibly renamed) display name."
+      "skip_prefix": "GAR",
+      "doc": "One line per input: 'SSFUN<CODE> <display name>'. Provides the SI source code and the (possibly renamed) display name. A Marantz Cinema 60 (firmware 3.139.175) follows the list with the names its HDMI devices give themselves, 'SSFUNGAR<CODE> <name>' (SSFUNGARBD Google TV Stre), ended by 'SSFUNGAR END' (diagnostics of 2026-12-12): no inputs, skipped (skip_prefix)."
     },
     "source_visibility": {
       "query": "SSSOD ?",

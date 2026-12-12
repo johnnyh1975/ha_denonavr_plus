@@ -982,3 +982,20 @@ async def test_a_linked_search_that_breaks_leaves_the_others(
     assert raises.queries == ["queen"] and nothing.queries == ["queen"]
 
 
+
+
+async def test_tuner_presets_carry_their_names_and_are_found_by_them(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """OPTPN ? names the presets (Marantz Cinema 60): browse "01 MNM", say "play MNM"."""
+    from homeassistant.components.media_player import SearchMediaQuery
+
+    await _push(hass, "PWON", "ZMON", "SITUNER", "OPTPN01         MNM     ", "OPTPN14         009010")
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    entity = _player(hass, main)
+    folder = await entity.async_browse_media(None, "tuner_presets")
+    titles = [child.title for child in folder.children or []]
+    assert titles[:3] == ["01 MNM", "02", "03"]
+    assert titles[13] == "14 FM 90.10 MHz"
+    found = await entity.async_search_media(SearchMediaQuery(search_query="mnm"))
+    assert [item.media_content_id for item in found.result] == ["tuner_preset/01"]
