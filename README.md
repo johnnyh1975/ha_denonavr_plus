@@ -21,9 +21,10 @@ live updates over the local network.
 
 ![A dashboard with the receiver, its quick selects and zone 2](https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/dashboard.png)
 
-**Already using the official Denon AVR integration?** Denon AVR Plus takes
-the receiver over with its entity IDs, areas and history, and gives it back
-with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-another-denon-integration).
+**Already using the official Denon AVR or HEOS integration?** Denon AVR
+Plus takes the receiver over from both with its entity IDs, areas and
+history, leaves HEOS on for your other HEOS speakers, and gives everything
+back with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-another-denon-integration).
 
 **[Install](#installation)** · **[User guide](docs/USER_GUIDE.md)** ·
 **[Reference](docs/REFERENCE.md)** · **[Compared with the official integrations](#compared-with-the-official-integrations)**
@@ -58,8 +59,9 @@ with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-another-denon-in
   the sound mode and say why a zone is silent.
 - **Instant and robust.** Changes arrive the moment they happen. When the
   control connection drops, power, volume, mute and source keep working.
-- **Safe to try.** It takes a receiver over from the official integration
-  with its entity IDs and history, and hands it back with one click.
+- **Safe to try.** It takes a receiver over from the official Denon AVR
+  and HEOS integrations with its entity IDs and history, and hands it back
+  with one click.
 - **Your language, stable entity IDs.** Eight languages; entity IDs stay
   English, so examples and automations work everywhere.
 
