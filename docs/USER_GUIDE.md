@@ -556,31 +556,31 @@ integration still runs the receiver, a repair offers the move.
 **Denon HEOS** (`heos`) is one entry for every HEOS device in the home, with
 a media player for the receiver among them. Denon AVR Plus shows what plays
 over HEOS on the receiver's own media player, so that player is offered for
-the move too, together with the official integration above or on its own:
+the move too, together with the official integration above or on its own.
+What happens depends on what else is in Denon HEOS, because the player of a
+running integration cannot change hands:
 
-- With only Denon HEOS, the receiver's HEOS player **moves here** with its
-  entity ID, name, room and history and becomes the main zone's player.
-- With the official integration as well, its media player keeps the main
-  zone (it also carries zones, inputs and sound modes); the HEOS player is
-  **disabled**, because an entity has one ID. A repair lists the automations
-  that use its ID, with the ID that replaces it.
-- Denon HEOS itself **stays on** for your other HEOS devices. It is
-  disabled only when the receiver is its only device.
-- HEOS actions with a counterpart here (the queue) are listed with it;
-  groups with other HEOS speakers stay with Denon HEOS. To keep grouping the
-  receiver there, enable its HEOS player again: both may run side by side.
+- **The receiver is Denon HEOS's only device:** Denon HEOS is disabled, and
+  its player **moves here** with its entity ID, room, name and history and
+  becomes the main zone's player. With the official integration as well,
+  that one's media player keeps the main zone (it also carries zones,
+  inputs and sound modes) and the HEOS player stays behind.
+- **Denon HEOS has other devices too:** it **stays on** for them, and only
+  the receiver's HEOS player is **disabled**. Denon HEOS then reloads by
+  itself, and its other speakers drop out for a moment.
 
-The HEOS part runs once the receiver's HEOS connection is up, a few seconds
-after setup. Added Denon AVR Plus earlier? While the receiver's HEOS player
-is on, a repair offers the move; ignore it to keep both.
+Wherever the HEOS player stays behind, a repair lists the automations and
+scripts that use its ID, with the ID of the main zone's player that
+replaces it, and HEOS actions on it (the queue actions with their
+counterparts here). Groups with other HEOS speakers stay with Denon HEOS:
+to keep grouping the receiver there, enable its HEOS player again; both may
+run side by side, and the move is not offered again.
 
-Afterwards a repair lists the automations and scripts that use something of
-the official integration that works differently here, each with what
-replaces it. Nothing in them is changed; adjust them, then confirm.
-
-![The repairs after a move](images/guide/move-2-repairs.png)
-
-![What to change](images/guide/move-3-check.png)
+The HEOS part runs once the receiver's HEOS connection knows its player, a
+few seconds after setup. Added Denon AVR Plus earlier, or HEOS was not up
+in time? While the receiver's HEOS player is on, a repair offers the move;
+ignore it to keep both. With the official integration still running the
+receiver, that move is offered first.
 
 To go back, **Configure → Undo the move**: the entities return to the old
 integrations with their entity IDs, a disabled HEOS player and the entries

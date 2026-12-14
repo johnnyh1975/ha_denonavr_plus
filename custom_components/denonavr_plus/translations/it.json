@@ -57,7 +57,7 @@
       },
       "move_offer_both": {
         "title": "Sostituire due integrazioni?",
-        "description": "Denon AVR Plus sostituisce due integrazioni per {model}: {integration} (voce «{title}») e {heos} (il lettore del ricevitore). La voce di {integration} viene disattivata (rimane e si può riattivare) e le sue entità passano qui con ID entità, nomi, aree e cronologia, così automazioni e dashboard continuano a funzionare. Il lettore del ricevitore in {heos} viene disattivato, perché un'entità ha un solo ID; le automazioni che lo usano vengono elencate con l'ID che lo sostituisce. {heos} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Il resto che qui funziona diversamente viene poi elencato in una riparazione. Il trasferimento si può annullare nelle opzioni.",
+        "description": "Denon AVR Plus sostituisce due integrazioni per {model}: {integration} (voce «{title}») e {heos} (il lettore del ricevitore). La voce di {integration} viene disattivata (rimane e si può riattivare) e le sue entità passano qui con ID entità, nomi, aree e cronologia, così automazioni e dashboard continuano a funzionare. Il lettore del ricevitore in {heos} non serve più: se il ricevitore è l'unico dispositivo di {heos}, quella voce viene disattivata; altrimenti viene disattivato solo il lettore e {heos} resta attiva per gli altri dispositivi HEOS. Le automazioni che usano l'ID del lettore vengono poi elencate in una riparazione con l'ID che lo sostituisce, insieme a tutto ciò che qui funziona diversamente. Il trasferimento si può annullare nelle opzioni.",
         "menu_options": {
           "move_yes": "Rileva entrambe",
           "move_no": "Configura separatamente"
@@ -69,13 +69,13 @@
       },
       "move_offer_heos": {
         "title": "Rilevare da Denon HEOS?",
-        "description": "{model} è anche un lettore in {heos}. Denon AVR Plus mostra ciò che suona tramite HEOS sul lettore multimediale del ricevitore, quindi quel lettore può passare qui con ID entità, nome, area e cronologia. {heos} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Ciò che qui funziona diversamente, come i gruppi con altri altoparlanti HEOS, viene poi elencato in una riparazione. Il trasferimento si può annullare nelle opzioni.",
+        "description": "{model} è anche un lettore in {heos}. Denon AVR Plus mostra ciò che suona tramite HEOS sul lettore multimediale del ricevitore. Se il ricevitore è l'unico dispositivo di {heos}, quella voce viene disattivata e il lettore passa qui con ID entità, nome, area e cronologia. Altrimenti {heos} resta attiva per gli altri dispositivi HEOS e viene disattivato solo il lettore del ricevitore, perché il lettore di un'integrazione in esecuzione non può essere trasferito; le automazioni che usano il suo ID vengono allora elencate in una riparazione con l'ID che lo sostituisce. I gruppi con altri altoparlanti HEOS restano in {heos}. Il trasferimento si può annullare nelle opzioni.",
         "menu_options": {
           "move_yes": "Rileva il lettore",
           "move_no": "Configura separatamente"
         },
         "menu_option_descriptions": {
-          "move_yes": "Portare qui il lettore HEOS del ricevitore",
+          "move_yes": "Rilevare il lettore HEOS del ricevitore o disattivarlo",
           "move_no": "Lasciarlo in Denon HEOS: il ricevitore compare allora due volte; una riparazione propone il trasferimento più tardi"
         }
       },
@@ -1895,11 +1895,12 @@
         "step": {
           "confirm": {
             "title": "Rilevare il lettore HEOS",
-            "description": "Il ricevitore compare due volte: qui e come lettore in {integration}. Il suo lettore passa qui con ID entità, nome, area e cronologia; se è già stato rilevato il lettore multimediale di un'altra integrazione, viene invece disattivato e le automazioni che lo usano vengono elencate. {integration} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Il trasferimento si può annullare nelle opzioni. Per tenerli entrambi, ignorare questa riparazione."
+            "description": "Il ricevitore compare due volte: qui e come lettore in {integration}. Se il ricevitore è l'unico dispositivo di {integration}, quella voce viene disattivata e il suo lettore passa qui con ID entità, nome, area e cronologia. Altrimenti {integration} resta attiva per gli altri dispositivi HEOS e viene disattivato solo il lettore del ricevitore; le automazioni che usano il suo ID vengono poi elencate con l'ID che lo sostituisce. Il trasferimento si può annullare nelle opzioni. Per tenerli entrambi, ignorare questa riparazione."
           }
         },
         "abort": {
-          "move_not_possible": "Il trasferimento ora non è possibile: una delle due voci non è caricata."
+          "move_not_possible": "Il trasferimento ora non è possibile: una delle due voci non è caricata.",
+          "heos_player_not_found": "Il lettore HEOS del ricevitore non è stato trovato: la sua connessione HEOS non è ancora attiva, oppure il lettore è disattivato o non esiste più. Riprovare tra un minuto."
         }
       }
     },

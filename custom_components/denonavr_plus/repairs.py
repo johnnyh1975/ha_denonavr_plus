@@ -51,7 +51,8 @@ class MoveRepairFlow(ConfirmRepairFlow):
         if entry is None or old is None or entry.state is not ConfigEntryState.LOADED:
             return self.async_abort(reason="move_not_possible")
         if old.domain == move.HEOS:
-            await move.async_move_heos(self.hass, entry, old)
+            if await move.async_move_heos(self.hass, entry, old) is None:
+                return self.async_abort(reason="heos_player_not_found")
         else:
             await move.async_move(self.hass, entry, old)
         return self.async_create_entry(data={})

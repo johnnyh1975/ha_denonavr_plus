@@ -216,7 +216,9 @@ class DenonAvrConfigFlow(ConfigFlow, domain=DOMAIN):
         self._new_entry = (title, data)
         self._old = move.old_entries(self.hass, data.get(CONF_HOST), self._mac, self._serial)
         heos = move.heos_entry(self.hass)
-        if heos is not None and move.heos_device(self.hass, heos, self._serial, title) is not None:
+        found = move.heos_device(self.hass, heos, self._serial, title) if heos is not None else None
+        player = move.heos_player(self.hass, found) if found is not None else None
+        if player is not None and player.disabled_by is None:
             self._heos = heos
         if self._old and self._heos:
             return await self.async_step_move_offer_both()

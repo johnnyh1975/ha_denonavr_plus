@@ -194,6 +194,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
         entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
         return True
     move.async_update_issue(hass, entry)
+    # Once the HEOS connection knows the receiver's player (a few seconds).
+    hass.async_create_background_task(
+        move.async_update_heos_issue(hass, entry), "denonavr_plus heos repair", eager_start=False
+    )
     pending = coordinator.markers.get(markers.CHECK_PENDING) or coordinator.markers.get(
         markers.TEST_PENDING
     )

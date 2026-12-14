@@ -57,7 +57,7 @@
       },
       "move_offer_both": {
         "title": "Substituir duas integrações?",
-        "description": "O Denon AVR Plus substitui duas integrações para {model}: {integration} (entrada «{title}») e {heos} (o leitor do recetor). A entrada em {integration} é desativada (mantém-se e pode voltar a ser ativada) e as suas entidades passam para aqui com os ID de entidade, nomes, áreas e histórico, pelo que as automatizações e os painéis continuam a funcionar. O leitor do recetor em {heos} é desativado, porque uma entidade tem um só ID; as automatizações que o usam são listadas com o ID que o substitui. A {heos} mantém-se ativa para os seus outros dispositivos HEOS e só é desativada se o recetor for o seu único dispositivo. O resto que aqui funcione de outra forma aparece depois numa reparação. A mudança pode ser anulada nas opções.",
+        "description": "O Denon AVR Plus substitui duas integrações para {model}: {integration} (entrada «{title}») e {heos} (o leitor do recetor). A entrada em {integration} é desativada (mantém-se e pode voltar a ser ativada) e as suas entidades passam para aqui com os ID de entidade, nomes, áreas e histórico, pelo que as automatizações e os painéis continuam a funcionar. O leitor do recetor em {heos} deixa de ser necessário: se o recetor for o único dispositivo da {heos}, essa entrada é desativada; caso contrário, só o leitor é desativado e a {heos} mantém-se ativa para os seus outros dispositivos HEOS. As automatizações que usam o ID do leitor aparecem depois numa reparação com o ID que o substitui, juntamente com o resto que aqui funcione de outra forma. A mudança pode ser anulada nas opções.",
         "menu_options": {
           "move_yes": "Assumir ambas",
           "move_no": "Configurar em separado"
@@ -69,13 +69,13 @@
       },
       "move_offer_heos": {
         "title": "Assumir a partir do Denon HEOS?",
-        "description": "{model} também é um leitor em {heos}. O Denon AVR Plus mostra o que toca via HEOS no próprio leitor multimédia do recetor, pelo que esse leitor pode passar para aqui com o ID de entidade, nome, área e histórico. A {heos} mantém-se ativa para os seus outros dispositivos HEOS e só é desativada se o recetor for o seu único dispositivo. O que aqui funcione de outra forma, como grupos com outros altifalantes HEOS, aparece depois numa reparação. A mudança pode ser anulada nas opções.",
+        "description": "{model} também é um leitor em {heos}. O Denon AVR Plus mostra o que toca via HEOS no próprio leitor multimédia do recetor. Se o recetor for o único dispositivo da {heos}, essa entrada é desativada e o leitor passa para aqui com o ID de entidade, nome, área e histórico. Caso contrário, a {heos} mantém-se ativa para os seus outros dispositivos HEOS e só o leitor do recetor é desativado, porque o leitor de uma integração em execução não pode mudar; as automatizações que usam o seu ID aparecem então numa reparação com o ID que o substitui. Os grupos com outros altifalantes HEOS ficam na {heos}. A mudança pode ser anulada nas opções.",
         "menu_options": {
           "move_yes": "Assumir o leitor",
           "move_no": "Configurar em separado"
         },
         "menu_option_descriptions": {
-          "move_yes": "Trazer para aqui o leitor HEOS do recetor",
+          "move_yes": "Assumir o leitor HEOS do recetor ou desativá-lo",
           "move_no": "Deixá-lo no Denon HEOS: o recetor aparece então duas vezes; uma reparação propõe a mudança mais tarde"
         }
       },
@@ -1895,11 +1895,12 @@
         "step": {
           "confirm": {
             "title": "Assumir o leitor HEOS",
-            "description": "O recetor aparece duas vezes: aqui e como leitor em {integration}. O seu leitor passa para aqui com o ID de entidade, nome, área e histórico; se o leitor multimédia de outra integração já tiver sido assumido, é antes desativado e as automatizações que o usam são listadas. A {integration} mantém-se ativa para os seus outros dispositivos HEOS e só é desativada se o recetor for o seu único dispositivo. A mudança pode ser anulada nas opções. Para manter ambos, ignore esta reparação."
+            "description": "O recetor aparece duas vezes: aqui e como leitor em {integration}. Se o recetor for o único dispositivo da {integration}, essa entrada é desativada e o seu leitor passa para aqui com o ID de entidade, nome, área e histórico. Caso contrário, a {integration} mantém-se ativa para os seus outros dispositivos HEOS e só o leitor do recetor é desativado; as automatizações que usam o seu ID são depois listadas com o ID que o substitui. A mudança pode ser anulada nas opções. Para manter ambos, ignore esta reparação."
           }
         },
         "abort": {
-          "move_not_possible": "A mudança não é possível agora: uma das duas entradas não está carregada."
+          "move_not_possible": "A mudança não é possível agora: uma das duas entradas não está carregada.",
+          "heos_player_not_found": "O leitor HEOS do recetor não foi encontrado: a sua ligação HEOS ainda não está ativa, ou o leitor está desativado ou já não existe. Tente novamente dentro de um minuto."
         }
       }
     },

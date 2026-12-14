@@ -107,7 +107,9 @@ def test_a_heos_player_left_behind_is_listed_with_its_replacement() -> None:
         "conditions": [{"condition": "template", "value_template": "{{ is_state('media_player.wohnzimmer_heos', 'on') }}"}],
         "actions": [
             {"action": "heos.remove_from_queue", "target": {"entity_id": "media_player.wohnzimmer_heos"}},
-            {"action": "heos.group_volume_set", "data": {"volume_level": 0.3}},
+            {"action": "heos.group_volume_set", "target": {"entity_id": "media_player.wohnzimmer_heos"}},
+            {"action": "heos.get_queue", "target": {"entity_id": "media_player.kueche"}},
+            {"action": "media_player.join", "target": {"entity_id": "media_player.kueche"}, "data": {"group_members": ["media_player.wohnzimmer_heos"]}},
             {"action": "media_player.media_pause", "target": {"entity_id": "media_player.wohnzimmer"}},
         ],
     }
@@ -116,6 +118,8 @@ def test_a_heos_player_left_behind_is_listed_with_its_replacement() -> None:
         "automation.x: media_player.wohnzimmer_heos → media_player.wohnzimmer",
         "automation.x: heos.remove_from_queue → denonavr_plus.remove_from_queue",
         "automation.x: heos.group_volume_set → –",
+        # In a HEOS group nothing here replaces it.
+        "automation.x: media_player.wohnzimmer_heos → –",
     ]
 
 

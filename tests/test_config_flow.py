@@ -723,23 +723,35 @@ async def test_the_setup_goes_on_without_the_control_connection(hass: HomeAssist
 
 
 
-def _heos_entry(hass: HomeAssistant, name: str = MODEL) -> MockConfigEntry:
+_SERIAL = "0000000000001"
+
+
+def _heos_entry(hass: HomeAssistant, name: str = "Wohnzimmer", disabled_by: Any = None) -> MockConfigEntry:
     """The official HEOS entry with the receiver as a player (found by its name)."""
     from homeassistant.helpers import device_registry as dr
 
+    from homeassistant.helpers import entity_registry as er
+
     heos = MockConfigEntry(domain=move.HEOS, unique_id=move.HEOS, data={CONF_HOST: "192.0.2.20"})
     heos.add_to_hass(hass)
-    dr.async_get(hass).async_get_or_create(
-        config_entry_id=heos.entry_id, identifiers={(move.HEOS, "1234567")}, name=name
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=heos.entry_id,
+        identifiers={(move.HEOS, "1234567")},
+        name=name,
+        serial_number=_SERIAL if name == "Wohnzimmer" else None,
+    )
+    er.async_get(hass).async_get_or_create(
+        "media_player", move.HEOS, "1234567", config_entry=heos, device_id=device.id, disabled_by=disabled_by
     )
     return heos
 
 
 async def _offer(hass: HomeAssistant) -> config_entries.ConfigFlowResult:
+    """A receiver whose HEOS player reports the same serial number."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
-    with patch.object(DenonAvrDevice, "async_fetch_identity", _identity()):
+    with patch.object(DenonAvrDevice, "async_fetch_identity", _identity(serial_number=_SERIAL)):
         return await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
 
 
@@ -784,8 +796,19 @@ async def test_the_receiver_in_both_official_integrations_is_offered_to_replace_
     assert heos.disabled_by is None
 
 
-async def test_a_heos_entry_without_the_receiver_is_not_offered(hass: HomeAssistant) -> None:
-    _heos_entry(hass, name="Küche")
+@pytest.mark.parametrize(
+    "heos",
+    [{"name": "Küche"}, {"disabled_by": "user"}],
+    ids=["another speaker", "its player off"],
+)
+async def test_a_heos_entry_without_the_receivers_player_on_is_not_offered(
+    hass: HomeAssistant, heos: dict[str, Any]
+) -> None:
+    from homeassistant.helpers.entity_registry import RegistryEntryDisabler
+
+    if "disabled_by" in heos:
+        heos["disabled_by"] = RegistryEntryDisabler.USER
+    _heos_entry(hass, **heos)
     with patch(_ANSWERS, AsyncMock(return_value=True)):
         result = await _offer(hass)
     assert result["type"] is FlowResultType.CREATE_ENTRY

@@ -57,7 +57,7 @@
       },
       "move_offer_both": {
         "title": "Zastąpić dwie integracje?",
-        "description": "Denon AVR Plus zastępuje dla {model} dwie integracje: {integration} (wpis „{title}”) i {heos} (odtwarzacz amplitunera). Wpis w {integration} zostanie wyłączony (pozostaje i można go ponownie włączyć), a jego encje przejdą tutaj z identyfikatorami encji, nazwami, obszarami i historią, więc automatyzacje i pulpity nadal działają. Odtwarzacz amplitunera w {heos} zostanie wyłączony, ponieważ encja ma jeden identyfikator; automatyzacje, które go używają, zostaną wymienione z identyfikatorem, który go zastępuje. Sama {heos} pozostaje włączona dla pozostałych urządzeń HEOS i zostanie wyłączona tylko wtedy, gdy amplituner jest jej jedynym urządzeniem. To, co tutaj działa inaczej, pojawi się potem w naprawie. Przeniesienie można cofnąć w opcjach.",
+        "description": "Denon AVR Plus zastępuje dla {model} dwie integracje: {integration} (wpis „{title}”) i {heos} (odtwarzacz amplitunera). Wpis w {integration} zostanie wyłączony (pozostaje i można go ponownie włączyć), a jego encje przejdą tutaj z identyfikatorami encji, nazwami, obszarami i historią, więc automatyzacje i pulpity nadal działają. Odtwarzacz amplitunera w {heos} nie będzie już potrzebny: jeśli amplituner jest jedynym urządzeniem {heos}, ten wpis zostanie wyłączony; w przeciwnym razie wyłączony zostanie tylko odtwarzacz, a {heos} pozostanie włączona dla pozostałych urządzeń HEOS. Automatyzacje używające identyfikatora odtwarzacza pojawią się potem w naprawie z identyfikatorem, który go zastępuje, razem z tym, co tutaj działa inaczej. Przeniesienie można cofnąć w opcjach.",
         "menu_options": {
           "move_yes": "Przejmij obie",
           "move_no": "Skonfiguruj osobno"
@@ -69,13 +69,13 @@
       },
       "move_offer_heos": {
         "title": "Przejąć z Denon HEOS?",
-        "description": "{model} jest też odtwarzaczem w {heos}. Denon AVR Plus pokazuje to, co gra przez HEOS, na własnym odtwarzaczu multimedialnym amplitunera, więc ten odtwarzacz może przejść tutaj z identyfikatorem encji, nazwą, obszarem i historią. {heos} pozostaje włączona dla pozostałych urządzeń HEOS i zostanie wyłączona tylko wtedy, gdy amplituner jest jej jedynym urządzeniem. To, co tutaj działa inaczej, na przykład grupy z innymi głośnikami HEOS, pojawi się potem w naprawie. Przeniesienie można cofnąć w opcjach.",
+        "description": "{model} jest też odtwarzaczem w {heos}. Denon AVR Plus pokazuje to, co gra przez HEOS, na własnym odtwarzaczu multimedialnym amplitunera. Jeśli amplituner jest jedynym urządzeniem {heos}, ten wpis zostanie wyłączony, a odtwarzacz przejdzie tutaj z identyfikatorem encji, nazwą, obszarem i historią. W przeciwnym razie {heos} pozostanie włączona dla pozostałych urządzeń HEOS i wyłączony zostanie tylko odtwarzacz amplitunera, ponieważ odtwarzacz działającej integracji nie może zostać przeniesiony; automatyzacje używające jego identyfikatora pojawią się wtedy w naprawie z identyfikatorem, który go zastępuje. Grupy z innymi głośnikami HEOS pozostają w {heos}. Przeniesienie można cofnąć w opcjach.",
         "menu_options": {
           "move_yes": "Przejmij odtwarzacz",
           "move_no": "Skonfiguruj osobno"
         },
         "menu_option_descriptions": {
-          "move_yes": "Przenieś tutaj odtwarzacz HEOS amplitunera",
+          "move_yes": "Przejmij odtwarzacz HEOS amplitunera lub go wyłącz",
           "move_no": "Zostaw go w Denon HEOS: amplituner pojawi się wtedy dwa razy; naprawa zaproponuje przeniesienie później"
         }
       },
@@ -1895,11 +1895,12 @@
         "step": {
           "confirm": {
             "title": "Przejmij odtwarzacz HEOS",
-            "description": "Amplituner pojawia się dwa razy: tutaj i jako odtwarzacz w {integration}. Jego odtwarzacz przejdzie tutaj z identyfikatorem encji, nazwą, obszarem i historią; jeśli odtwarzacz multimedialny innej integracji został już przejęty, zostanie zamiast tego wyłączony, a automatyzacje, które go używają, zostaną wymienione. {integration} pozostaje włączona dla pozostałych urządzeń HEOS i zostanie wyłączona tylko wtedy, gdy amplituner jest jej jedynym urządzeniem. Przeniesienie można cofnąć w opcjach. Aby zachować oba, zignoruj tę naprawę."
+            "description": "Amplituner pojawia się dwa razy: tutaj i jako odtwarzacz w {integration}. Jeśli amplituner jest jedynym urządzeniem {integration}, ten wpis zostanie wyłączony, a jego odtwarzacz przejdzie tutaj z identyfikatorem encji, nazwą, obszarem i historią. W przeciwnym razie {integration} pozostanie włączona dla pozostałych urządzeń HEOS i wyłączony zostanie tylko odtwarzacz amplitunera; automatyzacje używające jego identyfikatora zostaną potem wymienione z identyfikatorem, który go zastępuje. Przeniesienie można cofnąć w opcjach. Aby zachować oba, zignoruj tę naprawę."
           }
         },
         "abort": {
-          "move_not_possible": "Przeniesienie nie jest teraz możliwe: jeden z dwóch wpisów nie jest załadowany."
+          "move_not_possible": "Przeniesienie nie jest teraz możliwe: jeden z dwóch wpisów nie jest załadowany.",
+          "heos_player_not_found": "Nie znaleziono odtwarzacza HEOS amplitunera: jego połączenie HEOS jeszcze nie działa albo odtwarzacz jest wyłączony lub usunięty. Spróbuj ponownie za minutę."
         }
       }
     },

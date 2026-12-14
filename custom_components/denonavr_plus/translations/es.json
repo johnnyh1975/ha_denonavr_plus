@@ -57,7 +57,7 @@
       },
       "move_offer_both": {
         "title": "¿Sustituir dos integraciones?",
-        "description": "Denon AVR Plus sustituye dos integraciones para {model}: {integration} (entrada «{title}») y {heos} (el reproductor del receptor). La entrada de {integration} se desactiva (se conserva y se puede volver a activar) y sus entidades pasan aquí con sus ID de entidad, nombres, áreas e historial, así que las automatizaciones y los paneles siguen funcionando. El reproductor del receptor en {heos} se desactiva, porque una entidad tiene un solo ID; las automatizaciones que lo usan se muestran con el ID que lo sustituye. {heos} sigue activa para sus otros dispositivos HEOS y solo se desactiva si el receptor es su único dispositivo. Lo demás que aquí funcione de otra forma se muestra después en una reparación. El traslado se puede deshacer en las opciones.",
+        "description": "Denon AVR Plus sustituye dos integraciones para {model}: {integration} (entrada «{title}») y {heos} (el reproductor del receptor). La entrada de {integration} se desactiva (se conserva y se puede volver a activar) y sus entidades pasan aquí con sus ID de entidad, nombres, áreas e historial, así que las automatizaciones y los paneles siguen funcionando. El reproductor del receptor en {heos} ya no hace falta: si el receptor es el único dispositivo de {heos}, esa entrada se desactiva; si no, solo se desactiva el reproductor y {heos} sigue activa para sus otros dispositivos HEOS. Las automatizaciones que usan el ID del reproductor se muestran después en una reparación con el ID que lo sustituye, junto con lo demás que aquí funcione de otra forma. El traslado se puede deshacer en las opciones.",
         "menu_options": {
           "move_yes": "Tomar ambas",
           "move_no": "Configurar por separado"
@@ -69,13 +69,13 @@
       },
       "move_offer_heos": {
         "title": "¿Tomar el control desde Denon HEOS?",
-        "description": "{model} también es un reproductor en {heos}. Denon AVR Plus muestra lo que suena por HEOS en el propio reproductor multimedia del receptor, así que ese reproductor puede pasar aquí con su ID de entidad, nombre, área e historial. {heos} sigue activa para sus otros dispositivos HEOS y solo se desactiva si el receptor es su único dispositivo. Lo que aquí funcione de otra forma, como los grupos con otros altavoces HEOS, se muestra después en una reparación. El traslado se puede deshacer en las opciones.",
+        "description": "{model} también es un reproductor en {heos}. Denon AVR Plus muestra lo que suena por HEOS en el propio reproductor multimedia del receptor. Si el receptor es el único dispositivo de {heos}, esa entrada se desactiva y el reproductor pasa aquí con su ID de entidad, nombre, área e historial. Si no, {heos} sigue activa para sus otros dispositivos HEOS y solo se desactiva el reproductor del receptor, porque el reproductor de una integración en marcha no puede trasladarse; las automatizaciones que usan su ID se muestran entonces en una reparación con el ID que lo sustituye. Los grupos con otros altavoces HEOS siguen en {heos}. El traslado se puede deshacer en las opciones.",
         "menu_options": {
           "move_yes": "Tomar el reproductor",
           "move_no": "Configurar por separado"
         },
         "menu_option_descriptions": {
-          "move_yes": "Traer aquí el reproductor HEOS del receptor",
+          "move_yes": "Tomar el reproductor HEOS del receptor o desactivarlo",
           "move_no": "Dejarlo en Denon HEOS: el receptor aparece entonces dos veces; una reparación ofrece el traslado más tarde"
         }
       },
@@ -1895,11 +1895,12 @@
         "step": {
           "confirm": {
             "title": "Tomar el reproductor HEOS",
-            "description": "El receptor aparece dos veces: aquí y como reproductor en {integration}. Su reproductor pasa aquí con su ID de entidad, nombre, área e historial; si ya se tomó el reproductor multimedia de otra integración, se desactiva en su lugar y se muestran las automatizaciones que lo usan. {integration} sigue activa para sus otros dispositivos HEOS y solo se desactiva si el receptor es su único dispositivo. El traslado se puede deshacer en las opciones. Para conservar ambos, ignore esta reparación."
+            "description": "El receptor aparece dos veces: aquí y como reproductor en {integration}. Si el receptor es el único dispositivo de {integration}, esa entrada se desactiva y su reproductor pasa aquí con su ID de entidad, nombre, área e historial. Si no, {integration} sigue activa para sus otros dispositivos HEOS y solo se desactiva el reproductor del receptor; las automatizaciones que usan su ID se muestran después con el ID que lo sustituye. El traslado se puede deshacer en las opciones. Para conservar ambos, ignore esta reparación."
           }
         },
         "abort": {
-          "move_not_possible": "El traslado no es posible ahora: una de las dos entradas no está cargada."
+          "move_not_possible": "El traslado no es posible ahora: una de las dos entradas no está cargada.",
+          "heos_player_not_found": "No se encontró el reproductor HEOS del receptor: su conexión HEOS aún no está activa, o el reproductor está desactivado o ya no existe. Inténtelo de nuevo dentro de un minuto."
         }
       }
     },
