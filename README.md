@@ -28,7 +28,8 @@ other speakers), lists what your automations need to change, and gives
 everything back with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-another-denon-integration).
 
 **[Install](#installation)** · **[User guide](docs/USER_GUIDE.md)** ·
-**[Reference](docs/REFERENCE.md)** · **[Compared with the official integrations](#compared-with-the-official-integrations)**
+**[Reference](docs/REFERENCE.md)** · **[Switching from the official integration](docs/MIGRATING.md)** ·
+**[Compared with the official integrations](#compared-with-the-official-integrations)**
 
 ## Why Denon AVR Plus
 
