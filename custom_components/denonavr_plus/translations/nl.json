@@ -55,6 +55,30 @@
           "move_no": "De oude invoer laten. Tegelijk verbonden storen ze elkaar; een reparatie biedt de verhuizing later aan"
         }
       },
+      "move_offer_both": {
+        "title": "Twee integraties vervangen?",
+        "description": "Denon AVR Plus vervangt voor {model} twee integraties: {integration} (invoer ‘{title}’) en {heos} (de speler van de receiver). De invoer in {integration} wordt uitgeschakeld (hij blijft en kan weer worden ingeschakeld), en zijn entiteiten verhuizen hierheen met hun entiteit-ID's, namen, ruimtes en geschiedenis, zodat automatiseringen en dashboards blijven werken. De speler van de receiver in {heos} wordt uitgeschakeld, omdat een entiteit één ID heeft; automatiseringen die hem gebruiken, worden vermeld met de ID die hem vervangt. {heos} zelf blijft aan voor je andere HEOS-apparaten en wordt alleen uitgeschakeld als de receiver het enige apparaat is. Wat hier verder anders werkt, staat daarna in een reparatie. De verhuizing kan in de opties ongedaan worden gemaakt.",
+        "menu_options": {
+          "move_yes": "Beide overnemen",
+          "move_no": "Apart instellen"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "De oude invoer en de HEOS-speler van de receiver uitschakelen, de entiteiten overnemen",
+          "move_no": "Beide laten. De oude invoer en deze storen elkaar op de bedieningsverbinding; een reparatie biedt de verhuizing later aan"
+        }
+      },
+      "move_offer_heos": {
+        "title": "Overnemen van Denon HEOS?",
+        "description": "{model} is ook een speler in {heos}. Denon AVR Plus toont wat via HEOS speelt op de eigen mediaspeler van de receiver, dus die speler kan hierheen verhuizen met zijn entiteit-ID, naam, ruimte en geschiedenis. {heos} blijft aan voor je andere HEOS-apparaten en wordt alleen uitgeschakeld als de receiver het enige apparaat is. Wat hier anders werkt, zoals groepen met andere HEOS-luidsprekers, staat daarna in een reparatie. De verhuizing kan in de opties ongedaan worden gemaakt.",
+        "menu_options": {
+          "move_yes": "De speler overnemen",
+          "move_no": "Apart instellen"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "De HEOS-speler van de receiver hierheen halen",
+          "move_no": "In Denon HEOS laten: de receiver verschijnt dan twee keer; een reparatie biedt de verhuizing later aan"
+        }
+      },
       "telnet_unavailable": {
         "title": "De receiver accepteert geen besturingsverbinding",
         "description": "{model} reageert op het netwerk, maar niet op zijn besturingsverbinding (telnet, poort 23). Zonder die verbinding bestuurt Home Assistant hem via de webinterface: aan/uit, volume, dempen, bron en vanaf 2013 geluidsmodus, toon en Audyssey, met tot 10 seconden vertraging. De overige instellingen en directe updates hebben de besturingsverbinding nodig.\n\nDe receiver staat één besturingsverbinding tegelijk toe. Veelvoorkomende oorzaken:\n\n- Een andere integratie of een ander programma houdt hem bezet, bijvoorbeeld de officiële Denon AVR-integratie met telnet aan of een ander domoticasysteem.\n- De Denon of Marantz AVR Remote-app terwijl het tunerscherm open is.\n- Een firewall- of VLAN-regel blokkeert poort 23.\n\nNeem de oorzaak weg en controleer opnieuw, of ga verder: de integratie maakt zelf verbinding zodra de poort vrij is.",
@@ -1858,6 +1882,20 @@
           "confirm": {
             "title": "De receiver overnemen",
             "description": "Beide integraties verbinden met de receiver, die één verbinding aanneemt: ze storen elkaar. De invoer ‘{title}’ in {integration} wordt uitgeschakeld (hij blijft en kan weer worden ingeschakeld), en zijn entiteiten verhuizen naar Denon AVR Plus met hun entiteit-ID's, namen, ruimtes en geschiedenis. De verhuizing kan in de opties ongedaan worden gemaakt."
+          }
+        },
+        "abort": {
+          "move_not_possible": "De verhuizing kan nu niet: een van de twee invoeren is niet geladen."
+        }
+      }
+    },
+    "move_heos_available": {
+      "title": "{title} is ook een speler in {integration}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "De HEOS-speler overnemen",
+            "description": "De receiver verschijnt twee keer: hier en als speler in {integration}. Zijn speler verhuist hierheen met entiteit-ID, naam, ruimte en geschiedenis; als de mediaspeler van een andere integratie al is overgenomen, wordt hij in plaats daarvan uitgeschakeld en worden de automatiseringen die hem gebruiken vermeld. {integration} blijft aan voor je andere HEOS-apparaten en wordt alleen uitgeschakeld als de receiver het enige apparaat is. De verhuizing kan in de opties ongedaan worden gemaakt. Om beide te houden, negeer je deze reparatie."
           }
         },
         "abort": {

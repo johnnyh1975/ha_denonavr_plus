@@ -154,6 +154,31 @@ async def test_the_repair_takes_the_other_integration_over(
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
 
 
+async def test_the_repair_takes_the_heos_player_over(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    from .test_move import PID, _heos
+
+    assert await async_setup_component(hass, "repairs", {})
+    manager = repairs_flow_manager(hass)
+    assert manager is not None
+    _ask_for_the_check(loaded_entry)
+    heos = _heos(hass)
+    pid = patch.object(DenonAvrDevice, "heos_player_id", new=property(lambda self: PID))
+    with pid:
+        move.async_update_issue(hass, loaded_entry)
+    issue_id = f"move_heos_available_{loaded_entry.entry_id}"
+    result = await manager.async_init(DOMAIN, data={"issue_id": issue_id})
+    assert (result["type"], result["step_id"]) == (FlowResultType.FORM, "confirm")
+    with pid, patch.object(move, "HEOS_WAIT", 0):
+        result = await manager.async_configure(result["flow_id"], {})
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert [item["domain"] for item in await move.async_moved(hass, loaded_entry.entry_id)] == [move.HEOS]
+    assert heos.disabled_by is None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
 async def test_the_move_repair_without_both_entries(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
@@ -217,7 +242,7 @@ async def test_every_fixable_repair_has_its_flow() -> None:
         # The translation key named after each is_fixable=True, as a constant.
         for name in re.findall(r"is_fixable=True,.*?translation_key=([\w.]+)", text, re.S):
             keys.add((path.stem, name))
-    assert len(keys) == len(repairs.FIX_FLOWS) == 5
+    assert len(keys) == len(repairs.FIX_FLOWS) == 6
 
 
 async def test_a_repair_without_a_flow_is_an_error(hass: HomeAssistant) -> None:

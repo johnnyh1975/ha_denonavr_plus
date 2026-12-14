@@ -55,6 +55,30 @@
           "move_no": "Laisser l'ancienne entrée. Connectées en même temps, elles se gênent ; une réparation propose le transfert plus tard"
         }
       },
+      "move_offer_both": {
+        "title": "Remplacer deux intégrations ?",
+        "description": "Denon AVR Plus remplace deux intégrations pour {model} : {integration} (entrée « {title} ») et {heos} (le lecteur du récepteur). L'entrée de {integration} est désactivée (elle reste et peut être réactivée) et ses entités passent ici avec leurs ID d'entité, noms, pièces et historique, si bien que les automatisations et les tableaux de bord continuent de fonctionner. Le lecteur du récepteur dans {heos} est désactivé, car une entité n'a qu'un ID ; les automatisations qui l'utilisent sont listées avec l'ID qui le remplace. {heos} reste active pour vos autres appareils HEOS et n'est désactivée que si le récepteur est son seul appareil. Ce qui fonctionne autrement ici est ensuite listé dans une réparation. Le transfert peut être annulé dans les options.",
+        "menu_options": {
+          "move_yes": "Reprendre les deux",
+          "move_no": "Configurer séparément"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "Désactiver l'ancienne entrée et le lecteur HEOS du récepteur, reprendre les entités",
+          "move_no": "Laisser les deux. L'ancienne entrée et celle-ci se gênent sur la connexion de contrôle ; une réparation propose le transfert plus tard"
+        }
+      },
+      "move_offer_heos": {
+        "title": "Reprendre depuis Denon HEOS ?",
+        "description": "{model} est aussi un lecteur dans {heos}. Denon AVR Plus affiche ce qui est lu via HEOS sur le lecteur multimédia du récepteur, ce lecteur peut donc passer ici avec son ID d'entité, son nom, sa pièce et son historique. {heos} reste active pour vos autres appareils HEOS et n'est désactivée que si le récepteur est son seul appareil. Ce qui fonctionne autrement ici, comme les groupes avec d'autres enceintes HEOS, est ensuite listé dans une réparation. Le transfert peut être annulé dans les options.",
+        "menu_options": {
+          "move_yes": "Reprendre le lecteur",
+          "move_no": "Configurer séparément"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "Faire passer ici le lecteur HEOS du récepteur",
+          "move_no": "Le laisser dans Denon HEOS : le récepteur apparaît alors deux fois ; une réparation propose le transfert plus tard"
+        }
+      },
       "telnet_unavailable": {
         "title": "L'ampli-tuner n'accepte pas de connexion de contrôle",
         "description": "{model} répond sur le réseau, mais pas sur sa connexion de contrôle (telnet, port 23). Sans elle, Home Assistant le pilote par l'interface web : alimentation, volume, sourdine, source et, à partir de 2013, mode sonore, tonalité et Audyssey, avec jusqu'à 10 secondes de retard. Les autres réglages et les mises à jour immédiates nécessitent la connexion de contrôle.\n\nL'ampli-tuner n'accepte qu'une connexion de contrôle à la fois. Causes fréquentes :\n\n- Une autre intégration ou un autre programme l'occupe, par exemple l'intégration officielle Denon AVR avec telnet activé, ou un autre système domotique.\n- L'app Denon ou Marantz AVR Remote tant que son écran tuner est ouvert.\n- Une règle de pare-feu ou de VLAN bloque le port 23.\n\nSupprimez la cause et vérifiez à nouveau, ou continuez : l'intégration se connecte d'elle-même dès que le port est libre.",
@@ -1858,6 +1882,20 @@
           "confirm": {
             "title": "Reprendre le récepteur",
             "description": "Les deux intégrations se connectent au récepteur, qui n'accepte qu'une connexion : elles se gênent. L'entrée « {title} » de {integration} est désactivée (elle reste et peut être réactivée) et ses entités passent à Denon AVR Plus avec leurs ID d'entité, noms, pièces et historique. Le transfert peut être annulé dans les options."
+          }
+        },
+        "abort": {
+          "move_not_possible": "Le transfert n'est pas possible pour le moment : l'une des deux entrées n'est pas chargée."
+        }
+      }
+    },
+    "move_heos_available": {
+      "title": "{title} est aussi un lecteur dans {integration}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Reprendre le lecteur HEOS",
+            "description": "Le récepteur apparaît deux fois : ici et comme lecteur dans {integration}. Son lecteur passe ici avec son ID d'entité, son nom, sa pièce et son historique ; si le lecteur multimédia d'une autre intégration a déjà été repris, il est désactivé à la place et les automatisations qui l'utilisent sont listées. {integration} reste active pour vos autres appareils HEOS et n'est désactivée que si le récepteur est son seul appareil. Le transfert peut être annulé dans les options. Pour garder les deux, ignorez cette réparation."
           }
         },
         "abort": {

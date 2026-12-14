@@ -527,7 +527,8 @@ Reading the result:
 
 A receiver set up in the official **Denon AVR Network Receivers**
 integration or in **Denon AVR** (LaserGuruGuy) is offered for the move when
-you add it, found by its address, MAC or serial number:
+you add it, found by its address, MAC or serial number; a player of the
+receiver in **Denon HEOS** as well ([below](#from-denon-heos)):
 
 ![Taking over](images/guide/move-1-offer.png)
 
@@ -550,6 +551,29 @@ you add it, found by its address, MAC or serial number:
 Chose *Set up separately*, or added Denon AVR Plus earlier? While the other
 integration still runs the receiver, a repair offers the move.
 
+### From Denon HEOS
+
+**Denon HEOS** (`heos`) is one entry for every HEOS device in the home, with
+a media player for the receiver among them. Denon AVR Plus shows what plays
+over HEOS on the receiver's own media player, so that player is offered for
+the move too, together with the official integration above or on its own:
+
+- With only Denon HEOS, the receiver's HEOS player **moves here** with its
+  entity ID, name, room and history and becomes the main zone's player.
+- With the official integration as well, its media player keeps the main
+  zone (it also carries zones, inputs and sound modes); the HEOS player is
+  **disabled**, because an entity has one ID. A repair lists the automations
+  that use its ID, with the ID that replaces it.
+- Denon HEOS itself **stays on** for your other HEOS devices. It is
+  disabled only when the receiver is its only device.
+- HEOS actions with a counterpart here (the queue) are listed with it;
+  groups with other HEOS speakers stay with Denon HEOS. To keep grouping the
+  receiver there, enable its HEOS player again: both may run side by side.
+
+The HEOS part runs once the receiver's HEOS connection is up, a few seconds
+after setup. Added Denon AVR Plus earlier? While the receiver's HEOS player
+is on, a repair offers the move; ignore it to keep both.
+
 Afterwards a repair lists the automations and scripts that use something of
 the official integration that works differently here, each with what
 replaces it. Nothing in them is changed; adjust them, then confirm.
@@ -559,8 +583,8 @@ replaces it. Nothing in them is changed; adjust them, then confirm.
 ![What to change](images/guide/move-3-check.png)
 
 To go back, **Configure → Undo the move**: the entities return to the old
-integration with their entity IDs, its entry is enabled again, and Denon
-AVR Plus is disabled.
+integrations with their entity IDs, a disabled HEOS player and the entries
+the move disabled are enabled again, and Denon AVR Plus is disabled.
 
 ![Undo the move](images/guide/move-5-undo.png)
 

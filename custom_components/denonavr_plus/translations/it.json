@@ -55,6 +55,30 @@
           "move_no": "Lasciare la vecchia voce. Collegate insieme si disturbano; una riparazione propone il trasferimento più tardi"
         }
       },
+      "move_offer_both": {
+        "title": "Sostituire due integrazioni?",
+        "description": "Denon AVR Plus sostituisce due integrazioni per {model}: {integration} (voce «{title}») e {heos} (il lettore del ricevitore). La voce di {integration} viene disattivata (rimane e si può riattivare) e le sue entità passano qui con ID entità, nomi, aree e cronologia, così automazioni e dashboard continuano a funzionare. Il lettore del ricevitore in {heos} viene disattivato, perché un'entità ha un solo ID; le automazioni che lo usano vengono elencate con l'ID che lo sostituisce. {heos} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Il resto che qui funziona diversamente viene poi elencato in una riparazione. Il trasferimento si può annullare nelle opzioni.",
+        "menu_options": {
+          "move_yes": "Rileva entrambe",
+          "move_no": "Configura separatamente"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "Disattivare la vecchia voce e il lettore HEOS del ricevitore, rilevare le entità",
+          "move_no": "Lasciare entrambe. La vecchia voce e questa si disturbano sulla connessione di controllo; una riparazione propone il trasferimento più tardi"
+        }
+      },
+      "move_offer_heos": {
+        "title": "Rilevare da Denon HEOS?",
+        "description": "{model} è anche un lettore in {heos}. Denon AVR Plus mostra ciò che suona tramite HEOS sul lettore multimediale del ricevitore, quindi quel lettore può passare qui con ID entità, nome, area e cronologia. {heos} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Ciò che qui funziona diversamente, come i gruppi con altri altoparlanti HEOS, viene poi elencato in una riparazione. Il trasferimento si può annullare nelle opzioni.",
+        "menu_options": {
+          "move_yes": "Rileva il lettore",
+          "move_no": "Configura separatamente"
+        },
+        "menu_option_descriptions": {
+          "move_yes": "Portare qui il lettore HEOS del ricevitore",
+          "move_no": "Lasciarlo in Denon HEOS: il ricevitore compare allora due volte; una riparazione propone il trasferimento più tardi"
+        }
+      },
       "telnet_unavailable": {
         "title": "Il sintoamplificatore non accetta una connessione di controllo",
         "description": "{model} risponde in rete, ma non sulla sua connessione di controllo (telnet, porta 23). Senza di essa Home Assistant lo controlla tramite l'interfaccia web: accensione, volume, silenziamento, sorgente e, dal 2013, modalità audio, toni e Audyssey, con un ritardo fino a 10 secondi. Le altre impostazioni e gli aggiornamenti immediati richiedono la connessione di controllo.\n\nIl sintoamplificatore consente una sola connessione di controllo alla volta. Cause comuni:\n\n- Un'altra integrazione o un altro programma la occupa, ad esempio l'integrazione ufficiale Denon AVR con telnet attivo o un altro sistema domotico.\n- L'app Denon o Marantz AVR Remote mentre la sua schermata del sintonizzatore è aperta.\n- Una regola di firewall o VLAN blocca la porta 23.\n\nElimina la causa e controlla di nuovo, oppure continua: l'integrazione si collega da sola appena la porta è libera.",
@@ -1858,6 +1882,20 @@
           "confirm": {
             "title": "Rilevare il ricevitore",
             "description": "Entrambe le integrazioni si collegano al ricevitore, che accetta una sola connessione: si disturbano. La voce «{title}» di {integration} viene disattivata (rimane e si può riattivare) e le sue entità passano a Denon AVR Plus con ID entità, nomi, aree e cronologia. Il trasferimento si può annullare nelle opzioni."
+          }
+        },
+        "abort": {
+          "move_not_possible": "Il trasferimento ora non è possibile: una delle due voci non è caricata."
+        }
+      }
+    },
+    "move_heos_available": {
+      "title": "{title} è anche un lettore in {integration}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Rilevare il lettore HEOS",
+            "description": "Il ricevitore compare due volte: qui e come lettore in {integration}. Il suo lettore passa qui con ID entità, nome, area e cronologia; se è già stato rilevato il lettore multimediale di un'altra integrazione, viene invece disattivato e le automazioni che lo usano vengono elencate. {integration} resta attiva per gli altri dispositivi HEOS e si disattiva solo se il ricevitore è il suo unico dispositivo. Il trasferimento si può annullare nelle opzioni. Per tenerli entrambi, ignorare questa riparazione."
           }
         },
         "abort": {
