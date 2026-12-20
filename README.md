@@ -46,6 +46,9 @@ everything back with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-
   input when the device starts playing and keeps the device at full volume.
   Music Assistant fits the same way: linked to the network input, its queue
   and library come with it.
+  For Music Assistant there is also a provider made for these receivers,
+  [Denon & Marantz AVR for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr): a player per zone, music
+  in the zone you choose, zones grouped like speakers.
 - **One choice for what you do.** Activities such as *Film* or *Music* set a
   zone's input, sound mode, volume, HDMI output, audio delay and speech
   clarity at once and switch on the devices that belong to them, from a
