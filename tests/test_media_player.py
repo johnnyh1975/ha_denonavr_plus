@@ -632,14 +632,13 @@ async def test_a_stale_stereo_flag_gives_way_to_the_reported_mode(
     assert hass.states.get(select).state == "Stereo"
 
 
-@pytest.mark.assumed(
-    "That an AVR-X1700H lists Dolby Surround as 'Dolby Audio - Dolby Surround' beside "
-    "the stale Stereo flag; its full OPSML list without a signal would settle it"
-)
 async def test_the_reported_mode_reads_as_its_listed_name(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
-    """MS's token is matched to the receiver's listed name, so the select finds it too."""
+    """MS's token is matched to the receiver's listed name, so the select finds it too.
+
+    The lists as an AVR-X1700H answered them without a signal (issue #23).
+    """
     main = entity_id(hass, loaded_entry, "media_player_main")
     select = entity_id(hass, loaded_entry, "select_sound_mode")
     await _push(

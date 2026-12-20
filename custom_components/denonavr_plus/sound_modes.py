@@ -85,7 +85,8 @@ def readable(name: str, words: Mapping[str, str] = WORDS) -> str:
             return _DOLBY[rest]
         if rest.startswith("Dolby "):
             return rest
-    if text == "Multi Ch Stereo":
+    if text in ("Multi Ch Stereo", "MultiCh Stereo"):
+        # An AVR-X1700H writes it without the space (issue #23).
         return words.get(MULTICHANNEL_STEREO, WORDS[MULTICHANNEL_STEREO])
     if text == "Multi Ch In" or text.startswith("Multi Ch In "):
         word = words.get(MULTICHANNEL_INPUT, WORDS[MULTICHANNEL_INPUT])
