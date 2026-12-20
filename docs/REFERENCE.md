@@ -1397,7 +1397,7 @@ its own job, so nothing is controlled twice:
 | Power, input, volume, sound mode, zones, tuner, quick selects | this integration |
 | Now playing, transport, URLs, text to speech and announcements on the receiver | this integration (over HEOS) |
 | HEOS favorites, local servers, TuneIn, playlists in the browser | this integration (over HEOS) |
-| Your music library, streaming services, queues, playing on many speakers | Music Assistant (its HEOS, AirPlay or DLNA provider) |
+| Your music library, streaming services, queues, playing on many speakers | Music Assistant (its HEOS, AirPlay or DLNA provider, or the Denon & Marantz AVR provider below) |
 | Grouping the receiver with other HEOS speakers in the home | the HEOS integration of Home Assistant |
 
 With **Music Assistant**, set it up in three places:
@@ -1456,6 +1456,28 @@ a receiver into a Sendspin group through its AirPlay bridge; that is Music
 Assistant's matter and needs nothing here, but it is not yet tried with a
 receiver. The link in step 2 then goes to the player Music Assistant shows
 for the receiver.
+
+### The Denon & Marantz AVR provider for Music Assistant
+
+[Denon & Marantz AVR for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr) is a community provider,
+made alongside this integration, that does in Music Assistant what step 1
+does here with player controls:
+
+- A player for the main zone, and for zone 2 and zone 3 where the receiver
+  has them, each with power, volume, mute and input.
+- *Music plays in* as an option of the receiver's player: the main zone,
+  zone 2 or zone 3; power, volume and mute follow that zone, so music in
+  zone 2 leaves a film in the main zone alone.
+- Zones grouped like speakers in Music Assistant; the receiver has one
+  network stream, so grouped zones share it.
+- The sound goes over the receiver's AirPlay (by default) or DLNA renderer.
+
+It reads the receiver over HTTP, which takes any number of clients, so it
+runs beside this integration's telnet connection; its own telnet option is
+off by default. With the provider, leave out step 1 and its player
+controls; step 2 links the network input to the provider's player of the
+receiver; step 3 stays optional. How to install it, and how it takes over
+from Music Assistant's HEOS player, is in its README.
 
 The **HEOS integration** is only needed to group the receiver with other HEOS
 speakers. It may run alongside: HEOS takes several connections. Its media

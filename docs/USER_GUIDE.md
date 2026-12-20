@@ -612,6 +612,15 @@ Three settings make them one:
 
 ![The receiver's media player on the network input, showing what Music Assistant plays](images/guide/more-info-music-assistant.png)
 
+> **Or the provider made for these receivers.**
+> [Denon & Marantz AVR for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr) is a community
+> provider for Music Assistant: the main zone, zone 2 and zone 3 each get a
+> player, the receiver's player has its own *Music plays in*, and zones are
+> grouped like speakers. It reads the receiver over HTTP, so it runs beside
+> this integration. With it, step 1 is not needed, as the provider switches
+> the zone, input and volume itself; step 2 links the network input to the
+> provider's player of the receiver. Install it as its README says.
+
 
 1. **Music Assistant, Player controls** of the receiver's player: power by
    the receiver's **Music** switch, volume by **Music volume** and mute by
