@@ -37,6 +37,8 @@ def test_the_receiver_s_names_read_short(name: str, shown: str) -> None:
         ("Dolby Audio - Dolby Atmos", "Dolby Atmos"),
         ("Dolby Audio - Something New", "Dolby Audio - Something New"),
         ("Multi Ch In 7.1", "Multichannel input 7.1"),
+        # An AVR-X1700H spells it without the space (issue #23).
+        ("MultiCh Stereo", "Multichannel stereo"),
         ("DTS-HD + Unknown", "DTS-HD + Unknown"),
     ],
 )
