@@ -26,6 +26,18 @@ advertises the capability, so every item below is additive and self-gating.
   `PSDEH` Dialogue Enhancer, `PSBSC` Bass Sync, high/low-pass filters). All are DSP
   **mode-gated** — the receiver only accepts/reports them in the matching sound
   mode, so each must be live-verified while that mode is active.
+- **could — Subwoofer output, LFE low-pass, Surround Level Compensation**
+  (setup interface `/ajax/speakers` `type=16`, `type=17`; `/ajax/audio` `type=9`).
+  Known from our fixtures and docs; sanderbrauns/ha-denon-x3800h sets all three on
+  an AVC-X3800H. Verify read and write on an AVR-X2600H.
+- **could — Volume limit right after power on.** An AVC-X3800H reports a limit of
+  98 for up to 5.3 s after the main zone turns on, before the real value
+  (Varitras/Denon-Control). The volume slider's top follows the limit, so it can
+  reach too high for those seconds; ignore a 98 that follows power on until the
+  next limit line, or ask the limit again after the settle time.
+- **may — Dirac per source and speaker-arrangement state** (telnet
+  `PCDIRAC<source>SP<preset> <slot>|OFF`, `SSPRSPR<preset> NON|USE`; mauko/MarantzHA,
+  Marantz AV 20). Unconfirmed tokens; needs a Dirac receiver.
 - **may — IMAX / Auro-3D / DTS parameters** (`PSIMAX*`, `PSAURO*`). Present in the
   protocol superset but not licensed/active on every model; verify per device.
 
