@@ -1,12 +1,12 @@
 [tool.ruff]
-# Lint what ships. Same scope and rule set as Roomba+: the integration only,
-# Pyflakes (F) only. Formatting and style rules are a separate decision.
+# Lint what ships: the integration only, Pyflakes (F) and the security rules
+# of flake8-bandit (S). Formatting and style rules are a separate decision.
 include = ["custom_components/denonavr_plus/**/*.py"]
 
 [tool.ruff.lint]
 # Deliberate exceptions are annotated inline with `# noqa: <code> -- reason`
 # at the line they apply to, never hidden here.
-select = ["F"]
+select = ["F", "S"]
 
 [tool.pytest.ini_options]
 # phahc ships `hass` as an async fixture; auto mode resolves it.

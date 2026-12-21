@@ -277,7 +277,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # snapshot is saved and the entities are checked against it: if it
         # reports other capabilities than they were built from, the entry is
         # set up once more.
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         self.config_entry.async_create_background_task(
             self.hass, self._async_after_start(), "denonavr_plus after start"
         )
@@ -325,7 +325,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         After a fast start this first reads what it took from the snapshot.
         """
 
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         entry_id = self.config_entry.entry_id
         try:
             if self.start_path is StartPath.FAST:
@@ -352,7 +352,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
     async def _async_entities_differ(self) -> bool:
         """Whether the entities have to be set up again (once the platforms are)."""
 
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         try:
             async with asyncio.timeout(PLATFORMS_READY_WAIT):
                 await self.platforms_ready.wait()
@@ -397,7 +397,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # A playback error is about the session that ends here.
         ir.async_delete_issue(self.hass, DOMAIN, self._playback_issue_id)
         # Asked again at the next start; the new coordinator starts from "on".
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         ir.async_delete_issue(self.hass, DOMAIN, f"app_control_off_{self.config_entry.entry_id}")
         self.capabilities.async_delete_check_issue()
         await super().async_shutdown()
@@ -482,7 +482,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         setting blocks is not known. Not yet seen on a receiver.
         """
 
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         off = self.device.state.values.get("remote_app_control") is False
         if off == self._app_control_off:
             return
@@ -507,7 +507,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
     def _check_playback_error(self) -> None:
         """Show HEOS's last playback error as a repair, until something plays again."""
 
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         error = self.device.state.now_playing.error
         if error == self._playback_error:
             return
@@ -531,12 +531,12 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
 
     @property
     def _playback_issue_id(self) -> str:
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         return f"heos_playback_error_{self.config_entry.entry_id}"
 
     @property
     def _issue_id(self) -> str:
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         return f"telnet_unavailable_{self.config_entry.entry_id}"
 
     @callback
@@ -561,7 +561,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             # The receiver answers again: set it up in full, but only once its
             # device description answers too; telnet alone (a receiver still
             # booting, HTTP blocked) would fail the setup and start it over.
-            assert self.config_entry is not None
+            assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
             self._reload_scheduled = True
             self.config_entry.async_create_background_task(
                 self.hass, self._async_reload_when_described(), "denonavr_plus full setup"
@@ -654,13 +654,13 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
 
     @property
     def _unstable_issue_id(self) -> str:
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         return f"telnet_unstable_{self.config_entry.entry_id}"
 
     async def _async_reload_when_described(self) -> None:
         """Reload once Deviceinfo answers; otherwise try again a minute later."""
 
-        assert self.config_entry is not None
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         try:
             identity = await self.device.async_fetch_identity()
             if not identity.model_name and self.device.discovery.device.model_name:

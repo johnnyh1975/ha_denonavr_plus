@@ -47,7 +47,7 @@ def _parse(xml_text: str | None) -> ET.Element | None:
     if not xml_text:
         return None
     try:
-        return ET.fromstring(xml_text)
+        return ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return None
 

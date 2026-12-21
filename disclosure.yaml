@@ -1,0 +1,68 @@
+# Format: https://ha-barkley.github.io/disclosure/
+# Every connection goes to the receiver set up in the config flow, in the home
+# network, except the cover art that the receiver names over HEOS. The ports
+# are in avr/transport/ (telnet.py, goform.py, webconfig.py, heos.py, upnp.py).
+version: 1
+connections:
+  - destination_set_by: setup
+    source: home_assistant
+    port: 23
+    purpose: The receiver's telnet control port (commands and push updates). Not opened with the HTTP only option.
+    run_by: user
+    network: home
+    encrypted: never
+    when: always
+    sends: []
+  - destination_set_by: setup
+    source: home_assistant
+    port: 8080
+    purpose: The receiver's HTTP API (goform, AppCommand) for discovery, status reads and commands while telnet is down. Port 80 on receivers from before 2016.
+    run_by: user
+    network: home
+    encrypted: never
+    when: always
+    sends: []
+  - destination_set_by: setup
+    source: home_assistant
+    port: 10443
+    purpose: The receiver's setup interface (/ajax) for settings without a telnet command, such as video, speakers and the graphic EQ.
+    note: The receiver's certificate is self-signed and not verified. Receivers without HTTPS answer on port 11080 over plain HTTP.
+    run_by: user
+    network: home
+    encrypted: always
+    when: always
+    sends: []
+  - destination_set_by: setup
+    source: home_assistant
+    port: 1255
+    purpose: The receiver's HEOS interface for now playing, transport, favorites and announcements.
+    run_by: user
+    network: home
+    encrypted: never
+    when: setting
+    setting: Configure → Connection → Now playing over HEOS
+    on_by_default: true
+    sends: [media]
+  - destination_set_by: setup
+    source: home_assistant
+    port: 60006
+    purpose: The receiver's UPnP description (firmware version, serial number) and its ACT service for sound modes without a telnet command. Port 8080 on older receivers.
+    run_by: user
+    network: home
+    encrypted: never
+    when: always
+    sends: []
+  - destination_set_by: server_reply
+    source: home_assistant
+    purpose: Cover art of what plays over HEOS, fetched by Home Assistant's image proxy from the address the receiver reports (a streaming service's image server).
+    run_by: third_party
+    network: internet
+    note: HTTPS or HTTP, as the address the receiver reports says.
+    when: always
+    condition: A network source with cover art plays and a dashboard shows the player.
+    sends: [ip_address]
+credentials: []
+pages: []
+login_tokens: []
+telemetry: []
+runtime_downloads: []

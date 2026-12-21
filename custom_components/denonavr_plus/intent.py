@@ -194,7 +194,7 @@ class StartActivityHandler(intent.IntentHandler):
             )
         player = players[0]
         activity = player.activity(name)
-        assert activity is not None
+        assert activity is not None  # noqa: S101 -- narrows the type for mypy
         try:
             await player.async_start_activity(activity.name, intent_obj.context)
         except HomeAssistantError as err:

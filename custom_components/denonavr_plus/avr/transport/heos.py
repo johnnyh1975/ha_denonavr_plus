@@ -542,7 +542,7 @@ class HeosClient:
     # I/O loops ------------------------------------------------------------
 
     async def _read_loop(self) -> None:
-        assert self._reader is not None
+        assert self._reader is not None  # noqa: S101 -- narrows the type for mypy
         while True:
             try:
                 raw = await self._reader.readuntil(_TERMINATOR)
@@ -554,7 +554,7 @@ class HeosClient:
                 self._handle_message(line)
 
     async def _write_loop(self) -> None:
-        assert self._writer is not None
+        assert self._writer is not None  # noqa: S101 -- narrows the type for mypy
         while True:
             command = await self._queue.get()
             self._writer.write(command.encode("utf-8") + _TERMINATOR)

@@ -460,7 +460,7 @@ class DenonAvrConfigFlow(ConfigFlow, domain=DOMAIN):
         """Confirm adding an SSDP discovered receiver."""
 
         if user_input is not None:
-            assert self._host is not None
+            assert self._host is not None  # noqa: S101 -- narrows the type for mypy
             return await self._async_create(self._name, self._entry_data(self._host))
         return self.async_show_form(
             step_id="ssdp_confirm",

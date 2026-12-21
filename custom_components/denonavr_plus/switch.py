@@ -153,7 +153,7 @@ class DenonAvrQuietSwitch(DenonAvrEntity, RestoreEntity, SwitchEntity):
     @property
     def _quiet(self) -> quiet.QuietMode:
         mode = self.coordinator.quiet
-        assert mode is not None  # set before the platforms
+        assert mode is not None  # noqa: S101 -- set before the platforms
         return mode
 
     async def async_added_to_hass(self) -> None:
