@@ -104,9 +104,11 @@ jobs:
       - name: Install Home Assistant 2026.8 and test tooling
         # async-upnp-client: the SSDP integration's requirement at the version
         # this Home Assistant pins; the setup dialog reads its cache.
+        # habluetooth: 10.0.1 lacks what the test harness patches (validate.yml).
         run: |
           uv pip install --system "pytest-homeassistant-custom-component==0.13.357" \
-                      "async-upnp-client==0.47.1"
+                      "async-upnp-client==0.47.1" \
+                      "habluetooth==9.0.0"
 
       - name: Run full test suite (release gate)
         run: python -m pytest tests/ -q -n auto
