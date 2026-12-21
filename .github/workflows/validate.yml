@@ -52,9 +52,14 @@ jobs:
       - name: Install a recent Home Assistant and test tooling
         # async-upnp-client: the SSDP integration's requirement, at the version
         # this Home Assistant pins; the setup step reads its cache.
+        # habluetooth: unpinned it rose to 10.0.1 on 2026-12-21, which lacks
+        # util.recover_adapter that the test harness's Bluetooth fixture
+        # patches, and every test errored at setup. 9.0.0 is what this Home
+        # Assistant ran with until then.
         run: |
           uv pip install --system "pytest-homeassistant-custom-component==0.13.375" \
-                      "async-upnp-client==0.48.2"
+                      "async-upnp-client==0.48.2" \
+                      "habluetooth==9.0.0"
 
       - name: Run full test suite with coverage
         env:
