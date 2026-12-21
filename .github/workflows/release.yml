@@ -39,6 +39,16 @@ jobs:
           # release body (scripts/build_release_body.py).
           fetch-depth: 0
 
+      # A release is cut only from what is on main: a tag pushed on another
+      # branch, or a run started from one, fails here before anything is
+      # built. fetch-depth: 0 above brings origin/main.
+      - name: Refuse a tag that isn't on main
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$TAG is not on main"; exit 1; }
+
       # The tag reaches the script through the environment, never spliced
       # into it, and must look like a version: anything else would run as
       # shell (zizmor: template injection).

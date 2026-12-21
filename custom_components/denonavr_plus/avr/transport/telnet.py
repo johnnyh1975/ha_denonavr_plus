@@ -385,7 +385,7 @@ class TelnetClient:
     async def _read_loop(self) -> None:
         """Read carriage return terminated lines and hand them to the callback."""
 
-        assert self._reader is not None
+        assert self._reader is not None  # noqa: S101 -- narrows the type for mypy
         while True:
             try:
                 raw = await self._reader.readuntil(_TERMINATOR)
@@ -420,7 +420,7 @@ class TelnetClient:
     async def _write_loop(self) -> None:
         """Write queued commands, each after the reply to the one before."""
 
-        assert self._writer is not None
+        assert self._writer is not None  # noqa: S101 -- narrows the type for mypy
         loop = asyncio.get_running_loop()
         while True:
             command = await self._next_command()

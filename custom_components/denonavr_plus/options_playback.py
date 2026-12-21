@@ -164,7 +164,7 @@ class PlaybackSteps(OptionsFlowBase):
 
         draft = self._playback_draft()
         if user_input is not None:
-            assert self._playback is not None
+            assert self._playback is not None  # noqa: S101 -- narrows the type for mypy
             self._playback[OPT_SIGNAL_STATE] = bool(user_input.get(OPT_SIGNAL_STATE, False))
             self._playback[OPT_PAUSE_ON_OFF] = bool(user_input.get(OPT_PAUSE_ON_OFF, True))
             return self._save(dict(self._playback_draft()))

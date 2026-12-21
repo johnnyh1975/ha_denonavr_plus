@@ -1019,7 +1019,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         if favorite is not None and heos is not None:
             await heos_media.async_play(heos, f"heos_favorite/{favorite}", None)
             return
-        assert code is not None
+        assert code is not None  # noqa: S101 -- narrows the type for mypy
         try:
             await self._device.async_choose_source(self._zone.id, code)
         except SourceNotTaken:

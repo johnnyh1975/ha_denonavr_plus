@@ -43,7 +43,7 @@ def parse(xml_text: str, grammar: dict[str, Any]) -> GraphicEqState:
 
     state = GraphicEqState()
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return state
 

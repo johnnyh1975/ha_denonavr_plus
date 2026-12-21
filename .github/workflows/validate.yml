@@ -132,6 +132,14 @@ jobs:
       - name: Run ruff check
         run: ruff check .
 
+      # disclosure.yaml lists what the integration connects to; the schema
+      # is kept in .github so the check does not depend on the site.
+      - name: Install the disclosure check's tools
+        run: pip install "jsonschema==4.26.0" "PyYAML==6.0.3"
+
+      - name: disclosure.yaml matches its schema
+        run: python scripts/check_disclosure.py
+
   translations:
     name: Translation Completeness
     runs-on: ubuntu-latest

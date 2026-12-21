@@ -40,7 +40,7 @@ def decode_volume(token: str) -> float | None:
     """
 
     token = token.strip()
-    if token == "--":
+    if token == "--":  # noqa: S105 -- "--" is the volume token for the minimum, not a password
         return 0.0
     if token.startswith("99"):
         return 0.0 if token.isdigit() else None

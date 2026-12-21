@@ -259,7 +259,7 @@ class DenonAvrWhyNoSound(DenonAvrEntity, ButtonEntity):
             self.hass, self.coordinator, self._zone.id, self._entry_options, fix=True
         )
         entry = self.coordinator.config_entry
-        assert entry is not None
+        assert entry is not None  # noqa: S101 -- narrows the type for mypy
         await no_sound.async_notify(self.hass, entry.entry_id, self._zone.id, result)
 
 
@@ -276,7 +276,7 @@ class DenonAvrPictureCheck(DenonAvrEntity, ButtonEntity):
     async def async_press(self) -> None:
         result = await picture_check.async_check(self.hass, self.coordinator, self._entry_options)
         entry = self.coordinator.config_entry
-        assert entry is not None
+        assert entry is not None  # noqa: S101 -- narrows the type for mypy
         await picture_check.async_notify(self.hass, entry.entry_id, result)
 
 
@@ -319,7 +319,7 @@ class DenonAvrSpeakerLayoutApply(SettingEntity, ButtonEntity):
     @receiver_action
     async def async_press(self) -> None:
         entry = self.coordinator.config_entry
-        assert entry is not None
+        assert entry is not None  # noqa: S101 -- narrows the type for mypy
         entry_id = entry.entry_id
         # A repair still open keeps its state before: that is the one to go back to.
         earlier = layout_repair.open_point(self.hass, entry_id)

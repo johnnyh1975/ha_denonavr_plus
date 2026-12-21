@@ -169,7 +169,7 @@ def parse_upnp_description(xml_text: str) -> dict[str, str]:
     """
 
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return {}
     result: dict[str, str] = {}
@@ -204,7 +204,7 @@ def parse_device_info(
 
     discovery = Discovery()
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError as err:
         _LOGGER.warning("Could not parse Deviceinfo XML: %s", err)
         return discovery
@@ -375,7 +375,7 @@ def parse_main_zone(xml_text: str, listed_sound_modes: Mapping[str, str]) -> Dis
     discovery = Discovery()
     discovery.zones.append(ZoneDescriptor(id="main", index=1, name=None, is_main=True))
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError as err:
         _LOGGER.warning("Could not parse the main zone XML: %s", err)
         return discovery

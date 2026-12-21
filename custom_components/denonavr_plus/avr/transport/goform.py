@@ -189,7 +189,7 @@ class GoformClient:
         """Parse a StatusLite XML document into a partial state dict."""
 
         try:
-            root = ET.fromstring(text)
+            root = ET.fromstring(text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
         except ET.ParseError:
             return None
 

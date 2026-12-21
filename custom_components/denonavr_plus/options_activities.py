@@ -153,7 +153,7 @@ class ActivitySteps(OptionsFlowBase):
         """The input and what else this zone takes; the main zone has more."""
 
         discovery = self._discovery()
-        assert discovery is not None  # the steps abort without it
+        assert discovery is not None  # noqa: S101 -- the steps abort without it
         options = dict(self.config_entry.options)
         refused = self.config_entry.runtime_data.device.refused_sources(zone)
         sources = [
@@ -281,7 +281,7 @@ class ActivitySteps(OptionsFlowBase):
         if self._discovery() is None:
             return self.async_abort(reason="not_connected")
         first = self._activity_first
-        assert first is not None  # set by the activity step
+        assert first is not None  # noqa: S101 -- set by the activity step
         draft = self._activity_draft()
         index = self._activity_index
         current = {**self._current_activity(), **first}

@@ -44,7 +44,7 @@ def async_report(hass: HomeAssistant, coordinator: DenonAvrCoordinator, point: d
     """The repair for a layout change that reset more; none when nothing else changed."""
 
     entry = coordinator.config_entry
-    assert entry is not None
+    assert entry is not None  # noqa: S101 -- narrows the type for mypy
     entry_id = entry.entry_id
     if not point.get("unsettled") and not changes(point):
         ir.async_delete_issue(hass, DOMAIN, issue_id(entry_id))
@@ -109,7 +109,7 @@ class SpeakerLayoutRepairFlow(ConfirmRepairFlow):
         return None, left
 
     async def async_step_finish(self, user_input: dict[str, str] | None = None) -> FlowResult:
-        assert self._task is not None
+        assert self._task is not None  # noqa: S101 -- narrows the type for mypy
         reason, left = self._task.result()
         if reason is not None:
             # The repair stays, for another try.

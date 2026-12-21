@@ -66,7 +66,7 @@ def input_arguments(scpd: str | None, action: str) -> list[str] | None:
     if not scpd:
         return None
     try:
-        root = ET.fromstring(scpd)
+        root = ET.fromstring(scpd)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return None
     for element in root.iter():
@@ -110,7 +110,7 @@ def parse_audio_config(text: str | None) -> AudioConfig | None:
     if not text:
         return None
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return None
     argument = next((e for e in root.iter() if _local(e.tag) == "AudioConfig"), None)
@@ -120,7 +120,7 @@ def parse_audio_config(text: str | None) -> AudioConfig | None:
     embedded = (argument.text or "").strip()
     if embedded.startswith("<"):
         try:
-            config = ET.fromstring(embedded)
+            config = ET.fromstring(embedded)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
         except ET.ParseError:
             return None
     inner = next((e for e in config if _local(e.tag) == "AudioConfig"), None)

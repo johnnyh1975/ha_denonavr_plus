@@ -124,7 +124,7 @@ def app_format(body: str) -> str:
     indented by one space per level (claude/apk-analysis.md sections 13, 14).
     """
 
-    root = ET.fromstring(body)
+    root = ET.fromstring(body)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     lines: list[str] = []
 
     def write(element: ET.Element, depth: int) -> None:
@@ -190,7 +190,7 @@ def _root(text: str | None) -> ET.Element | None:
     if not text:
         return None
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError:
         return None
     return root if root.tag == "rx" else None
