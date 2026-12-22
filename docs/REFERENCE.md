@@ -1477,8 +1477,9 @@ It reads the receiver over HTTP, which takes any number of clients, so it
 runs beside this integration's telnet connection; its own telnet option is
 off by default. With the provider, leave out step 1 and its player
 controls; step 2 links the network input to the provider's player of the
-receiver; step 3 stays optional. How to install it, and how it takes over
-from Music Assistant's HEOS player, is in its README.
+receiver; step 3 stays optional. It is in Music Assistant's community catalog
+(**Marketplace** in Music Assistant, 2.11 or newer). How to install it, and how
+it takes over from Music Assistant's HEOS player, is in its README.
 
 The **HEOS integration** is only needed to group the receiver with other HEOS
 speakers. It may run alongside: HEOS takes several connections. Its media

@@ -627,7 +627,13 @@ Three settings make them one:
 > grouped like speakers. It reads the receiver over HTTP, so it runs beside
 > this integration. With it, step 1 is not needed, as the provider switches
 > the zone, input and volume itself; step 2 links the network input to the
-> provider's player of the receiver. Install it as its README says.
+> provider's player of the receiver.
+>
+> Install it in Music Assistant (2.11 or newer): open the **Marketplace**,
+> switch on the community catalog (as an administrator) and install **Denon &
+> Marantz AVR**. Used Music Assistant's HEOS provider for the receiver
+> before? Then use **Take over from the HEOS player** in the settings of the
+> new player. More in [its README](https://github.com/johnnyh1975/ma-denon-avr#install).
 
 
 1. **Music Assistant, Player controls** of the receiver's player: power by
