@@ -425,6 +425,8 @@ and only power, volume, mute, source and the settings the receiver gives over
 HTTP stay usable, following changes within 10 seconds
 ([reference](REFERENCE.md#options)).
 
+![Connection: the check interval, now playing over HEOS and HTTP only](images/guide/options-connection.png)
+
 ## 6. Automations that work well
 
 Three blueprints cover the most common ones; import them under
@@ -574,6 +576,8 @@ the move too, together with the official integration above or on its own.
 What happens depends on what else is in Denon HEOS, because the player of a
 running integration cannot change hands:
 
+![The offer to take the receiver's player over from Denon HEOS](images/guide/move-heos-offer.png)
+
 - **The receiver is Denon HEOS's only device:** Denon HEOS is disabled, and
   its player **moves here** with its entity ID, room, name and history and
   becomes the main zone's player. With the official integration as well,
@@ -639,6 +643,9 @@ Three settings make them one:
    alone, and the volume follows the choice, so Music Assistant never
    turns the TV up. A receiver with one zone only has no select: take the
    main zone's **Network Music** switch and its media player.
+
+   ![Music plays in zone 2, with its Music switch, volume and mute, while the main zone stays on its input](images/guide/music-plays-in.png)
+
 2. **Configure → Playback** here: link the **network input** to Music
    Assistant's player of the receiver. The receiver's card then shows what
    Music Assistant plays, skip and shuffle work on its queue, its library is
