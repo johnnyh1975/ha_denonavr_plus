@@ -801,7 +801,8 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   choice while music plays moves it: the zones newly chosen start it, the
   others stop it if they still play it. The receiver plays one network
   stream, so the zones share it. The choice is kept over a restart. They
-  start disabled and are shown like the Network Music switches.
+  start disabled and are shown like the Network Music switches. Not yet
+  tried with Music Assistant on a receiver.
 - **Tuner**: the preset (a select, 01–56 or A1–G8) and the FM frequency in
   MHz (a number, to tune directly). Where the receiver names its presets,
   each option carries the name after the number (`01 MNM`); the option then
