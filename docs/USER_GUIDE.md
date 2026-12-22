@@ -30,6 +30,7 @@ Denon AVR Plus with the official integration.
 | recall a quick select from a dashboard or Apple Home | the *Quick Select* buttons on the receiver's device |
 | turn the receiver on and off with the TV | **Configure → Zones and power → Input for the TV** ([Zones and power](#zones-and-power)) |
 | turn a zone off when the Apple TV has stopped for a while | **Configure → Playback**, the input's *Turn off after this many minutes without playing* ([Playback](#playback)) |
+| have Music Assistant play in zone 2 while a film runs in the main zone | the *Music plays in* select ([section 9](#9-with-music-assistant)) |
 | turn the receiver down for the doorbell or a call, and back after | the actions *Duck* and *Unduck* ([Reference](REFERENCE.md#duck-and-unduck-denonavr_plusduck-denonavr_plusunduck)) |
 | stop an automation or an AI agent from turning it up all at once | **Configure → Volume**, *Largest jump up* ([Volume](#volume)) |
 | fade out instead of a hard off, also before the sleep timer | **Configure → Fade and turn off** ([Fade and turn off](#fade-and-turn-off)) |
@@ -424,6 +425,8 @@ and only power, volume, mute, source and the settings the receiver gives over
 HTTP stay usable, following changes within 10 seconds
 ([reference](REFERENCE.md#options)).
 
+![Connection: the check interval, now playing over HEOS and HTTP only](images/guide/options-connection.png)
+
 ## 6. Automations that work well
 
 Three blueprints cover the most common ones; import them under
@@ -573,6 +576,8 @@ the move too, together with the official integration above or on its own.
 What happens depends on what else is in Denon HEOS, because the player of a
 running integration cannot change hands:
 
+![The offer to take the receiver's player over from Denon HEOS](images/guide/move-heos-offer.png)
+
 - **The receiver is Denon HEOS's only device:** Denon HEOS is disabled, and
   its player **moves here** with its entity ID, room, name and history and
   becomes the main zone's player. With the official integration as well,
@@ -593,7 +598,10 @@ The HEOS part runs once the receiver's HEOS connection knows its player, a
 few seconds after setup. Added Denon AVR Plus earlier, or HEOS was not up
 in time? While the receiver's HEOS player is on, a repair offers the move;
 ignore it to keep both. With the official integration still running the
-receiver, that move is offered first.
+receiver, that move is offered first. The move from Denon HEOS has not been
+tried on a real HEOS installation yet: make a backup first, and
+[report](https://github.com/johnnyh1975/ha_denonavr_plus/issues) what does
+not work.
 
 To go back, **Configure → Undo the move**: the entities return to the old
 integrations with their entity IDs, a disabled HEOS player and the entries
@@ -619,7 +627,13 @@ Three settings make them one:
 > grouped like speakers. It reads the receiver over HTTP, so it runs beside
 > this integration. With it, step 1 is not needed, as the provider switches
 > the zone, input and volume itself; step 2 links the network input to the
-> provider's player of the receiver. Install it as its README says.
+> provider's player of the receiver.
+>
+> Install it in Music Assistant (2.11 or newer): open the **Marketplace**,
+> switch on the community catalog (as an administrator) and install **Denon &
+> Marantz AVR**. Used Music Assistant's HEOS provider for the receiver
+> before? Then use **Take over from the HEOS player** in the settings of the
+> new player. More in [its README](https://github.com/johnnyh1975/ma-denon-avr#install).
 
 
 1. **Music Assistant, Player controls** of the receiver's player: power by
@@ -635,6 +649,9 @@ Three settings make them one:
    alone, and the volume follows the choice, so Music Assistant never
    turns the TV up. A receiver with one zone only has no select: take the
    main zone's **Network Music** switch and its media player.
+
+   ![Music plays in zone 2, with its Music switch, volume and mute, while the main zone stays on its input](images/guide/music-plays-in.png)
+
 2. **Configure → Playback** here: link the **network input** to Music
    Assistant's player of the receiver. The receiver's card then shows what
    Music Assistant plays, skip and shuffle work on its queue, its library is
@@ -800,7 +817,7 @@ an LG webOS TV's sound to ARC).
 | What you see | Likely cause | What to do |
 |---|---|---|
 | The receiver cannot be added (*cannot connect*) | It is off without network standby, or port 8080 is blocked. | Turn it on, check [network standby](#1-before-you-start), allow port 8080 from Home Assistant. |
-| Repair *"… does not accept a control connection"*; only power, volume, mute, source and (from 2013) the sound mode, tone and Audyssey settings work, with a delay | Another integration or program holds the one telnet connection (the Denon or Marantz AVR Remote app too, while its tuner screen is open), or port 23 is blocked. | Disable the other integration (or [move over](#8-move-over-from-another-denon-integration)), close the app's tuner screen; allow port 23. |
+| Repair *"… does not accept a control connection"*; only power, volume, mute, source and (from 2013) the sound mode, tone, Audyssey and a few more settings the receiver gives over HTTP work, with a delay | Another integration or program holds the one telnet connection (the Denon or Marantz AVR Remote app too, while its tuner screen is open), or port 23 is blocked. | Disable the other integration (or [move over](#8-move-over-from-another-denon-integration)), close the app's tuner screen; allow port 23. If the other program has to keep the connection, switch on **HTTP only** under **Configure → Connection**. |
 | Repair *"Control connection to … keeps breaking"*; changes made on the receiver or in other apps show up late | The telnet connection went down at least five times in 10 minutes. Another integration or add-on connects to port 23 from time to time and takes the one telnet connection over (the official Denon AVR integration with telnet on, an add-on that reads the receiver's settings, the AVR Remote app's tuner screen), or the network connection to the receiver is unstable. The diagnostics list when it went down (`telnet_link_drops`). | Use one integration for the receiver's telnet connection, or switch the other one's telnet use off; close the app's tuner screen; use a cable or better Wi-Fi. The repair clears itself after 10 minutes without a drop. |
 | Repair *"… reports control by apps switched off"* | The receiver answers `NSARA OFF`: control by the remote app is off on the receiver. Not yet seen on a receiver. | If settings from Home Assistant have no effect, switch control by apps on again in the receiver's setup menu; a report with the diagnostics helps. |
 | The receiver cannot be turned on from Home Assistant | Network standby is off, so in standby it is not on the network. | Turn network standby on, or use the device trigger with infrared or HDMI-CEC. |

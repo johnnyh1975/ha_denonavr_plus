@@ -801,7 +801,8 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   choice while music plays moves it: the zones newly chosen start it, the
   others stop it if they still play it. The receiver plays one network
   stream, so the zones share it. The choice is kept over a restart. They
-  start disabled and are shown like the Network Music switches.
+  start disabled and are shown like the Network Music switches. Not yet
+  tried with Music Assistant on a receiver.
 - **Tuner**: the preset (a select, 01–56 or A1–G8) and the FM frequency in
   MHz (a number, to tune directly). Where the receiver names its presets,
   each option carries the name after the number (`01 MNM`); the option then
@@ -1476,8 +1477,9 @@ It reads the receiver over HTTP, which takes any number of clients, so it
 runs beside this integration's telnet connection; its own telnet option is
 off by default. With the provider, leave out step 1 and its player
 controls; step 2 links the network input to the provider's player of the
-receiver; step 3 stays optional. How to install it, and how it takes over
-from Music Assistant's HEOS player, is in its README.
+receiver; step 3 stays optional. It is in Music Assistant's community catalog
+(**Marketplace** in Music Assistant, 2.11 or newer). How to install it, and how
+it takes over from Music Assistant's HEOS player, is in its README.
 
 The **HEOS integration** is only needed to group the receiver with other HEOS
 speakers. It may run alongside: HEOS takes several connections. Its media

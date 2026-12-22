@@ -20,6 +20,7 @@ Bug reports, receiver tests and pull requests are welcome. Back to the
 | Denon AVR-X3600H | 3.88.614 | Works | Protocol verified live by the original author (Home Assistant 2026.7) |
 | Denon AVR-X2600H | 3.139.175 | Works | Capability check and receiver tests with PCM and Dolby Digital ([recording](tests/fixtures/command_test/AVR-X2600H.json)) |
 | Denon AVR-X2700H | 3.139.175 | Works | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X2700H.json), reports [3](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/3) and [6](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/6)) |
+| Denon AVR-X1700H | D400-9173-9071-9031 | Works | Volume, zone 2, sound modes and the settings read over HTTP tried by a tester, without HEOS and Music Assistant ([report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/23)); the receiver test has not been reported |
 | Denon AVR-X2000 | | Works, with limits | Capability check ([recording](tests/fixtures/capability_check/AVR-X2000.json)). Most settings stay hidden, as on receivers before 2016 in general |
 | Denon AVR-X4000 | | Works, with limits | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X4000.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/5)); favorite stations in the source menu since 2.0.9 |
 

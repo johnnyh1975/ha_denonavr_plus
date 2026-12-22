@@ -45,10 +45,14 @@ everything back with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-
   the receiver's media browser. If you like, the receiver switches to the
   input when the device starts playing and keeps the device at full volume.
   Music Assistant fits the same way: linked to the network input, its queue
-  and library come with it.
+  and library come with it, and **Music plays in** puts its music in the main
+  zone, zone 2 or all zones, so music in zone 2 leaves a film in the main zone
+  alone.
   For Music Assistant there is also a provider made for these receivers,
   [Denon & Marantz AVR for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr): a player per zone, music
-  in the zone you choose, zones grouped like speakers.
+  in the zone you choose, zones grouped like speakers. Install it from the
+  **Marketplace** in Music Assistant (community catalog, Music Assistant 2.11
+  or newer).
 - **One choice for what you do.** Activities such as *Film* or *Music* set a
   zone's input, sound mode, volume, HDMI output, audio delay and speech
   clarity at once and switch on the devices that belong to them, from a
@@ -65,8 +69,8 @@ everything back with one click: [move over](docs/USER_GUIDE.md#8-move-over-from-
 - **Instant and robust.** Changes arrive the moment they happen. When the
   control connection drops, power, volume, mute and source keep working.
 - **Safe to try.** It takes a receiver over from the official Denon AVR
-  integration with its entity IDs and history, replaces its player in the
-  HEOS integration, and hands both back with one click.
+  integration with its entity IDs and history, moves or replaces its player
+  in the HEOS integration, and hands both back with one click.
 - **Your language, stable entity IDs.** Eight languages; entity IDs stay
   English, so examples and automations work everywhere.
 
@@ -90,8 +94,8 @@ core, `denonavr` library 1.3.3):
 | **Installation** | Built in | Marketplace default catalog (HACS before 2026.11) |
 | **Maintained by** | Home Assistant core maintainers, in every release | One maintainer, community project |
 | **Receivers** | Denon and Marantz network receivers, including models before 2016 | HEOS generation (2016 and later); older models with fewer settings |
-| **Connection** | HTTP poll every 10 s; telnet push optional (on for new setups) | Telnet push always; HTTP for discovery, a check and as fallback |
-| **When telnet drops** | Falls back to the HTTP poll | Media players, sound mode, tone and Audyssey stay usable over HTTP; a repair explains what is wrong |
+| **Connection** | HTTP poll every 10 s; telnet push optional (on for new setups) | Telnet push; HTTP for discovery, a check and as fallback, or HTTP only as an option |
+| **When telnet drops** | Falls back to the HTTP poll | Media players, sound mode, tone, Audyssey and, where the receiver answers them, more settings (volume limits, subwoofer levels, ECO, dimmer, audio delay) stay usable over HTTP; a repair explains what is wrong |
 | **Entities** | One media player per zone | Media players plus selects, switches, numbers, sensors (an activity per zone: film, TV, music, radio, game), buttons and a remote, on sub-devices; a speech clarity switch |
 | **Zones** | Zone 2 and 3 as media players of the receiver | Each zone its own device, for its own room; zone 2 can join the main zone |
 | **Sources** | As the receiver names them; option to show deleted ones | As the receiver names and hides them; per zone choice and renaming; quick selects and HEOS favorites in the list |
