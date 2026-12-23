@@ -1,9 +1,9 @@
 # Roadmap — features that can, could, or may be added
 
-What the receiver exposes that this integration does **not** yet surface, grouped
-by menu/area. Each item notes the transport (telnet port 23, goform HTTP 8080,
-setup config HTTPS 10443, HEOS 1255, calibration TCP 1256), the command/tokens,
-and a confidence tag:
+What is planned for the next versions, then what else the receiver exposes that
+this integration does **not** yet surface, grouped by menu/area. Each item there
+notes the transport (telnet port 23, goform HTTP 8080, setup config HTTPS 10443,
+HEOS 1255, calibration TCP 1256), the command/tokens, and a confidence tag:
 
 - **can** — mechanism known and verified; a small, well-understood addition.
 - **could** — mechanism known but needs a live-verify pass or is context-gated.
@@ -12,44 +12,68 @@ and a confidence tag:
 The integration only ever creates an entity when the connected receiver
 advertises the capability, so every item below is additive and self-gating.
 
+## Planned
+
+In order of priority within each version. What has to be seen on a receiver
+first says so; the last items move on when a version gets too large.
+
+### 2.3.0 — Music and announcements
+
+- **Playback and announcements over DLNA** on receivers without HEOS, such as
+  the AVR-X2000 (a UPnP media renderer). First: whether an AVR-X2000 plays an
+  address it is sent, reports the end and returns to its input.
+- **Announcements through the linked Music Assistant player**, where a receiver
+  has neither HEOS nor a usable renderer.
+- **`channels` attribute** on the sensors for input channels and active speakers,
+  for overlays such as CinemaOSD.
+- **Add the current station to the HEOS favorites**. To confirm on an AVR-X2600H.
+- **More blueprints**: TV off turns the receiver off, music follows to zone 2,
+  pause during a call.
+- **Turn on by infrared** through Home Assistant's infrared platform, for a
+  receiver that is not on the network in standby. The Denon power on code has to
+  be confirmed on a receiver.
+- **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
+  confirm on an AVR-X2600H.
+- **Zone 2 bass, treble, high-pass filter and channel setting**, where the
+  receiver answers them: a Marantz AV 20 does (issue #16), an AVC-X3700H is said
+  to, an AVR-X2600H does not. Setting them has not been tried yet.
+
+### 2.4.0 — Signal and settings
+
+- **Does the receiver report the end of a signal?** To see on an AVR-X2600H; the
+  next two depend on it.
+- **Turn a zone off after a while without a signal**, on inputs without a linked
+  player (those with one have it already).
+- **Recover the sound by itself**, once, when the linked player plays and no
+  signal arrives.
+- **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
+- **Back up and restore the settings** (sound, speakers, graphic EQ, input
+  names, quick selects), with a preview of what changes.
+- **Guest mode**: a switch per zone with a lower volume limit and fewer inputs.
+- **Telnet for other programs**: pass the receiver's one session on to them.
+- **Energy estimate, hours per input and format, a picture of the speaker
+  layout**: last, as the use is uncertain.
+
+### With a tester
+
+- Zone 3 tone and levels; signal information of receivers from 2014 to 2016
+  (`AppCommand0300`); a guided speaker layout for the AVC-X3800H and AVC-X3900H.
+
 ## Audio
-- **can — Power-On Volume** (telnet `SSVCTZMAPON`, family read `SSVCTZMA ?`). The
-  power-on level, a sibling of the volume scale/limit/mute-level we already have.
-  Deferred only because it is a mixed type (Last / Mute / a dB level) needing a
-  small composite control (a select for Last/Mute plus a number for the level).
-- **could — Second subwoofer level** (`/ajax` audio `type=3`, `SubwooferLevel2`).
-  We expose Subwoofer Level (telnet `PSSWL`); a 2nd sub's level is `/ajax`-only and
-  only settable when the receiver reports two subwoofers. Add gated on the live
-  Subwoofer count (`SSSPCSWF 2SP`), verify against a real 2-sub setup.
 - **could — Surround-parameter extras** (telnet `PS…`: `PSPAN` Panorama, `PSDIM`
   Dimension, `PSCEN`/`PSCEI` Center Image/Width, `PSSTW`/`PSSTH` Stage Width/Height,
-  `PSDEH` Dialogue Enhancer, `PSBSC` Bass Sync, high/low-pass filters). All are DSP
+  `PSBSC` Bass Sync, high/low-pass filters). All are DSP
   **mode-gated** — the receiver only accepts/reports them in the matching sound
   mode, so each must be live-verified while that mode is active.
-- **could — Subwoofer output, LFE low-pass, Surround Level Compensation**
-  (setup interface `/ajax/speakers` `type=16`, `type=17`; `/ajax/audio` `type=9`).
-  Known from our fixtures and docs; sanderbrauns/ha-denon-x3800h sets all three on
-  an AVC-X3800H. Verify read and write on an AVR-X2600H.
-- **could — Volume limit right after power on.** An AVC-X3800H reports a limit of
-  98 for up to 5.3 s after the main zone turns on, before the real value
-  (Varitras/Denon-Control). The volume slider's top follows the limit, so it can
-  reach too high for those seconds; ignore a 98 that follows power on until the
-  next limit line, or ask the limit again after the settle time.
 - **may — Dirac per source and speaker-arrangement state** (telnet
   `PCDIRAC<source>SP<preset> <slot>|OFF`, `SSPRSPR<preset> NON|USE`; mauko/MarantzHA,
   Marantz AV 20). Unconfirmed tokens; needs a Dirac receiver.
-- **may — IMAX / Auro-3D / DTS parameters** (`PSIMAX*`, `PSAURO*`). Present in the
-  protocol superset but not licensed/active on every model; verify per device.
 
 ## Video / Picture
-- **could — Picture controls write path** (telnet `PVCN`/`PVBR`/`PVST`/`PVDNR`/
-  `PVENH`, already implemented). Reads work; **writes are signal-gated** — confirm
-  set→restore with an active HDMI video source, then they are done.
 - **could — Output Settings** (`/ajax` video `type=4`): video conversion, i/p
   scaler, resolution, sharpness, progressive mode. `/ajax`-only, and each is gated
   on Video Conversion being on + an active signal — build behind those gates.
-- **may — 4K/8K signal format per input, HDMI scaler, screen saver** (`/ajax`
-  video `type=13/14`, `FourKEightK…`). Absent on the reference unit (X3600H);
+- **may — HDMI scaler, screen saver** (`/ajax` video `type=13/14`). Absent on the reference unit (X3600H);
   add when a device advertises them (availability map `type=1`).
 
 ## Speakers / Calibration
@@ -66,15 +90,7 @@ advertises the capability, so every item below is additive and self-gating.
   (`/ajax` speakers `type=9/12/16/18`). `/ajax`-only advanced setup; lower daily
   value, mostly set-once.
 
-## Zones
-- **could — Full Zone 2/3 feature parity** (telnet `Z2…`/`Z3…`): per-zone tone,
-  channel level, HPF, sleep, quick-select. We expose per-zone power/volume/mute/
-  source; the rest are documented tokens to add per zone the receiver reports.
-
 ## Inputs / General / System
-- **could — Auto-standby** (telnet `STBY 15M/30M/60M/OFF`, `Z2STBY`/`Z3STBY`). A
-  simple select; not signal-gated.
-- **could — Trigger outputs** (telnet `TR1`/`TR2 ON/OFF`) — simple switches.
 - **could — Input assignment / rename / hide** (rename & visibility are already
   *read* via `SSFUN`/`SSSOD`; making them settable, plus per-input decode-mode and
   level-trim, is `/ajax` inputs-menu territory).
@@ -82,22 +98,7 @@ advertises the capability, so every item below is additive and self-gating.
   defaults, setup lock). `/ajax` general/globals menus; mostly set-once, some
   setup-lock gated (HTTP 423).
 
-## Network / HEOS (port 1255)
-- **could — Media browsing & richer transport.** We expose now-playing (title/
-  artist/album/art) and play/pause/next for network sources; browsing favourites/
-  playlists and seek/shuffle/repeat are further HEOS CLI additions.
-
 ## Cross-cutting
-- **Multi-language (i18n).** Entity **names** are localised (v1.1.0): every
-  fixed-identity entity has a `_attr_translation_key` with English
-  (`strings.json`/`translations/en.json`) and Dutch (`translations/nl.json`);
-  device-derived names (per channel/group, sound modes, sources) stay dynamic.
-  *Remaining:* **select option (state) localisation** — the fixed-enum options
-  (Large/Small, Individual/All, None/1/2, NTSC/PAL, All/Video/Off, HDMI signal
-  format, etc.) are still shown in English; adding a `state` block per select and
-  switching option handling to stable keys would localise those too. Device-
-  supplied options (sound modes, sources, amp-assign labels, pass-through source)
-  legitimately stay dynamic.
 - **could — Newer receiver models.** Amp-assign options are device-driven off the
   queried `AmpType`; the option table covers the current lineup (2ch … 15-channel,
   Atmos height types). A 2024+ model adding a new `AmpType`/`AssignMode` id would
