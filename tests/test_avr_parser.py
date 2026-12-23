@@ -332,6 +332,29 @@ def test_replies_recorded_on_an_avr_x2700h(
     assert state.zone("main").source == "8K"
 
 
+def test_replies_recorded_on_an_avr_x2500h(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    """Every answer of an AVR-X2500H (3.139.175) to the capability check.
+
+    Reported by a tester (December 2026); the names given to inputs and the
+    tuner preset are replaced by neutral ones.
+    """
+    parser, state = parser_and_state
+    for answer in _recording("AVR-X2500H-3.139.175.json")["queries"].values():
+        for line in answer["lines"]:
+            parser.feed(line, state)
+    # No limit is set, though MVMAX says 92.5.
+    assert state.values["volume_limit"] == "OFF"
+    assert state.zone("main").volume_max_raw == 92.5
+    # It answers for zone 2 as well (SSVCTZ2S ?).
+    assert state.values["zone2_volume_limit"] == "OFF"
+    assert state.values["power_on_volume"] == "30"
+    assert state.values["multeq"] == "OFF"
+    assert state.values["dialog_level"] == 4.0
+    assert state.zone("main").source == "MPLAY"
+
+
 def test_the_video_lines_the_receiver_sends_by_itself(
     parser_and_state: tuple[TelnetParser, AvrState],
 ) -> None:
