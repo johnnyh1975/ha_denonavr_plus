@@ -731,8 +731,7 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   it is on is put back to the value before it, too. If the receiver refuses
   a step (in standby, say), the switch stays on with what did change:
   switching it on again tries the rest, switching it off again puts back
-  what is left. The Dialogue Enhancer
-  (`PSDEH`) has not been tried on a receiver yet.
+  what is left.
 - **Signal sensors**, on receivers with the setup interface (not the AVR-X2000):
   input and output resolution, HDR, color space and color depth, and the
   input FRL rate on the Video device, the input signal's channels and the active
@@ -768,7 +767,9 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   Auro-3D mode, Dirac Live filter slot, Tactile Transducer (on/off, level,
   low-pass filter), and on Marantz M-DAX, DAC Filter and Illumination. Their
   command formats come from the denonavr library (M-DAX from Marantz's 2019
-  command list) and most have not been tried on a receiver yet. The Dirac
+  command list). A Marantz AV 20 took most of them in its receiver test; the
+  triggers, the Bluetooth Transmitter, IMAX (mode and subwoofer), Auro-3D mode
+  and Effect Speakers have not been confirmed by a receiver yet. The Dirac
   Live slots show the names of their filters once the receiver has sent
   them (it does by itself after an input, sound mode or signal change); an
   empty slot is left out. A speaker preset

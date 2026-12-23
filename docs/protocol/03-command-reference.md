@@ -78,7 +78,7 @@ the other.
 | Zone 2 tone, HPF, channel mode | not documented | 2014 and 2015: the larger models only (2014: X7200W to X3100W) | X2600H To test |
 | Auto standby, ECO, dimmer, triggers | not documented | 2014 and 2015: all models (triggers on the larger ones) | AVR-X2000: expect absent |
 | Subwoofer level `PSSWL`, dialog level `PSDIL`, `SIBT`, `PSGEQ`, `PSLFC`, `PSCNTAMT` | not documented | from 2014 (`PSLFC`, `PSCNTAMT` larger models only) | AVR-X2000: expect absent |
-| Auro-3D strength `PSAUROST` | — | 2015: 1–16 | The `denonavr` library sends and tests 0–15; To test on an Auro model |
+| Auro-3D strength `PSAUROST` | — | 2015: 1–16 | 0–15 on a Marantz AV 20 (issue #16), and where the receiver publishes it (AVC-A10H, AVC-X3900H) |
 
 Most of the AVR-X2000's differences are therefore the 2013/2014 boundary,
 not the 2016 HEOS boundary: the AVR-X2100W (2014) already uses the newer

@@ -192,8 +192,9 @@ def test_all_zone_stereo_is_asked_without_a_space() -> None:
 
 
 @pytest.mark.assumed(
-    "values from Denon's FY21 AVR protocol table (2020); no receiver with IMAX "
-    "or LFC has been tested"
+    "values from Denon's FY21 AVR protocol table (2020); a Marantz AV 20 kept its "
+    "IMAX and LFC values with Auro-3D active (issue #16). A receiver test with an "
+    "IMAX signal, and one with Audyssey on, would settle it"
 )
 def test_values_from_the_2020_table() -> None:
     profile = load_profile()

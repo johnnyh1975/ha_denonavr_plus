@@ -216,8 +216,8 @@ async def test_an_integer_takes_the_range_the_receiver_publishes(
 
 
 @pytest.mark.assumed(
-    "a Marantz AV 20 took PSAUROST 10 and 11 and shows 0-15 in its menu; that 0 "
-    "goes as PSAUROST 00, and the range of receivers publishing 1-16, are not tried"
+    "a Marantz AV 20 took 0 and 15 (issue #16); the range of receivers publishing "
+    "1-16 is not tried. Setting 1 and 16 on an AVR-X4300H would settle it"
 )
 async def test_auro_matic_strength_takes_the_range_the_receiver_publishes(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
