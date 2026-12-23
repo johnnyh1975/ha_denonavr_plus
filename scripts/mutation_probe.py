@@ -1154,6 +1154,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         "if False:",
         ("tests/test_avr_discovery.py",),
     ),
+    Mutation(
+        "D136", "full range on newer receivers is dropped, the group has no crossover (issue #44)",
+        "avr/parser.py",
+        'if raw == self._profile.crossover.get("full_range_token"):',
+        "if False:",
+        ("tests/test_avr_parser.py", "tests/test_select.py"),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

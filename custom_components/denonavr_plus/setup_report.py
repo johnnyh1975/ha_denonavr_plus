@@ -28,7 +28,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.translation import async_get_translations
 
 from .const import DOMAIN
-from .helpers import enum_options, group_name, option_key
+from .helpers import FULL_RANGE, enum_options, group_name, option_key
 
 if TYPE_CHECKING:
     from .avr.device import DenonAvrDevice
@@ -105,7 +105,7 @@ def report(device: DenonAvrDevice) -> dict[str, dict[str, Any]]:
     return {
         "speaker_sizes": dict(sorted(state.speaker_sizes.items())),
         "crossovers_hz": {
-            group: value
+            group: value or FULL_RANGE
             for group, value in sorted(state.crossovers.items())
             if state.speaker_sizes.get(group) not in absent
         },
@@ -164,6 +164,11 @@ async def async_describe(hass: HomeAssistant, device: DenonAvrDevice, changes: l
     def size(token: Any) -> str:
         return text(f"selector.setup_size.options.{str(token).lower()}", str(token))
 
+    def crossover(value: Any) -> str:
+        if value == FULL_RANGE:
+            return text("entity.select.speaker_crossover.state.full_range", FULL_RANGE)
+        return f"{value} Hz"
+
     def setting(key: str, value: Any) -> str:
         spec = device.profile.control(key)
         if spec is not None and spec.values:
@@ -190,7 +195,7 @@ async def async_describe(hass: HomeAssistant, device: DenonAvrDevice, changes: l
         if part == "speaker_sizes":
             item, before, after = speaker_group(key), size(old), size(new)
         elif part == "crossovers_hz":
-            item, before, after = speaker_group(key), f"{old} Hz", f"{new} Hz"
+            item, before, after = speaker_group(key), crossover(old), crossover(new)
         elif part == "distances":
             unit = device.state.distance_unit
             item, before, after = key, f"{old:.2f} {unit}", f"{new:.2f} {unit}"

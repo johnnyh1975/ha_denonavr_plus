@@ -143,11 +143,18 @@
         "fetch. The receiver reports its CURRENT crossover per group over telnet",
         "(SSCFR) but never enumerates the allowed set on any channel; the set here",
         "was verified live (a telnet accept-probe and the web config's",
-        "SelectableValue both agreed on it exactly)."
+        "SelectableValue both agreed on it exactly).",
+        "Receivers that answer SSSPC with YES/NO have no speaker size (Large or",
+        "Small). A group without a crossover answers 'SSCFRFRO FUL' there: full",
+        "range, 0 in the setup interface (AVC-X3900H, AVR-X2800H). Their set is",
+        "values_presence, the SelectableValue of the recorded AVC-X3900H, and",
+        "they report no speaker selection (IDV/ALL). Here full range is 0 Hz."
       ],
       "width": 3,
       "unit": "Hz",
-      "values": [40, 60, 80, 90, 100, 110, 120, 150, 180, 200, 250]
+      "full_range_token": "FUL",
+      "values": [40, 60, 80, 90, 100, 110, 120, 150, 180, 200, 250],
+      "values_presence": [0, 40, 60, 70, 80, 90, 100, 110, 120, 150, 180, 200, 250]
     },
     "graphic_eq": {
       "doc": [
@@ -268,8 +275,9 @@
     "double_token": "2SP",
     "subwoofer_count": {"NON": "None", "1SP": "1", "2SP": "2"},
     "subwoofer_presence": {"NO": "None", "YES": "1"},
+    "presence_tokens": ["YES", "NO"],
     "sizes": {
-      "doc": "Speaker size wire tokens for the regular (non-count) groups, exposed as a select. LAR=Large, SMA=Small; the absent_token (NON) means no speaker. The count groups (subwoofer, surround back) report presence/count tokens instead and are not size-selectable. Set via 'SSSPC<GROUP> <token>' (verified live: read -> set -> restore).",
+      "doc": "Speaker size wire tokens for the regular (non-count) groups, exposed as a select. LAR=Large, SMA=Small; the absent_token (NON) means no speaker. The count groups (subwoofer, surround back) report presence/count tokens instead and are not size-selectable. Set via 'SSSPC<GROUP> <token>' (verified live: read -> set -> restore). Receivers from about 2022 on answer these groups with presence_tokens instead and ignored LAR (AVR-X2800H, issue #44): no size there, full range is a crossover value.",
       "options": {"LAR": "Large", "SMA": "Small"}
     },
     "groups": {
@@ -345,7 +353,7 @@
       "prefix": "SSCFR",
       "set_prefix": "SSCFR",
       "all_group": "ALL",
-      "doc": "One line per speaker group: 'SSCFR<GROUP> <Hz>' terminated by 'SSCFR END'. 'SSCFR IDV' (the crossover mode: Individual) has no value and is ignored; 'SSCFRALL <Hz>' is the value used when all speakers share one crossover and is also ignored (per-group values are authoritative). This gives the CURRENT crossover per group; the selectable value set is the fixed protocol constant in grammar.crossover."
+      "doc": "One line per speaker group: 'SSCFR<GROUP> <Hz>' terminated by 'SSCFR END'. 'SSCFR IDV' (the crossover mode: Individual) has no value and is ignored; a value of 'FUL' is full range (see grammar.crossover); 'SSCFRALL <Hz>' is the value used when all speakers share one crossover and is also ignored (per-group values are authoritative). This gives the CURRENT crossover per group; the selectable value set is the fixed protocol constant in grammar.crossover."
     },
     "sound_mode_group": {
       "query": "SSSMG ?",

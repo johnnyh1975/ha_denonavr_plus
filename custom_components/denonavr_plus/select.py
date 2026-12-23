@@ -32,6 +32,7 @@ from .const import DOMAIN
 from .entity import DenonAvrEntity, add_planned, receiver_action, zone_device
 from .setting_entity import ProfileControlEntity, SettingEntity, SetupItemEntity, SetupPageEntity
 from .helpers import (
+    FULL_RANGE,
     power_on_spec,
     control_zone_shown,
     enum_options,
@@ -92,13 +93,15 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
         channels = profile.group_channels(group)
         entities.append(DenonAvrCrossover(coordinator, group, channels))
     # Crossover speaker-selection (All / Individual) and the single All crossover
-    # it gates, when the receiver reports any crossovers.
-    if coordinator.data.crossovers:
+    # it gates, when the receiver reports any crossovers. Receivers that report
+    # their speakers as present or absent have neither these nor a size.
+    by_presence = coordinator.device.speakers_by_presence
+    if coordinator.data.crossovers and not by_presence:
         entities.append(DenonAvrCrossoverSpeakerSelection(coordinator))
         entities.append(DenonAvrCrossoverAll(coordinator))
     # One size select (Large/Small) per regular speaker group the receiver
     # reports (the count groups - subwoofer, surround back - are not sizes).
-    size_groups = profile.speakers.get("groups", {})
+    size_groups = {} if by_presence else profile.speakers.get("groups", {})
     for group in sorted(g for g in coordinator.data.speaker_sizes if g in size_groups):
         channels = profile.group_channels(group)
         entities.append(DenonAvrSpeakerSize(coordinator, group, channels))
@@ -367,6 +370,7 @@ class DenonAvrCrossover(DenonAvrEntity, SelectEntity):
     The allowed frequencies are a discrete, non-uniform Denon protocol set (from
     the profile), so this is a select rather than a stepped number. Values are
     shown with their 'Hz' unit; the receiver reports the current value per group.
+    Full range (0) is one of the values on receivers without a speaker size.
     """
 
     _attr_entity_category = EntityCategory.CONFIG
@@ -387,15 +391,23 @@ class DenonAvrCrossover(DenonAvrEntity, SelectEntity):
         # The crossover grid is a fixed Denon protocol constant (same across the
         # lineup; verified live). It is not device-variable, so it lives in the
         # profile like every other enum's wire values - no runtime fetch needed.
-        self._values = [int(v) for v in crossover.get("values", [])]
+        # It has two forms: receivers without a speaker size add full range.
+        key = "values_presence" if coordinator.device.speakers_by_presence else "values"
+        self._values = [int(v) for v in crossover.get(key, [])]
         self._attr_options = [self._format(v) for v in self._values]
         self._attr_translation_key = "speaker_crossover"
         self._attr_translation_placeholders = {
             "group": group_name(coordinator.device.discovery, channels)
         }
 
+    @property
+    def plan_key(self) -> str | None:
+        """With the form of its values: they are fixed when it is built."""
+
+        return f"{self.unique_id}#{len(self._values)}"
+
     def _format(self, hertz: int) -> str:
-        return f"{hertz} {self._unit}"
+        return f"{hertz} {self._unit}" if hertz else FULL_RANGE
 
     @property
     def available(self) -> bool:
@@ -415,7 +427,7 @@ class DenonAvrCrossover(DenonAvrEntity, SelectEntity):
 
     @receiver_action
     async def async_select_option(self, option: str) -> None:
-        hertz = int(option.split()[0])
+        hertz = 0 if option == FULL_RANGE else int(option.split()[0])
         await self.coordinator.device.async_set_crossover(self._group, hertz)
 
 
@@ -492,7 +504,8 @@ class DenonAvrSpeakerSize(DenonAvrEntity, SelectEntity):
     The size is a fixed two-value protocol enum (like the receiver's other enum
     controls); the wire tokens and labels come from the profile. The current
     value is read over telnet (SSSPC); groups the receiver reports as absent map
-    to no option and are disabled by default.
+    to no option and are disabled by default. Not on receivers that report their
+    speakers as YES/NO: those take no size.
     """
 
     _attr_entity_category = EntityCategory.CONFIG

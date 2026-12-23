@@ -616,7 +616,9 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   group crossover frequency (Hz)
   plus a Crossover Speaker Selection (All / Individual) that gates them against a
   single All Crossover,
-  a per speaker group size (Large/Small), the number of subwoofers (None/1/2,
+  a per speaker group size (Large/Small; not on receivers from about 2022 on,
+  such as the AVR‑X2800H, which have *Full range* as a crossover instead, and no
+  Crossover Speaker Selection), the number of subwoofers (None/1/2,
   or None/1 on receivers that answer yes or no, such as the AVR‑X2000 and
   AVR‑X2600H), Front Speaker (A/B/A+B), Amp Assign
   (the amp‑assignment mode — options are read from the receiver per its amp type,
@@ -851,7 +853,10 @@ Speaker crossover frequencies are a discrete, non-uniform set, so they are
 exposed as a select rather than a stepped number. The current crossover per group
 is read over telnet; the selectable frequencies are the fixed Denon
 crossover grid (a protocol constant, verified live), the same as every other
-enum's values.
+enum's values. Receivers from about 2022 on report their speakers as present or
+absent, without a size. There the select also has *Full range* and 70 Hz. On an
+AVR-X3800H the other groups take *Full range* only while the front speakers have
+it (smartrobot/impulse); a receiver that keeps its value shows it again.
 
 ### Graphic equalizer card
 
@@ -1154,7 +1159,8 @@ data:
 
 Returns the receiver's speaker and room setup as it reports it: speaker
 sizes (for the surround back and the subwoofer their presence, such as
-*NON* for none set up), and the crossovers, distances (not while a Dirac
+*NON* for none set up; receivers from about 2022 on say *YES* or *NO* for every
+group), and the crossovers (*full_range* for a group without one), distances (not while a Dirac
 Live filter is active) and levels of the speakers set up (the receiver also reports them for groups and channels
 without a speaker), the levels as calibrated (the channel adjust only on
 receivers that report no others), and

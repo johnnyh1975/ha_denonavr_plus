@@ -268,7 +268,14 @@ GRAMMAR = Struct(
             }
         ),
         "crossover": Struct(
-            {"speaker_selection": MapOf(STR), "width": INT, "unit": STR, "values": ListOf(INT)}
+            {
+                "speaker_selection": MapOf(STR),
+                "width": INT,
+                "unit": STR,
+                "full_range_token": STR,
+                "values": ListOf(INT),
+                "values_presence": ListOf(INT),
+            }
         ),
         "graphic_eq": Struct(
             {
@@ -315,6 +322,7 @@ SPEAKERS = Struct(
         "double_token": STR,
         "subwoofer_count": MapOf(STR),
         "subwoofer_presence": MapOf(STR),
+        "presence_tokens": STRINGS,
         "sizes": Struct({"options": MapOf(STR)}),
         "groups": MapOf(STRINGS),
         "count_groups": MapOf(_COUNT_GROUP),

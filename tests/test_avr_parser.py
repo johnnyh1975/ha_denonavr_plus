@@ -1007,6 +1007,8 @@ def test_a_recorded_avc_x3900h_is_read_as_it_reports() -> None:
     assert parser.digits["volume_limit"] == 2
     assert state.channel_levels["SW2"] == 9.0
     assert state.values["input_mode"] == "EARC"
+    # FUL is full range, 0 as in its setup interface.
+    assert (state.crossovers["FRO"], state.crossovers["CEN"], state.crossovers["SUA"]) == (0, 80, 0)
 
 
 def test_a_recorded_avr_x3600h_keeps_the_older_spellings() -> None:

@@ -979,7 +979,8 @@ class TelnetParser:
     def _set_crossover(self, remainder: str, state: AvrState) -> bool:
         """Parse an 'SSCFR...' crossover line.
 
-        Handles the per group 'SSCFR<GROUP> <Hz>' values (into state.crossovers),
+        Handles the per group 'SSCFR<GROUP> <Hz>' values (into state.crossovers,
+        'FUL' for full range as 0),
         the speaker-selection mode 'SSCFR IDV'/'SSCFR ALL' and the 'SSCFRALL <Hz>'
         aggregate value (into state.values, driving the crossover speaker-
         selection and All-crossover selects). The 'END' terminator is ignored.
@@ -1001,6 +1002,8 @@ class TelnetParser:
         if len(parts) != 2:
             return False
         group, raw = parts
+        if raw == self._profile.crossover.get("full_range_token"):
+            raw = "0"  # full range, as the setup interface has it
         if not raw.isdigit():
             return False
         if group == all_group:

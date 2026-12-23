@@ -1049,7 +1049,10 @@
         "name": "Canale"
       },
       "speaker_crossover": {
-        "name": "Crossover {group}"
+        "name": "Crossover {group}",
+        "state": {
+          "full_range": "Gamma completa"
+        }
       },
       "speaker_size": {
         "name": "Dimensione diffusori {group}",

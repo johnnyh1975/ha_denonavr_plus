@@ -1049,7 +1049,10 @@
         "name": "Channel"
       },
       "speaker_crossover": {
-        "name": "{group} Crossover"
+        "name": "{group} Crossover",
+        "state": {
+          "full_range": "Full range"
+        }
       },
       "speaker_size": {
         "name": "{group} Speaker Size",
