@@ -35,7 +35,8 @@ first says so; the last items move on when a version gets too large.
 - **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
   confirm on an AVR-X2600H.
 - **Zone 2 bass, treble, high-pass filter and channel setting**, where the
-  receiver answers them (an AVC-X3700H is said to, an AVR-X2600H does not).
+  receiver answers them: a Marantz AV 20 does (issue #16), an AVC-X3700H is said
+  to, an AVR-X2600H does not. Setting them has not been tried yet.
 
 ### 2.4.0 — Signal and settings
 
