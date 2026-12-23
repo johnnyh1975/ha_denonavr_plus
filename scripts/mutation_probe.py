@@ -1140,6 +1140,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         "LOG_LINES = 300",
         ("tests/test_avr_telnet.py",),
     ),
+    Mutation(
+        "D134", "an error page for the main zone sets up a receiver without inputs",
+        "avr/discovery.py",
+        "if not discovered.sources:",
+        "if False:",
+        ("tests/test_avr_discovery.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

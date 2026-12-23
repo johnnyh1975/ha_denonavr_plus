@@ -377,7 +377,7 @@ def parse_main_zone(xml_text: str, listed_sound_modes: Mapping[str, str]) -> Dis
     try:
         root = ET.fromstring(xml_text)  # noqa: S314 -- the receiver's own XML from the home network; ElementTree resolves no external entities
     except ET.ParseError as err:
-        _LOGGER.warning("Could not parse the main zone XML: %s", err)
+        _LOGGER.debug("Could not parse the main zone XML: %s", err)
         return discovery
 
     def values(tag: str) -> list[str]:

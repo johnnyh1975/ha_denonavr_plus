@@ -432,6 +432,58 @@ async def test_a_receiver_without_deviceinfo_is_set_up_from_its_main_zone(
     assert "PSRSTR MODE1" in telnet.sent
 
 
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<html><head><title>Error</title></head><body><p>Not found</p></body></html>",
+        "<!DOCTYPE html><html><head><meta charset=utf-8><body><br>",
+        "<item><InputFuncList><value>CD</value>",
+    ],
+    ids=["error page", "error page that is no XML", "truncated document"],
+)
+async def test_an_error_page_for_the_main_zone_sets_up_no_receiver_without_inputs(
+    hass: HomeAssistant, receiver_network: Any, page: str
+) -> None:
+    """2010-2012 receivers: the setup waits, and loads once the document comes.
+
+    An error page in place of the document used to set up a receiver without
+    inputs.
+    """
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.const import CONF_PORT
+
+    from custom_components.denonavr_plus.avr import DenonAvrDevice
+
+    from .conftest import deviceinfo
+
+    main_zone = AsyncMock(return_value=page)
+    with (
+        patch("custom_components.denonavr_plus.avr.discovery.async_probe", _legacy_answering),
+        patch.object(
+            GoformClient,
+            "async_get_device_info",
+            AsyncMock(return_value=deviceinfo("AVR-1912-Deviceinfo.xml")),
+        ),
+        patch.object(GoformClient, "async_get_main_zone", main_zone),
+    ):
+        # Adding it asks for the identity first: no receiver to add yet.
+        with pytest.raises(ConnectionError):
+            await DenonAvrDevice(AsyncMock(), "192.0.2.12").async_fetch_identity()
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_HOST: "192.0.2.12", CONF_PORT: 80},
+            minor_version=CONFIG_MINOR_VERSION,
+        )
+        entry.add_to_hass(hass)
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        assert entry.state is ConfigEntryState.SETUP_RETRY
+        main_zone.return_value = deviceinfo("AVR-1912-formMainZone_MainZoneXml.xml")
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.device.discovery.sources
+
+
 def test_inputs_stored_by_their_code_get_readable_names() -> None:
     """A snapshot from 1.2.x holds TUNER, IRADIO and the stand-in NET as NETWORK."""
     from custom_components.denonavr_plus.avr import DenonAvrDevice
