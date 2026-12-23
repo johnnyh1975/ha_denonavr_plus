@@ -1064,6 +1064,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         ("tests/test_avr_command_test.py",),
     ),
     Mutation(
+        "D135", "a main zone that moved with zone 2 is reported as put back (issue #16)",
+        "avr/command_test.py",
+        'dict.fromkeys((*probe.zones, "main")) if probe.zones else ()',
+        "probe.zones",
+        ("tests/test_avr_command_test.py",),
+    ),
+    Mutation(
         "D124", "Auro-Matic strength ignores the range the receiver publishes (issue #16)",
         "avr/protocol_profile.json",
         '"kind": "integer", "range_from": "AuroMatic3DStrength", "query": "PSAUROST ?"',

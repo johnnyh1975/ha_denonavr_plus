@@ -182,8 +182,10 @@ _TWO_CHANNEL_MODES = frozenset({"DIRECT", "PURE DIRECT", "STEREO"})
 _NEEDS_TWO_CHANNEL = frozenset({"subwoofer_switch"})
 
 #: Sources Zone 2 plays on every receiver. An AVR-X2600H plays no HDMI
-#: input in Zone 2 and kept Z2SOURCE when the test chose AUX2 (HDMI).
-_ZONE2_SOURCES = ("NET", "TUNER")
+#: input in Zone 2 and kept Z2SOURCE when the test chose AUX2 (HDMI). The
+#: tuner first: after Z2NET a Marantz AV 20 moved its main zone to NET by
+#: itself and played there (issue #16).
+_ZONE2_SOURCES = ("TUNER", "NET")
 _ZONE2_SETTINGS = frozenset(
     {
         "zone2_sleep_timer",
@@ -245,7 +247,8 @@ class Probe:
     requires: tuple[tuple[str, Any], ...] = ()
     #: Put back another way than by writing the old value.
     restore: Callable[[Any], Awaitable[Any]] | None = None
-    #: Zones whose power, input, volume and mute are put back afterwards.
+    #: Zones whose power, input, volume and mute are put back afterwards;
+    #: with any of them the main zone too.
     zones: tuple[str, ...] = ()
     write_back: bool = True
     #: The value assumed when the query is not answered.
@@ -502,7 +505,7 @@ def _zone2_follow_probe(device: DenonAvrDevice) -> Probe:
     def other(source: Any) -> Any:
         if source != FOLLOW_MAIN:
             return FOLLOW_MAIN
-        codes = {item.code for item in device.discovery.sources}
+        codes = {item.code for item in device.discovery.sources if item.visible}
         return next((code for code in _ZONE2_SOURCES if code in codes), device.state.zone("main").source)
 
     return Probe(
@@ -825,7 +828,9 @@ async def _test(
         lines = await _query(device, probe)
         log += lines
         # After the query, so the zones are as fresh as the value.
-        snapshots = {zone: device.zone_snapshot(zone) for zone in probe.zones}
+        # The main zone too: switching zone 2 can move it (issue #16).
+        zones = dict.fromkeys((*probe.zones, "main")) if probe.zones else ()
+        snapshots = {zone: device.zone_snapshot(zone) for zone in zones}
         # Nothing is written blind: a setting the receiver does not report
         # now is not taken from what it said earlier.
         before = probe.read(lines) if lines else None
@@ -913,9 +918,7 @@ async def _restore(
         log += await device.async_collect(
             probe.wanted, lambda: (probe.restore or probe.write)(before), CONFIRM_WAIT
         )
-    for zone, snapshot in snapshots.items():
-        await device.async_restore(zone, snapshot)
-    zones_back = await _zones_settled(device, snapshots)
+    zones_back = await _zones_back(device, snapshots)
     if not probe.write_back:
         return zones_back
     answer = await _query(device, probe)
@@ -923,22 +926,44 @@ async def _restore(
     now = probe.read(answer)
     if now is None:
         now = probe.default
+    if zones_back and not _as_before(device, snapshots):
+        # Moved after all, while the setting was asked again.
+        zones_back = await _zones_back(device, snapshots)
     return zones_back and same(now, before)
 
 
-async def _zones_settled(device: DenonAvrDevice, snapshots: dict[str, Any]) -> bool:
-    """Wait until every zone reports the power and input it had."""
+async def _zones_back(device: DenonAvrDevice, snapshots: dict[str, Any]) -> bool:
+    """Put the zones back; once more when the receiver moved one meanwhile.
 
-    def settled() -> bool:
-        return all(
-            (now := device.zone_snapshot(zone)).power == snapshot.power
-            and (snapshot.power is False or now.source == snapshot.source)
-            for zone, snapshot in snapshots.items()
-        )
+    A Marantz AV 20 switched its main zone to NET as zone 2 went off, after
+    everything had been sent (issue #16).
+    """
+
+    for _attempt in range(2):
+        for zone, snapshot in snapshots.items():
+            await device.async_restore(zone, snapshot)
+        if await _zones_settled(device, snapshots):
+            return True
+    return False
+
+
+def _as_before(device: DenonAvrDevice, snapshots: dict[str, Any]) -> bool:
+    """Whether every zone reports the power and input it had, where it was known."""
+
+    return all(
+        (now := device.zone_snapshot(zone)).power == snapshot.power
+        and (snapshot.power is False or snapshot.source in (None, now.source))
+        for zone, snapshot in snapshots.items()
+        if snapshot.power is not None
+    )
+
+
+async def _zones_settled(device: DenonAvrDevice, snapshots: dict[str, Any]) -> bool:
+    """Wait until every zone is as before."""
 
     loop = asyncio.get_running_loop()
     until = loop.time() + ZONE_SETTLE
-    while not settled():
+    while not _as_before(device, snapshots):
         if loop.time() >= until:
             return False
         await asyncio.sleep(0.1)

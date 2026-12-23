@@ -687,6 +687,54 @@ async def test_zone2_that_follows_takes_the_main_input_and_back(
     assert receiver.settings["Z2"] == "SOURCE"
 
 
+@pytest.mark.parametrize("late", [False, True], ids=["before zone 2 is off", "after it is off"])
+@pytest.mark.parametrize("stays", [False, True], ids=["comes back", "stays on NET"])
+async def test_a_main_zone_that_moves_with_zone_2_is_put_back(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None, late: bool, stays: bool
+) -> None:
+    """A Marantz AV 20 moved its main zone from AUX1 to NET as zone 2 went off.
+
+    The test said that everything was put back (issue #16, 2.2.0).
+    """
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    zone2 = {"power": "Z2OFF", "source": "Z2SOURCE"}
+    moved: list[str] = []
+
+    def later(delay: float, *lines: str) -> None:
+        hass.loop.call_later(delay, telnet.push, *lines)
+
+    async def send(command: str) -> None:
+        telnet.sent.append(command)
+        if command == "PW?":
+            later(0, "PWON")
+        elif command == "Z2?":
+            later(0, *zone2.values())
+        elif command == "Z2OFF":
+            zone2["power"] = command
+            lines = [command] if moved else ["SINET", command]
+            moved.append(command)
+            if late and len(lines) == 2:
+                later(0, command)
+                later(0.03, "SINET")
+            else:
+                later(0, *lines)
+        elif command == "SIAUX1" and not stays:
+            later(0, command)
+        elif command.startswith("Z2"):
+            zone2.update(source=command, power="Z2ON")
+            later(0, "Z2ON", command)
+
+    telnet.push("PWON", "ZMON", "SIAUX1", *zone2.values())
+    with patch.object(telnet, "async_send", send), _only("zone2_follow_main"):
+        result = await device.async_command_test([AUDIBLE])
+    item = result["tests"]["zone2_follow_main"]
+    assert "SIAUX1" in telnet.sent
+    assert item["restored"] is not stays
+    assert device.state.zone("main").source == ("NET" if stays else "AUX1")
+    assert device.state.zone("zone2").power is False
+
+
 async def test_a_zone_put_back_through_its_snapshot(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None
 ) -> None:
