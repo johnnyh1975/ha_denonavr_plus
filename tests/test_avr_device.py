@@ -1206,6 +1206,10 @@ async def test_the_volume_limit_not_mvmax_tops_the_main_scale() -> None:
         assert device.volume_effective_max("main") == 60.0
         device._parser.feed("SSVCTZMALIM 70", device.state)
         assert device.volume_effective_max("main") == 70.0
+        # Right after power on an AVC-X3800H sends MVMAX 98 for up to 5.3 s
+        # (measured by Varitras/Denon-Control): the limit stays.
+        device._parser.feed("MVMAX 98", device.state)
+        assert device.volume_effective_max("main") == 70.0
         # Zone 2 is not limited by the main zone's setting.
         assert device.volume_effective_max("zone2") == top
 

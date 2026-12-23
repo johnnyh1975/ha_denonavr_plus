@@ -138,8 +138,7 @@ class DiscoveryMixin(DeviceBase):
         integration can control. Raises ConnectionError otherwise.
         """
 
-        if await self._goform.async_get_main_zone() is None:
-            raise ConnectionError(f"No main zone document from {self._host}")
+        await self._async_legacy_main_zone()
         xml_text = await UpnpClient(
             self._session, self._host, port=OLDER_PORT, path=OLDER_DESCRIPTION_PATH
         ).async_get_description()
@@ -147,6 +146,22 @@ class DiscoveryMixin(DeviceBase):
         return legacy_device_info(
             found.get("model_name"), found.get("manufacturer"), found.get("serial_number")
         )
+
+    async def _async_legacy_main_zone(self) -> Discovery:
+        """The main zone document of a receiver without Deviceinfo.xml, parsed.
+
+        Raises ConnectionError when nothing answers, and when what answers
+        lists no inputs: an error page or a truncated document (a receiver
+        that is still starting), which would set up a receiver without inputs.
+        """
+
+        main_zone = await self._goform.async_get_main_zone()
+        if main_zone is None:
+            raise ConnectionError(f"No main zone document from {self._host}")
+        discovered = parse_main_zone(main_zone, self._profile.listed_sound_modes)
+        if not discovered.sources:
+            raise ConnectionError(f"The main zone document from {self._host} lists no inputs")
+        return discovered
 
     async def _async_legacy_discovery(self) -> Discovery:
         """Discovery of a receiver without Deviceinfo.xml (2010-2012).
@@ -156,10 +171,7 @@ class DiscoveryMixin(DeviceBase):
         then gated by its telnet answer, as on the AVR-X2000.
         """
 
-        main_zone = await self._goform.async_get_main_zone()
-        if main_zone is None:
-            raise ConnectionError(f"No main zone document from {self._host}")
-        discovered = parse_main_zone(main_zone, self._profile.listed_sound_modes)
+        discovered = await self._async_legacy_main_zone()
         discovered.device = await self._async_legacy_identity()
         answered: set[str] = set()
 
