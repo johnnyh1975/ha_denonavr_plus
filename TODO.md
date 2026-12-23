@@ -37,6 +37,12 @@ first says so; the last items move on when a version gets too large.
 - **Zone 2 bass, treble, high-pass filter and channel setting**, where the
   receiver answers them: a Marantz AV 20 does (issue #16), an AVC-X3700H is said
   to, an AVR-X2600H does not. Setting them has not been tried yet.
+- **Trigger output 3**: a Marantz AV 20 reports three (`TR3 ON`), the integration
+  has switches for two.
+- **Receiver test with Dirac Live**: with a Dirac filter active a Marantz AV 20
+  took no change of Dynamic EQ, Dynamic Volume, reference level or LFC, and the
+  test calls that "no effect". Whether Dirac is the reason shows a run with the
+  filter off; if so, the test names it as the missing precondition.
 
 ### 2.4.0 — Signal and settings
 
@@ -56,7 +62,11 @@ first says so; the last items move on when a version gets too large.
 
 ### With a tester
 
-- Zone 3 tone and levels; signal information of receivers from 2014 to 2016
+- Zone 3 levels, sleep timer and auto standby: a Marantz AV 20 answers them
+  (issue #16). Zone 3 tone: no receiver has been asked yet.
+- Auro-3D mode: a Marantz AV 20 kept `EXP` when `DRCT` was sent; other values and
+  signals are untried.
+- Signal information of receivers from 2014 to 2016
   (`AppCommand0300`); a guided speaker layout for the AVC-X3800H and AVC-X3900H.
 
 ## Audio
@@ -67,7 +77,8 @@ first says so; the last items move on when a version gets too large.
   mode, so each must be live-verified while that mode is active.
 - **may — Dirac per source and speaker-arrangement state** (telnet
   `PCDIRAC<source>SP<preset> <slot>|OFF`, `SSPRSPR<preset> NON|USE`; mauko/MarantzHA,
-  Marantz AV 20). Unconfirmed tokens; needs a Dirac receiver.
+  Marantz AV 20). Unconfirmed tokens. The Marantz AV 20 of
+  issue #16 has Dirac Live and could settle them.
 
 ## Video / Picture
 - **could — Output Settings** (`/ajax` video `type=4`): video conversion, i/p
