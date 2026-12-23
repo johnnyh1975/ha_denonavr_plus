@@ -27,13 +27,10 @@ async def test_reads_on_10443(hass: HomeAssistant, aioclient_mock: AiohttpClient
     assert client.port == 10443
 
 
-@pytest.mark.assumed(
-    "that newer firmware serves the same /ajax API on plain HTTP 11080 (community "
-    "reports from a 2022-era Marantz); a receiver with 10443 closed would settle it"
-)
 async def test_falls_back_to_11080_and_stays_there(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
+    """As on a Marantz AV 20 (3.139.175): its diagnostics name 11080 as the port in use."""
     aioclient_mock.get(HTTPS, exc=aiohttp.ClientConnectionError("refused"))
     aioclient_mock.get(HTTP, text=XML)
     client = _client(hass)

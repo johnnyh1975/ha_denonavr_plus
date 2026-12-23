@@ -58,8 +58,8 @@ async def test_values_already_set_are_left_alone(
 
 @pytest.mark.assumed(
     "PSDEH MED for the Dialogue Enhancer comes from the denonavr library; a "
-    "Marantz AV 20 took a value of it in its receiver test (issue #16), which one "
-    "is not known. Its diagnostics would settle it"
+    "Marantz AV 20 took PSDEH LOW and OFF (tests/fixtures/command_test). Switching "
+    "Speech Clarity on there would settle it"
 )
 async def test_the_dialogue_enhancer_comes_before_the_center(
     hass: HomeAssistant, loaded_entry: MockConfigEntry

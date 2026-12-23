@@ -109,8 +109,9 @@ already does that). Their setup interface also has settings per input
 (4K/8K format, HDCP), a speaker layout in place of Amp Assign and the
 connection of each speaker position. The integration
 reads both forms and offers these settings, checked against the recorded
-AVC-X3900H; what it writes in the newer form has not been tried on such a
-receiver yet.
+AVC-X3900H. Over telnet a Marantz AV 20 took what it writes in the newer form,
+such as the volume limit; writing the newer settings of the setup interface has
+not been tried on such a receiver yet.
 
 Protocol details per generation are in [docs/protocol](protocol/README.md):
 [interface levels](protocol/01-overview.md#interface-levels-commapivers),
@@ -137,6 +138,6 @@ generation (about 155, the Marantz and 2011 forms included), so each
 receiver answers the ones it knows. The command tests write the values in
 the form that fits the receiver's generation and brand, and only for the
 settings it answered. Recorded results exist for the AVR-X2500H, AVR-X2600H,
-AVR-X2700H, AVR-X3400H and AVC-X4700H (2016 on) and the AVR-X2000 and
+AVR-X2700H, AVR-X3400H, AVC-X4700H and Marantz AV 20 (2016 on) and the AVR-X2000 and
 AVR-X4000 (2013) so far; a result from any other generation, above all
-2010–2012, 2014–2016 and Marantz, helps most.
+2010–2012 and 2014–2016, helps most.

@@ -23,6 +23,7 @@ CHECK_VERSION = 6
 #: repair that asks for a check. Add a model once its check has been reviewed.
 KNOWN_MODELS = frozenset(
     {
+        "AV 20",
         "AVC-X4700H",
         "AVR-X2000",
         "AVR-X2500H",

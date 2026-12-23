@@ -355,6 +355,32 @@ def test_replies_recorded_on_an_avr_x2500h(
     assert state.zone("main").source == "MPLAY"
 
 
+def test_replies_recorded_on_a_marantz_av_20(
+    parser_and_state: tuple[TelnetParser, AvrState],
+) -> None:
+    """Every answer of a Marantz AV 20 (3.139.175) to the capability check.
+
+    Reported by a tester (issue #16), with Auro-3D and Dirac Live active; the
+    names given to inputs are replaced by the receiver's defaults.
+    """
+    parser, state = parser_and_state
+    for answer in _recording("AV20-3.139.175.json")["queries"].values():
+        for line in answer["lines"]:
+            parser.feed(line, state)
+    values = state.values
+    assert (values["auro_matic_preset"], values["auro_matic_strength"]) == ("SMA", 12)
+    assert (values["auro_3d_mode"], values["dirac_filter"]) == ("EXP", "1")
+    assert (values["mdax"], values["dac_filter"], values["illumination"]) == ("OFF", "MODE1", "AUTO")
+    assert (values["imax_audio"], values["imax_hpf"], values["imax_lpf"]) == ("AUTO", "080", "120")
+    assert values["dialog_enhancer"] == "OFF"
+    assert (values["tactile_transducer"], values["tactile_transducer_level"]) == (False, 0.0)
+    assert (values["trigger_1"], values["trigger_2"]) == (True, True)
+    # The limit in two digits for the main zone, in three for zone 2.
+    assert (values["volume_limit"], values["zone2_volume_limit"]) == ("070", "070")
+    assert state.zone("zone3").power is False
+    assert state.zone("main").source == "AUX1"
+
+
 def test_the_video_lines_the_receiver_sends_by_itself(
     parser_and_state: tuple[TelnetParser, AvrState],
 ) -> None:

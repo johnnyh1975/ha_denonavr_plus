@@ -104,9 +104,9 @@ async def test_features_an_older_receiver_does_not_name_appear_when_they_answer(
 
 
 @pytest.mark.assumed(
-    "the format of TR comes from the denonavr library and is what its parser "
-    "expects; SSTTR was taken by a Marantz AV 20 (issue #16), STBY and BTTX are "
-    "as an AVR-X2600H answered (tests/fixtures/capability_check)"
+    "a Marantz AV 20 answered TR1 ON, TR2 ON and TR3 ON and took SSTTR "
+    "(tests/fixtures), STBY and BTTX are as an AVR-X2600H answered; that a "
+    "receiver takes TR1 OFF has not been tried"
 )
 async def test_controls_without_a_feature_name_appear_when_they_answer(
     hass: HomeAssistant, receiver_network: Any
