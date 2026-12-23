@@ -1659,13 +1659,29 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         The frequency is zero padded to the protocol width (e.g. 80 -> '080').
         The receiver only accepts values from its discrete grid; sending one off
         the grid is silently ignored, so callers pass a value from the profile's
-        crossover set.
+        crossover set. 0 is full range ('FUL').
         """
 
         spec = self._profile.introspection.get("crossover", {})
         set_prefix = spec.get("set_prefix") or spec.get("prefix") or "SSCFR"
-        width = int(self._profile.crossover.get("width", 3) or 3)
-        await self._send(f"{set_prefix}{group} {int(hertz):0{width}d}")
+        grammar = self._profile.crossover
+        value = f"{int(hertz):0{int(grammar.get('width', 3) or 3)}d}" if hertz else grammar["full_range_token"]
+        await self._send(f"{set_prefix}{group} {value}")
+
+    @property
+    def speakers_by_presence(self) -> bool:
+        """Whether SSSPC says YES or NO for a speaker group instead of its size.
+
+        Receivers from about 2022 on: they have no speaker size, and full range
+        is a value of the crossover.
+        """
+
+        speakers = self._profile.speakers
+        groups, tokens = speakers.get("groups", {}), speakers.get("presence_tokens", ())
+        return any(
+            group in groups and token in tokens
+            for group, token in self.state.speaker_sizes.items()
+        )
 
     async def async_set_crossover_mode(self, mode: str) -> None:
         """Set the crossover speaker-selection mode ('IDV' per-group / 'ALL').

@@ -1049,7 +1049,10 @@
         "name": "Kanał"
       },
       "speaker_crossover": {
-        "name": "Zwrotnica {group}"
+        "name": "Zwrotnica {group}",
+        "state": {
+          "full_range": "Pełny zakres"
+        }
       },
       "speaker_size": {
         "name": "Rozmiar głośników {group}",

@@ -1049,7 +1049,10 @@
         "name": "Kanal"
       },
       "speaker_crossover": {
-        "name": "{group} Übergangsfrequenz"
+        "name": "{group} Übergangsfrequenz",
+        "state": {
+          "full_range": "Vollbereich"
+        }
       },
       "speaker_size": {
         "name": "{group} Lautsprechergröße",

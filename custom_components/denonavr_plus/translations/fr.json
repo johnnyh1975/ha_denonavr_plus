@@ -1049,7 +1049,10 @@
         "name": "Canal"
       },
       "speaker_crossover": {
-        "name": "Fréquence de coupure {group}"
+        "name": "Fréquence de coupure {group}",
+        "state": {
+          "full_range": "Pleine bande"
+        }
       },
       "speaker_size": {
         "name": "Taille des enceintes {group}",

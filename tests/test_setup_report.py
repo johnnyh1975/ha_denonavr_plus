@@ -95,6 +95,9 @@ async def test_crossovers_only_of_speakers_set_up(hass: HomeAssistant, loaded_en
     assert "FRH" not in found
     # A group whose size is not reported keeps its crossover.
     assert found["TPM"] == 80
+    # Full range, as receivers from about 2022 on answer it.
+    await _push(hass, "SSCFRFRO FUL")
+    assert setup_report.report(loaded_entry.runtime_data.device)["crossovers_hz"]["FRO"] == "full_range"
 
 
 async def test_a_change_while_not_watched_is_named(
@@ -195,6 +198,7 @@ async def test_the_changes_are_named_in_home_assistants_language(
         [
             ("speaker_sizes", "CEN", "SMA", "NON"),
             ("crossovers_hz", "FRO", 80, 90),
+            ("crossovers_hz", "FRO", 80, "full_range"),
             ("distances", "Center", 3.21, 3.5),
             ("levels_db", "Center", -2.0, 0.5),
             ("settings", "multeq", "AUDYSSEY", "OFF"),
@@ -204,6 +208,7 @@ async def test_the_changes_are_named_in_home_assistants_language(
     assert lines == [
         "Lautsprecher, Center: Klein → Keine",
         "Übergangsfrequenzen, Front: 80 Hz → 90 Hz",
+        "Übergangsfrequenzen, Front: 80 Hz → Vollbereich",
         "Abstände, Center: 3.21 m → 3.50 m",
         "Pegel, Center: -2.0 dB → +0.5 dB",
         "Einstellungen, MultEQ: Referenz → Aus",

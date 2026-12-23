@@ -400,11 +400,13 @@ class AvrState:
     distance_unit: str = "m"
     # Per speaker group crossover frequency in Hz, keyed by the receiver's
     # speaker group code (FRO, CEN, SUA, ...). Crossover is a group setting, not
-    # a per channel one, so this is keyed by group rather than channel.
+    # a per channel one, so this is keyed by group rather than channel. 0 is
+    # full range: the group has no crossover.
     crossovers: dict[str, int] = field(default_factory=dict)
     # Per speaker group size token from SSSPC, keyed by group code. Regular
     # groups report LAR/SMA (Large/Small) or the absent token; the count groups
-    # (subwoofer, surround back) report presence/count tokens instead.
+    # (subwoofer, surround back) report presence/count tokens instead. Receivers
+    # from about 2022 on report YES/NO for the regular groups too.
     speaker_sizes: dict[str, str] = field(default_factory=dict)
     # Now-playing media for network sources, from the HEOS CLI (see transport).
     now_playing: NowPlaying = field(default_factory=NowPlaying)

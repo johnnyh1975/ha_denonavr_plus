@@ -1049,7 +1049,10 @@
         "name": "Kanaal"
       },
       "speaker_crossover": {
-        "name": "Crossover {group}"
+        "name": "Crossover {group}",
+        "state": {
+          "full_range": "Volledig bereik"
+        }
       },
       "speaker_size": {
         "name": "Luidsprekergrootte {group}",

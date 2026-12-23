@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.denonavr_plus import volume
 from custom_components.denonavr_plus.avr.profile import load_profile
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
-from custom_components.denonavr_plus.helpers import enum_options, option_key
+from custom_components.denonavr_plus.helpers import FULL_RANGE, enum_options, option_key
 
 from .common import async_enable, entity_id, power_on_entry, registry_entry
 from .fakes import HOST, FakeTelnet
@@ -131,6 +131,7 @@ def _fixed_options() -> dict[str, list[str]]:
     found["speaker_size"] = [
         option_key(label) for label in profile.speakers["sizes"]["options"].values()
     ]
+    found["speaker_crossover"] = [FULL_RANGE]
     found["subwoofer_count"] = [
         option_key(label)
         for label in profile.speakers.get(
@@ -339,6 +340,47 @@ async def test_a_subwoofer_answered_yes_or_no_is_shown_and_set_that_way(
         assert state.attributes["options"] == ["none", "1"]
         assert await _choose(hass, entry, "select_subwoofer_count", "1") == ["SSSPCSWF YES"]
         assert entry.runtime_data.device.discovery.configured_channels == {"FL", "FR"}
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.assumed(
+    "reading is as an AVR-X2800H answered (issue #44); 'SSCFR<group> FUL' was "
+    "confirmed on an AVR-X3800H by smartrobot/impulse, 70 Hz is in the setup "
+    "interface of the recorded AVC-X3900H only; setting both on one would settle it"
+)
+async def test_a_receiver_without_speaker_sizes_offers_full_range_as_a_crossover(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """An AVR-X2800H says YES or NO for a speaker, and ignored SSSPCFRO LAR."""
+
+    from .setup_api import TELNET_ANSWERS
+
+    api = FakeSetupApi()
+    answers = {
+        "SSSPC ?": [
+            "SSSPCFRO YES", "SSSPCCEN YES", "SSSPCSUA YES",
+            "SSSPCSBK NO", "SSSPCSBK 1SP", "SSSPCSWF NO",
+        ],
+        "SSCFR ?": ["SSCFRFRO FUL", "SSCFRCEN FUL", "SSCFRSUA 120", "SSCFRSBK 080", "SSCFR END"],
+    }
+    with answering_receiver(api), patch.dict(TELNET_ANSWERS, answers):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: HOST}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert _state(hass, entry, "select_crossover_FRO") == "full_range"
+        assert _state(hass, entry, "select_crossover_SUA") == "120 Hz"
+        state = hass.states.get(entity_id(hass, entry, "select_crossover_SUA"))
+        assert state is not None
+        assert state.attributes["options"][:4] == ["full_range", "40 Hz", "60 Hz", "70 Hz"]
+        assert await _choose(hass, entry, "select_crossover_SUA", "full_range") == ["SSCFRSUA FUL"]
+        assert await _choose(hass, entry, "select_crossover_CEN", "70 Hz") == ["SSCFRCEN 070"]
+        # No size to choose, and no All / Individual the receiver does not report.
+        built = {state.entity_id for state in hass.states.async_all("select")}
+        assert not [name for name in built if "speaker_size" in name or "all_crossover" in name]
+        assert not [name for name in built if "crossover_speaker_selection" in name]
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 

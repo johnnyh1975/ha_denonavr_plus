@@ -146,6 +146,10 @@ def group_name(discovery: Discovery, channels: list[str]) -> str:
     return names[0]
 
 
+#: The crossover of a speaker group that has none, as an option and in the report.
+FULL_RANGE = "full_range"
+
+
 def option_key(label: str) -> str:
     """The state key of a select option: its English label as a slug.
 
