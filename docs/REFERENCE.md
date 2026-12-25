@@ -216,8 +216,9 @@ format spelled out (`Dolby Audio - DD+` as Dolby Digital Plus), and Multi Ch
 Stereo and Multi Ch In in the user's language. Names in capitals, as older
 receivers such as the AVR-X2000 give them, are written as words when they
 are words only (`PURE DIRECT` as Pure Direct, `DOLBY TRUEHD` as Dolby
-TrueHD), abbreviations such as DTS kept; a name with a digit or a sign
-(`DTS:X`, `7CH STEREO`, `M CH IN+DOLBY EX`) stays as it is. Other names stay
+TrueHD), abbreviations such as DTS kept; one that ends in an upmixer
+(`DOLBY D+NEURAL:X`, `DTS HD+DSUR`) shows the upmixer, any other name with a
+digit or a sign (`DTS:X`, `7CH STEREO`, `M CH IN+DOLBY EX`) stays as it is. Other names stay
 as the receiver gives them; two modes that would get the same short name keep
 the receiver's names, and a name set here wins. The names are the same in the
 media player and the sound mode select. Both still take the receiver's names

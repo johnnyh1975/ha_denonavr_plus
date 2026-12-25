@@ -108,7 +108,25 @@ Denon AVR Plus is disabled.
 
 ## Questions
 
-Ask in the [discussions](https://github.com/johnnyh1975/ha_denonavr_plus/discussions)
+**The official integration stopped connecting after a firmware update. Can I
+switch?** Yes, the old entry does not have to work for the move. On some
+receivers port 80 redirects to HTTPS after an update
+([AVR-S750H](https://github.com/home-assistant/core/issues/163759)) or
+refuses the request with error 403
+([NR1711](https://github.com/home-assistant/core/issues/163078)). Denon AVR
+Plus reads these receivers on port 8080 and controls them over telnet
+(port 23), so it does not need port 80. It runs on an AVR-X1700H;
+nobody has reported on an AVR-S750H, AVR-S760H or NR1711 yet, so a
+[receiver report](https://github.com/johnnyh1975/ha_denonavr_plus/issues) helps.
+
+**The AVR Remote app no longer connects. Why?** Many receivers take one
+telnet connection, and Home Assistant holds it, with either integration. If
+[the app cannot connect](https://github.com/home-assistant/core/issues/158794),
+switch on **HTTP only** under **Configure → Connection**: the port is free
+for the app, and Home Assistant controls the receiver over HTTP, with
+[fewer settings and a delay](USER_GUIDE.md#11-troubleshooting).
+
+**Anything else?** Ask in the [discussions](https://github.com/johnnyh1975/ha_denonavr_plus/discussions)
 or open an [issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues).
 A receiver model that is not on the tested list? The
 [receiver test](../CONTRIBUTING.md#test-the-receiver) shows in a few minutes
