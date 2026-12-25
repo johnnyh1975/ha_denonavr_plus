@@ -344,9 +344,9 @@ async def test_a_subwoofer_answered_yes_or_no_is_shown_and_set_that_way(
 
 
 @pytest.mark.assumed(
-    "reading is as an AVR-X2800H answered (issue #44); 'SSCFR<group> FUL' was "
-    "confirmed on an AVR-X3800H by smartrobot/impulse, 70 Hz is in the setup "
-    "interface of the recorded AVC-X3900H only; setting both on one would settle it"
+    "an AVR-X2800H took SSCFRSUA FUL, 100 and 120 (issue #44); 70 Hz is in the setup "
+    "interface of the recorded AVC-X3900H only, setting it on such a receiver would "
+    "settle it"
 )
 async def test_a_receiver_without_speaker_sizes_offers_full_range_as_a_crossover(
     hass: HomeAssistant, receiver_network: Any

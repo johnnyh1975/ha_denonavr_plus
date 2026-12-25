@@ -855,9 +855,10 @@ exposed as a select rather than a stepped number. The current crossover per grou
 is read over telnet; the selectable frequencies are the fixed Denon
 crossover grid (a protocol constant, verified live), the same as every other
 enum's values. Receivers from about 2022 on report their speakers as present or
-absent, without a size. There the select also has *Full range* and 70 Hz. On an
-AVR-X3800H the other groups take *Full range* only while the front speakers have
-it (smartrobot/impulse); a receiver that keeps its value shows it again.
+absent, without a size. There the select also has *Full range* and 70 Hz. An
+AVR-X2800H took *Full range* for the surround speakers with the front speakers
+at *Full range*; on an AVR-X3800H the other groups take it only then
+(smartrobot/impulse). A receiver that keeps its value shows it again.
 
 ### Graphic equalizer card
 
