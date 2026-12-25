@@ -182,7 +182,13 @@ jobs:
             ha_denonavr_plus.zip
             ha_denonavr_plus-${{ steps.version.outputs.tag }}-full.zip
 
-      - name: Create GitHub Release with assets
+      # A draft first, published only with both ZIPs on it. Releases of this
+      # repository are immutable: once published, no file can be added and
+      # the tag name is used up. The action uploads before it publishes a
+      # stable release, but publishes a pre-release at once, so a beta would
+      # go out without its ZIPs (it did for Roomba+ 4.9.1b1).
+      - name: Create the release as a draft, with assets
+        id: release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ steps.version.outputs.tag }}
@@ -190,8 +196,25 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.version.outputs.tag }}
           body_path: ${{ steps.notes.outputs.body }}
-          draft: false
+          draft: true
           prerelease: ${{ steps.version.outputs.prerelease }}
           files: |
             ha_denonavr_plus.zip
             ha_denonavr_plus-${{ steps.version.outputs.tag }}-full.zip
+
+      - name: Publish it once both ZIPs are there
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: repos/${{ github.repository }}/releases/${{ steps.release.outputs.id }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          HAVE=$(gh api "$RELEASE" --jq '[.assets[] | select(.state == "uploaded") | .name] | sort | join(" ")')
+          WANT="ha_denonavr_plus-${TAG}-full.zip ha_denonavr_plus.zip"
+          if [ "$HAVE" != "$WANT" ]; then
+            echo "::error::The draft has \"${HAVE}\", not \"${WANT}\". Not published; the draft stays."
+            exit 1
+          fi
+          LATEST=true
+          if [ "$PRERELEASE" = "true" ]; then LATEST=false; fi
+          gh api -X PATCH "$RELEASE" -F draft=false -F prerelease="$PRERELEASE" -f make_latest="$LATEST" --jq .html_url
