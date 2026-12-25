@@ -343,15 +343,13 @@ async def test_a_subwoofer_answered_yes_or_no_is_shown_and_set_that_way(
         assert await hass.config_entries.async_unload(entry.entry_id)
 
 
-@pytest.mark.assumed(
-    "an AVR-X2800H took SSCFRSUA FUL, 100 and 120 (issue #44); 70 Hz is in the setup "
-    "interface of the recorded AVC-X3900H only, setting it on such a receiver would "
-    "settle it"
-)
 async def test_a_receiver_without_speaker_sizes_offers_full_range_as_a_crossover(
     hass: HomeAssistant, receiver_network: Any
 ) -> None:
-    """An AVR-X2800H says YES or NO for a speaker, and ignored SSSPCFRO LAR."""
+    """An AVR-X2800H says YES or NO for a speaker, and ignored SSSPCFRO LAR.
+
+    It took SSCFRSUA FUL, 070, 100 and 120 (issue #44).
+    """
 
     from .setup_api import TELNET_ANSWERS
 

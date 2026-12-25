@@ -29,6 +29,7 @@ KNOWN_MODELS = frozenset(
         "AVR-X2500H",
         "AVR-X2600H",
         "AVR-X2700H",
+        "AVR-X2800H",
         "AVR-X3400H",
         "AVR-X3600H",
         "AVR-X4000",

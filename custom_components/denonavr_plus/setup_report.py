@@ -226,12 +226,29 @@ class SetupWatch:
     @callback
     def async_start(self) -> Callable[[], None]:
         unsub = self._entry.runtime_data.async_add_listener(self._updated)
+        self._entry.async_create_background_task(
+            self._hass, self._async_first(), "denonavr_plus setup report"
+        )
 
         def stop() -> None:
             unsub()
             self._cancel()
 
         return stop
+
+    async def _async_first(self) -> None:
+        """Compare as soon as the start is through: the resync has answered.
+
+        Waiting longer would take a change made in the meantime, from Home
+        Assistant too, for one made while not watched.
+        """
+
+        coordinator = self._entry.runtime_data
+        await coordinator.start_settled.wait()
+        if self._compare_due and coordinator.device.telnet_connected:
+            self._cancel()
+            self._connected = True
+            self._settled(None)
 
     def _cancel(self) -> None:
         if self._settle is not None:

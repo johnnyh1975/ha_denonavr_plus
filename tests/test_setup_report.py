@@ -130,6 +130,25 @@ async def test_a_change_while_not_watched_is_named(
     assert issue.translation_placeholders["changes"] == "- Settings, MultEQ: L/R Bypass → Off"
 
 
+async def test_a_change_right_after_a_start_is_no_unwatched_one(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, later: _Later
+) -> None:
+    """A crossover chosen seconds after a reload (enabling its select sets one off)."""
+    await asyncio.wait_for(loaded_entry.runtime_data.start_settled.wait(), 10)
+    await _push(hass, "SSSPCSUA YES", "SSCFRSUA 120")
+    await later.run(hass)
+    assert loaded_entry.runtime_data.markers.get(setup_report.MARKER)["crossovers_hz"]["SUA"] == 120
+    assert await hass.config_entries.async_reload(loaded_entry.entry_id)
+    coordinator = loaded_entry.runtime_data
+    await asyncio.wait_for(coordinator.start_settled.wait(), 10)
+    await hass.async_block_till_done()
+    await _push(hass, "SSSPCSUA YES", "SSCFRSUA 100")
+    await later.run(hass)
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, setup_report.issue_id(loaded_entry.entry_id)) is None
+    assert coordinator.markers.get(setup_report.MARKER)["crossovers_hz"]["SUA"] == 100
+
+
 async def test_many_changes_are_cut_short(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
     watch = setup_report.SetupWatch(hass, loaded_entry)
     await watch._async_raise([("settings", f"item{n}", 0, 1) for n in range(25)])

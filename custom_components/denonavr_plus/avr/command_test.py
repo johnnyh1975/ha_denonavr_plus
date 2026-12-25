@@ -332,11 +332,16 @@ def control_probes(device: DenonAvrDevice) -> list[Probe]:
 
 
 def _control_probe(device: DenonAvrDevice, spec: ControlSpec) -> Probe:
-    query = _CONFIRM_QUERY.get(spec.id, spec.query or "")
+    # In the spelling the receiver answers: newer ones know OPALS, not SSALS.
+    query = _CONFIRM_QUERY.get(spec.id, device.read_query(spec) or "")
     prefixes = tuple(
         dict.fromkeys(
             prefix
-            for prefix in (spec.prefix.strip(), reply_prefix(spec.query or ""), reply_prefix(query))
+            for prefix in (
+                device.write_prefix(spec).strip(),
+                reply_prefix(spec.query or ""),
+                reply_prefix(query),
+            )
             if prefix
         )
     )
