@@ -1161,6 +1161,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         "if False:",
         ("tests/test_avr_parser.py", "tests/test_select.py"),
     ),
+    Mutation(
+        "D137", "a mode token with an upmixer (DOLBY D+NEURAL:X) is shown raw",
+        "sound_modes.py",
+        'text.rsplit("+", 1)[-1].strip().removeprefix("DTS ")',
+        "text",
+        ("tests/test_sound_modes.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

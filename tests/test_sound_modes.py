@@ -108,6 +108,33 @@ def test_names_in_capitals_are_written_as_words(name: str, shown: str) -> None:
     assert sound_modes.readable(name) == shown
 
 
+@pytest.mark.parametrize(
+    ("token", "shown"),
+    [
+        ("NEURAL:X", "DTS Neural:X"),
+        ("DOLBY D+DS", "Dolby Surround"),
+        ("DOLBY AUDIO-DD+ +DSUR", "Dolby Surround"),
+        # An AVR-X2300W (home-assistant/core issue 179518).
+        ("DOLBY D+NEURAL:X", "DTS Neural:X"),
+        # As the denonavr library lists them.
+        ("DTS HD+NEURAL:X", "DTS Neural:X"),
+        ("DTS + VIRTUAL:X", "DTS Virtual:X"),
+        ("DTS VIRTUAL:X", "DTS Virtual:X"),
+    ],
+)
+def test_a_token_with_an_upmixer_reads_as_the_upmixer(token: str, shown: str) -> None:
+    assert sound_modes.readable(token) == shown
+
+
+def test_the_current_token_with_an_upmixer_is_the_listed_mode() -> None:
+    """ "DOLBY D+NEURAL:X" is not a second mode beside the one the receiver lists."""
+    listed = ["Dolby Audio - DD + Neural:X", "Stereo"]
+    assert choices.sound_mode_list({}, listed, "DOLBY D+NEURAL:X", sound_modes.readable) == [
+        "DTS Neural:X",
+        "Stereo",
+    ]
+
+
 def test_a_current_token_reads_as_the_listed_mode() -> None:
     """Before the receiver names the mode, its token is the listed mode, not a clash."""
     readable = sound_modes.readable_with(sound_modes.WORDS)

@@ -6,7 +6,8 @@ stereo on every speaker. Home Assistant shows a short name instead: the
 upmixer where the mode has one, the Dolby format spelled out, the two
 multichannel modes in the user's language. A name in capitals (older
 receivers) of plain words is written as words, abbreviations such as DTS
-kept; one with a sign or a digit is an MS token and stays. Every other
+kept; one with a sign or a digit is an MS token, read by its upmixer if it
+has one ("DOLBY D+NEURAL:X") and left as it is otherwise. Every other
 name stays as the receiver gives it. The receiver's name stays valid for choosing a mode, and
 the options can switch the readable names off or rename a mode.
 
@@ -37,6 +38,13 @@ _UPMIXERS = {
     "Dolby Surround": "Dolby Surround",
     "Neural:X": "DTS Neural:X",
     "Virtual:X": "DTS Virtual:X",
+}
+#: The same in capitals, as MS reports it: "DOLBY D+NEURAL:X", "DTS HD+DSUR", "NEURAL:X".
+_CAPS_UPMIXERS = {
+    "DS": "Dolby Surround",
+    "DSUR": "Dolby Surround",
+    "NEURAL:X": "DTS Neural:X",
+    "VIRTUAL:X": "DTS Virtual:X",
 }
 #: Short Dolby formats after "Dolby Audio - ".
 _DOLBY = {
@@ -93,17 +101,19 @@ def readable(name: str, words: Mapping[str, str] = WORDS) -> str:
         return word + text[len("Multi Ch In") :]
     if text.isupper():
         # Older receivers (AVR-X2000) and the MS tokens shout every name.
+        upmixer = _CAPS_UPMIXERS.get(text.rsplit("+", 1)[-1].strip().removeprefix("DTS "))
+        if upmixer is not None:
+            return upmixer
         if text in _CAPS_STEREO:
             return words.get(MULTICHANNEL_STEREO, WORDS[MULTICHANNEL_STEREO])
         if text == _CAPS_INPUT or text.startswith(_CAPS_INPUT + " "):
             word = words.get(MULTICHANNEL_INPUT, WORDS[MULTICHANNEL_INPUT])
             return word + _written(text[len(_CAPS_INPUT) :])
         if text.startswith(_CAPS_DOLBY_AUDIO):
-            # MS reports the Dolby modes as "DOLBY AUDIO-DSUR", "DOLBY AUDIO-DD+DSUR".
+            # MS reports the Dolby modes as "DOLBY AUDIO-DD", "DOLBY AUDIO-TRUEHD".
             rest = text[len(_CAPS_DOLBY_AUDIO) :]
-            upmixer = rest.rsplit("+", 1)[1] if "+" in rest.rstrip("+") else rest
-            if upmixer in _CAPS_DOLBY:
-                return _CAPS_DOLBY[upmixer]
+            if rest in _CAPS_DOLBY:
+                return _CAPS_DOLBY[rest]
         if all(word.isalpha() for word in text.split(" ")):
             return _written(text)
         # A sign or a digit ("M CH IN+DOLBY EX", "DTS:X", "7CH STEREO"):
