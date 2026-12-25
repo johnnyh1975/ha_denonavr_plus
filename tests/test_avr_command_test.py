@@ -571,6 +571,19 @@ async def test_a_value_the_receiver_does_not_report_now_is_not_written(
     assert result["tests"]["main_volume"]["result"] != "interrupted"
 
 
+async def test_a_setting_is_asked_in_the_spelling_the_receiver_answers(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None
+) -> None:
+    """An AVR-X2800H knows OPALS, not SSALS: its test found no auto lip sync."""
+    receiver = Receiver(
+        hass, {"ZM": "ON", "OPALSSET ": "ON"}, {"ZM?": ["ZM"], "OPALS ?": ["OPALSSET "]}
+    )
+    receiver.telnet.push("ZMON", "OPALSSET ON")
+    result = await _run(hass, loaded_entry, receiver, "auto_lip_sync")
+    found = result["tests"]["auto_lip_sync"]
+    assert (found["result"], found["restored"]) == ("confirmed", True)
+
+
 async def test_after_a_change_of_the_sound_path_the_receiver_is_given_time(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None
 ) -> None:
@@ -1045,7 +1058,8 @@ RECORDED = Path(__file__).parent / "fixtures" / "command_test"
 
 
 @pytest.mark.parametrize(
-    "model", ["AV20", "AVR-X2500H", "AVR-X2600H", "AVR-X2700H", "AVR-X2000", "AVR-X4000"]
+    "model",
+    ["AV20", "AVR-X2500H", "AVR-X2600H", "AVR-X2700H", "AVR-X2800H", "AVR-X2000", "AVR-X4000"],
 )
 async def test_what_receivers_confirmed_is_what_the_integration_sends(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, model: str
@@ -1055,7 +1069,7 @@ async def test_what_receivers_confirmed_is_what_the_integration_sends(
     The integration writes it in the form the receiver echoed, and reads that
     echo back as the value written. The recordings are the command tests of
     the maintainer's receivers and of testers' AVR-X2500H, AVR-X2700H,
-    AVR-X4000 and Marantz AV 20 (tests/fixtures/command_test).
+    AVR-X2800H, AVR-X4000 and Marantz AV 20 (tests/fixtures/command_test).
     """
     run = json.loads((RECORDED / f"{model}.json").read_text(encoding="utf-8"))
     device = loaded_entry.runtime_data.device

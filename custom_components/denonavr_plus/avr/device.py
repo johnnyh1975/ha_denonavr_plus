@@ -1541,7 +1541,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         argument = self._encode_control_value(spec, value)
         if argument is None:
             return
-        await self._send(f"{self._write_prefix(spec)}{argument}")
+        await self._send(f"{self.write_prefix(spec)}{argument}")
 
     async def _async_write_in_either_spelling(self, spec: ControlSpec, value: str) -> None:
         """Write a number whose digit count the receiver has not shown yet.
@@ -1551,7 +1551,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         turn, the next only when the receiver kept its value.
         """
 
-        prefix = self._write_prefix(spec)
+        prefix = self.write_prefix(spec)
         wanted = _reply_or_error(prefix.strip())
         for width in spec.widths:
             command = f"{prefix}{str(int(value)).zfill(width)}"
@@ -1559,12 +1559,12 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             if command_test.same(self._state.values.get(spec.id), value):
                 return
 
-    def _write_prefix(self, spec: ControlSpec) -> str:
+    def write_prefix(self, spec: ControlSpec) -> str:
         """The prefix to write with: the variant the receiver answered, if any."""
 
         return self._parser.variant_prefixes.get(spec.id, spec.prefix or "")
 
-    def _read_query(self, spec: ControlSpec) -> str | None:
+    def read_query(self, spec: ControlSpec) -> str | None:
         """The query to read with: that of the variant the receiver answered, if any."""
 
         prefix = self._parser.variant_prefixes.get(spec.id)
@@ -1616,13 +1616,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         argument = self._encode_control_value(spec, value)
         if argument is None:
             return
-        prefix = self._write_prefix(spec)
+        prefix = self.write_prefix(spec)
         wanted = _reply_or_error(prefix)
         command = f"{prefix}{argument}"
         await self.async_collect(wanted, lambda: self._send(command), CONFIRM_WAIT)
         if command_test.same(self._state.values.get(control_id), value):
             return
-        if query := self._read_query(spec):
+        if query := self.read_query(spec):
             await self.async_collect(wanted, lambda: self._send(query), CONFIRM_WAIT)
             if command_test.same(self._state.values.get(control_id), value):
                 return

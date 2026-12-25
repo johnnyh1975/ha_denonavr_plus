@@ -38,6 +38,7 @@ def test_a_model_with_a_recorded_check_is_known() -> None:
         "AVR-X2500H",
         "AVR-X2600H",
         "AVR-X2700H",
+        "AVR-X2800H",
         "AVR-X3400H",
         "AVR-X4000",
     }

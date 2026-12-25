@@ -1,0 +1,1099 @@
+{
+  "check_version": 6,
+  "model": "AVR-X2800H",
+  "firmware": "3.139.175",
+  "hardware_type": "avr-x-2016",
+  "generation": "2016",
+  "queries": {
+    "PW?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "PWON"
+      ]
+    },
+    "ZM?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "ZMON"
+      ]
+    },
+    "Z2?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2OFF",
+        "Z2SOURCE",
+        "Z240"
+      ]
+    },
+    "Z2MU?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2MUOFF"
+      ]
+    },
+    "Z2CV?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2CVFL 50",
+        "Z2CVFR 50"
+      ]
+    },
+    "Z2CS?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z2HPF?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z2PSBAS ?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z2PSTRE ?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z2HDA?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z2SLP?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2SLPOFF"
+      ]
+    },
+    "Z2STBY?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2STBYOFF"
+      ]
+    },
+    "Z2QUICK ?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "Z2QUICK0"
+      ]
+    },
+    "Z2SMART ?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3MU?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3CV?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3SLP?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3STBY?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "Z3QUICK ?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "MNZST ?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "MNZST?": {
+      "group": "Power and zones",
+      "result": "answered",
+      "lines": [
+        "MNZST OFF"
+      ]
+    },
+    "SR?": {
+      "group": "Power and zones",
+      "result": "no reply",
+      "lines": []
+    },
+    "MV?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "MV205",
+        "MVMAX 79"
+      ]
+    },
+    "MU?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "MUOFF"
+      ]
+    },
+    "CV?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "CVFL 50",
+        "CVFR 50",
+        "CVSW 505",
+        "CVEND"
+      ]
+    },
+    "SI?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "SINET"
+      ]
+    },
+    "SV?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "SVOFF",
+        "SVMPLAY"
+      ]
+    },
+    "SD?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "SDAUTO"
+      ]
+    },
+    "DC?": {
+      "group": "Volume and input",
+      "result": "no reply",
+      "lines": []
+    },
+    "SLP?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "SLPOFF"
+      ]
+    },
+    "SLP ?": {
+      "group": "Volume and input",
+      "result": "no reply",
+      "lines": []
+    },
+    "STBY?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "STBY15M"
+      ]
+    },
+    "ECO?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "ECOAUTO"
+      ]
+    },
+    "DIM ?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "DIM DAR"
+      ]
+    },
+    "TR?": {
+      "group": "Volume and input",
+      "result": "no reply",
+      "lines": []
+    },
+    "MNMEN?": {
+      "group": "Volume and input",
+      "result": "answered",
+      "lines": [
+        "MNMEN OFF"
+      ]
+    },
+    "MS?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "MSSTEREO"
+      ]
+    },
+    "MSQUICK ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "MSQUICK1"
+      ]
+    },
+    "MSSMART ?": {
+      "group": "Surround",
+      "result": "no reply",
+      "lines": []
+    },
+    "OPSML ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "OPSML 011Stereo",
+        "OPSML 020Dolby Surround",
+        "OPSML 030DTS Neural:X",
+        "OPSML 040DTS Virtual:X",
+        "OPSML 050Multi Ch Stereo",
+        "OPSML 060Rock Arena",
+        "OPSML 070Jazz Club",
+        "OPSML 080Matrix",
+        "OPSML END"
+      ]
+    },
+    "OPSMLALL ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "OPSMLALL MOV010Stereo",
+        "OPSMLALL MOV020Dolby Surround",
+        "OPSMLALL MOV030DTS Neural:X",
+        "OPSMLALL MOV040DTS Virtual:X",
+        "OPSMLALL MOV050Multi Ch Stereo",
+        "OPSMLALL MOV060Mono Movie",
+        "OPSMLALL MUS071Stereo",
+        "OPSMLALL MUS080Dolby Surround",
+        "OPSMLALL MUS090DTS Neural:X",
+        "OPSMLALL MUS100DTS Virtual:X",
+        "OPSMLALL MUS110Multi Ch Stereo",
+        "OPSMLALL MUS120Rock Arena",
+        "OPSMLALL MUS130Jazz Club",
+        "OPSMLALL MUS140Matrix",
+        "OPSMLALL GAM150Stereo",
+        "OPSMLALL GAM160Dolby Surround",
+        "OPSMLALL GAM170DTS Neural:X",
+        "OPSMLALL GAM180DTS Virtual:X",
+        "OPSMLALL GAM190Multi Ch Stereo",
+        "OPSMLALL GAM200Video Game",
+        "OPSMLALL PUR210Direct",
+        "OPSMLALL PUR220Pure Direct",
+        "OPSMLALL END"
+      ]
+    },
+    "SSSMG ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "SSSMG MUS"
+      ]
+    },
+    "PSMODE: ?": {
+      "group": "Surround",
+      "result": "no reply",
+      "lines": []
+    },
+    "SYSMI ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "SYSMI Stereo"
+      ]
+    },
+    "SYSDA ?": {
+      "group": "Surround",
+      "result": "answered",
+      "lines": [
+        "SYSDA AAC                  "
+      ]
+    },
+    "PSTONE CTRL ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSTONE CTRL OFF"
+      ]
+    },
+    "PSBAS ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSBAS 50"
+      ]
+    },
+    "PSTRE ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSTRE 50"
+      ]
+    },
+    "PSDIL ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCLV ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSSWL ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSSWL 585"
+      ]
+    },
+    "PSCINEMA EQ. ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSCINEMA EQ.OFF"
+      ]
+    },
+    "PSLOM ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSLOM OFF"
+      ]
+    },
+    "PSSP: ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSMULTEQ: ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSMULTEQ:AUDYSSEY"
+      ]
+    },
+    "PSDYNEQ ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDYNEQ ON"
+      ]
+    },
+    "PSREFLEV ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSREFLEV 0"
+      ]
+    },
+    "PSDYNVOL ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDYNVOL OFF"
+      ]
+    },
+    "PSDYNSET ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSLFC ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCNTAMT ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDSX ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSSTW ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSSTH ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSGEQ ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSGEQ OFF"
+      ]
+    },
+    "PSHEQ ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSHEQ OFF"
+      ]
+    },
+    "PSDRC ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDRC OFF"
+      ]
+    },
+    "PSDCO ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDIC ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDIC 00"
+      ]
+    },
+    "PSDEH ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDEH OFF"
+      ]
+    },
+    "PSBSC ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSLFE ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSLFE 00"
+      ]
+    },
+    "PSLFL ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSEFF ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSEFF 00"
+      ]
+    },
+    "PSDEL ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDEL 000"
+      ]
+    },
+    "PSPAN ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDIM ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCEN ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCEI ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCEG ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSCES ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSCES OFF"
+      ]
+    },
+    "PSNEURAL ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSNEURAL ON"
+      ]
+    },
+    "PSSWR ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSSWR ON"
+      ]
+    },
+    "PSRSZ ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDELAY ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSDELAY 000"
+      ]
+    },
+    "PSRSTR ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSRSTR HI"
+      ]
+    },
+    "PSFRONT?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSFRONT SPA"
+      ]
+    },
+    "PSSB: ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSATT ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSPHG ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSSPV ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "PSSPV OFF"
+      ]
+    },
+    "PSAUROPR ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSAUROST ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSAUROMODE ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDACFIL ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSMDAX ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAX ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAXAUD ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAXHPF ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAXLPF ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAXSWM ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSIMAXSWO ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "PSDIRAC ?": {
+      "group": "Audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "SPPR ?": {
+      "group": "Audio",
+      "result": "answered",
+      "lines": [
+        "SPPR 1"
+      ]
+    },
+    "VSASP ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "VSMONI ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "VSMONIAUTO"
+      ]
+    },
+    "VSSC ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "VSSCH ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "VSSCHOFF"
+      ]
+    },
+    "VSAUDIO ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "VSAUDIO AMP"
+      ]
+    },
+    "VSVPM ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "VSVPMAUTO"
+      ]
+    },
+    "VSVST ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PV?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVCN ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVBR ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVST ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVHUE ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVDNR ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "PVENH ?": {
+      "group": "Video",
+      "result": "no reply",
+      "lines": []
+    },
+    "SYSDVIN ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "SYSDVIN --- "
+      ]
+    },
+    "SYSDVOUT ?": {
+      "group": "Video",
+      "result": "answered",
+      "lines": [
+        "SYSDVOUT --- "
+      ]
+    },
+    "TFAN?": {
+      "group": "Tuner",
+      "result": "no reply",
+      "lines": []
+    },
+    "TFANNAME?": {
+      "group": "Tuner",
+      "result": "no reply",
+      "lines": []
+    },
+    "TPAN?": {
+      "group": "Tuner",
+      "result": "answered",
+      "lines": [
+        "TPAN01"
+      ]
+    },
+    "TMAN?": {
+      "group": "Tuner",
+      "result": "answered",
+      "lines": [
+        "TMANDAB"
+      ]
+    },
+    "TFHD?": {
+      "group": "Tuner",
+      "result": "no reply",
+      "lines": []
+    },
+    "TPHD?": {
+      "group": "Tuner",
+      "result": "no reply",
+      "lines": []
+    },
+    "HD?": {
+      "group": "Tuner",
+      "result": "no reply",
+      "lines": []
+    },
+    "NSE": {
+      "group": "Network audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "NSH": {
+      "group": "Network audio",
+      "result": "no reply",
+      "lines": []
+    },
+    "NSFRN ?": {
+      "group": "Network audio",
+      "result": "answered",
+      "lines": [
+        "NSFRN Denon AVR"
+      ]
+    },
+    "NSARA ?": {
+      "group": "Network audio",
+      "result": "answered",
+      "lines": [
+        "NSARA ON"
+      ]
+    },
+    "NSHEA ?": {
+      "group": "Network audio",
+      "result": "answered",
+      "lines": [
+        "NSHEA ON"
+      ]
+    },
+    "SSINF ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSINFAISSIG ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSINFAISSIG 17"
+      ]
+    },
+    "SSINFAISFSV ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSINFAISFSV 48K"
+      ]
+    },
+    "SSINFAISFOR ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSINFAISFOR 2/0/.0"
+      ]
+    },
+    "SSOUTFAISFOR ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSFUN ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSFUNBD Blu-ray         ",
+        "SSFUNTV TV Audio        ",
+        "SSFUNSAT/CBL CBL/SAT         ",
+        "SSFUNMPLAY Media Player    ",
+        "SSFUNGAME1 Game            ",
+        "SSFUNAUX1 AUX1            ",
+        "SSFUNCD CD              ",
+        "SSFUNAUX2 AUX2            ",
+        "SSFUNPHONO Phono           ",
+        "SSFUN END"
+      ]
+    },
+    "SSSOD ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSSODBD DEL",
+        "SSSODTV DEL",
+        "SSSODSAT/CBL USE",
+        "SSSODMPLAY USE",
+        "SSSODGAME1 DEL",
+        "SSSODAUX1 DEL",
+        "SSSODCD USE",
+        "SSSODAUX2 DEL",
+        "SSSODPHONO DEL",
+        "SSSODTUNER USE",
+        "SSSODNET USE",
+        "SSSOD END"
+      ]
+    },
+    "SSLEV ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSLEVFL 515",
+        "SSLEVFR 495",
+        "SSLEVC 50",
+        "SSLEVSL 515",
+        "SSLEVSR 515",
+        "SSLEVSBL 50",
+        "SSLEVSBR 50",
+        "SSLEVSB 50",
+        "SSLEVFHL 50",
+        "SSLEVFHR 50",
+        "SSLEVTFL 50",
+        "SSLEVTFR 50",
+        "SSLEVTML 50",
+        "SSLEVTMR 50",
+        "SSLEVFDL 50",
+        "SSLEVFDR 50",
+        "SSLEVSDL 50",
+        "SSLEVSDR 50",
+        "SSLEVSW 585",
+        "SSLEV END"
+      ]
+    },
+    "SSSDE ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSSDEFL 0357",
+        "SSSDEFR 0381",
+        "SSSDEC 0301",
+        "SSSDESL 0293",
+        "SSSDESR 0314",
+        "SSSDESW 0325",
+        "SSSDESBL 0300",
+        "SSSDESBR 0300",
+        "SSSDESB 0300",
+        "SSSDEFHL 0360",
+        "SSSDEFHR 0360",
+        "SSSDETFL 0300",
+        "SSSDETFR 0300",
+        "SSSDETML 0300",
+        "SSSDETMR 0300",
+        "SSSDEFDL 0360",
+        "SSSDEFDR 0360",
+        "SSSDESDL 0300",
+        "SSSDESDR 0300",
+        "SSSDESTP 01M",
+        "SSSDE END"
+      ]
+    },
+    "SSSPC ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSSPCFRO YES",
+        "SSSPCCEN YES",
+        "SSSPCSUA YES",
+        "SSSPCSBK NO",
+        "SSSPCSBK 1SP",
+        "SSSPCSWF NO"
+      ]
+    },
+    "SSCFR ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSCFRFRO FUL",
+        "SSCFRCEN FUL",
+        "SSCFRSUA 120",
+        "SSCFRSBK 080",
+        "SSCFRFRH 080",
+        "SSCFRTFR 080",
+        "SSCFRTPM 080",
+        "SSCFRFRD 080",
+        "SSCFRSUD 080",
+        "SSCFR END"
+      ]
+    },
+    "SSQSNZMA ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSVCTZMA ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS"
+      ]
+    },
+    "SSVCTZ2S ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSVCTZ2SLEV VAR",
+        "SSVCTZ2SLIM 070",
+        "SSVCTZ2SMLV MUT",
+        "SSVCTZ2SPON LAS"
+      ]
+    },
+    "SSSWM ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSLFL ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSLFL 120"
+      ]
+    },
+    "SSHOS ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSHOSCON ON",
+        "SSHOSRSS SSO",
+        "SSHOSCONPOF OFF",
+        "SSHOSCONSTS LAS",
+        "SSHOSPAS ON",
+        "SSHOSTAS ON",
+        "SSHOSCONARC ON",
+        "SSHOSCONPSV OFF",
+        "SSHOS END"
+      ]
+    },
+    "SSHOSALS ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSPAA ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSPAAMOD BIA"
+      ]
+    },
+    "SSALS ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSANA ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "SSANABD OFF",
+        "SSANATV OFF",
+        "SSANASAT/CBL OFF",
+        "SSANAMPLAY OFF",
+        "SSANAGAME1 OFF",
+        "SSANAAUX1 AN3",
+        "SSANACD OFF",
+        "SSANAAUX2 OFF",
+        "SSANA END"
+      ]
+    },
+    "SSAUDIO ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "SSTTR ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "BTTX ?": {
+      "group": "Signal and setup",
+      "result": "answered",
+      "lines": [
+        "BTTX OFF",
+        "BTTX BT"
+      ]
+    },
+    "ILB ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    },
+    "RM ?": {
+      "group": "Signal and setup",
+      "result": "no reply",
+      "lines": []
+    }
+  },
+  "checked_at": "2026-12-25T10:38:06.107225+00:00"
+}

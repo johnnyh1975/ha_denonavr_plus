@@ -1,0 +1,768 @@
+{
+  "test_version": 1,
+  "model": "AVR-X2800H",
+  "firmware": "3.139.175",
+  "groups": [
+    "quiet",
+    "audible"
+  ],
+  "main_zone_on": true,
+  "turned_on_for_test": false,
+  "context": {
+    "sound_mode": "STEREO",
+    "multeq": "AUDYSSEY",
+    "tone_control": false,
+    "picture_mode": null,
+    "input_mode": "AUTO",
+    "source": "NET",
+    "zone2_power": false,
+    "signal": {
+      "decoder": "AAC",
+      "audio_format": "2/0/.0",
+      "sample_rate": "48K"
+    }
+  },
+  "tests": {
+    "bass": {
+      "group": "quiet",
+      "requires": {
+        "dynamic_eq": false,
+        "tone_control": true
+      },
+      "before": 0.0,
+      "written": 1.0,
+      "after": 1.0,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSBAS 50",
+        "PSBAS 51",
+        "PSBAS 51",
+        "PSBAS 50",
+        "PSBAS 50"
+      ]
+    },
+    "treble": {
+      "group": "quiet",
+      "requires": {
+        "dynamic_eq": false,
+        "tone_control": true
+      },
+      "before": 0.0,
+      "written": 1.0,
+      "after": 1.0,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSTRE 50",
+        "PSTRE 51",
+        "PSTRE 51",
+        "PSTRE 50",
+        "PSTRE 50"
+      ]
+    },
+    "tone_control": {
+      "group": "quiet",
+      "requires": {
+        "dynamic_eq": false
+      },
+      "before": false,
+      "written": true,
+      "after": true,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSTONE CTRL OFF",
+        "PSTONE CTRL ON",
+        "PSTONE CTRL ON",
+        "PSTONE CTRL OFF",
+        "PSTONE CTRL OFF"
+      ]
+    },
+    "dynamic_compression": {
+      "group": "quiet",
+      "before": "OFF",
+      "written": "LOW",
+      "after": "OFF",
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSDRC OFF",
+        "PSDRC OFF",
+        "PSDRC OFF"
+      ]
+    },
+    "lfe": {
+      "group": "quiet",
+      "before": 0,
+      "written": -1,
+      "after": 0,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSLFE 00",
+        "PSLFE 00",
+        "PSLFE 00"
+      ]
+    },
+    "dynamic_eq": {
+      "group": "quiet",
+      "before": true,
+      "written": false,
+      "after": false,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSDYNEQ ON",
+        "PSDYNEQ OFF",
+        "PSDYNEQ OFF",
+        "PSDYNEQ ON",
+        "PSDYNEQ ON"
+      ]
+    },
+    "graphic_eq": {
+      "group": "quiet",
+      "result": "precondition",
+      "reason": "audyssey_on"
+    },
+    "room_size": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": []
+    },
+    "headphone_eq": {
+      "group": "quiet",
+      "before": false,
+      "written": true,
+      "after": false,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSHEQ OFF",
+        "PSHEQ OFF",
+        "PSHEQ OFF"
+      ]
+    },
+    "dynamic_volume": {
+      "group": "quiet",
+      "before": "OFF",
+      "written": "LIT",
+      "after": "LIT",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSDYNVOL OFF",
+        "PSDYNVOL LIT",
+        "PSDYNVOL LIT",
+        "PSDYNVOL OFF",
+        "PSDYNVOL OFF"
+      ]
+    },
+    "reference_level_offset": {
+      "group": "quiet",
+      "before": "0",
+      "written": "5",
+      "after": "5",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSREFLEV 0",
+        "PSREFLEV 5",
+        "PSREFLEV 5",
+        "PSREFLEV 0",
+        "PSREFLEV 0"
+      ]
+    },
+    "loudness_management": {
+      "group": "quiet",
+      "before": false,
+      "written": true,
+      "after": false,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSLOM OFF",
+        "PSLOM OFF",
+        "PSLOM OFF"
+      ]
+    },
+    "cinema_eq": {
+      "group": "quiet",
+      "before": false,
+      "written": true,
+      "after": false,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSCINEMA EQ.OFF",
+        "PSCINEMA EQ.OFF",
+        "PSCINEMA EQ.OFF"
+      ]
+    },
+    "restorer": {
+      "group": "quiet",
+      "before": "HI",
+      "written": "MED",
+      "after": "MED",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSRSTR HI",
+        "PSRSTR MED",
+        "PSRSTR MED",
+        "PSRSTR HI",
+        "PSRSTR HI"
+      ]
+    },
+    "speaker_virtualizer": {
+      "group": "quiet",
+      "before": false,
+      "written": true,
+      "after": true,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSSPV OFF",
+        "PSSPV ON",
+        "PSSPV ON",
+        "PSSPV OFF",
+        "PSSPV OFF"
+      ]
+    },
+    "center_spread": {
+      "group": "quiet",
+      "before": false,
+      "written": true,
+      "after": false,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSCES OFF",
+        "PSCES OFF",
+        "PSCES OFF"
+      ]
+    },
+    "dts_neural_x": {
+      "group": "quiet",
+      "before": true,
+      "written": false,
+      "after": true,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSNEURAL ON",
+        "PSNEURAL ON",
+        "PSNEURAL ON"
+      ]
+    },
+    "effect_level": {
+      "group": "quiet",
+      "before": 0,
+      "written": 1,
+      "after": 0,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSEFF 00",
+        "PSEFF 00",
+        "PSEFF 00"
+      ]
+    },
+    "audio_delay": {
+      "group": "quiet",
+      "before": 0,
+      "written": 1,
+      "after": 1,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSDELAY 000",
+        "PSDELAY 001",
+        "PSDELAY 001",
+        "PSDELAY 000",
+        "PSDELAY 000"
+      ]
+    },
+    "dialog_control": {
+      "group": "quiet",
+      "before": 0,
+      "written": 1,
+      "after": 0,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSDIC 00",
+        "PSDIC 00",
+        "PSDIC 00"
+      ]
+    },
+    "dialog_enhancer": {
+      "group": "quiet",
+      "before": "OFF",
+      "written": "LOW",
+      "after": "LOW",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSDEH OFF",
+        "PSDEH LOW",
+        "PSDEH LOW",
+        "PSDEH OFF",
+        "PSDEH OFF"
+      ]
+    },
+    "subwoofer_switch": {
+      "group": "quiet",
+      "before": true,
+      "written": false,
+      "after": true,
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSSWR ON",
+        "PSSWR ON",
+        "PSSWR ON"
+      ]
+    },
+    "subwoofer_level": {
+      "group": "quiet",
+      "before": 8.5,
+      "written": 8.0,
+      "after": 8.0,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSSWL 585",
+        "PSSWL 58",
+        "PSSWL 58",
+        "PSSWL 585",
+        "PSSWL 585"
+      ]
+    },
+    "subwoofer_mode": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": []
+    },
+    "lpf_for_lfe": {
+      "group": "quiet",
+      "before": "120",
+      "written": "150",
+      "after": "150",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SSLFL 120",
+        "SSLFL 150",
+        "SSLFL 150",
+        "SSLFL 120",
+        "SSLFL 120"
+      ]
+    },
+    "auto_lip_sync": {
+      "group": "quiet",
+      "result": "no_value",
+      "lines": []
+    },
+    "video_mode": {
+      "group": "quiet",
+      "before": "AUTO",
+      "written": "GAME",
+      "after": "GAME",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "VSVPMAUTO",
+        "VSVPMGAME",
+        "VSVPMGAME",
+        "VSVPMAUTO",
+        "VSVPMAUTO"
+      ]
+    },
+    "volume_scale": {
+      "group": "quiet",
+      "before": "REL",
+      "written": "ABS",
+      "after": "ABS",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMADIS ABS",
+        "SSVCTZMADIS ABS",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMADIS REL",
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS"
+      ]
+    },
+    "muting_level": {
+      "group": "quiet",
+      "before": "MUT",
+      "written": "040",
+      "after": "040",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMAMLV 040",
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV 040",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS"
+      ]
+    },
+    "sleep_timer": {
+      "group": "quiet",
+      "before": 0,
+      "written": 120,
+      "after": 120,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SLPOFF",
+        "SLP120",
+        "SLP120",
+        "SLPOFF",
+        "SLPOFF"
+      ]
+    },
+    "eco_mode": {
+      "group": "quiet",
+      "before": "AUTO",
+      "written": "OFF",
+      "after": "OFF",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "ECOAUTO",
+        "ECOOFF",
+        "ECOOFF",
+        "ECOAUTO",
+        "ECOAUTO"
+      ]
+    },
+    "dimmer": {
+      "group": "quiet",
+      "before": "DAR",
+      "written": "OFF",
+      "after": "OFF",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "DIM DAR",
+        "DIM OFF",
+        "DIM OFF",
+        "DIM DAR",
+        "DIM DAR"
+      ]
+    },
+    "auto_standby": {
+      "group": "quiet",
+      "before": "15M",
+      "written": "60M",
+      "after": "60M",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "STBY15M",
+        "STBY60M",
+        "STBY60M",
+        "STBY15M",
+        "STBY15M"
+      ]
+    },
+    "main_volume": {
+      "group": "quiet",
+      "before": 20.5,
+      "written": 20.0,
+      "after": 20.0,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "MV205",
+        "MVMAX 79",
+        "MV20",
+        "MVMAX 79",
+        "MV20",
+        "MVMAX 79",
+        "MV205",
+        "MVMAX 79",
+        "MV205",
+        "MVMAX 79"
+      ]
+    },
+    "zone2_sleep_timer": {
+      "group": "quiet",
+      "result": "precondition",
+      "reason": "zone2_off"
+    },
+    "zone2_auto_standby": {
+      "group": "quiet",
+      "result": "precondition",
+      "reason": "zone2_off"
+    },
+    "zone2_volume_limit": {
+      "group": "quiet",
+      "before": "070",
+      "written": "080",
+      "after": "080",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SSVCTZ2SLEV VAR",
+        "SSVCTZ2SLIM 070",
+        "SSVCTZ2SMLV MUT",
+        "SSVCTZ2SPON LAS",
+        "SSVCTZ2SLIM 080",
+        "SSVCTZ2SLEV VAR",
+        "SSVCTZ2SLIM 080",
+        "SSVCTZ2SMLV MUT",
+        "SSVCTZ2SPON LAS",
+        "SSVCTZ2SLIM 070",
+        "SSVCTZ2SLEV VAR",
+        "SSVCTZ2SLIM 070",
+        "SSVCTZ2SMLV MUT",
+        "SSVCTZ2SPON LAS"
+      ]
+    },
+    "zone2_channel_level_fl": {
+      "group": "quiet",
+      "result": "precondition",
+      "reason": "zone2_off"
+    },
+    "zone2_channel_level_fr": {
+      "group": "quiet",
+      "result": "precondition",
+      "reason": "zone2_off"
+    },
+    "multeq": {
+      "group": "audible",
+      "before": "AUDYSSEY",
+      "written": "BYP.LR",
+      "after": "BYP.LR",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "PSMULTEQ:AUDYSSEY",
+        "PSMULTEQ:BYP.LR",
+        "PSMULTEQ:BYP.LR",
+        "PSMULTEQ:AUDYSSEY",
+        "PSMULTEQ:AUDYSSEY"
+      ]
+    },
+    "front_speaker": {
+      "group": "audible",
+      "before": "SPA",
+      "written": "SPB",
+      "after": "SPA",
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "PSFRONT SPA",
+        "PSFRONT SPA",
+        "PSFRONT SPA"
+      ]
+    },
+    "speaker_preset": {
+      "group": "audible",
+      "before": "1",
+      "written": "2",
+      "after": "2",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SPPR 1",
+        "SPPR 2",
+        "SPPR 2",
+        "SPPR 1",
+        "SPPR 1"
+      ]
+    },
+    "hdmi_video_output": {
+      "group": "audible",
+      "before": "AUTO",
+      "written": "1",
+      "after": "1",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "VSMONIAUTO",
+        "VSMONI1",
+        "VSMONI1",
+        "VSMONIAUTO",
+        "VSMONIAUTO"
+      ]
+    },
+    "hdmi_audio_out": {
+      "group": "audible",
+      "before": "AMP",
+      "written": "TV",
+      "after": "TV",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "VSAUDIO AMP",
+        "VSAUDIO TV",
+        "VSAUDIO TV",
+        "VSAUDIO AMP",
+        "VSAUDIO AMP"
+      ]
+    },
+    "resolution_hdmi": {
+      "group": "audible",
+      "before": "OFF",
+      "written": "AUTO",
+      "after": "AUTO",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "VSSCHOFF",
+        "VSSCHAUTO",
+        "VSSCHAUTO",
+        "VSSCHOFF",
+        "VSSCHOFF"
+      ]
+    },
+    "main_mute": {
+      "group": "audible",
+      "before": false,
+      "written": true,
+      "after": true,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "MUOFF",
+        "MUON",
+        "MUON",
+        "MUOFF",
+        "MUOFF"
+      ]
+    },
+    "volume_limit": {
+      "group": "audible",
+      "before": "080",
+      "written": "070",
+      "after": "070",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMALIM 70",
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 70",
+        "SSVCTZMAPON LAS",
+        "SSVCTZMALIM 80",
+        "SSVCTZMADIS REL",
+        "SSVCTZMAMLV MUT",
+        "SSVCTZMALIM 80",
+        "SSVCTZMAPON LAS"
+      ]
+    },
+    "input_mode": {
+      "group": "audible",
+      "before": "AUTO",
+      "written": "HDMI",
+      "after": "AUTO",
+      "result": "no_effect",
+      "restored": true,
+      "lines": [
+        "SDAUTO",
+        "SDAUTO",
+        "SDAUTO"
+      ]
+    },
+    "setup_menu": {
+      "group": "audible",
+      "before": "OFF",
+      "written": "ON",
+      "after": "ON",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "MNMEN OFF",
+        "MNMEN ON",
+        "MNMEN ON",
+        "MNMEN OFF",
+        "MNMEN OFF"
+      ]
+    },
+    "all_zone_stereo": {
+      "group": "audible",
+      "before": false,
+      "written": true,
+      "after": true,
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "MSSTEREO",
+        "MSALL ZONE STEREO",
+        "MNZST ON",
+        "MSALL ZONE STEREO",
+        "MSSTEREO",
+        "MNZST OFF",
+        "MSSTEREO",
+        "MSSTEREO"
+      ]
+    },
+    "zone2_quick_select": {
+      "group": "audible",
+      "result": "precondition",
+      "reason": "zone2_off"
+    },
+    "zone2_follow_main": {
+      "group": "audible",
+      "before": "SOURCE",
+      "written": "TUNER",
+      "after": "TUNER",
+      "result": "confirmed",
+      "restored": true,
+      "lines": [
+        "Z2OFF",
+        "Z2SOURCE",
+        "Z240",
+        "Z2TUNER",
+        "Z2ON",
+        "Z2TUNER",
+        "Z240",
+        "Z2ON",
+        "Z2SLPOFF",
+        "Z2SLPOFF",
+        "Z2SOURCE",
+        "Z2OFF",
+        "Z2SOURCE",
+        "Z240"
+      ]
+    },
+    "tuner_frequency": {
+      "group": "audible",
+      "result": "skipped",
+      "reason": "tuner_not_playing"
+    },
+    "tuner_preset": {
+      "group": "audible",
+      "result": "skipped",
+      "reason": "tuner_not_playing"
+    }
+  },
+  "tested_at": "2026-12-25T10:41:33.803027+00:00"
+}

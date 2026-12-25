@@ -1168,6 +1168,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         "text",
         ("tests/test_sound_modes.py",),
     ),
+    Mutation(
+        "D138", "a change seconds after a start is reported as made while not watched (issue #44)",
+        "setup_report.py",
+        "if self._compare_due and coordinator.device.telnet_connected:",
+        "if False:",
+        ("tests/test_setup_report.py",),
+    ),
+    Mutation(
+        "D139", "the receiver test asks SSALS of a receiver that knows OPALS (issue #44)",
+        "avr/command_test.py",
+        'device.read_query(spec) or ""',
+        'spec.query or ""',
+        ("tests/test_avr_command_test.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",
