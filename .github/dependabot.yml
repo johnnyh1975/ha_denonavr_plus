@@ -31,3 +31,8 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # init and analyze only run at the same version: one PR for both.
+    groups:
+      codeql:
+        patterns:
+          - "github/codeql-action/*"
