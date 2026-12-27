@@ -1245,6 +1245,13 @@
           "pcm": "PCM"
         }
       },
+      "zone2_channel_mode": {
+        "name": "Canali",
+        "state": {
+          "stereo": "Stereo",
+          "mono": "Mono"
+        }
+      },
       "zone2_quick_select": {
         "name": "Quick Select",
         "state": {
@@ -1389,6 +1396,12 @@
       "trigger_2": {
         "name": "Trigger 2"
       },
+      "trigger_3": {
+        "name": "Trigger 3"
+      },
+      "zone2_high_pass": {
+        "name": "Filtro passa-alto"
+      },
       "bluetooth_transmitter": {
         "name": "Trasmettitore Bluetooth"
       },
@@ -1489,6 +1502,12 @@
       },
       "zone2_channel_level_fr": {
         "name": "Livello frontale destro"
+      },
+      "zone2_bass": {
+        "name": "Bassi"
+      },
+      "zone2_treble": {
+        "name": "Alti"
       },
       "tuner_frequency": {
         "name": "Frequenza del sintonizzatore"

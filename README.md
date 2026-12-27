@@ -202,7 +202,7 @@ across VLANs, ports 23 and 8080 open
 4. **[Link the devices on its inputs](docs/USER_GUIDE.md#playback)**: an
    Apple TV or a streamer, so one card shows and controls what you hear.
 5. **[Automate it](docs/USER_GUIDE.md#6-automations-that-work-well)**: the
-   blueprints for "TV on, receiver on" and a night mode.
+   blueprints, from "TV on, receiver on" to quiet during a call.
 
 ## Documentation
 

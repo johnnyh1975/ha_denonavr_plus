@@ -1,0 +1,124 @@
+blueprint:
+  name: Denon AVR Plus – music follows to another zone
+  description: >-
+    While the receiver plays music, the other zone joins in when somebody
+    enters its room, at a volume you choose, and turns off when the room has
+    been empty for a while. It leaves the zone alone if it was already on, and
+    never turns off a zone that plays something of its own.
+  domain: automation
+  source_url: https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/blueprints/automation/denonavr_plus/music_follows.yaml
+  input:
+    presence:
+      name: Room is occupied
+      description: A presence or motion sensor (or a group of them) in the other zone's room.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+            - domain: input_boolean
+    receiver:
+      name: Main zone
+      description: The media player of the receiver's main zone.
+      selector:
+        entity:
+          filter:
+            - integration: denonavr_plus
+              domain: media_player
+    zone:
+      name: Other zone
+      description: The media player of zone 2 or zone 3 of the same receiver.
+      selector:
+        entity:
+          filter:
+            - integration: denonavr_plus
+              domain: media_player
+    sources:
+      name: Music inputs
+      description: >-
+        Optional. Only these inputs count as music, as the media player names
+        them (for example HEOS Music, CD). Left empty, whatever plays does.
+        Smaller receivers play no HDMI input in another zone.
+      default: []
+      selector:
+        text:
+          multiple: true
+    volume:
+      name: Volume
+      description: Optional, 0 to 100 % on the zone's scale. 0 keeps the volume it has.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    empty_for:
+      name: Turn off after
+      description: How long the room has to be empty.
+      default:
+        minutes: 5
+      selector:
+        duration: {}
+mode: queued
+max: 5
+trigger:
+  - trigger: state
+    entity_id: !input presence
+    to: "on"
+    id: join
+  # Music that starts while somebody is already there.
+  - trigger: state
+    entity_id: !input receiver
+    to: "playing"
+    id: join
+  - trigger: state
+    entity_id: !input presence
+    to: "off"
+    for: !input empty_for
+    id: leave
+variables:
+  receiver: !input receiver
+  zone: !input zone
+  sources: !input sources
+  volume: !input volume
+action:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: join
+          - condition: state
+            entity_id: !input presence
+            state: "on"
+          - condition: state
+            entity_id: !input receiver
+            state: "playing"
+          - condition: state
+            entity_id: !input zone
+            state: "off"
+          - condition: template
+            value_template: "{{ not sources or state_attr(receiver, 'source') in sources }}"
+        sequence:
+          - action: media_player.join
+            target:
+              entity_id: !input receiver
+            data:
+              group_members:
+                - "{{ zone }}"
+          - if:
+              - condition: template
+                value_template: "{{ volume | float(0) > 0 }}"
+            then:
+              - action: media_player.volume_set
+                target:
+                  entity_id: !input zone
+                data:
+                  volume_level: "{{ volume | float(0) / 100 }}"
+      - conditions:
+          - condition: trigger
+            id: leave
+          # Only while it still plays what the main zone plays.
+          - condition: template
+            value_template: "{{ zone in (state_attr(receiver, 'group_members') or []) }}"
+        sequence:
+          - action: media_player.turn_off
+            target:
+              entity_id: !input zone

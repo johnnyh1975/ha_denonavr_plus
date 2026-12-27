@@ -80,6 +80,7 @@ NEVER = frozenset(
         "video_select",
         "trigger_1",
         "trigger_2",
+        "trigger_3",
         "bluetooth_transmitter",
         "channel_level",
     }
@@ -192,6 +193,10 @@ _ZONE2_SETTINGS = frozenset(
         "zone2_auto_standby",
         "zone2_channel_level_fl",
         "zone2_channel_level_fr",
+        "zone2_bass",
+        "zone2_treble",
+        "zone2_high_pass",
+        "zone2_channel_mode",
         "zone2_quick_select",
     }
 )

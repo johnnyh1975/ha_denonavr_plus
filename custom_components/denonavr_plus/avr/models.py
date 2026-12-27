@@ -116,50 +116,51 @@ class ZoneDescriptor:
 
 @dataclass(frozen=True)
 class KnownAnswers:
-    """Which setup queries a receiver answered, from an earlier probe or check.
+    """Which controls a receiver answered for, from an earlier probe or check.
 
-    With it a start can skip asking them again: the answers of a model with a
-    firmware do not change. `asked` are the queries that were put to it, so a
-    query added in a later release is still asked.
+    With it a start can skip asking again: the answers of a model with a
+    firmware do not change. Kept per control, not per query: a query can stand
+    for several (TR? for every trigger), and a receiver answers only for those
+    it has. A control or query added in a later release is still asked.
     """
 
     model: str | None
     firmware: str | None
-    asked: frozenset[str]
-    answered: frozenset[str]
+    #: Control id -> answered, from a probe.
+    controls: dict[str, bool] = field(default_factory=dict)
+    #: Of a capability check, which knows queries and not controls: what it
+    #: asked and every line it got.
+    asked: frozenset[str] = frozenset()
+    lines: tuple[str, ...] = ()
 
-    def covers(self, device: DeviceInfo, queries: set[str]) -> bool:
-        """Whether these answers are of this receiver and cover these queries."""
+    def covers(self, device: DeviceInfo, controls: dict[str, str]) -> bool:
+        """Whether these answers are of this receiver and cover these controls (id -> query)."""
 
         return (
             self.model == device.model_name
             and self.firmware == device.firmware_version
-            and queries <= self.asked
+            and all(control in self.controls or query in self.asked for control, query in controls.items())
         )
 
     def as_dict(self) -> dict[str, object]:
         return {
             "model": self.model,
             "firmware": self.firmware,
-            "asked": sorted(self.asked),
-            "answered": sorted(self.answered),
+            "controls": dict(sorted(self.controls.items())),
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, object] | None) -> KnownAnswers | None:
-        """Read what as_dict wrote; None for anything else."""
+        """Read what as_dict wrote; None for anything else (up to 2.2: queries only)."""
 
-        if not isinstance(data, dict):
+        if not isinstance(data, dict) or not isinstance(data.get("controls"), dict):
             return None
-        asked, answered = data.get("asked"), data.get("answered")
-        if not isinstance(asked, list) or not isinstance(answered, list):
-            return None
+        controls: dict[str, object] = data["controls"]  # type: ignore[assignment]
         model, firmware = data.get("model"), data.get("firmware")
         return cls(
             model if isinstance(model, str) else None,
             firmware if isinstance(firmware, str) else None,
-            frozenset(str(query) for query in asked),
-            frozenset(str(query) for query in answered),
+            {str(control): bool(answered) for control, answered in controls.items()},
         )
 
     @classmethod
@@ -170,11 +171,12 @@ class KnownAnswers:
             return None
         queries: dict[str, dict[str, object]] = result["queries"]  # type: ignore[assignment]
         model, firmware = result.get("model"), result.get("firmware")
+        replies = [answer.get("lines") for answer in queries.values()]
         return cls(
             model if isinstance(model, str) else None,
             firmware if isinstance(firmware, str) else None,
-            frozenset(queries),
-            frozenset(query for query, answer in queries.items() if answer.get("result") == "answered"),
+            asked=frozenset(queries),
+            lines=tuple(str(line) for reply in replies if isinstance(reply, list) for line in reply),
         )
 
 

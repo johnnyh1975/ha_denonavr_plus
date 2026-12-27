@@ -59,6 +59,26 @@ VIDEO_FIELDS = {
 AUDIO_FIELDS = ("audio_input_channels", "audio_active_speakers")
 FIELDS = (*VIDEO_FIELDS, *AUDIO_FIELDS)
 
+#: How a channel counts in a layout such as 5.1.4: the second number, the
+#: third, or not at all (EXT flags a matrixed back channel); the rest first.
+_BASS = frozenset({"LFE", "SW"})
+_HEIGHT = frozenset(
+    {
+        "FHL", "FHR", "FDL", "FDR", "TFL", "TFR", "TML", "TMR", "SDL", "SDR", "TRL",
+        "TRR", "SHL", "SHR", "RHL", "RHR", "BDL", "BDR", "CH", "TS",
+    }
+)
+_NO_CHANNEL = frozenset({"EXT"})
+
+
+def layout(channels: list[str]) -> str:
+    """The channels as a layout: 2.0, 5.1, 7.1.4."""
+
+    bass = sum(channel in _BASS for channel in channels)
+    height = sum(channel in _HEIGHT for channel in channels)
+    ear = sum(channel not in _BASS | _HEIGHT | _NO_CHANNEL for channel in channels)
+    return f"{ear}.{bass}" + (f".{height}" if height else "")
+
 
 def _root(text: str | None, tag: str) -> ET.Element | None:
     if not text:

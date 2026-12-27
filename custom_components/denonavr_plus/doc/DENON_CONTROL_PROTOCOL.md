@@ -179,10 +179,10 @@ parser disambiguates by content). Additional per-zone settings:
 |-------|----------|--------|----------|
 | `Z2`/`Z3` | Power / volume / source | `ON`/`OFF` · `00`–`98`/`UP`/`DOWN` · `<source>` | `[x]` per-zone media player |
 | `Z2MU`/`Z3MU` | Zone mute | `ON`/`OFF` | `[x]` |
-| `Z2PSBAS`/`Z2PSTRE` (+Z3) | Zone tone bass/treble | `nn` | `[ ]` candidate |
-| `Z2CVFL`/`Z2CVFR` (+Z3) | Zone channel level L/R | `nn` | `[ ]` candidate |
-| `Z2HPF`/`Z3HPF` | Zone high-pass filter | `ON`/`OFF` | `[ ]` candidate |
-| `Z2CS`/`Z3CS` | Zone channel setting | `MONO`/`ST` | `[ ]` candidate |
+| `Z2PSBAS`/`Z2PSTRE` (+Z3) | Zone tone bass/treble | `nn` | `[x]` numbers for Zone 2, where answered |
+| `Z2CVFL`/`Z2CVFR` (+Z3) | Zone channel level L/R | `nn` | `[x]` numbers for Zone 2, where answered |
+| `Z2HPF`/`Z3HPF` | Zone high-pass filter | `ON`/`OFF` | `[x]` switch for Zone 2, where answered |
+| `Z2CS`/`Z3CS` | Zone channel setting | `MONO`/`ST` | `[x]` select for Zone 2, where answered |
 | `Z2HDA`/`Z3HDA` | Zone HD audio | `PCM`/`THR` | `[ ]` |
 | `Z2QUICKn`/`Z3QUICKn` | Zone quick select | recall / `MEMORY` | `[ ]` |
 | `Z2SLP`/`Z3SLP` | Zone sleep | `nnn`/`OFF` | `[ ]` |
@@ -216,7 +216,7 @@ presets. Values: `TFANUP/DOWN`, `TFAN<freq>`, `TMANFM/AM/AUTO/MANUAL`,
 | `SLP` | Sleep timer (main) | `nnn`/`OFF` | `[x]` sleep_timer · gate: SleepTimer |
 | `STBY` | Auto-standby | `15M`/`30M`/`60M`/`OFF` | `[ ]` candidate |
 | `ILB` | Illumination brightness | `nn` | `[ ]` (models with front illumination) |
-| `TR` / `TR1` / `TR2` | 12 V trigger out | `ON`/`OFF` | `[ ]` candidate (switch per trigger) |
+| `TR` / `TR1` / `TR2` / `TR3` | 12 V trigger out | `ON`/`OFF` | `[x]` a switch per trigger the receiver answers for |
 | `SYPANEL` / `SYREMOTE` | Panel / remote lock | `LOCK ON`/`LOCK OFF`/`+V LOCK ON` | `[ ]` candidate |
 | `SYRST` | System restart | (action) | `[action]` |
 | `BTTX` | **Bluetooth transmitter** | `ON`/`OFF` + output mode (device reports `OFF`/`SP`; modes "Bluetooth Only"/"Bluetooth + Speakers") | `[ ]` candidate (multi-field family — probe before adding) · gate: BTTX/Transmitter |

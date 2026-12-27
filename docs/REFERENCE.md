@@ -743,7 +743,8 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
 - **Signal sensors**, on receivers with the setup interface (not the AVR-X2000):
   input and output resolution, HDR, color space and color depth, and the
   input FRL rate on the Video device, the input signal's channels and the active
-  speakers on the Audio device. Input resolution and HDR start enabled; they
+  speakers on the Audio device, the latter two also with the attributes
+  `channels` (a list) and `layout` (`5.1.4`), for cards and overlays. Input resolution and HDR start enabled; they
   are read at setup, with each poll and a few seconds after an input, power or
   signal change. Resolution and HDR also follow the lines the receiver sends
   by itself over telnet (`SYSDVIN`, `SYSDVOUT`, `SSINFSIGHDR`; an AVR-X2600H
@@ -769,20 +770,23 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   input it had, for a receiver that has lost its sound.
 - **Model-dependent controls**, created only when the receiver answers their
   query at setup (they have no name in its device description): Auto Standby,
-  12 V Triggers 1 and 2, Speaker Preset, Bluetooth Transmitter, Dialogue
+  12 V Triggers 1 to 3, Speaker Preset, Bluetooth Transmitter, Dialogue
   Enhancer, Effect Speakers, IMAX (mode, audio settings, high- and low-pass
   filter, subwoofer and its output), Auro-Matic 3D (preset, strength) and
   Auro-3D mode, Dirac Live filter slot, Tactile Transducer (on/off, level,
-  low-pass filter), and on Marantz M-DAX, DAC Filter and Illumination. Their
-  command formats come from the denonavr library (M-DAX from Marantz's 2019
-  command list). A Marantz AV 20 took most of them in its receiver test; the
-  triggers, the Bluetooth Transmitter, IMAX (mode and subwoofer), Auro-3D mode
-  and Effect Speakers have not been confirmed by a receiver yet. The Dirac
-  Live slots show the names of their filters once the receiver has sent
-  them (it does by itself after an input, sound mode or signal change); an
-  empty slot is left out. A speaker preset
-  holds the whole speaker setup; when it changes, the integration reads the
-  speaker sizes, distances, levels and crossovers again.
+  low-pass filter), and on Marantz M-DAX, DAC Filter and Illumination. On the
+  Zone 2 device: sleep timer, auto standby, volume limit, HDMI audio, quick
+  select, the two channel levels, bass, treble, high-pass filter and stereo or
+  mono (the last four on larger models; they start disabled). Their command
+  formats come from the denonavr library (M-DAX from Marantz's 2019 command
+  list). A Marantz AV 20 took most of them in its receiver test; the triggers,
+  Zone 2's bass, treble, high-pass filter and stereo or mono, the Bluetooth
+  Transmitter, IMAX (mode and subwoofer), Auro-3D mode and Effect Speakers have
+  not been confirmed by a receiver yet. The Dirac Live slots show the names of
+  their filters once the receiver has sent them (it does by itself after an
+  input, sound mode or signal change); an empty slot is left out. A speaker
+  preset holds the whole speaker setup; when it changes, the integration reads
+  the speaker sizes, distances, levels and crossovers again.
 - **Quick select buttons**: one per quick select the receiver reports, named
   after it, that recalls it; for the main zone, and for Zone 2 where the
   receiver answers `Z2QUICK ?` (those start disabled with Zone 2's other
@@ -1382,7 +1386,7 @@ actions:
 
 How to build on them: [user guide, sections 4 and 6](USER_GUIDE.md#4-everyday-use).
 
-Three automation blueprints, to import in Home Assistant (Settings → Automations
+Five automation blueprints, to import in Home Assistant (Settings → Automations
 & scenes → Blueprints → Import, with the file's GitHub address):
 
 - [TV on, receiver on](../blueprints/automation/denonavr_plus/tv_on.yaml): the
@@ -1395,6 +1399,13 @@ Three automation blueprints, to import in Home Assistant (Settings → Automatio
 - [Wake up with the radio](../blueprints/automation/denonavr_plus/wake_up.yaml):
   on chosen days at a time, `wake_up` switches a zone on quietly on a source
   and lets it rise to a volume over some minutes.
+- [Music follows to another zone](../blueprints/automation/denonavr_plus/music_follows.yaml):
+  while the main zone plays, zone 2 or 3 joins it when its room is occupied and
+  turns off once the room has been empty for some minutes, but only while it
+  still follows the main zone. Optional: only some inputs count, and a volume.
+- [Quiet during a call](../blueprints/automation/denonavr_plus/call.yaml): while
+  a phone rings or a call runs, a zone pauses, or is muted if what it plays
+  cannot be paused, and goes on afterwards unless its input changed.
 
 [An example dashboard view](../examples/dashboard.yaml) shows what the standard
 cards do with this integration: the media control card with the cover or the

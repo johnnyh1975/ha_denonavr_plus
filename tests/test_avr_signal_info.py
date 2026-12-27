@@ -53,6 +53,20 @@ def test_video_and_channels() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("channels", "layout"),
+    [
+        ("FL FR", "2.0"),
+        ("FL FR C LFE SL SR", "5.1"),
+        ("FL FR C LFE SL SR EXT", "5.1"),
+        ("FL FR C SW SL SR SBL SBR TFL TFR TRL TRR", "7.1.4"),
+        ("FL FR C SL SR FHL FHR", "5.0.2"),
+    ],
+)
+def test_the_channels_as_a_layout(channels: str, layout: str) -> None:
+    assert signal_info.layout(channels.split()) == layout
+
+
 def test_other_answers_are_no_information() -> None:
     for text in (None, "", "<Video", "<Audio/>"):
         assert signal_info.parse_video(text) is None

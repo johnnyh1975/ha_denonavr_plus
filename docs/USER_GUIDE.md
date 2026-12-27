@@ -429,7 +429,7 @@ HTTP stay usable, following changes within 10 seconds
 
 ## 6. Automations that work well
 
-Three blueprints cover the most common ones; import them under
+Five blueprints cover the most common ones; import them under
 **Settings → Automations & scenes → Blueprints → Import** with the file's
 GitHub address:
 
@@ -446,6 +446,14 @@ GitHub address:
   the volume and it stays where it is.
 
   ![The blueprint wake up with the radio](images/guide/wake-up-blueprint.png)
+
+- [Music follows to another zone](../blueprints/automation/denonavr_plus/music_follows.yaml):
+  while the main zone plays, zone 2 joins in when somebody enters its room and
+  turns off when the room has been empty for some minutes.
+- [Quiet during a call](../blueprints/automation/denonavr_plus/call.yaml):
+  while the phone rings or a call runs, the music pauses, or a TV is muted,
+  and goes on afterwards. It needs an entity that tells of the call; where the
+  phone gives none, switch a helper with a shortcut.
 
 Good practice for your own:
 

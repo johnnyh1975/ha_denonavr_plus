@@ -134,6 +134,15 @@ class DenonAvrSignalSensor(DenonAvrEntity, SensorEntity):
     def native_value(self) -> str | None:
         return self.coordinator.data.signal.get(self._key)
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """The channels as a list and as a layout (5.1.4), for overlays and cards."""
+
+        if self._key not in signal_info.AUDIO_FIELDS:
+            return None
+        channels = (self.native_value or "").split()
+        return {"channels": channels, "layout": signal_info.layout(channels) if channels else None}
+
 
 class DenonAvrFavoritesSensor(DenonAvrEntity, SensorEntity):
     """The HEOS favorites and quick selects by name (133), as Sonos's favorites sensor.
