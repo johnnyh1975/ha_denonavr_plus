@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -24,6 +26,8 @@ from .common import (
     x2000_entry,
 )
 from .fakes import FakeTelnet
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 async def test_features_an_older_receiver_does_not_name_appear_when_they_answer(
@@ -127,6 +131,10 @@ async def test_controls_without_a_feature_name_appear_when_they_answer(
         "tactile_transducer",
         "tactile_transducer_level",
         "tactile_transducer_lpf",
+        "zone2_channel_mode",
+        "zone2_high_pass",
+        "zone2_bass",
+        "zone2_treble",
     }
     values = device.state.values
     assert values["auto_standby"] == "15M"
@@ -588,7 +596,7 @@ def test_a_start_from_an_older_snapshot_offers_bluetooth() -> None:
     device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
     device.discovery.device = DeviceInfo(model_name="AVR-X3400H")
     device._fallback_sources = [SourceDescriptor(code="Bluetooth", name="Bluetooth")]
-    queries = frozenset(spec.query for spec in device._answer_gated_controls() if spec.query)
+    controls = {spec.id: False for spec in device._answer_gated_controls()}
     snapshot = {
         "layout_version": LAYOUT_VERSION,
         "device": {"model_name": "AVR-X3400H"},
@@ -596,7 +604,7 @@ def test_a_start_from_an_older_snapshot_offers_bluetooth() -> None:
         "configured_channels": ["FL", "FR"],
     }
 
-    assert device._restore_layout(snapshot, [KnownAnswers("AVR-X3400H", None, queries, frozenset())])
+    assert device._restore_layout(snapshot, [KnownAnswers("AVR-X3400H", None, controls)])
     assert [source.code for source in device.discovery.sources] == ["CD", "BT"]
 
 
@@ -607,8 +615,8 @@ def test_the_layout_comes_from_the_snapshot_only_when_it_fits() -> None:
 
     device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
     device.discovery.device = DeviceInfo(model_name="AVR-X2000")
-    queries = frozenset(spec.query for spec in device._answer_gated_controls() if spec.query)
-    known = KnownAnswers("AVR-X2000", None, queries, frozenset())
+    controls = {spec.id: False for spec in device._answer_gated_controls()}
+    known = KnownAnswers("AVR-X2000", None, controls)
     snapshot = {
         "layout_version": LAYOUT_VERSION,
         "device": {"model_name": "AVR-X2000"},
@@ -670,10 +678,16 @@ def test_a_start_from_the_snapshot_uses_the_receivers_encodings() -> None:
 
 
 ANSWERS = {
+    "PW?": ["PWON"],
     "STBY?": ["STBY15M"],
     "TR?": ["TR1 ON", "TR2 OFF"],
     "BTTX ?": ["BTTX OFF", "BTTX SP"],
     "SSTTR ?": ["SSTTR ON", "SSTTRLEV 52", "SSTTRLPF 080", "SSTTR END"],
+    # As a Marantz AV 20 answered.
+    "Z2CS?": ["Z2CSST"],
+    "Z2HPF?": ["Z2HPFOFF"],
+    "Z2PSBAS ?": ["Z2PSBAS 50"],
+    "Z2PSTRE ?": ["Z2PSTRE 50"],
 }
 
 
@@ -783,6 +797,108 @@ async def test_http_only_keeps_what_the_receiver_answered_before(
     probe.assert_not_awaited()
     assert entry.runtime_data.device.discovery.answered == answered
     assert registry_entry(hass, entry, "select_auto_standby")
+
+
+@pytest.mark.assumed(
+    "a Marantz AV 20 answers the four queries (tests/fixtures); that a receiver "
+    "takes a new value has not been tried: the receiver test on one settles it"
+)
+async def test_zone_2_tone_filter_and_channel_mode(hass: HomeAssistant, receiver_network: Any) -> None:
+    """Where the receiver answers them, on the Zone 2 device; written as Denon's lists give them."""
+    from homeassistant.helpers import entity_registry as er
+
+    with patch("custom_components.denonavr_plus.avr.discovery.async_probe", _probe_answering):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    zone2 = registry_entry(hass, entry, "media_player_zone2").device_id
+    for key in (
+        "number_zone2_bass",
+        "number_zone2_treble",
+        "switch_zone2_high_pass",
+        "select_zone2_channel_mode",
+    ):
+        item = registry_entry(hass, entry, key)
+        assert item.device_id == zone2
+        # Like the zone's other settings: there, but off until wanted.
+        assert item.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    bass = registry.async_get(registry_entry(hass, entry, "number_zone2_bass").entity_id)
+    assert (bass.capabilities["min"], bass.capabilities["max"], bass.capabilities["step"]) == (-10, 10, 1)
+    device = entry.runtime_data.device
+    await device.async_set_control("zone2_bass", -3)
+    await device.async_set_control("zone2_treble", 10)
+    await device.async_set_control("zone2_high_pass", True)
+    await device.async_set_control("zone2_channel_mode", "MONO")
+    await device.async_set_control("trigger_3", False)
+    assert FakeTelnet.instances[-1].sent[-5:] == [
+        "Z2PSBAS 47",
+        "Z2PSTRE 60",
+        "Z2HPFON",
+        "Z2CSMONO",
+        "TR3 OFF",
+    ]
+
+
+async def test_a_later_start_has_the_controls_the_first_one_had(
+    hass: HomeAssistant, receiver_network: Any, hass_storage: dict[str, Any]
+) -> None:
+    """TR? stands for three triggers; this receiver has two (TR1, TR2).
+
+    An AVR-X3400H answers it with TR1 alone and got a second trigger at its
+    second start, since only the answered query was remembered.
+    """
+    asked: list[str] = []
+
+    async def probe(host: str, queries: list[str], *args: Any, **kwargs: Any) -> None:
+        asked.extend(queries)
+        await _probe_answering(host, queries, *args, **kwargs)
+
+    with patch("custom_components.denonavr_plus.avr.discovery.async_probe", probe):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        first = set(entry.runtime_data.device.discovery.answered)
+        assert {"trigger_1", "trigger_2"} <= first and "trigger_3" not in first
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        # As 2.2 left it: the control that is not there counted as answered.
+        hass_storage[f"{DOMAIN}.{entry.entry_id}.discovery"]["data"]["answered"].append("trigger_3")
+        asked.clear()
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert "TR?" not in asked
+    assert entry.runtime_data.device.discovery.answered == first
+
+
+def test_a_capability_check_tells_which_controls_a_receiver_has() -> None:
+    """The recorded checks: one trigger on an AVR-X3400H, two on an AVC-X4700H, three on an AV 20."""
+    from custom_components.denonavr_plus.avr import DenonAvrDevice
+    from custom_components.denonavr_plus.avr.models import KnownAnswers
+
+    triggers = {}
+    for name in ("AVR-X3400H-3.139.173", "AVC-X4700H-3.139.175", "AV20-3.139.175"):
+        check = json.loads((FIXTURES / "capability_check" / f"{name}.json").read_text(encoding="utf-8"))
+        known = KnownAnswers.from_check({**check, "model": None, "firmware": None})
+        assert known is not None
+        device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
+        sources = list(device.discovery.sources)
+        specs = [spec for spec in device._answer_gated_controls() if spec.query in known.asked]
+        resolved = device._known([known], specs)
+        assert resolved is not None
+        # Read on a copy: nothing of the check's lines goes into the discovery.
+        assert device.discovery.sources == sources
+        triggers[name] = [key for key, answered in resolved.controls.items() if answered and "trigger" in key]
+    assert triggers == {
+        "AVR-X3400H-3.139.173": ["trigger_1"],
+        "AVC-X4700H-3.139.175": ["trigger_1", "trigger_2"],
+        "AV20-3.139.175": ["trigger_1", "trigger_2", "trigger_3"],
+    }
 
 
 async def test_http_only_does_not_wait_for_a_resync(

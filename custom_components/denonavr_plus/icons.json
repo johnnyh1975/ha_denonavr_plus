@@ -123,6 +123,12 @@
       "zone2_channel_level_fr": {
         "default": "mdi:speaker"
       },
+      "zone2_bass": {
+        "default": "mdi:music-clef-bass"
+      },
+      "zone2_treble": {
+        "default": "mdi:music-clef-treble"
+      },
       "tuner_frequency": {
         "default": "mdi:radio-tower"
       },
@@ -321,6 +327,9 @@
       },
       "zone2_hdmi_audio": {
         "default": "mdi:video-input-hdmi"
+      },
+      "zone2_channel_mode": {
+        "default": "mdi:speaker-multiple"
       },
       "zone2_quick_select": {
         "default": "mdi:numeric"
@@ -538,6 +547,12 @@
       },
       "trigger_2": {
         "default": "mdi:electric-switch"
+      },
+      "trigger_3": {
+        "default": "mdi:electric-switch"
+      },
+      "zone2_high_pass": {
+        "default": "mdi:sine-wave"
       },
       "tv_audio_switching": {
         "default": "mdi:television"
