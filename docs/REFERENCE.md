@@ -92,7 +92,8 @@ it is submitted.
     System → Network). **Own chime (URL)** plays a sound of your own instead;
     the announcement waits for at most 10 seconds of it, and for at most 5
     seconds for a chime that does not start (a URL the receiver cannot
-    fetch).
+    fetch). An announcement through Music Assistant plays Music Assistant's
+    own chime instead.
 
 **Zones and power**: which additional zones (zone 2, zone 3) get entities. Each such zone
 is a device of its own (`AVR-X2600H Zone 2`) with its media player, volume,
@@ -574,12 +575,16 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
 - **Artwork for inputs**: an input without cover art (TV, Blu-ray, game,
   tuner, …) gets its own picture, a colour and a pictogram per kind of input,
   which the media control card paints as its background.
-- **Announcements** on receivers with HEOS (main zone): text to speech and
+- **Announcements** (main zone): text to speech and
   other media played with `announce` (as voice assistants and `tts.speak`
   do) plays over HEOS at the announcement volume (the call's
   `extra: {volume: 0.5}`, or the option). Power, input, volume and mute are
   kept before and put back once it has played; the sound mode follows the
   input. Music that played over HEOS before does not resume: HEOS replaces it.
+  On a receiver without HEOS (or with HEOS switched off or not connected) they
+  play through the Music Assistant player linked to the network input
+  (Configure → Playback) instead, with the same volume and the same way back;
+  music Music Assistant played before goes on. Not yet tried on a receiver.
 - **HEOS music** on receivers with HEOS (main zone): the browser's HEOS folder
   holds the receiver's music sources (HEOS favorites, local media servers and
   USB, TuneIn, playlists, history, signed-in services), in pages of 50.
@@ -1416,7 +1421,7 @@ its own job, so nothing is controlled twice:
 | Job | Where |
 |---|---|
 | Power, input, volume, sound mode, zones, tuner, quick selects | this integration |
-| Now playing, transport, URLs, text to speech and announcements on the receiver | this integration (over HEOS) |
+| Now playing, transport, URLs, text to speech and announcements on the receiver | this integration (over HEOS; announcements without HEOS through the linked Music Assistant player) |
 | HEOS favorites, local servers, TuneIn, playlists in the browser | this integration (over HEOS) |
 | Your music library, streaming services, queues, playing on many speakers | Music Assistant (its HEOS, AirPlay or DLNA provider, or the Denon & Marantz AVR provider below) |
 | Grouping the receiver with other HEOS speakers in the home | the HEOS integration of Home Assistant |
@@ -1466,8 +1471,11 @@ With **Music Assistant**, set it up in three places:
    the main zone from one linked input to another pauses the player left
    behind, such as the Apple TV when Music Assistant takes over.
 
-Announcements (`tts.speak`, a doorbell) still play over HEOS on the receiver
-and pause no linked player. Zone 2 plays the network by joining the main zone
+Announcements (`tts.speak`, a doorbell) on the receiver's player still play
+over HEOS and pause no linked player; without HEOS they play through the
+linked Music Assistant player. Music Assistant then also raises the volume by
+its own announcement setting for that player; switch that off there if they
+are too loud. Zone 2 plays the network by joining the main zone
 (Home Assistant's join); whether zone 2 can play a stream of its own is not
 yet tried on a receiver.
 

@@ -22,8 +22,6 @@ first says so; the last items move on when a version gets too large.
 - **Playback and announcements over DLNA** on receivers without HEOS, such as
   the AVR-X2000 (a UPnP media renderer). First: whether an AVR-X2000 plays an
   address it is sent, reports the end and returns to its input.
-- **Announcements through the linked Music Assistant player**, where a receiver
-  has neither HEOS nor a usable renderer.
 - **Add the current station to the HEOS favorites**. To confirm on an AVR-X2600H.
 - **Turn on by infrared** through Home Assistant's infrared platform, for a
   receiver that is not on the network in standby. The Denon power on code has to

@@ -164,7 +164,7 @@
               "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
               "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido.",
               "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "announce_chime": "HEOS reproduce primero un breve aviso sonoro y el anuncio cuando termina.",
+              "announce_chime": "Primero suena un breve aviso y el anuncio cuando termina. A través de Music Assistant es el aviso propio de Music Assistant.",
               "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant.",
               "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
             }

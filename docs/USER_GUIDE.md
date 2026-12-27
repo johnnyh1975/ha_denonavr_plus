@@ -465,7 +465,8 @@ Good practice for your own:
   volume as you stored them.
 - **Set exact levels with the dB number** (`number.set_value` on
   `number.<receiver>_volume`) rather than the player's percent.
-- **For a doorbell or an announcement** on a receiver with HEOS, play it as
+- **For a doorbell or an announcement** on a receiver with HEOS, or with a
+  linked Music Assistant player, play it as
   an announcement (`announce`, as `tts.speak` and voice assistants do):
   power, input, volume and mute come back by themselves afterwards. For your
   own sequences, `denonavr_plus.snapshot` and `denonavr_plus.restore` do the
@@ -873,8 +874,10 @@ the receiver reports no HDMI for Zone 2, and drops an input Zone 2 refuses.
 Change the list under **Configure → Sources**.
 
 **Why do announcements not work on my receiver?** Announcements play over
-HEOS. Receivers without HEOS (the AVR-X2000 and older) have no way to play a
-stream from Home Assistant.
+HEOS. Receivers without HEOS (the AVR-X2000 and older) play them through
+Music Assistant: link its player of the receiver to the network input under
+**Configure → Playback**. Without either there is no way to play a stream from
+Home Assistant.
 
 **What is the Activity sensor for?** It says in one word what a zone plays
 (film, TV, music, radio, game), for automations: dim the light when a film

@@ -1,4 +1,7 @@
-"""Announcements on a zone: play one over HEOS, then put the zone back.
+"""Announcements on a zone: play one, then put the zone back.
+
+It plays over HEOS, or through the Music Assistant player linked to the
+network input where HEOS is not there (linked_players.announcer).
 
 One `Announcement` per zone goes through clear phases:
 
@@ -6,8 +9,9 @@ One `Announcement` per zone goes through clear phases:
 
 - **starting**: the zone's power, input, volume and mute are kept, the zone
   is switched on at the announcement volume and HEOS is asked to play.
-- **playing**: in the background, waiting for HEOS to report the
-  announcement playing and then stopping for good.
+- **playing**: over HEOS in the background, waiting for it to report the
+  announcement playing and then stopping for good. Music Assistant's call
+  returns when it has played.
 - **restoring**: the zone is put back as it was.
 - **settling**: a moment longer, until the receiver has reported the input
   it went back to; until then input changes are no one's choice (linked
@@ -92,13 +96,16 @@ class Announcement:
         ensure_on: Callable[[], Awaitable[None]],
         volume: Callable[[], float | None],
         play: Callable[[], Awaitable[None]],
+        *,
+        plays_through: bool = False,
     ) -> None:
         """Start an announcement; the zone is put back in the background.
 
         `ensure_on` switches the zone on and waits for it, `volume` gives the
         announcement volume once it is on (None keeps it), `play` starts the
         stream. Whatever fails before the stream plays puts the zone back at
-        once and is raised.
+        once and is raised. With `plays_through`, `play` returns only once the
+        announcement has been played: the zone is put back then.
         """
 
         run = self._take_over()
@@ -111,8 +118,16 @@ class Announcement:
             if self._coordinator.data.zone(self._zone_id).muted:
                 # A muted zone would swallow it; the restore mutes it again.
                 await device.async_set_mute(self._zone_id, False)
-            await play()
+            if plays_through:
+                self.phase = Phase.PLAYING
+                async with asyncio.timeout(ANNOUNCE_MAX_LENGTH):
+                    await play()
+            else:
+                await play()
         except BaseException:
+            if run is not self._run:
+                # A newer announcement, or the zone switched off meanwhile.
+                raise
             # It did not start: put the zone back now instead of after it.
             try:
                 if self._snapshot is not None:
@@ -123,6 +138,9 @@ class Announcement:
             raise
         if run is not self._run:
             # A newer announcement started meanwhile: it puts the zone back.
+            return
+        if plays_through:
+            await self._async_put_back(run)
             return
         self.phase = Phase.PLAYING
         self._task = self._coordinator.hass.async_create_background_task(
@@ -194,6 +212,11 @@ class Announcement:
                         break
         except TimeoutError:
             _LOGGER.debug("Announcement on %s: no clear end, restoring", self._zone_id)
+        await self._async_put_back(run)
+
+    async def _async_put_back(self, run: _Run) -> None:
+        """Put the zone back as it was before the first announcement."""
+
         snapshot = self._snapshot
         if snapshot is not None:
             self.phase = Phase.RESTORING
