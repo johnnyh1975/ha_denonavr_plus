@@ -75,6 +75,8 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
     from custom_components.denonavr_plus.avr.transport import WebConfigClient
     from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 
+    from custom_components.denonavr_plus.sensor import DenonAvrSignalSensor
+
     from .test_avr_signal_info import AUDIO, VIDEO
 
     answers = {3: VIDEO, 2: AUDIO}
@@ -116,6 +118,15 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
         await hass.async_block_till_done()
         assert hass.states.get(resolution).state == "4K:60Hz"
         await hass.async_block_till_done()
+        # The channel sensors too: the channels as a list and as a layout.
+        speakers = DenonAvrSignalSensor(entry.runtime_data, "audio_active_speakers")
+        assert speakers.native_value == "FL FR SW TFL"
+        assert speakers.extra_state_attributes == {
+            "channels": ["FL", "FR", "SW", "TFL"],
+            "layout": "2.1.1",
+        }
+        depth = DenonAvrSignalSensor(entry.runtime_data, "video_input_pixel_depth")
+        assert depth.extra_state_attributes is None
         # The pixel depth sensor starts disabled: its value, as the sensor reads it.
         assert entry.runtime_data.data.signal["video_input_pixel_depth"] == "10bit"
         await hass.config_entries.async_unload(entry.entry_id)

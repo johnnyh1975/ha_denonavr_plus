@@ -22,22 +22,11 @@ first says so; the last items move on when a version gets too large.
 - **Playback and announcements over DLNA** on receivers without HEOS, such as
   the AVR-X2000 (a UPnP media renderer). First: whether an AVR-X2000 plays an
   address it is sent, reports the end and returns to its input.
-- **Announcements through the linked Music Assistant player**, where a receiver
-  has neither HEOS nor a usable renderer.
-- **`channels` attribute** on the sensors for input channels and active speakers,
-  for overlays such as CinemaOSD.
-- **More blueprints**: TV off turns the receiver off, music follows to zone 2,
-  pause during a call.
 - **Turn on by infrared** through Home Assistant's infrared platform, for a
   receiver that is not on the network in standby. The Denon power on code has to
   be confirmed on a receiver.
 - **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
   confirm on an AVR-X2600H.
-- **Zone 2 bass, treble, high-pass filter and channel setting**, where the
-  receiver answers them: a Marantz AV 20 does (issue #16), an AVC-X3700H is said
-  to, an AVR-X2600H does not. Setting them has not been tried yet.
-- **Trigger output 3**: a Marantz AV 20 reports three (`TR3 ON`), the integration
-  has switches for two.
 - **Receiver test with Dirac Live**: with a Dirac filter active a Marantz AV 20
   took no change of Dynamic EQ, Dynamic Volume, reference level or LFC, and the
   test calls that "no effect". Whether Dirac is the reason shows a run with the
@@ -61,6 +50,9 @@ first says so; the last items move on when a version gets too large.
 
 ### With a tester
 
+- Zone 2 bass, treble, high-pass filter and channel setting, and the 12 V
+  triggers: whether a receiver takes a new value. A Marantz AV 20 answers all of
+  them; the receiver test tries the zone 2 settings, not the triggers.
 - Zone 3 levels, sleep timer and auto standby: a Marantz AV 20 answers them
   (issue #16). Zone 3 tone: no receiver has been asked yet.
 - Auro-3D mode: a Marantz AV 20 kept `EXP` when `DRCT` was sent; other values and
@@ -75,8 +67,8 @@ first says so; the last items move on when a version gets too large.
   **mode-gated** — the receiver only accepts/reports them in the matching sound
   mode, so each must be live-verified while that mode is active.
 - **may — Dirac per source and speaker-arrangement state** (telnet
-  `PCDIRAC<source>SP<preset> <slot>|OFF`, `SSPRSPR<preset> NON|USE`; mauko/MarantzHA,
-  Marantz AV 20). Unconfirmed tokens. The Marantz AV 20 of
+  `PCDIRAC<source>SP<preset> <slot>|OFF`, `SSPRSPR<preset> NON|USE`; recorded on an
+  AVC-X3800H by Varitras/Denon-Control). Unconfirmed here. The Marantz AV 20 of
   issue #16 has Dirac Live and could settle them.
 
 ## Video / Picture

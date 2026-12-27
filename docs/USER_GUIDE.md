@@ -429,7 +429,7 @@ HTTP stay usable, following changes within 10 seconds
 
 ## 6. Automations that work well
 
-Three blueprints cover the most common ones; import them under
+Five blueprints cover the most common ones; import them under
 **Settings → Automations & scenes → Blueprints → Import** with the file's
 GitHub address:
 
@@ -447,6 +447,14 @@ GitHub address:
 
   ![The blueprint wake up with the radio](images/guide/wake-up-blueprint.png)
 
+- [Music follows to another zone](../blueprints/automation/denonavr_plus/music_follows.yaml):
+  while the main zone plays, zone 2 joins in when somebody enters its room and
+  turns off when the room has been empty for some minutes.
+- [Quiet during a call](../blueprints/automation/denonavr_plus/call.yaml):
+  while the phone rings or a call runs, the music pauses, or a TV is muted,
+  and goes on afterwards. It needs an entity that tells of the call; where the
+  phone gives none, switch a helper with a shortcut.
+
 Good practice for your own:
 
 - **No waiting for the receiver to wake up** before choosing the input:
@@ -457,7 +465,8 @@ Good practice for your own:
   volume as you stored them.
 - **Set exact levels with the dB number** (`number.set_value` on
   `number.<receiver>_volume`) rather than the player's percent.
-- **For a doorbell or an announcement** on a receiver with HEOS, play it as
+- **For a doorbell or an announcement** on a receiver with HEOS, or with a
+  linked Music Assistant player, play it as
   an announcement (`announce`, as `tts.speak` and voice assistants do):
   power, input, volume and mute come back by themselves afterwards. For your
   own sequences, `denonavr_plus.snapshot` and `denonavr_plus.restore` do the
@@ -865,8 +874,10 @@ the receiver reports no HDMI for Zone 2, and drops an input Zone 2 refuses.
 Change the list under **Configure → Sources**.
 
 **Why do announcements not work on my receiver?** Announcements play over
-HEOS. Receivers without HEOS (the AVR-X2000 and older) have no way to play a
-stream from Home Assistant.
+HEOS. Receivers without HEOS (the AVR-X2000 and older) play them through
+Music Assistant: link its player of the receiver to the network input under
+**Configure → Playback**. Without either there is no way to play a stream from
+Home Assistant.
 
 **What is the Activity sensor for?** It says in one word what a zone plays
 (film, TV, music, radio, game), for automations: dim the light when a film

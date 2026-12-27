@@ -9,6 +9,7 @@ it answers, and restores or stores the snapshot a later start is built from
 from __future__ import annotations
 
 import asyncio
+import copy
 import dataclasses
 import logging
 import re
@@ -17,6 +18,7 @@ from dataclasses import asdict, fields
 from typing import Any
 from xml.etree import ElementTree as ET
 from .models import (
+    AvrState,
     ChannelDescriptor,
     DeviceInfo,
     Discovery,
@@ -358,16 +360,11 @@ class DiscoveryMixin(DeviceBase):
         self._add_network_source()
         self._add_bluetooth_source()
         specs = self._answer_gated_controls()
-        queries = {spec.query for spec in specs if spec.query}
-        known = next(
-            (item for item in known_answers if item.covers(self._discovery.device, queries)),
-            None,
-        )
+        known = self._known(known_answers, specs)
         if known is not None:
             # Asked before (the capability check or an earlier start): no need
             # to ask again; an older receiver takes 10-15 s for it.
-            self._discovery.answered = {spec.id for spec in specs if spec.query in known.answered}
-            self.known_answers = known
+            self._take_answers(known)
         elif not self._http_only:
             await self._timed("answers", self._async_probe_answered(specs))
         self.setup_timings["discovery"] = self._ms_since(started)
@@ -442,21 +439,15 @@ class DiscoveryMixin(DeviceBase):
             for spec in self._answer_gated_controls()
             if not (spec.scope == "feature" and spec.feature in features)
         ]
-        queries = {spec.query for spec in specs if spec.query}
-        known = next(
-            (item for item in known_answers if item.covers(self._discovery.device, queries)),
-            None,
-        )
+        known = self._known(known_answers, specs)
         if known is None:
             self._video_config.restore({"avail": {}, "fields": {}, "collections": {}})
             self._speaker_config.restore({"avail": {}, "fields": {}, "collections": {}})
             return False
         discovery = self._discovery
         discovery.features = features
-        discovery.answered = {spec.id for spec in specs if spec.query in known.answered}
-        # A control answered once stays (as the coordinator keeps it).
-        discovery.answered |= set(snapshot.get("answered") or [])
-        self.known_answers = known
+        self._take_answers(known)
+        self.keep_answered(snapshot)
         self.preload_discovery(snapshot)
         # A snapshot from before the Bluetooth input was added to the list.
         self._add_bluetooth_source()
@@ -742,6 +733,47 @@ class DiscoveryMixin(DeviceBase):
             and (spec.kind != "centered" or self._profile.variant == OLDER)
         ]
 
+    def _known(
+        self, known_answers: Sequence[KnownAnswers], specs: list[ControlSpec]
+    ) -> KnownAnswers | None:
+        """The earlier answers that cover these controls, per control; None to ask."""
+
+        controls = {spec.id: spec.query for spec in specs if spec.query}
+        device = self._discovery.device
+        known = next((item for item in known_answers if item.covers(device, controls)), None)
+        if known is None or not known.lines:
+            return known
+        # Of a capability check: read its lines as a probe's, on a copy, since
+        # some of them (sources, sound modes) go into the discovery.
+        parser, state = TelnetParser(self._profile, copy.deepcopy(self._discovery)), AvrState()
+        for line in known.lines:
+            parser.feed(line, state)
+        return KnownAnswers(
+            known.model, known.firmware, {control: control in state.values for control in controls}
+        )
+
+    def _take_answers(self, known: KnownAnswers) -> None:
+        self.known_answers = known
+        self._discovery.answered = {control for control, answered in known.controls.items() if answered}
+
+    def keep_answered(self, snapshot: dict[str, Any]) -> None:
+        """Keep the controls an earlier start found: one answered once stays.
+
+        One late reply at a start (or a receiver in standby) must not drop an
+        entity. But where the receiver, switched on, answered the query for
+        its other controls only, the control is not there: up to 2.2 every
+        control of an answered query was taken from the second start on.
+        """
+
+        answered = self._discovery.answered
+        profile = self._profile.controls
+        queries = {profile[key].query for key in answered if key in profile} if self.known_answers else set()
+        answered |= {
+            key
+            for key in snapshot.get("answered") or []
+            if key not in profile or profile[key].query not in queries
+        }
+
     async def _async_probe_answered(self, specs: list[ControlSpec]) -> None:
         """Ask the queries of the "answered" controls; keep those that answer.
 
@@ -776,13 +808,11 @@ class DiscoveryMixin(DeviceBase):
         )
         self._discovery.answered = {spec.id for spec in specs if spec.id in self._state.values}
         if self._state.system_power:
-            asked = frozenset(query for query in queries if query != POWER_QUERY)
             device = self._discovery.device
             self.known_answers = KnownAnswers(
                 device.model_name,
                 device.firmware_version,
-                asked,
-                frozenset(spec.query for spec in specs if spec.id in self._discovery.answered and spec.query),
+                {spec.id: spec.id in self._discovery.answered for spec in specs},
             )
 
     def _feed_quietly(self, line: str) -> None:

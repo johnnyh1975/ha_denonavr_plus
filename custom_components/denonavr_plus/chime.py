@@ -53,6 +53,13 @@ async def async_register(hass: HomeAssistant) -> None:
     hass.data[_REGISTERED] = True
 
 
+def enabled(options: dict[str, Any]) -> bool:
+    """Whether a chime plays before an announcement."""
+
+    main = options.get("main")
+    return bool(isinstance(main, dict) and main.get(OPT_ANNOUNCE_CHIME))
+
+
 def url(hass: HomeAssistant, options: dict[str, Any]) -> str | None:
     """The chime to play before an announcement, or None for none."""
 

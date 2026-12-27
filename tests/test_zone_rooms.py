@@ -112,9 +112,9 @@ async def _restart_fast(
     device = entry.runtime_data.device
     FakeTelnet.instances[-1].push("SSSPCFRO SMA", "SSSPCCEN LAR", "SSSPC END")
     await asyncio.sleep(0.2)
-    queries = frozenset(spec.query for spec in device._answer_gated_controls() if spec.query)
+    controls = {spec.id: False for spec in device._answer_gated_controls()}
     info = device.discovery.device
-    device.known_answers = KnownAnswers(info.model_name, info.firmware_version, queries, frozenset())
+    device.known_answers = KnownAnswers(info.model_name, info.firmware_version, controls)
     snapshot = device.discovery_snapshot()
     assert await hass.config_entries.async_unload(entry.entry_id)
     hass_storage[f"{DOMAIN}.{entry.entry_id}.discovery"]["data"] = snapshot

@@ -245,6 +245,7 @@ def test_feed_volume_not_a_number(
 ANSWERED_REPLIES = [
     ("TR1 ON", "trigger_1", True),
     ("TR2 OFF", "trigger_2", False),
+    ("TR3 ON", "trigger_3", True),
     ("SPPR 2", "speaker_preset", "2"),
     ("SSVCTZ2SLIM 070", "zone2_volume_limit", "070"),
     ("PSSWL2 59", "subwoofer_2_level", 9.0),
@@ -270,6 +271,11 @@ ANSWERED_REPLIES = [
     ("PSSP:FH", "effect_speaker_selection", "FH"),
     # As an AVR-X2000 answered (tests/fixtures/capability_check/AVR-X2000.json).
     ("Z2HDA THR", "zone2_hdmi_audio", "THR"),
+    # The commands of Denon's FY21 and Marantz's 2019 lists; 50 is 0 dB.
+    ("Z2PSBAS 47", "zone2_bass", -3.0),
+    ("Z2PSTRE 60", "zone2_treble", 10.0),
+    ("Z2HPFON", "zone2_high_pass", True),
+    ("Z2CSMONO", "zone2_channel_mode", "MONO"),
 ]
 
 
@@ -374,7 +380,11 @@ def test_replies_recorded_on_a_marantz_av_20(
     assert (values["imax_audio"], values["imax_hpf"], values["imax_lpf"]) == ("AUTO", "080", "120")
     assert values["dialog_enhancer"] == "OFF"
     assert (values["tactile_transducer"], values["tactile_transducer_level"]) == (False, 0.0)
-    assert (values["trigger_1"], values["trigger_2"]) == (True, True)
+    assert (values["trigger_1"], values["trigger_2"], values["trigger_3"]) == (True, True, True)
+    assert (values["zone2_bass"], values["zone2_treble"]) == (0.0, 0.0)
+    assert (values["zone2_high_pass"], values["zone2_channel_mode"]) == (False, "ST")
+    # The zone's own settings are never taken for its source.
+    assert state.zone("zone2").source == "SOURCE"
     # The limit in two digits for the main zone, in three for zone 2.
     assert (values["volume_limit"], values["zone2_volume_limit"]) == ("070", "070")
     assert state.zone("zone3").power is False

@@ -14,14 +14,17 @@ from typing import Any
 
 from homeassistant.components import media_source
 from homeassistant.components.media_player import (
+    DOMAIN as MEDIA_PLAYER_DOMAIN,
     MediaPlayerDeviceClass,
     MediaPlayerEntityFeature,
     MediaPlayerState,
     MediaType,
     RepeatMode,
+    async_process_play_media_url,
 )
 from homeassistant.const import (
     Platform,
+    ATTR_ENTITY_ID,
     ATTR_ENTITY_PICTURE,
     ATTR_SUPPORTED_FEATURES,
     SERVICE_MEDIA_NEXT_TRACK,
@@ -64,12 +67,14 @@ from .media_player_const import (
     ATTR_APP_NAME,
     ATTR_MEDIA_ALBUM_ARTIST,
     ATTR_MEDIA_ALBUM_NAME,
+    ATTR_MEDIA_ANNOUNCE,
     ATTR_MEDIA_ARTIST,
     ATTR_MEDIA_CHANNEL,
     ATTR_MEDIA_CONTENT_ID,
     ATTR_MEDIA_CONTENT_TYPE,
     ATTR_MEDIA_DURATION,
     ATTR_MEDIA_EPISODE,
+    ATTR_MEDIA_EXTRA,
     ATTR_MEDIA_PLAYLIST,
     ATTR_MEDIA_POSITION,
     ATTR_MEDIA_POSITION_UPDATED_AT,
@@ -304,6 +309,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         elif self._network_media:
             # Play, pause and skip only where they reach what plays.
             features |= self._media_features(self.coordinator)
+        if self._announcer is not None:
+            features |= MediaPlayerEntityFeature.MEDIA_ANNOUNCE
         if self._zone.is_main and self._device.heos is not None:
             # HEOS queues albums and playlists now, next or at the end, and
             # plays announcements, after which the zone is put back. Only
@@ -1281,20 +1288,39 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
 
     # Announcements -----------------------------------------------------------
 
+    @property
+    def _announcer(self) -> str | None:
+        """The Music Assistant player to announce through where HEOS is not there."""
+
+        if not self._zone.is_main or (self._device.can_play_url and self._device.heos is not None):
+            return None
+        return linked_players.announcer(self.hass, self.coordinator)
+
     async def _async_announce(self, media_id: str, extra: dict[str, Any]) -> None:
         """Play an announcement, then put the zone back as it was.
 
         The zone's power, input, volume and mute are kept before; the
-        announcement plays over HEOS at the announcement volume (the
-        `volume` of the call's extra data, 0 to 1, or the option), and once
+        announcement plays over HEOS, or through the linked Music Assistant
+        player without it, at the announcement volume (the `volume` of the
+        call's extra data, 0 to 1, or the option), and once
         it has played they are restored in the background. A second
         announcement before then keeps the first snapshot.
         """
 
-        if self._device.heos is not None and self._fading_off:
+        announcer = self._announcer
+        if (announcer or self._device.heos is not None) and self._fading_off:
             # Going off anyway: off now, so the announcement puts it back off.
             await self._async_off_now()
         self._cancel_volume_ramp()
+
+        if announcer is not None:
+            await self._announcement.async_play(
+                self._ensure_on,
+                lambda: self._announce_volume(extra),
+                lambda: self._async_announce_through(announcer, media_id),
+                plays_through=True,
+            )
+            return
 
         if self._device.heos is None:
             # Nothing would play: say so before switching anything.
@@ -1323,6 +1349,26 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
 
         await self._announcement.async_play(
             self._ensure_on, lambda: self._announce_volume(extra), play
+        )
+
+    async def _async_announce_through(self, player: str, media_id: str) -> None:
+        """Have the linked Music Assistant player announce; returns once it has played."""
+
+        url = media_id
+        if media_source.is_media_source_id(url):
+            url = (await media_source.async_resolve_media(self.hass, url, self.entity_id)).url
+        data: dict[str, Any] = {
+            ATTR_ENTITY_ID: player,
+            ATTR_MEDIA_CONTENT_TYPE: MediaType.MUSIC,
+            ATTR_MEDIA_CONTENT_ID: async_process_play_media_url(self.hass, url),
+            ATTR_MEDIA_ANNOUNCE: True,
+            ATTR_MEDIA_EXTRA: {},
+        }
+        if chime.enabled(self._entry_options):
+            # Its own chime: it plays one before the announcement itself.
+            data[ATTR_MEDIA_EXTRA] = {"use_pre_announce": True}
+        await self.hass.services.async_call(
+            MEDIA_PLAYER_DOMAIN, "play_media", data, blocking=True, context=self._context
         )
 
     def _announce_volume(self, extra: dict[str, Any]) -> float | None:

@@ -164,7 +164,7 @@
               "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
               "announce_volume": "Volume van meldingen (tekst-naar-spraak met announce), in dB. Leeg: het volume zoals het is. Na de melding worden volume, ingang en aan/uit teruggezet.",
               "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
-              "announce_chime": "HEOS speelt eerst een korte gong en de aankondiging zodra die klaar is.",
+              "announce_chime": "Eerst klinkt een korte gong en de aankondiging zodra die klaar is. Via Music Assistant is het de gong van Music Assistant.",
               "chime_url": "Een eigen geluid in plaats van de gong van de integratie. Leeg: de gong van de integratie, aangeboden door Home Assistant; de receiver moet de lokale URL van Home Assistant bereiken.",
               "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een schuifregelaar, een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
             }
@@ -1245,6 +1245,13 @@
           "pcm": "PCM"
         }
       },
+      "zone2_channel_mode": {
+        "name": "Kanalen",
+        "state": {
+          "stereo": "Stereo",
+          "mono": "Mono"
+        }
+      },
       "zone2_quick_select": {
         "name": "Snelkeuze",
         "state": {
@@ -1389,6 +1396,12 @@
       "trigger_2": {
         "name": "Trigger 2"
       },
+      "trigger_3": {
+        "name": "Trigger 3"
+      },
+      "zone2_high_pass": {
+        "name": "Hoogdoorlaatfilter"
+      },
       "bluetooth_transmitter": {
         "name": "Bluetooth-zender"
       },
@@ -1489,6 +1502,12 @@
       },
       "zone2_channel_level_fr": {
         "name": "Niveau rechts voor"
+      },
+      "zone2_bass": {
+        "name": "Lage tonen"
+      },
+      "zone2_treble": {
+        "name": "Hoge tonen"
       },
       "tuner_frequency": {
         "name": "Tunerfrequentie"

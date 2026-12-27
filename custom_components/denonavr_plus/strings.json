@@ -164,7 +164,7 @@
               "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
               "announce_volume": "Volume of announcements (text to speech with announce), in dB. Empty: the volume as it is. After the announcement the volume, input and power are put back.",
               "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "announce_chime": "HEOS plays a short chime first and the announcement once it has ended.",
+              "announce_chime": "A short chime plays first and the announcement once it has ended. Through Music Assistant it is Music Assistant's own chime.",
               "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL.",
               "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
             }
@@ -1245,6 +1245,13 @@
           "pcm": "PCM"
         }
       },
+      "zone2_channel_mode": {
+        "name": "Channels",
+        "state": {
+          "stereo": "Stereo",
+          "mono": "Mono"
+        }
+      },
       "zone2_quick_select": {
         "name": "Quick Select",
         "state": {
@@ -1389,6 +1396,12 @@
       "trigger_2": {
         "name": "Trigger 2"
       },
+      "trigger_3": {
+        "name": "Trigger 3"
+      },
+      "zone2_high_pass": {
+        "name": "High-Pass Filter"
+      },
       "bluetooth_transmitter": {
         "name": "Bluetooth Transmitter"
       },
@@ -1489,6 +1502,12 @@
       },
       "zone2_channel_level_fr": {
         "name": "Front Right Level"
+      },
+      "zone2_bass": {
+        "name": "Bass"
+      },
+      "zone2_treble": {
+        "name": "Treble"
       },
       "tuner_frequency": {
         "name": "Tuner frequency"

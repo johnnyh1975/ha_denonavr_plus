@@ -1,0 +1,88 @@
+blueprint:
+  name: Denon AVR Plus – quiet during a call
+  description: >-
+    While a phone rings or a call runs, pause what the receiver's zone plays,
+    or mute it if it cannot be paused (a TV, a radio). After the call it goes
+    on, unless you changed the input or turned the zone off meanwhile.
+  domain: automation
+  source_url: https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/blueprints/automation/denonavr_plus/call.yaml
+  input:
+    call:
+      name: Call
+      description: >-
+        What tells of the call: a phone state sensor of the Home Assistant app
+        on Android, a call sensor of your router or telephone, or a helper you
+        switch by a shortcut.
+      selector:
+        entity: {}
+    call_states:
+      name: States that mean a call
+      description: Remove ringing to stay loud until the call is answered.
+      default:
+        - ringing
+        - offhook
+        - "on"
+      selector:
+        text:
+          multiple: true
+    receiver:
+      name: Receiver zone
+      description: The media player of the receiver's zone.
+      selector:
+        entity:
+          filter:
+            - integration: denonavr_plus
+              domain: media_player
+mode: single
+max_exceeded: silent
+trigger:
+  - trigger: state
+    entity_id: !input call
+    to: !input call_states
+variables:
+  call: !input call
+  call_states: !input call_states
+  receiver: !input receiver
+condition:
+  - condition: template
+    value_template: "{{ states(receiver) not in ['off', 'unavailable', 'unknown'] }}"
+  # Muted already: nothing to do, and nothing to undo afterwards.
+  - condition: template
+    value_template: "{{ not state_attr(receiver, 'is_volume_muted') }}"
+action:
+  - variables:
+      source: "{{ state_attr(receiver, 'source') }}"
+      # 1 is the feature "pause" of a media player.
+      pause: >-
+        {{ is_state(receiver, 'playing')
+           and (state_attr(receiver, 'supported_features') | int(0)) | bitwise_and(1) > 0 }}
+  - if: "{{ pause }}"
+    then:
+      - action: media_player.media_pause
+        target:
+          entity_id: !input receiver
+    else:
+      - action: media_player.volume_mute
+        target:
+          entity_id: !input receiver
+        data:
+          is_volume_muted: true
+  # A phone that drops off the network is no end of the call.
+  - wait_template: "{{ states(call) not in call_states + ['unavailable', 'unknown'] }}"
+  - condition: template
+    value_template: >-
+      {{ states(receiver) not in ['off', 'unavailable', 'unknown']
+         and state_attr(receiver, 'source') == source }}
+  - if: "{{ pause }}"
+    then:
+      - condition: template
+        value_template: "{{ not is_state(receiver, 'playing') }}"
+      - action: media_player.media_play
+        target:
+          entity_id: !input receiver
+    else:
+      - action: media_player.volume_mute
+        target:
+          entity_id: !input receiver
+        data:
+          is_volume_muted: false
