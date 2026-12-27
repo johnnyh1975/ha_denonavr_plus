@@ -249,9 +249,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             )
             await self.device.async_start()
             return
-        # A model-dependent control answered once stays: one late reply at a
-        # start (or a receiver in standby) must not drop its entity.
-        self.device.discovery.answered |= set((snapshot or {}).get("answered", []))
+        self.device.keep_answered(snapshot or {})
         if self.device.fast_start:
             # Everything the entities are built from came from the last start:
             # no wait at all. What it took from the snapshot is read again in

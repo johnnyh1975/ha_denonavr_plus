@@ -956,6 +956,53 @@
       "step": 1,
       "doc": "Zone 2 front right level (Z2CVFR), as the front left."
     },
+    "zone2_bass": {
+      "group": "zone",
+      "subdevice": "zone2",
+      "scope": "answered",
+      "kind": "level",
+      "query": "Z2PSBAS ?",
+      "prefix": "Z2PSBAS ",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "doc": "Zone 2 bass (Z2PSBAS, 40-60, 50 == 0 dB), range from Denon's FY21 and Marantz's 2019 command lists. Answered by a Marantz AV 20 (Z2PSBAS 50); an AVR-X2000, AVR-X2600H and AVR-X2800H do not answer. That a receiver takes a new value has not been tried."
+    },
+    "zone2_treble": {
+      "group": "zone",
+      "subdevice": "zone2",
+      "scope": "answered",
+      "kind": "level",
+      "query": "Z2PSTRE ?",
+      "prefix": "Z2PSTRE ",
+      "min": -10,
+      "max": 10,
+      "step": 1,
+      "doc": "Zone 2 treble (Z2PSTRE), as the bass."
+    },
+    "zone2_high_pass": {
+      "group": "zone",
+      "subdevice": "zone2",
+      "scope": "answered",
+      "kind": "onoff",
+      "query": "Z2HPF?",
+      "prefix": "Z2HPF",
+      "on": "ON",
+      "off": "OFF",
+      "exact_onoff": true,
+      "doc": "Zone 2 high-pass filter (Z2HPF ON/OFF), from Denon's FY21 and Marantz's 2019 command lists. Answered by a Marantz AV 20 (Z2HPFOFF); setting it has not been tried."
+    },
+    "zone2_channel_mode": {
+      "group": "zone",
+      "subdevice": "zone2",
+      "scope": "answered",
+      "kind": "enum",
+      "query": "Z2CS?",
+      "prefix": "Z2CS",
+      "values": ["ST", "MONO"],
+      "labels": ["Stereo", "Mono"],
+      "doc": "Zone 2 in stereo or mono (Z2CS ST/MONO), from Denon's FY21 and Marantz's 2019 command lists. Answered by a Marantz AV 20 (Z2CSST); setting it has not been tried."
+    },
     "sleep_timer": {
       "group": "system",
       "scope": "feature",
@@ -1260,8 +1307,9 @@
       "doc": "Per channel volume trim. Configured channels, their names and their dB ranges are all discovered from the receiver; live trims are read/written via CV<code>."
     },
     "auto_standby": {"group": "system", "scope": "answered", "kind": "enum", "query": "STBY?", "prefix": "STBY", "values": ["OFF", "15M", "30M", "60M"], "labels": ["Off", "15 min", "30 min", "60 min"], "doc": "Main zone auto standby: STBY15M, 30M, 60M and OFF, the same in every Denon and Marantz document from 2015 to 2022. 2H, 4H and 8H are the values of Z2STBY and Z3STBY only; an AVR-X2600H answers STBY15M and ignored STBY8H in the command test (tests/fixtures/command_test). Shown only when the receiver answers the query at setup."},
-    "trigger_1": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR1 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 1. TR? answers both triggers. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},
-    "trigger_2": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR2 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 2. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},
+    "trigger_1": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR1 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 1. TR? answers every trigger the receiver has; a Marantz AV 20 answered TR1 ON, TR2 ON and TR3 ON. Command format from the denonavr library (const.py, TelnetCommands); setting it has not been tried. Shown only when the receiver answers the query at setup."},
+    "trigger_2": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR2 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 2, as trigger 1."},
+    "trigger_3": {"group": "system", "scope": "answered", "kind": "onoff", "query": "TR?", "prefix": "TR3 ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "12 V trigger 3, as trigger 1; answered by a Marantz AV 20."},
     "speaker_preset": {"group": "speaker", "scope": "answered", "kind": "enum", "query": "SPPR ?", "prefix": "SPPR ", "values": ["1", "2"], "labels": ["Preset 1", "Preset 2"], "doc": "Speaker preset. Command format from the denonavr library (const.py, TelnetCommands); a Marantz AV 20 took it in its receiver test (issue #16). Shown only when the receiver answers the query at setup."},
     "bluetooth_transmitter": {"group": "system", "scope": "answered", "kind": "onoff", "query": "BTTX ?", "prefix": "BTTX ", "on": "ON", "off": "OFF", "exact_onoff": true, "doc": "Bluetooth transmitter. The same prefix also reports the output mode (SP, BT), which this control ignores. Command format from the denonavr library (const.py, TelnetCommands); not yet tried on a receiver by this integration. Shown only when the receiver answers the query at setup."},
     "dialog_enhancer": {"group": "surround", "scope": "answered", "kind": "enum", "query": "PSDEH ?", "prefix": "PSDEH ", "values": ["OFF", "LOW", "MED", "HIGH"], "labels": ["Off", "Low", "Medium", "High"], "doc": "Dialogue Enhancer. Command format from the denonavr library (const.py, TelnetCommands); a Marantz AV 20 took it in its receiver test (issue #16). Shown only when the receiver answers the query at setup."},

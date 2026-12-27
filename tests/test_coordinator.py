@@ -753,9 +753,9 @@ async def _restart_from_the_snapshot(
     telnet.push("SSQSNZMAQS1 TV", "SSQSNZMA END")
     await _settle(hass)
     # The answers of the answer-gated controls, as a start with the receiver on keeps them.
-    queries = frozenset(spec.query for spec in device._answer_gated_controls() if spec.query)
+    controls = {spec.id: False for spec in device._answer_gated_controls()}
     info = device.discovery.device
-    device.known_answers = KnownAnswers(info.model_name, info.firmware_version, queries, frozenset())
+    device.known_answers = KnownAnswers(info.model_name, info.firmware_version, controls)
     snapshot = device.discovery_snapshot()
     if not layout:
         del snapshot["layout_version"]
