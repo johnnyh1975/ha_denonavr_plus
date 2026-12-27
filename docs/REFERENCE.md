@@ -738,7 +738,8 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
 - **Signal sensors**, on receivers with the setup interface (not the AVR-X2000):
   input and output resolution, HDR, color space and color depth, and the
   input FRL rate on the Video device, the input signal's channels and the active
-  speakers on the Audio device. Input resolution and HDR start enabled; they
+  speakers on the Audio device, the latter two also with the attributes
+  `channels` (a list) and `layout` (`5.1.4`), for cards and overlays. Input resolution and HDR start enabled; they
   are read at setup, with each poll and a few seconds after an input, power or
   signal change. Resolution and HDR also follow the lines the receiver sends
   by itself over telnet (`SYSDVIN`, `SYSDVOUT`, `SSINFSIGHDR`; an AVR-X2600H
@@ -1380,7 +1381,7 @@ actions:
 
 How to build on them: [user guide, sections 4 and 6](USER_GUIDE.md#4-everyday-use).
 
-Three automation blueprints, to import in Home Assistant (Settings → Automations
+Five automation blueprints, to import in Home Assistant (Settings → Automations
 & scenes → Blueprints → Import, with the file's GitHub address):
 
 - [TV on, receiver on](../blueprints/automation/denonavr_plus/tv_on.yaml): the
@@ -1393,6 +1394,13 @@ Three automation blueprints, to import in Home Assistant (Settings → Automatio
 - [Wake up with the radio](../blueprints/automation/denonavr_plus/wake_up.yaml):
   on chosen days at a time, `wake_up` switches a zone on quietly on a source
   and lets it rise to a volume over some minutes.
+- [Music follows to another zone](../blueprints/automation/denonavr_plus/music_follows.yaml):
+  while the main zone plays, zone 2 or 3 joins it when its room is occupied and
+  turns off once the room has been empty for some minutes, but only while it
+  still follows the main zone. Optional: only some inputs count, and a volume.
+- [Quiet during a call](../blueprints/automation/denonavr_plus/call.yaml): while
+  a phone rings or a call runs, a zone pauses, or is muted if what it plays
+  cannot be paused, and goes on afterwards unless its input changed.
 
 [An example dashboard view](../examples/dashboard.yaml) shows what the standard
 cards do with this integration: the media control card with the cover or the
