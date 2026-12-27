@@ -31,6 +31,8 @@ Version history (the entry version, not the release version):
                options keep them for one release, unread.
   1.5 (1.8.0): the markers are out of the options (copied to the store
                again first, where the store lacks one).
+  1.6 (2.3.0): the second set of devices and entities, created while the
+               receiver reported 00:00:00:00:00:00 as its MAC, is removed.
 
 To add a step: raise CONFIG_VERSION or CONFIG_MINOR_VERSION in const.py,
 register a function under the version it starts from in STEPS, and add a
@@ -44,19 +46,23 @@ import logging
 from collections.abc import Awaitable, Callable
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from . import markers
 from .const import (
     CHANNEL_TRIM_MARKER,
     CONFIG_MINOR_VERSION,
     CONFIG_VERSION,
+    DOMAIN,
     OPT_CHANNELS_APPLIED,
     OPT_CHANNELS_INITIALIZED,
 )
 from .coordinator import DenonAvrConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+
+#: How the identifiers and unique ids of a receiver that reported zeros start.
+_ZERO_MAC = "00:00:00:00:00:00"
 
 #: A step brings an entry from the version it is registered under to the
 #: next one and returns that version as (major, minor). It updates the entry
@@ -130,12 +136,40 @@ async def _markers_only_in_the_store(
     return (1, 5)
 
 
+async def _remove_the_zero_mac_set(
+    hass: HomeAssistant, entry: DenonAvrConfigEntry
+) -> tuple[int, int]:
+    """1.5 -> 1.6: remove what was created for the MAC 00:00:00:00:00:00.
+
+    A receiver reported zeros for a while (issue #63), and every device and
+    entity was created a second time. From now on such an entry keeps its
+    MAC, so nothing uses the second set again. It stays where it is the only
+    one: a receiver set up while it reported zeros.
+    """
+
+    registry = dr.async_get(hass)
+    zero, others = [], False
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if any(
+            domain == DOMAIN and value.startswith(_ZERO_MAC) for domain, value in device.identifiers
+        ):
+            zero.append(device)
+        else:
+            others = True
+    if others:
+        # The entity registry removes the entities of a removed device.
+        for device in zero:
+            registry.async_remove_device(device.id)
+    return (1, 6)
+
+
 #: The steps, by the version they start from.
 STEPS: dict[tuple[int, int], Step] = {
     (1, 1): _remove_volume_sensor,
     (1, 2): _store_trim_channels,
     (1, 3): _markers_out_of_the_options,
     (1, 4): _markers_only_in_the_store,
+    (1, 5): _remove_the_zero_mac_set,
 }
 
 

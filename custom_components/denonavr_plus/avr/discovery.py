@@ -29,6 +29,7 @@ from .models import (
 from .generation import legacy_device_info
 from .parser import (
     TelnetParser,
+    is_zero_mac,
     parse_device_info,
     parse_main_zone,
     parse_upnp_description,
@@ -54,6 +55,8 @@ from .transport import (
 from .device_base import DeviceBase
 _LOGGER = logging.getLogger(__name__)
 
+#: A MAC address as Home Assistant and the parser write it.
+_MAC = re.compile(r"[0-9a-f]{2}(:[0-9a-f]{2}){5}")
 #: A ModelName element with a name in it.
 _MODEL_NAME = re.compile(r"<ModelName>\s*\*?\s*[^<\s]")
 
@@ -623,6 +626,21 @@ class DiscoveryMixin(DeviceBase):
                 for source in snapshot.get("sources", [])
             ],
             self._profile.source_names,
+        )
+
+    def keep_mac(self, *known: str | None) -> None:
+        """Without a MAC from the receiver, go on with the first one known.
+
+        A receiver can report zeros for hours (a Marantz AV8805A, issue #63).
+        Every unique id is built from the MAC, so another identifier would
+        create all devices and entities a second time.
+        """
+
+        device = self._discovery.device
+        if device.mac_address and not is_zero_mac(device.mac_address):
+            return
+        device.mac_address = next(
+            (mac for mac in known if mac and _MAC.fullmatch(mac) and not is_zero_mac(mac)), None
         )
 
     async def _async_fetch_version_info(self) -> None:

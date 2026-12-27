@@ -502,6 +502,66 @@ async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
     reload.assert_called_once_with(loaded_entry.entry_id)
 
 
+@pytest.mark.parametrize("last_start", ["real", "zeros", "none"])
+async def test_a_receiver_reporting_a_zero_mac_keeps_its_entities(
+    hass: HomeAssistant, receiver_network: None, hass_storage: dict[str, Any], last_start: str
+) -> None:
+    """Issue #63: zeros for a whole evening; whatever the last start stored, nothing is doubled."""
+    import re
+
+    real = "01:23:45:67:89:ab"
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "192.0.2.10"},
+        unique_id=real,
+        minor_version=CONFIG_MINOR_VERSION,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registries = (
+        lambda: {d.id for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)},
+        lambda: {
+            e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        },
+    )
+    before = [read() for read in registries]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    zeros = re.sub(r"<MacAddress>[^<]*<", "<MacAddress>000000000000<", deviceinfo(RECORDING))
+    key = f"{DOMAIN}.{entry.entry_id}.discovery"
+    if last_start == "none":
+        del hass_storage[key]
+    elif last_start == "zeros":
+        hass_storage[key]["data"]["device"]["mac_address"] = "00:00:00:00:00:00"
+        hass_storage[key]["data"]["device_info_xml"] = zeros
+    with patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=zeros)):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        coordinator = entry.runtime_data
+        # Set up in full, not only the media players.
+        assert not coordinator.started_offline
+        assert coordinator.device.identifier == real
+        assert [read() for read in registries] == before
+        await hass.config_entries.async_unload(entry.entry_id)
+    assert hass_storage[key]["data"]["device"]["mac_address"] == real
+
+
+async def test_an_offline_start_does_not_take_over_a_stored_zero_mac(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    """The receiver is off, and the last start stored zeros: the entry's own MAC counts."""
+    hass.config_entries.async_update_entry(loaded_entry, unique_id="01:23:45:67:89:ab")
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    key = f"{DOMAIN}.{loaded_entry.entry_id}.discovery"
+    hass_storage[key]["data"]["device"]["mac_address"] = "00:00:00:00:00:00"
+    with patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=None)):
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+        assert loaded_entry.runtime_data.started_offline
+        assert loaded_entry.runtime_data.device.identifier == "01:23:45:67:89:ab"
+
+
 async def test_a_control_answered_once_stays(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any]
 ) -> None:

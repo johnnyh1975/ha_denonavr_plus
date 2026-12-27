@@ -947,3 +947,24 @@ async def test_http_only_does_not_ask_an_older_receiver_for_its_zones(
         await hass.async_block_till_done()
     probe.assert_not_awaited()
     assert [zone.id for zone in entry.runtime_data.device.discovery.zones] == ["main"]
+
+
+@pytest.mark.parametrize(
+    ("reported", "known", "kept"),
+    [
+        ("01:23:45:67:89:ab", ("aa:bb:cc:dd:ee:ff",), "01:23:45:67:89:ab"),
+        (None, ("aa:bb:cc:dd:ee:ff", "01:23:45:67:89:ab"), "aa:bb:cc:dd:ee:ff"),
+        ("00:00:00:00:00:00", (None, "00:00:00:00:00:00", "aa:bb:cc:dd:ee:ff"), "aa:bb:cc:dd:ee:ff"),
+        # A receiver from 2010 to 2012 has none; its entry's id is the serial number.
+        (None, (None, "SN0123456789"), None),
+    ],
+)
+def test_the_known_mac_stands_in_for_a_missing_one(
+    reported: str | None, known: tuple[str | None, ...], kept: str | None
+) -> None:
+    from custom_components.denonavr_plus.avr import DenonAvrDevice
+
+    device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
+    device.discovery.device.mac_address = reported
+    device.keep_mac(*known)
+    assert device.discovery.device.mac_address == kept

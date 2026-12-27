@@ -4,6 +4,14 @@ What you have to do when you update Denon AVR Plus. Versions that need
 nothing from you are not listed. What changed in each version is in the
 [release notes](../release-notes/).
 
+## From 2.2.x to 2.3
+
+- **Only if every device showed up twice** (a receiver that reported its MAC
+  address as `00:00:00:00:00:00` for a while): the second set is removed at
+  the first start, and the original entities work again. Point automations and
+  dashboards you changed to the second set, often with `_2` at the end of the
+  entity id, back to the original ones.
+
 ## From 2.1.x to 2.2
 
 - **Music Assistant with more than one zone** (optional): the receiver now
