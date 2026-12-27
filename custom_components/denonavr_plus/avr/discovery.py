@@ -614,6 +614,8 @@ class DiscoveryMixin(DeviceBase):
         kept = snapshot.get("device_info_xml")
         self._device_info_xml = kept if isinstance(kept, str) else None
         discovery.device = DeviceInfo(**known(DeviceInfo, snapshot.get("device", {})))
+        if is_zero_mac(discovery.device.mac_address):
+            discovery.device.mac_address = None
         # The same variants as with the receiver answering: commands sent
         # once it does, and the values read, use its encodings.
         self._fit_profile(discovery.device)
@@ -637,7 +639,7 @@ class DiscoveryMixin(DeviceBase):
         """
 
         device = self._discovery.device
-        if device.mac_address and not is_zero_mac(device.mac_address):
+        if device.mac_address:
             return
         device.mac_address = next(
             (mac for mac in known if mac and _MAC.fullmatch(mac) and not is_zero_mac(mac)), None

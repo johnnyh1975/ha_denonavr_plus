@@ -677,6 +677,17 @@ def test_a_start_from_the_snapshot_uses_the_receivers_encodings() -> None:
     assert brightness is not None and brightness.width == 2
 
 
+@pytest.mark.parametrize("mac", ["00:00:00:00:00:00", "000000000000"])
+def test_restore_discovery_drops_all_zero_mac(mac: str) -> None:
+    from custom_components.denonavr_plus.avr import DenonAvrDevice
+
+    snapshot = {"device": {"model_name": "AVC-X3700H", "mac_address": mac, "serial_number": "SN123"}}
+    device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
+    device.restore_discovery(snapshot)
+    assert device.discovery.device.mac_address is None
+    assert device.identifier == "SN123"
+
+
 ANSWERS = {
     "PW?": ["PWON"],
     "STBY?": ["STBY15M"],
@@ -954,7 +965,7 @@ async def test_http_only_does_not_ask_an_older_receiver_for_its_zones(
     [
         ("01:23:45:67:89:ab", ("aa:bb:cc:dd:ee:ff",), "01:23:45:67:89:ab"),
         (None, ("aa:bb:cc:dd:ee:ff", "01:23:45:67:89:ab"), "aa:bb:cc:dd:ee:ff"),
-        ("00:00:00:00:00:00", (None, "00:00:00:00:00:00", "aa:bb:cc:dd:ee:ff"), "aa:bb:cc:dd:ee:ff"),
+        (None, (None, "00:00:00:00:00:00", "aa:bb:cc:dd:ee:ff"), "aa:bb:cc:dd:ee:ff"),
         # A receiver from 2010 to 2012 has none; its entry's id is the serial number.
         (None, (None, "SN0123456789"), None),
     ],

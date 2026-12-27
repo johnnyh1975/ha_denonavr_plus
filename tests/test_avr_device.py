@@ -1263,3 +1263,15 @@ async def test_zone2_has_its_own_volume_limit(
     await device.async_set_control("zone2_volume_limit", "070")
 
     assert telnet.sent[:2] == ["Z260", "SSVCTZ2SLIM 070"]
+
+
+@pytest.mark.parametrize("mac", ["00:00:00:00:00:00", "000000000000"])
+def test_identifier_ignores_all_zero_mac(mac: str) -> None:
+    from custom_components.denonavr_plus.avr import DenonAvrDevice
+    from custom_components.denonavr_plus.avr.models import DeviceInfo
+
+    device = DenonAvrDevice(AsyncMock(), "192.0.2.10")
+    device.discovery.device = DeviceInfo(mac_address=mac, serial_number="SN123")
+    assert device.identifier == "SN123"
+    device.discovery.device = DeviceInfo(mac_address="01:23:45:67:89:ab", serial_number="SN123")
+    assert device.identifier == "01:23:45:67:89:ab"
