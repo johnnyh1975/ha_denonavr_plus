@@ -64,6 +64,7 @@ The integration picks the right form on its own; nothing to set.
 | Web port | 8080 | 80 | 80 | 80 |
 | Now playing on network sources | HEOS: title, artist, album, cover, position, repeat, shuffle | from the on-screen list: title, artist, album, cover | as 2014–2016 | as 2014–2016 |
 | HEOS music in the media browser, announcements over HEOS, firmware update notice | yes | – | – | – |
+| Announcements through a linked Music Assistant player | yes | yes | yes | yes |
 | Graphic EQ per band, video setup, amp assign, video signal sensors (setup web interface, port 10443 or 11080) | yes | not seen | not seen | – |
 | Audio delay | 0–500 ms | 0–200 ms | 0–200 ms | 0–200 ms |
 | Auto Lip Sync | `SSALS` | `SSHOSALS` | `SSHOSALS` | `SSHOSALS` |

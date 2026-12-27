@@ -311,6 +311,30 @@ def network_linked(coordinator: DenonAvrCoordinator) -> bool:
     return network in links_on_wire(dict(entry.options), coordinator.device)
 
 
+def announcer(hass: HomeAssistant, coordinator: DenonAvrCoordinator) -> str | None:
+    """The Music Assistant player linked to the network input, to announce through.
+
+    Only Music Assistant's: its announcement call returns once the
+    announcement has played and what played before is back, which tells when
+    the zone can be put back.
+    """
+
+    entry = coordinator.config_entry
+    network = coordinator.device.network_source
+    if entry is None or network is None:
+        return None
+    link = links_on_wire(dict(entry.options), coordinator.device).get(network)
+    if link is None:
+        return None
+    item = er.async_get(hass).async_get(link.entity_id)
+    state = hass.states.get(link.entity_id)
+    if item is None or item.platform != "music_assistant" or state is None:
+        return None
+    if state.state == STATE_UNAVAILABLE or not _features(state) & MediaPlayerEntityFeature.MEDIA_ANNOUNCE:
+        return None
+    return link.entity_id
+
+
 def issue_id(entry_id: str) -> str:
     return f"{ISSUE}_{entry_id}"
 

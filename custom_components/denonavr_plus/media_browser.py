@@ -477,7 +477,7 @@ class MediaBrowserMixin(MediaPlayerBase):
         if (
             kwargs.get(ATTR_MEDIA_ANNOUNCE)
             and self._zone.is_main
-            and self._device.can_play_url
+            and (self._device.can_play_url or self._announcer is not None)
             and not media_id.startswith((_QUICK_SELECT, _SOURCE, _TUNER_PRESET, *heos_media.PREFIXES))
         ):
             await self._async_announce(media_id, kwargs.get(ATTR_MEDIA_EXTRA) or {})

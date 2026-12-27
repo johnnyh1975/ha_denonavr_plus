@@ -1182,6 +1182,16 @@ MUTATIONS: tuple[Mutation, ...] = (
         'spec.query or ""',
         ("tests/test_avr_command_test.py",),
     ),
+    Mutation(
+        "D141", "an announcement that fails puts the zone back while a newer one plays",
+        "announcement.py",
+        """            if run is not self._run:
+                # A newer announcement, or the zone switched off meanwhile.
+                raise
+""",
+        "",
+        ("tests/test_announcement.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

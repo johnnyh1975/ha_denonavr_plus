@@ -22,8 +22,6 @@ first says so; the last items move on when a version gets too large.
 - **Playback and announcements over DLNA** on receivers without HEOS, such as
   the AVR-X2000 (a UPnP media renderer). First: whether an AVR-X2000 plays an
   address it is sent, reports the end and returns to its input.
-- **Announcements through the linked Music Assistant player**, where a receiver
-  has neither HEOS nor a usable renderer.
 - **`channels` attribute** on the sensors for input channels and active speakers,
   for overlays such as CinemaOSD.
 - **Add the current station to the HEOS favorites**. To confirm on an AVR-X2600H.
