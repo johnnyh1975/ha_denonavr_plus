@@ -37,12 +37,22 @@ from .profile import ControlSpec, ProtocolProfile
 _LOGGER = logging.getLogger(__name__)
 
 
+def is_zero_mac(raw: str | None) -> bool:
+    """Return True when a MAC string consists only of zeros."""
+
+    if not raw:
+        return False
+    return raw.strip().replace(":", "").replace("-", "") == "000000000000"
+
+
 def _format_mac(raw: str | None) -> str | None:
     """Format a bare MAC such as 'AABBCCDDEEFF' as 'aa:bb:cc:dd:ee:ff'."""
 
     if not raw:
         return None
     raw = raw.strip()
+    if not raw or is_zero_mac(raw):
+        return None
     if len(raw) != 12:
         return raw
     return ":".join(raw[i : i + 2] for i in range(0, 12, 2)).lower()

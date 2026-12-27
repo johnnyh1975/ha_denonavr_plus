@@ -29,6 +29,7 @@ from .models import (
 from .generation import legacy_device_info
 from .parser import (
     TelnetParser,
+    is_zero_mac,
     parse_device_info,
     parse_main_zone,
     parse_upnp_description,
@@ -611,6 +612,8 @@ class DiscoveryMixin(DeviceBase):
         kept = snapshot.get("device_info_xml")
         self._device_info_xml = kept if isinstance(kept, str) else None
         discovery.device = DeviceInfo(**known(DeviceInfo, snapshot.get("device", {})))
+        if is_zero_mac(discovery.device.mac_address):
+            discovery.device.mac_address = None
         # The same variants as with the receiver answering: commands sent
         # once it does, and the values read, use its encodings.
         self._fit_profile(discovery.device)

@@ -64,6 +64,31 @@ def test_parse_device_info_formats_the_mac() -> None:
     assert discovery.device.mac_address == "01:23:45:67:89:ab"
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "000000000000",
+        " 000000000000 ",
+        "00:00:00:00:00:00",
+        "00-00-00-00-00-00",
+        "   ",
+    ],
+)
+def test_parse_device_info_rejects_all_zero_mac(raw: str) -> None:
+    from custom_components.denonavr_plus.avr.parser import _format_mac
+
+    assert _format_mac(raw) is None
+    xml = f"<Device_Info><ModelName>AVC-X3700H</ModelName><MacAddress>{raw}</MacAddress></Device_Info>"
+    assert parse_device_info(xml).device.mac_address is None
+
+
+def test_format_mac_keeps_non_zero_addresses() -> None:
+    from custom_components.denonavr_plus.avr.parser import _format_mac
+
+    assert _format_mac("000000000001") == "00:00:00:00:00:01"
+    assert _format_mac("01:23:45:67:89:ab") == "01:23:45:67:89:ab"
+
+
 def test_parse_device_info_classifies_avr_x() -> None:
     assert _parse("AVC-X3700H-Deviceinfo-8080.xml").device.hardware_type == "avr-x-2016"
 

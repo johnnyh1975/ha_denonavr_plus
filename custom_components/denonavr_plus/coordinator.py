@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from .avr import AvrState, DenonAvrDevice
 from .avr.models import KnownAnswers
+from .avr.parser import is_zero_mac
 from .receiver_test.capability_results import CapabilityResults
 from . import zone_rooms
 from .changes import ChangeWatch
@@ -223,9 +224,10 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         ]
         try:
             await self.device.async_discover(known, snapshot)
-            if not self.device.discovery.device.model_name and (
-                (snapshot or {}).get("device") or {}
-            ).get("model_name"):
+            snapshot_device = (snapshot or {}).get("device") or {}
+            if not self.device.discovery.device.model_name and snapshot_device.get(
+                "model_name"
+            ):
                 # A receiver still starting answers without its model (as the
                 # official integration found, core #193612); an AVR-X2000 in
                 # standby can keep doing so. Entities set up now would be named
@@ -234,6 +236,18 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
                 # (no ModelName, or a UPnP description without it) is set up
                 # as "Denon AVR", as the config flow named it.
                 raise ConnectionError("the receiver did not name its model yet")
+            snapshot_mac = snapshot_device.get("mac_address")
+            if (
+                not self.device.discovery.device.mac_address
+                and isinstance(snapshot_mac, str)
+                and snapshot_mac.strip()
+                and not is_zero_mac(snapshot_mac)
+            ):
+                # A receiver still starting can report an all-zero MAC (issue #63);
+                # falling back to the serial number or host would change every
+                # unique ID. Start from the last discovery instead until it
+                # reports its real MAC.
+                raise ConnectionError("the receiver did not report its MAC address yet")
         except ConnectionError:
             # A receiver off without network standby does not answer. With the
             # last discovery the media players can still be set up (shown off,
@@ -664,6 +678,13 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             if not identity.model_name and self.device.discovery.device.model_name:
                 # Still without the model it named before (see async_setup).
                 raise ConnectionError("the receiver did not name its model yet")
+            if (
+                not identity.mac_address
+                and self.device.discovery.device.mac_address
+                and not is_zero_mac(self.device.discovery.device.mac_address)
+            ):
+                # Still without the MAC it reported before (see async_setup).
+                raise ConnectionError("the receiver did not report its MAC address yet")
         except Exception as err:  # noqa: BLE001 - a background task must not raise
             _LOGGER.debug("Receiver answers, but not its device description yet: %s", err)
             self._identify_after = dt_util.utcnow() + RECONCILE_INTERVAL

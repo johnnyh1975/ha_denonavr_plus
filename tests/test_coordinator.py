@@ -502,6 +502,67 @@ async def test_a_receiver_without_its_model_starts_from_the_last_discovery(
     reload.assert_called_once_with(loaded_entry.entry_id)
 
 
+async def test_a_receiver_with_a_zero_mac_starts_from_the_last_discovery(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """An all-zero MAC while starting must not replace the device identity (issue #63)."""
+    import re
+
+    full = deviceinfo(RECORDING)
+    zero_mac = re.sub(
+        r"<MacAddress>[^<]*</MacAddress>", "<MacAddress>000000000000</MacAddress>", full
+    )
+    assert zero_mac != full
+    assert loaded_entry.runtime_data.device.discovery.device.mac_address == "01:23:45:67:89:ab"
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    with patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=zero_mac)):
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+        assert loaded_entry.state is ConfigEntryState.LOADED
+        coordinator = loaded_entry.runtime_data
+        assert coordinator.started_offline
+        assert coordinator.device.discovery.device.mac_address == "01:23:45:67:89:ab"
+        assert coordinator.device.identifier == "01:23:45:67:89:ab"
+        # Telnet answers, the description still reports the zero MAC: no reload yet.
+        with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+            telnet = FakeTelnet.instances[-1]
+            telnet.connected = True
+            telnet.set_available(True)
+            await _settle(hass)
+        reload.assert_not_called()
+    # It reports its real MAC again: the full setup follows.
+    coordinator._identify_after = dt_util.utcnow() - timedelta(seconds=1)
+    with (
+        patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=full)),
+        patch.object(hass.config_entries, "async_schedule_reload") as reload,
+    ):
+        telnet.push("PWON")
+        await _settle(hass)
+    reload.assert_called_once_with(loaded_entry.entry_id)
+
+
+async def test_a_snapshot_with_a_zero_mac_does_not_restore_it(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    """A snapshot saved with a zero MAC before this fix is neither waited on nor restored."""
+    import re
+
+    full = deviceinfo(RECORDING)
+    zero_mac = re.sub(
+        r"<MacAddress>[^<]*</MacAddress>", "<MacAddress>000000000000</MacAddress>", full
+    )
+    key = f"{DOMAIN}.{loaded_entry.entry_id}.discovery"
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    hass_storage[key]["data"]["device"]["mac_address"] = "00:00:00:00:00:00"
+    hass_storage[key]["data"]["device_info_xml"] = zero_mac
+    with patch.object(GoformClient, "async_get_device_info", AsyncMock(return_value=zero_mac)):
+        assert await hass.config_entries.async_setup(loaded_entry.entry_id)
+        await hass.async_block_till_done()
+    assert loaded_entry.state is ConfigEntryState.LOADED
+    assert not loaded_entry.runtime_data.started_offline
+    assert loaded_entry.runtime_data.device.discovery.device.mac_address is None
+
+
 async def test_a_control_answered_once_stays(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, hass_storage: dict[str, Any]
 ) -> None:
