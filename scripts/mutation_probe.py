@@ -1199,6 +1199,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         "",
         ("tests/test_announcement.py",),
     ),
+    Mutation(
+        "D142", "a receiver reporting a zero MAC gets every entity a second time (AV8805A, #63)",
+        "coordinator.py",
+        "        self.device.keep_mac(last, self.config_entry.unique_id)\n",
+        "",
+        ("tests/test_coordinator.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

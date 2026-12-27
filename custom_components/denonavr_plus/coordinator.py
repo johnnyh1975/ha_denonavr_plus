@@ -223,6 +223,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         ]
         try:
             await self.device.async_discover(known, snapshot)
+            self._keep_mac(snapshot)
             if not self.device.discovery.device.model_name and (
                 (snapshot or {}).get("device") or {}
             ).get("model_name"):
@@ -241,6 +242,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             if not snapshot:
                 raise
             self.device.restore_discovery(snapshot)
+            self._keep_mac(snapshot)
             self.start_path = StartPath.OFFLINE
             _LOGGER.info(
                 "%s does not answer in full; starting its media players from the last "
@@ -279,6 +281,13 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         self.config_entry.async_create_background_task(
             self.hass, self._async_after_start(), "denonavr_plus after start"
         )
+
+    def _keep_mac(self, snapshot: dict[str, Any] | None) -> None:
+        """Without a MAC from the receiver: the last start's, else the entry's."""
+
+        assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
+        last = ((snapshot or {}).get("device") or {}).get("mac_address")
+        self.device.keep_mac(last, self.config_entry.unique_id)
 
     @property
     def started_offline(self) -> bool:

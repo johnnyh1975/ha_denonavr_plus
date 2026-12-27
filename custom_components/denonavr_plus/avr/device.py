@@ -36,6 +36,7 @@ from .models import (
 from .generation import generation_of
 from .parser import (
     TelnetParser,
+    is_zero_mac,
 )
 from .profile import (
     ControlSpec,
@@ -313,7 +314,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """Stable device identifier: MAC, else serial number, else host."""
 
         device = self._discovery.device
-        return device.mac_address or device.serial_number or self._host
+        mac = device.mac_address
+        if mac and not is_zero_mac(mac):
+            return mac
+        return device.serial_number or self._host
 
     @property
     def discovery(self) -> Discovery:

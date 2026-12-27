@@ -9,6 +9,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import migrations
@@ -214,7 +215,35 @@ async def test_1_4_takes_the_markers_out_of_the_options(
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert (entry.version, entry.minor_version) == (1, 5)
+    assert (entry.version, entry.minor_version) == (CONFIG_VERSION, CONFIG_MINOR_VERSION)
     assert entry.options == {"sources": {"zone2": []}}
     # The one the store lacked comes from the options before they go.
     assert entry.runtime_data.markers.get("zone2_sources_asked") is True
+
+
+@pytest.mark.parametrize("macs", [("aa:bb:cc:dd:ee:ff", "00:00:00:00:00:00"), ("00:00:00:00:00:00",)])
+async def test_1_5_removes_the_set_created_for_a_zero_mac(
+    hass: HomeAssistant, macs: tuple[str, ...]
+) -> None:
+    """Issue #63: every device and entity existed twice; the only set stays, whatever its MAC."""
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: HOST}, version=1, minor_version=5)
+    entry.add_to_hass(hass)
+    devices, entities = dr.async_get(hass), er.async_get(hass)
+    for mac in macs:
+        for identifier in (mac, f"{mac}_zone2"):
+            device = devices.async_get_or_create(
+                config_entry_id=entry.entry_id, identifiers={(DOMAIN, identifier)}
+            )
+            entities.async_get_or_create(
+                "switch", DOMAIN, f"{identifier}_power", config_entry=entry, device_id=device.id
+            )
+
+    assert await migrations.async_migrate_entry(hass, entry)
+    await hass.async_block_till_done()
+
+    kept = {macs[0], f"{macs[0]}_zone2"}
+    left = dr.async_entries_for_config_entry(devices, entry.entry_id)
+    assert {value for device in left for _, value in device.identifiers} == kept
+    assert {item.unique_id for item in er.async_entries_for_config_entry(entities, entry.entry_id)} == {
+        f"{identifier}_power" for identifier in kept
+    }
