@@ -68,8 +68,9 @@ REQUEST_TIMEOUT = 10.0
 BROWSE_PAGE = 50
 #: The title HEOS gives a stream it cannot read the metadata of.
 _URL_STREAM = "url stream"
-#: The HEOS favorites source.
+#: The HEOS favorites source, and the service option that adds a station to it.
 FAVORITES_SID = 1028
+ADD_TO_FAVORITES = 19
 #: TuneIn, which can report itself unavailable and still play (as the HEOS
 #: integration of Home Assistant lists it regardless).
 TUNEIN_SID = 3
@@ -288,6 +289,18 @@ class HeosClient:
         """Play HEOS favorite `number` (1 and above)."""
 
         await self._request("browse/play_preset", f"pid={self._own_pid()}&preset={number}")
+
+    async def async_add_to_favorites(self) -> None:
+        """Add the station that plays now to the HEOS favorites, and read them again.
+
+        Service option 19 with the player alone is the specification's "from
+        the now playing screen"; it needs a signed-in HEOS account.
+        """
+
+        await self._request(
+            "browse/set_service_option", f"option={ADD_TO_FAVORITES}&pid={self._own_pid()}"
+        )
+        self._schedule_favorites()
 
     async def async_play_station(self, sid: int, cid: str | None, mid: str, name: str) -> None:
         query = f"pid={self._own_pid()}&sid={sid}"
@@ -807,6 +820,7 @@ class HeosClient:
 _SENT_COMMANDS = frozenset(
     {
         "browse/play_stream",
+        "browse/set_service_option",
         "player/set_play_state",
         "player/set_play_mode",
         "player/play_next",

@@ -1522,6 +1522,9 @@
       "network_restart": {
         "name": "Uruchom ponownie sieć"
       },
+      "add_favorite": {
+        "name": "Dodaj stację do ulubionych"
+      },
       "recover_audio": {
         "name": "Przywróć dźwięk"
       },
@@ -1628,6 +1631,12 @@
     },
     "heos_browse_failed": {
       "message": "Przeglądanie HEOS nie powiodło się: {error}"
+    },
+    "no_station": {
+      "message": "HEOS nie odtwarza teraz żadnej stacji radiowej; do ulubionych można dodać tylko stację."
+    },
+    "add_favorite_failed": {
+      "message": "HEOS nie dodał stacji do ulubionych: {error}"
     },
     "heos_failed": {
       "message": "HEOS tego nie odtworzył: {error}"

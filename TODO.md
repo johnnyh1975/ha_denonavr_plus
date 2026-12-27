@@ -26,7 +26,6 @@ first says so; the last items move on when a version gets too large.
   has neither HEOS nor a usable renderer.
 - **`channels` attribute** on the sensors for input channels and active speakers,
   for overlays such as CinemaOSD.
-- **Add the current station to the HEOS favorites**. To confirm on an AVR-X2600H.
 - **More blueprints**: TV off turns the receiver off, music follows to zone 2,
   pause during a call.
 - **Turn on by infrared** through Home Assistant's infrared platform, for a

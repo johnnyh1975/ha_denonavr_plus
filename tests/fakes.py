@@ -125,6 +125,9 @@ class FakeHeos:
     async def async_play_preset(self, number: int) -> None:
         self.calls.append(("play_preset", number))
 
+    async def async_add_to_favorites(self) -> None:
+        self.calls.append(("add_to_favorites", None))
+
     async def async_get_queue(self) -> list[dict[str, Any]]:
         return [
             {"queue_id": 1, "title": "Song", "artist": "Band", "album": None, "image_url": None},

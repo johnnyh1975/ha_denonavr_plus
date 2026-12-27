@@ -1522,6 +1522,9 @@
       "network_restart": {
         "name": "Netwerk herstarten"
       },
+      "add_favorite": {
+        "name": "Zender aan favorieten toevoegen"
+      },
       "recover_audio": {
         "name": "Geluid herstellen"
       },
@@ -1628,6 +1631,12 @@
     },
     "heos_browse_failed": {
       "message": "Bladeren via HEOS mislukt: {error}"
+    },
+    "no_station": {
+      "message": "HEOS speelt nu geen radiozender; alleen een zender kan aan de favorieten worden toegevoegd."
+    },
+    "add_favorite_failed": {
+      "message": "HEOS heeft de zender niet aan de favorieten toegevoegd: {error}"
     },
     "heos_failed": {
       "message": "HEOS heeft het niet afgespeeld: {error}"

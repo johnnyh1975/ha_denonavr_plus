@@ -246,3 +246,41 @@ async def test_a_preset_with_the_receivers_own_name_is_named_once(
     ]
     assert DenonAvrQuickSelectSave(coordinator, 1).translation_key == "quick_select_save_named"
     assert DenonAvrQuickSelectSave(coordinator, 2).translation_key == "quick_select_save"
+
+
+async def test_the_playing_station_is_added_to_the_heos_favorites(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """Only while a station plays, and with the reason when HEOS refuses."""
+    from custom_components.denonavr_plus.avr.transport.heos import HeosCommandError
+
+    from .common_media import _heos_state
+    from .fakes import FakeHeos
+
+    await async_enable(hass, loaded_entry, "button_add_favorite")
+    button = entity_id(hass, loaded_entry, "button_add_favorite")
+    heos = FakeHeos.instances[-1]
+
+    async def press() -> None:
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+
+    async def refused() -> str | None:
+        with pytest.raises(HomeAssistantError) as err:
+            await press()
+        return err.value.translation_key
+
+    for playing in (_heos_state(None), {**_heos_state("play"), "media_type": "song"}):
+        heos.on_update(playing)
+        await hass.async_block_till_done()
+        assert await refused() == "no_station"
+    assert heos.calls == []
+
+    heos.on_update(_heos_state("play"))
+    await hass.async_block_till_done()
+    await press()
+    assert heos.calls == [("add_to_favorites", None)]
+    error = HeosCommandError("browse/set_service_option", "User not logged in")
+    with patch.object(heos, "async_add_to_favorites", AsyncMock(side_effect=error)):
+        assert await refused() == "add_favorite_failed"
+    heos.connected = False
+    assert await refused() == "heos_unavailable"

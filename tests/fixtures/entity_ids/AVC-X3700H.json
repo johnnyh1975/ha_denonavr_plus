@@ -9,6 +9,11 @@
     "enabled": false,
     "category": "diagnostic"
   },
+  "button_add_favorite": {
+    "entity_id": "button.avc_x3700h_add_station_to_favorites",
+    "enabled": false,
+    "category": null
+  },
   "button_all_zones_mute": {
     "entity_id": "button.avc_x3700h_mute_all_zones",
     "enabled": true,
