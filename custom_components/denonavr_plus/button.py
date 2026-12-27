@@ -14,12 +14,15 @@ from typing import Any
 from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import all_zones, choices, layout_repair, no_sound, picture_check
 from .avr.models import ZoneDescriptor
 from .avr.speaker_layout import LayoutNotSeen
+from .avr.transport.heos import HeosCommandError
+from .const import DOMAIN
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .avr.refusals import Writability
 from .setting_entity import SettingEntity
@@ -66,6 +69,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[B
             )
     entities.extend(DenonAvrCommandButton(coordinator, name) for name in device.button_commands)
     entities.append(DenonAvrRecoverAudio(coordinator))
+    if device.heos_enabled:
+        entities.append(DenonAvrAddFavorite(coordinator))
     if device.speaker_layout.supported:
         entities.append(DenonAvrSpeakerLayoutApply(coordinator))
     entities.extend(
@@ -261,6 +266,43 @@ class DenonAvrWhyNoSound(DenonAvrEntity, ButtonEntity):
         entry = self.coordinator.config_entry
         assert entry is not None  # noqa: S101 -- narrows the type for mypy
         await no_sound.async_notify(self.hass, entry.entry_id, self._zone.id, result)
+
+
+class DenonAvrAddFavorite(DenonAvrEntity, ButtonEntity):
+    """Add the station HEOS plays to the HEOS favorites.
+
+    Starts disabled: only a radio station can be added, and only with a HEOS
+    account signed in on the receiver.
+    """
+
+    _attr_entity_registry_enabled_default = False
+    _attr_translation_key = "add_favorite"
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "button_add_favorite")
+
+    @receiver_action
+    async def async_press(self) -> None:
+        now = self.coordinator.data.now_playing
+        heos = self.coordinator.device.heos
+        if heos is None:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="heos_unavailable",
+                translation_placeholders={
+                    "model": self.coordinator.device.discovery.device.model_name or "receiver"
+                },
+            )
+        if not now.active or now.media_type != "station":
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_station")
+        try:
+            await heos.async_add_to_favorites()
+        except (HeosCommandError, ConnectionError, TimeoutError) as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="add_favorite_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
 
 class DenonAvrPictureCheck(DenonAvrEntity, ButtonEntity):

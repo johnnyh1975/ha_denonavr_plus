@@ -1541,6 +1541,9 @@
       "network_restart": {
         "name": "Netzwerk neu starten"
       },
+      "add_favorite": {
+        "name": "Sender zu den Favoriten"
+      },
       "recover_audio": {
         "name": "Ton wiederherstellen"
       },
@@ -1647,6 +1650,12 @@
     },
     "heos_browse_failed": {
       "message": "Durchsuchen über HEOS fehlgeschlagen: {error}"
+    },
+    "no_station": {
+      "message": "HEOS spielt gerade keinen Radiosender; nur ein Sender lässt sich zu den Favoriten hinzufügen."
+    },
+    "add_favorite_failed": {
+      "message": "HEOS hat den Sender nicht zu den Favoriten hinzugefügt: {error}"
     },
     "heos_failed": {
       "message": "HEOS hat es nicht abgespielt: {error}"

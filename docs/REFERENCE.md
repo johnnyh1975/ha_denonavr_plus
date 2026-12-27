@@ -768,6 +768,10 @@ starts at 1. Auro-Matic Strength takes the range the receiver publishes
   (`CommApiVers 0301`), which names the receiver's generation.
 - **Recover audio** (a button, starts disabled): standby and back on with the
   input it had, for a receiver that has lost its sound.
+- **Add station to favorites** (a button on receivers with HEOS, starts
+  disabled): puts the radio station HEOS plays now into the HEOS favorites. It
+  needs a HEOS account signed in on the receiver. From the HEOS specification;
+  not yet tried on a receiver.
 - **Model-dependent controls**, created only when the receiver answers their
   query at setup (they have no name in its device description): Auto Standby,
   12 V Triggers 1 to 3, Speaker Preset, Bluetooth Transmitter, Dialogue

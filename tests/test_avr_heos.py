@@ -425,6 +425,47 @@ async def test_browse_asks_and_waits_for_the_answer() -> None:
         await server.stop()
 
 
+@pytest.mark.usefixtures("socket_enabled")
+@pytest.mark.assumed(
+    "set_service_option with option 19 and the player alone adds the station that "
+    "plays now, as the HEOS CLI specification says; pressing the button on an "
+    "AVR-X2600H while a radio station plays settles it"
+)
+async def test_the_playing_station_goes_to_the_favorites() -> None:
+    """The favorites are read again afterwards, so the new one shows."""
+    names = ["Bayern 3"]
+
+    def replies(name: str, command: str) -> list[dict] | None:
+        if name == "browse/set_service_option":
+            names.append("Klassik")
+            return [_answer(name, "option=19&pid=202")]
+        if name == "browse/browse" and "sid=1028" in command:
+            stations = [
+                {"container": "no", "playable": "yes", "type": "station", "name": item, "mid": item}
+                for item in names
+            ]
+            return [_answer(name, f"sid=1028&returned={len(names)}&count={len(names)}", stations)]
+        return _browse_replies(name, command)
+
+    async def favorites(wanted: list[str]) -> None:
+        async with asyncio.timeout(2):
+            while client.favorites != wanted:
+                await asyncio.sleep(0.01)
+
+    server = _HeosServer(answer_heartbeat=True, replies=replies)
+    port = await server.start()
+    client = HeosClient("127.0.0.1", on_update=lambda _: None, port=port)
+    await client.async_start()
+    try:
+        await favorites(["Bayern 3"])
+        await client.async_add_to_favorites()
+        assert "heos://browse/set_service_option?option=19&pid=202" in _plain(server.received)
+        await favorites(["Bayern 3", "Klassik"])
+    finally:
+        await client.async_stop()
+        await server.stop()
+
+
 async def test_a_request_without_a_link_or_an_answer_fails() -> None:
     client, _ = _client()
     with pytest.raises(ConnectionError):

@@ -19,6 +19,9 @@
       "quick_select_save": {
         "default": "mdi:content-save"
       },
+      "add_favorite": {
+        "default": "mdi:heart-plus"
+      },
       "recover_audio": {
         "default": "mdi:volume-source"
       },
