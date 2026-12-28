@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1542" viewBox="0 0 600 1542" font-size="13" fill="#1f2328" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Noto Sans,Helvetica,Arial,sans-serif">
+<text x="385" y="18" text-anchor="middle" font-weight="600">Denon AVR</text>
+<text x="470" y="18" text-anchor="middle" font-weight="600">Denon HEOS</text>
+<text x="555" y="18" text-anchor="middle" font-weight="600">Denon AVR</text>
+<text x="555" y="34" text-anchor="middle" font-weight="600">Plus</text>
+<text x="8" y="74" font-weight="600">Receivers and connection</text>
+<path d="M8 84H592" stroke="#d1d9e0"/>
+<text x="8" y="102">Built in, nothing to install</text>
+<circle cx="385" cy="97" r="7" fill="#0969da"/>
+<circle cx="470" cy="97" r="7" fill="#0969da"/>
+<path d="M551 97h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 110H592" stroke="#d1d9e0"/>
+<text x="8" y="128">Maintained with Home Assistant</text>
+<circle cx="385" cy="123" r="7" fill="#0969da"/>
+<circle cx="470" cy="123" r="7" fill="#0969da"/>
+<path d="M551 123h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 136H592" stroke="#d1d9e0"/>
+<text x="8" y="154">Receivers from 2016 on</text>
+<circle cx="385" cy="149" r="7" fill="#0969da"/>
+<circle cx="470" cy="149" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M470 143a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="555" cy="149" r="7" fill="#0969da"/>
+<path d="M8 162H592" stroke="#d1d9e0"/>
+<text x="8" y="180">Receivers from 2010 to 2015</text>
+<circle cx="385" cy="175" r="7" fill="#0969da"/>
+<path d="M466 175h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="175" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M555 169a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M8 188H592" stroke="#d1d9e0"/>
+<text x="8" y="206">Mini systems and network players</text>
+<circle cx="385" cy="201" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 195a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="470" cy="201" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M470 195a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M551 201h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 214H592" stroke="#d1d9e0"/>
+<text x="8" y="232">HEOS speakers and sound bars</text>
+<path d="M381 227h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="227" r="7" fill="#0969da"/>
+<path d="M551 227h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 240H592" stroke="#d1d9e0"/>
+<text x="8" y="258">Found by itself, follows a new address</text>
+<circle cx="385" cy="253" r="7" fill="#0969da"/>
+<circle cx="470" cy="253" r="7" fill="#0969da"/>
+<circle cx="555" cy="253" r="7" fill="#0969da"/>
+<path d="M8 266H592" stroke="#d1d9e0"/>
+<text x="8" y="284">Changes arrive at once</text>
+<circle cx="385" cy="279" r="7" fill="#0969da"/>
+<circle cx="470" cy="279" r="7" fill="#0969da"/>
+<circle cx="555" cy="279" r="7" fill="#0969da"/>
+<path d="M8 292H592" stroke="#d1d9e0"/>
+<text x="8" y="310">Works without the telnet connection</text>
+<circle cx="385" cy="305" r="7" fill="#0969da"/>
+<circle cx="470" cy="305" r="7" fill="#0969da"/>
+<circle cx="555" cy="305" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M555 299a6 6 0 0 0 0 12z" fill="#0969da"/>
+<text x="8" y="348" font-weight="600">Everyday control</text>
+<path d="M8 358H592" stroke="#d1d9e0"/>
+<text x="8" y="376">Turn on and off</text>
+<circle cx="385" cy="371" r="7" fill="#0969da"/>
+<path d="M466 371h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="371" r="7" fill="#0969da"/>
+<path d="M8 384H592" stroke="#d1d9e0"/>
+<text x="8" y="402">Choose the input</text>
+<circle cx="385" cy="397" r="7" fill="#0969da"/>
+<circle cx="470" cy="397" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M470 391a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="555" cy="397" r="7" fill="#0969da"/>
+<path d="M8 410H592" stroke="#d1d9e0"/>
+<text x="8" y="428">Volume and mute</text>
+<circle cx="385" cy="423" r="7" fill="#0969da"/>
+<circle cx="470" cy="423" r="7" fill="#0969da"/>
+<circle cx="555" cy="423" r="7" fill="#0969da"/>
+<path d="M8 436H592" stroke="#d1d9e0"/>
+<text x="8" y="454">Sound mode</text>
+<circle cx="385" cy="449" r="7" fill="#0969da"/>
+<path d="M466 449h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="449" r="7" fill="#0969da"/>
+<path d="M8 462H592" stroke="#d1d9e0"/>
+<text x="8" y="480">Only the sound modes that fit the signal</text>
+<path d="M381 475h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 475h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="475" r="7" fill="#0969da"/>
+<path d="M8 488H592" stroke="#d1d9e0"/>
+<text x="8" y="506">Zones</text>
+<circle cx="385" cy="501" r="7" fill="#0969da"/>
+<path d="M466 501h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="501" r="7" fill="#0969da"/>
+<path d="M8 514H592" stroke="#d1d9e0"/>
+<text x="8" y="532">Each zone a device in its own room</text>
+<path d="M381 527h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 527h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="527" r="7" fill="#0969da"/>
+<path d="M8 540H592" stroke="#d1d9e0"/>
+<text x="8" y="558">Hide and rename inputs</text>
+<circle cx="385" cy="553" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 547a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M466 553h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="553" r="7" fill="#0969da"/>
+<path d="M8 566H592" stroke="#d1d9e0"/>
+<text x="8" y="584">Quick selects</text>
+<circle cx="385" cy="579" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 573a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="470" cy="579" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M470 573a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="555" cy="579" r="7" fill="#0969da"/>
+<path d="M8 592H592" stroke="#d1d9e0"/>
+<text x="8" y="610">Highest and turn-on volume per zone</text>
+<path d="M381 605h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 605h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="605" r="7" fill="#0969da"/>
+<path d="M8 618H592" stroke="#d1d9e0"/>
+<text x="8" y="636">Quiet mode, fade out, off when the room is empty</text>
+<path d="M381 631h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 631h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="631" r="7" fill="#0969da"/>
+<text x="8" y="674" font-weight="600">Settings of the receiver</text>
+<path d="M8 684H592" stroke="#d1d9e0"/>
+<text x="8" y="702">Audyssey</text>
+<circle cx="385" cy="697" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 691a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M466 697h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="697" r="7" fill="#0969da"/>
+<path d="M8 710H592" stroke="#d1d9e0"/>
+<text x="8" y="728">Tone, dialogue, and subwoofer level</text>
+<path d="M381 723h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 723h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="723" r="7" fill="#0969da"/>
+<path d="M8 736H592" stroke="#d1d9e0"/>
+<text x="8" y="754">Speaker levels, distances, and crossovers</text>
+<path d="M381 749h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 749h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="749" r="7" fill="#0969da"/>
+<path d="M8 762H592" stroke="#d1d9e0"/>
+<text x="8" y="780">Graphic EQ</text>
+<path d="M381 775h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 775h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="775" r="7" fill="#0969da"/>
+<path d="M8 788H592" stroke="#d1d9e0"/>
+<text x="8" y="806">HDMI output and picture settings</text>
+<path d="M381 801h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 801h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="801" r="7" fill="#0969da"/>
+<path d="M8 814H592" stroke="#d1d9e0"/>
+<text x="8" y="832">Signal, decoder, and speakers in use</text>
+<circle cx="385" cy="827" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 821a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M466 827h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="827" r="7" fill="#0969da"/>
+<path d="M8 840H592" stroke="#d1d9e0"/>
+<text x="8" y="858">Raw commands for the rest</text>
+<circle cx="385" cy="853" r="7" fill="#0969da"/>
+<path d="M466 853h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="853" r="7" fill="#0969da"/>
+<text x="8" y="896" font-weight="600">Music and devices on the inputs</text>
+<path d="M8 906H592" stroke="#d1d9e0"/>
+<text x="8" y="924">Title and cover of network music</text>
+<circle cx="385" cy="919" r="7" fill="#0969da"/>
+<circle cx="470" cy="919" r="7" fill="#0969da"/>
+<circle cx="555" cy="919" r="7" fill="#0969da"/>
+<path d="M8 932H592" stroke="#d1d9e0"/>
+<text x="8" y="950">Position, repeat, and shuffle</text>
+<path d="M381 945h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="945" r="7" fill="#0969da"/>
+<circle cx="555" cy="945" r="7" fill="#0969da"/>
+<path d="M8 958H592" stroke="#d1d9e0"/>
+<text x="8" y="976">HEOS favorites, playlists, and music services</text>
+<path d="M381 971h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="971" r="7" fill="#0969da"/>
+<circle cx="555" cy="971" r="7" fill="#0969da"/>
+<path d="M8 984H592" stroke="#d1d9e0"/>
+<text x="8" y="1002">Sign in to a HEOS account</text>
+<path d="M381 997h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="997" r="7" fill="#0969da"/>
+<path d="M551 997h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 1010H592" stroke="#d1d9e0"/>
+<text x="8" y="1028">HEOS queue</text>
+<path d="M381 1023h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="1023" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M470 1017a6 6 0 0 0 0 12z" fill="#0969da"/>
+<circle cx="555" cy="1023" r="7" fill="#0969da"/>
+<path d="M8 1036H592" stroke="#d1d9e0"/>
+<text x="8" y="1054">Groups with other HEOS speakers</text>
+<path d="M381 1049h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="1049" r="7" fill="#0969da"/>
+<path d="M551 1049h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M8 1062H592" stroke="#d1d9e0"/>
+<text x="8" y="1080">Play a URL or text to speech</text>
+<path d="M381 1075h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="470" cy="1075" r="7" fill="#0969da"/>
+<circle cx="555" cy="1075" r="7" fill="#0969da"/>
+<path d="M8 1088H592" stroke="#d1d9e0"/>
+<text x="8" y="1106">Announcement, then back to input and volume</text>
+<path d="M381 1101h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1101h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1101" r="7" fill="#0969da"/>
+<path d="M8 1114H592" stroke="#d1d9e0"/>
+<text x="8" y="1132">What an Apple TV or streamer plays</text>
+<path d="M381 1127h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1127h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1127" r="7" fill="#0969da"/>
+<path d="M8 1140H592" stroke="#d1d9e0"/>
+<text x="8" y="1158">Music Assistant into the zone you choose</text>
+<path d="M381 1153h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1153h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1153" r="7" fill="#0969da"/>
+<path d="M8 1166H592" stroke="#d1d9e0"/>
+<text x="8" y="1184">Radio presets</text>
+<circle cx="385" cy="1179" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M385 1173a6 6 0 0 0 0 12z" fill="#0969da"/>
+<path d="M466 1179h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1179" r="7" fill="#0969da"/>
+<text x="8" y="1222" font-weight="600">Automations and voice</text>
+<path d="M8 1232H592" stroke="#d1d9e0"/>
+<text x="8" y="1250">Activities such as Film or Music</text>
+<path d="M381 1245h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1245h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1245" r="7" fill="#0969da"/>
+<path d="M8 1258H592" stroke="#d1d9e0"/>
+<text x="8" y="1276">Voice: start an activity, set the sound mode</text>
+<path d="M381 1271h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1271h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1271" r="7" fill="#0969da"/>
+<path d="M8 1284H592" stroke="#d1d9e0"/>
+<text x="8" y="1302">Ready blueprints</text>
+<path d="M381 1297h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1297h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1297" r="7" fill="#0969da"/>
+<path d="M8 1310H592" stroke="#d1d9e0"/>
+<text x="8" y="1328">Duck, volume ramp, snapshot and restore</text>
+<path d="M381 1323h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1323h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1323" r="7" fill="#0969da"/>
+<text x="8" y="1366" font-weight="600">When something is off</text>
+<path d="M8 1376H592" stroke="#d1d9e0"/>
+<text x="8" y="1394">Says why there is no sound</text>
+<path d="M381 1389h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1389h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1389" r="7" fill="#0969da"/>
+<path d="M8 1402H592" stroke="#d1d9e0"/>
+<text x="8" y="1420">Says why 4K or HDR is missing</text>
+<path d="M381 1415h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1415h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1415" r="7" fill="#0969da"/>
+<path d="M8 1428H592" stroke="#d1d9e0"/>
+<text x="8" y="1446">Repairs that explain a problem</text>
+<path d="M381 1441h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1441h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1441" r="7" fill="#0969da"/>
+<path d="M8 1454H592" stroke="#d1d9e0"/>
+<text x="8" y="1472">Diagnostics to download</text>
+<circle cx="385" cy="1467" r="7" fill="#0969da"/>
+<circle cx="470" cy="1467" r="7" fill="#0969da"/>
+<circle cx="555" cy="1467" r="7" fill="#0969da"/>
+<path d="M8 1480H592" stroke="#d1d9e0"/>
+<text x="8" y="1498">Shows new receiver firmware</text>
+<path d="M381 1493h8" stroke="#59636e" stroke-width="1.5"/>
+<path d="M466 1493h8" stroke="#59636e" stroke-width="1.5"/>
+<circle cx="555" cy="1493" r="7" fill="#0969da"/>
+<path d="M8 1506H592" stroke="#d1d9e0"/>
+<text x="8" y="1524">Languages</text>
+<circle cx="385" cy="1519" r="7" fill="#0969da"/>
+<circle cx="470" cy="1519" r="7" fill="#0969da"/>
+<circle cx="555" cy="1519" r="6.25" fill="none" stroke="#0969da" stroke-width="1.5"/><path d="M555 1513a6 6 0 0 0 0 12z" fill="#0969da"/>
+</svg>

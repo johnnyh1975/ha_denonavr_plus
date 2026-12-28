@@ -1,0 +1,17 @@
+# Uses what works differently after a move, so that the repair has something to list.
+- id: evening_tv
+  alias: Evening TV
+  triggers:
+    - trigger: time
+      at: "20:00:00"
+  actions:
+    - action: media_player.select_sound_mode
+      target:
+        entity_id: media_player.living_room_receiver
+      data:
+        sound_mode: MOVIE
+    - action: denonavr.get_command
+      target:
+        entity_id: media_player.living_room_receiver
+      data:
+        command: "/goform/formiPhoneAppDirect.xml?PSSWL 50"

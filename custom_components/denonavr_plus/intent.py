@@ -3,7 +3,7 @@ silent and what it plays, by voice or LLM.
 
 Home Assistant sets this platform up with its intent integration. The
 default conversation agent reaches the intents through sentences the user
-adds (docs/USER_GUIDE.md has examples in English and German); an LLM agent
+adds (docs/VOICE.md has examples in English and German); an LLM agent
 reaches them as tools (llm.py). Speech clarity needs no intent of its own:
 its switch answers "turn on speech clarity" like any switch.
 

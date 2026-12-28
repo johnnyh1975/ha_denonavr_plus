@@ -1,0 +1,23 @@
+# The throwaway Home Assistant that take.mjs starts.
+homeassistant:
+  name: Home
+  unit_system: metric
+  time_zone: Europe/Berlin
+frontend:
+config:
+history:
+logbook:
+conversation:
+assist_pipeline:
+script:
+automation: !include automations.yaml
+media_player:
+  - platform: example_home
+binary_sensor:
+  - platform: example_home
+example_home:
+input_boolean:
+  night:
+    name: Night
+logger:
+  default: warning

@@ -13,7 +13,7 @@ records names as they were):
   subpackage of the integration (logger names such as
   `custom_components.denonavr_plus.avr`), or a file name;
 - events, `denonavr_plus_<name>`: a string the code uses;
-- menu paths, `Configure → <entry>[ → <step>]`: the entry is one of the
+- menu paths, `Configure > <entry>[ > <step>]` (or with `→`): the entry is one of the
   options menu, and each further step is a menu entry or a field label of
   the options (strings.json).
 """
@@ -35,7 +35,7 @@ FILE_SUFFIXES = {"zip", "yaml", "json", "py", "md", "png", "log"}
 
 _ACTION = re.compile(rf"\b{DOMAIN}\.([a-z_]+)")
 _EVENT = re.compile(rf"\b{DOMAIN}_([a-z_]+)")
-_MENU = re.compile(r"Configure → ([^*|`\n]+)")
+_MENU = re.compile(r"Configure (?:→|>) ([^*|`\n]+)")
 
 
 def _labels(strings: dict) -> tuple[set[str], set[str]]:
@@ -88,7 +88,7 @@ def problems() -> list[str]:
                 if f"{DOMAIN}_{name}" not in code and f'_{name}"' not in code:
                     found.append(f"{where}: event {DOMAIN}_{name} is not one the code uses")
             for path in _MENU.findall(line):
-                steps = [step for step in re.split(r"\s*→\s*", path) if step.strip()]
+                steps = [step for step in re.split(r"\s*(?:→|>)\s*", path) if step.strip()]
                 if not steps:
                     continue
                 first = steps[0].strip().rstrip(".:,;")

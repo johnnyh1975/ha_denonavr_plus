@@ -1,17 +1,17 @@
 # Contributing to Denon AVR Plus
 
-Bug reports, receiver tests and pull requests are welcome. Back to the
-[README](README.md).
+[![Hassfest](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/hassfest.yml/badge.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/hassfest.yml)
+[![HACS Validation](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/hacs.yml/badge.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/hacs.yml)
+[![Typing](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/typing.yml/badge.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/actions/workflows/typing.yml)
 
-- **Something does not work?** See [troubleshooting](docs/USER_GUIDE.md#11-troubleshooting)
-  first, then [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues)
-  with the diagnostics file (Settings → Devices & services → Denon AVR Plus →
-  ⋮ → Download diagnostics; addresses are replaced).
-- **A model that is not confirmed yet?** Run the [receiver test](#test-the-receiver)
-  and attach its diagnostics to the device-support issue.
-- **Code?** Read [AGENTS.md](AGENTS.md): the checks every change has to pass
-  (`bash scripts/check_all.sh`) and the rules for tests, private data and
-  protocol facts.
+Bug reports, receiver tests, and pull requests are welcome.
+
+| I want to | Do this |
+|---|---|
+| report a problem | Look into [troubleshooting](docs/TROUBLESHOOTING.md) first, then [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues) with the [diagnostics file](docs/TROUBLESHOOTING.md#get-help) |
+| confirm my receiver | [Test the receiver](#test-the-receiver), and share the result |
+| change the code | Read [AGENTS.md](AGENTS.md): the checks (`bash scripts/check_all.sh`), and the rules for tests, private data, and protocol facts |
+| improve the docs | Edit the page under [docs](docs). Changed a dialog? Take its picture anew with [tools/screenshots/take.mjs](tools/screenshots/take.mjs); its first lines say what it needs |
 
 ## Working models
 
@@ -27,102 +27,114 @@ Bug reports, receiver tests and pull requests are welcome. Back to the
 | Denon AVR-X2000 | | Works, with limits | Capability check ([recording](tests/fixtures/capability_check/AVR-X2000.json)). Most settings stay hidden, as on receivers before 2016 in general |
 | Denon AVR-X4000 | | Works, with limits | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X4000.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/5)); favorite stations in the source menu since 2.0.9 |
 
-Siblings of these models count as checked too, so setup asks no check of
-them: the AVR-E400 (same protocol document as the AVR-X2000) and Denon's
-other 2019 receivers, the AVR-X1600H, AVR-S950H, AVR-S750H and AVR-S650H (by
-Denon's app compatibility list), and Marantz's 2019 AV receivers SR6014,
-SR5014, NR1710 and NR1510 (by Marantz's protocol document for that year).
-Nobody has reported on them yet; a report is welcome.
+**Not in the table?**
 
-Receivers of the HEOS generation (2016 on) should work, as the integration
-adapts to what the device reports. Receivers from before 2016 work with fewer
-settings. A receiver without a network port cannot be reached at all.
+- **From 2016 on:** it should work, as the integration adapts to what the receiver reports.
+- **Before 2016:** it works with fewer settings.
+- **Without a network port:** it cannot be reached.
 
-**Report your receiver** in the Discussions category
-[Receiver reports](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/categories/receiver-reports):
-model, firmware and how well it works, with the diagnostics of a receiver
-test if you can. Each report goes into this list.
+[Compatibility](docs/COMPATIBILITY.md) has every generation.
+
+<details>
+<summary>Siblings that count as checked</summary>
+
+Setup asks no check of them, but nobody has reported on them yet. A report is welcome.
+
+- **AVR-E400**: same protocol document as the AVR-X2000.
+- **AVR-X1600H, AVR-S950H, AVR-S750H, AVR-S650H**: Denon's other 2019 receivers, by Denon's app compatibility list.
+- **SR6014, SR5014, NR1710, NR1510**: Marantz's 2019 receivers, by Marantz's protocol document for that year.
+
+</details>
+
+**Report your receiver** under
+[Receiver reports](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/categories/receiver-reports): model, firmware, and how well it works,
+with the diagnostics of a receiver test if you can. Each report goes into this list.
 
 ## Test the receiver
 
-Configure → **Test the receiver** opens a page that
-says what happens: three steps, about six minutes, and everything that changes
-is put back. **Start** begins:
+**Configure > Test the receiver** takes about six minutes and puts back everything it changes. The
+[user guide](docs/USER_GUIDE.md#7-test-a-receiver-model) shows each step.
 
-1. **Read capabilities**: about 150 read-only questions over the
-   integration's own connection (nothing is changed, commands from Home
-   Assistant still go first), about a minute and a half.
-2. **Test quietly**: settings change for a moment and are put back (see
-   below), about four minutes.
-3. **Test what you hear and see**: asked for after the quiet part, with
-   **Test now** and **Skip**. It needs someone in front of the TV.
+<p><img src="docs/images/guide/test-5-done.png" alt="The result of a receiver test (example data)" width="440"></p>
 
-Each step has its own page (step x of 3) with a checklist, the setting being
-tested right now, and one progress for the whole test. Closing the window
-stops the test and puts back what it changed. The result page is titled
-**Everything put back**, or **Check the receiver** with the settings that did
-not come back. It counts the questions answered and the commands confirmed,
-with a missing precondition, without effect, or skipped, and links to a
-receiver report in Discussions with model, firmware and version filled in;
-attach the diagnostics file there (addresses are replaced). GitHub documents
-filling in forms from the link for issues only, so for discussions the fields
-may come up empty. Nothing is sent anywhere by itself.
+**To share the result:**
 
-The test is optional. Only for a device that is not a described AV receiver
-(a system, or an interface level not seen yet;
-[Compatibility](docs/COMPATIBILITY.md)) does setup offer it once the
-receiver is connected (on by default; the first two parts, in the
-background), and a repair runs the same three parts later. A message then
-points to the issue.
+1. Select the link on the result page. It opens a receiver report with model, firmware, and version. If the fields are empty, fill them in: GitHub
+   documents this for issues only.
+2. Attach the diagnostics file. Addresses are replaced, but read it before you send it.
+
+Nothing is sent by itself.
 
 ### What a command test does
 
-Each command test reads a setting, writes a different valid
-value, waits up to 2 seconds for the receiver to confirm it, asks again, then
-writes the old value back and checks that it is back. Some settings need
-another one: bass and treble are tested with tone control on for the moment,
-the picture adjustments in the custom picture mode. What cannot be set quietly
-counts as a missing precondition instead of a failure: Audyssey settings with
-MultEQ off (it needs a calibration), Zone 2 settings with Zone 2 off.
+Each command test takes these steps:
 
-- **Quiet tests**: settings you hardly notice for a few seconds: tone,
-  Audyssey, surround and picture settings, timers, the display, ECO, Zone 2
-  levels, and the main zone's volume 0.5 dB down and back.
-- **Audible and visible tests**: mute, MultEQ and Dirac, front speakers,
-  speaker preset, HDMI output and audio output, output resolution, input mode,
-  volume limit, All Zone Stereo, Zone 2 following the main zone, a Zone 2 quick
-  select, the tuner's frequency and preset (only while a zone plays the tuner),
-  and the setup menu opened and closed on the TV.
+1. It reads the setting, and writes a different valid value.
+2. It waits up to 2 seconds for the receiver to confirm, and asks again.
+3. It writes the old value back, and checks that it is back.
 
-Never tested: power, the 12 V triggers, the Bluetooth transmitter, the input,
-the sound mode, and anything that stores or resets (tuner preset and quick
-select memory, channel level reset, network restart). A receiver in standby
-ignores settings, so a main zone that is off is turned on for the test and off
-again afterwards; if it does not come on, its settings are skipped. A test that
-is stopped (the
-connection drops, Home Assistant stops) still puts its setting back. The result
-per command is *confirmed* (echo and answer agree), *query_only* (no echo, but
-the receiver reports the new value), *echo_only*, *no_effect*, *rejected*,
-*no_value* (the receiver did not report the setting), *skipped* or
-*interrupted*, with whether the old value came back. It goes into the
-diagnostics file; attach it to the receiver report the result links to. Leave the receiver alone while it runs (a few minutes): a change made
-on it at the same time can read as a failure.
+**Leave the receiver alone while it runs.** A change made at the same time can read as a failure.
 
-The diagnostics file also shows how now playing and playback reach the
-receiver (HEOS or telnet), which now-playing fields are filled, and the
-receiver's last answer to each HEOS command it was sent, such as playing a URL.
-Titles, artists and the cover address are left out.
+<details>
+<summary>Which settings are tested, and which never</summary>
 
-At setup the integration asks the receiver which of its model-dependent
-settings it has. The answers are kept: later starts do not ask again until the
-model or firmware changes, or a new release adds a setting. A capability check
-stands in for these questions too; after one, the next start uses its answers
-(reload the integration to get settings it found).
+- **Only read:** about 150 questions, in about a minute and a half. Commands from Home Assistant still go first.
+- **Quiet**, about four minutes: tone, Audyssey, surround and picture settings, timers, the display, ECO, Zone 2 levels, and the main zone's volume
+  0.5 dB down and back.
+- **Audible and visible**, only after you select **Test now**: mute, MultEQ and Dirac, front speakers, speaker preset, HDMI output and audio output,
+  output resolution, input mode, volume limit, All Zone Stereo, Zone 2 following the main zone, a Zone 2 quick select, the tuner's frequency and
+  preset (only while a zone plays the tuner), and the setup menu opened and closed on the TV.
+- **Never:** power, the 12 V triggers, the Bluetooth transmitter, the input, the sound mode, and anything that stores or resets (tuner preset and
+  quick select memory, channel level reset, network restart).
+
+</details>
+
+<details>
+<summary>What it switches to be able to test</summary>
+
+- **A main zone that is off** is turned on, and off again afterwards. If it does not come on, its settings are skipped.
+- **Bass and treble** are tested with tone control on, and picture adjustments in the custom picture mode.
+- **What cannot be set quietly** counts as a missing precondition, not as a failure: Audyssey settings with MultEQ off (it needs a calibration), and
+  Zone 2 settings with Zone 2 off.
+- **A test that is stopped**, because the connection drops or Home Assistant stops, still puts its setting back.
+
+</details>
+
+<details>
+<summary>The results in the diagnostics file</summary>
+
+| Result | Meaning |
+|---|---|
+| *confirmed* | Echo and answer agree |
+| *query_only* | No echo, but the receiver reports the new value |
+| *echo_only* | An echo, but no answer that confirms it |
+| *no_effect*, *rejected* | The receiver kept the old value, or refused |
+| *no_value* | The receiver did not report the setting |
+| *skipped*, *interrupted* | Not tested, or stopped |
+
+Each one also says whether the old value came back. The file shows, too, how now playing and playback reach the receiver (HEOS or telnet), which fields
+are filled, and the last answer to each HEOS command. Titles, artists, and the cover address are left out.
+
+</details>
+
+<details>
+<summary>When setup offers the test, and what it remembers</summary>
+
+- **Setup offers it** only for a device that is not a known AV receiver ([Compatibility](docs/COMPATIBILITY.md)). It then runs the first two parts in
+  the background, and a message points to the issue. A repair runs all three parts later.
+- **At setup**, the integration asks the receiver which model-dependent settings it has, and keeps the answers until the model or firmware changes, or
+  a release adds a setting.
+- **A test stands in for these questions**, too. Reload the integration to get settings it found.
+
+</details>
 
 ### When setup fails
 
-Where the integration cannot be set up at all, run
-`python3 tools/probe_receiver.py <address>`: it asks the same questions and
-more (web pages, HEOS, the setup interface), changes nothing, and writes a
-summary plus the raw answers with addresses and serial numbers replaced. The
-two lists of questions are kept equal by a test.
+Run the probe on a computer in the same network:
+
+```bash
+python3 tools/probe_receiver.py <address>
+```
+
+It asks the same questions and more (web pages, HEOS, the setup interface), and changes nothing. It writes a summary and the raw answers, with
+addresses and serial numbers replaced.

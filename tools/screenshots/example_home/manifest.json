@@ -1,0 +1,10 @@
+{
+  "domain": "example_home",
+  "name": "Example home",
+  "codeowners": [],
+  "documentation": "https://github.com/johnnyh1975/ha_denonavr_plus",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "1.0.0"
+}
