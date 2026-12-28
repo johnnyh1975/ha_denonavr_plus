@@ -97,16 +97,25 @@ async def test_a_receiver_set_up_by_name_finds_its_player() -> None:
         return [_answer(name, payload=[SPEAKER, {**RECEIVER, "ip": "127.0.0.1"}])]
 
     server = _HeosServer(answer_heartbeat=True, replies=replies)
-    client = HeosClient("localhost", on_update=lambda _: None, port=await server.start())
-    await client.async_start()
-    try:
-        async with asyncio.timeout(5):
-            while client.player_id is None:
-                await asyncio.sleep(0.01)
-        assert client.player_id == 202
-    finally:
-        await client.async_stop()
-        await server.stop()
+    port = await server.start()
+    client = HeosClient("avr.example.com", on_update=lambda _: None, port=port)
+    connect = asyncio.open_connection
+
+    # The name leads to the stand-in, whatever the test machine resolves.
+    async def _resolved(host: str, port: int) -> Any:
+        assert host == "avr.example.com"
+        return await connect("127.0.0.1", port)
+
+    with patch.object(heos.asyncio, "open_connection", _resolved):
+        await client.async_start()
+        try:
+            async with asyncio.timeout(5):
+                while client.player_id is None:
+                    await asyncio.sleep(0.01)
+            assert client.player_id == 202
+        finally:
+            await client.async_stop()
+            await server.stop()
 
 
 @pytest.mark.usefixtures("socket_enabled")
