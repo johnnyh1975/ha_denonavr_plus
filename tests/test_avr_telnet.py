@@ -425,6 +425,34 @@ async def test_an_unreachable_receiver_is_retried_while_down() -> None:
     assert states == []
 
 
+@pytest.mark.parametrize(("stable", "again"), [(30.0, False), (0.0, True)])
+async def test_a_receiver_that_hangs_up_is_retried_more_and_more_slowly(
+    stable: float, again: bool
+) -> None:
+    """Each connection reads the full state; only a session that lasted starts the waits over."""
+    connections = 0
+
+    async def _hang_up(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        nonlocal connections
+        connections += 1
+        writer.close()
+
+    server = await asyncio.start_server(_hang_up, LOOPBACK, 0)
+    client = TelnetClient(
+        LOOPBACK, on_line=lambda line: None, port=server.sockets[0].getsockname()[1]
+    )
+    with (
+        patch.object(telnet, "RECONNECT_BACKOFF_MIN", 0.05),
+        patch.object(telnet, "RECONNECT_STABLE", stable),
+    ):
+        await client.async_start()
+        await asyncio.sleep(1.2)
+        await client.async_stop()
+    server.close()
+    # Waits of 0.05, 0.1, 0.2, 0.4, 0.8 s against 0.05 s each time.
+    assert (connections > 6) is again
+
+
 async def test_a_line_that_fails_to_be_handled_keeps_the_session(
     receiver: FakeReceiver,
 ) -> None:

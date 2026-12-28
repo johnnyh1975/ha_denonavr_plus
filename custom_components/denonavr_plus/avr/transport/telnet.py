@@ -41,6 +41,7 @@ from ..const import (
     POWER_ON_SETTLE,
     RECONNECT_BACKOFF_MAX,
     RECONNECT_BACKOFF_MIN,
+    RECONNECT_STABLE,
     REPLY_TIMEOUT_MAX,
     REPLY_TIMEOUT_MIN,
     SILENCE_TIMEOUT,
@@ -297,11 +298,13 @@ class TelnetClient:
     async def _manage(self) -> None:
         """Keep the connection up, reconnecting with exponential backoff."""
 
+        loop = asyncio.get_running_loop()
         backoff = RECONNECT_BACKOFF_MIN
         while not self._stopped:
+            opened: float | None = None
             try:
                 await self._connect()
-                backoff = RECONNECT_BACKOFF_MIN
+                opened = loop.time()
                 await self._run_session()
             except asyncio.CancelledError:
                 raise
@@ -318,6 +321,8 @@ class TelnetClient:
 
             if self._stopped:
                 break
+            if opened is not None and loop.time() - opened >= RECONNECT_STABLE:
+                backoff = RECONNECT_BACKOFF_MIN
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, RECONNECT_BACKOFF_MAX)
 

@@ -39,6 +39,7 @@ from ..const import (
     CONNECT_TIMEOUT,
     RECONNECT_BACKOFF_MAX,
     RECONNECT_BACKOFF_MIN,
+    RECONNECT_STABLE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -122,6 +123,8 @@ class HeosClient:
         self._manager_task: asyncio.Task[None] | None = None
         self._stopped = False
         self._pid: int | None = None
+        # The receiver's address as connected to, where `host` is a name.
+        self._address: str | None = None
         # Loop time of the last message received, for the heartbeat.
         self._last_received = 0.0
         # Current snapshot; only re-broadcast when something actually changes.
@@ -488,11 +491,13 @@ class HeosClient:
     async def _manage(self) -> None:
         """Keep the HEOS connection up, reconnecting with backoff. Never raises."""
 
+        loop = asyncio.get_running_loop()
         backoff = RECONNECT_BACKOFF_MIN
         while not self._stopped:
+            opened: float | None = None
             try:
                 await self._connect()
-                backoff = RECONNECT_BACKOFF_MIN
+                opened = loop.time()
                 await self._run_session()
             except asyncio.CancelledError:
                 raise
@@ -502,13 +507,18 @@ class HeosClient:
                 await self._close_socket()
             if self._stopped:
                 break
+            if opened is not None and loop.time() - opened >= RECONNECT_STABLE:
+                backoff = RECONNECT_BACKOFF_MIN
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, RECONNECT_BACKOFF_MAX)
 
     async def _connect(self) -> None:
-        self._reader, self._writer = await asyncio.wait_for(
+        self._reader, writer = await asyncio.wait_for(
             asyncio.open_connection(self._host, self._port), timeout=CONNECT_TIMEOUT
         )
+        self._writer = writer
+        peer = writer.get_extra_info("peername")
+        self._address = str(peer[0]) if peer else None
         _LOGGER.debug("HEOS connected to %s:%s", self._host, self._port)
         # Drain any stale queued commands from a previous session, then bootstrap.
         while not self._queue.empty():
@@ -614,13 +624,23 @@ class HeosClient:
 
         if command == "player/get_players":
             player = self._own_player(message.get("payload") or [])
-            if player is not None:
-                self._pid = player.get("pid")
+            pid = player.get("pid") if player is not None else None
+            if pid != self._pid:
+                if self._pid is not None:
+                    # What was shown belongs to the player it was before.
+                    self._apply_state("stop")
+                self._pid = pid
+            if pid is not None:
                 # Bootstrap the current media and transport state.
                 self._request_now_playing()
                 self._request_play_state()
                 self._request_play_mode()
                 self._schedule_favorites()
+            return
+
+        if command == "event/players_changed":
+            # Players joined or left: the receiver's own may be among them.
+            self._queue.put_nowait("heos://player/get_players")
             return
 
         if command in ("event/sources_changed", "event/user_changed"):
@@ -682,24 +702,24 @@ class HeosClient:
         """Pick the receiver's own player from the HEOS system's player list.
 
         The list holds every HEOS device in the home, so the first entry can be
-        a speaker. Match on the address the receiver was set up with; the
-        players carry it in an ``ip`` field. Without a match, a lone player is
-        the receiver; with several and no match the first is kept (as before),
-        which the debug log records.
+        a speaker. Match on the address the receiver was set up with, or the
+        one that name led to; the players carry it in an ``ip`` field. Without
+        a match, a lone player is the receiver, and so is the only one without
+        an address. Otherwise none is: a guess would show and control another
+        device. The list is read again when it changes.
         """
 
         if not players:
             return None
         for player in players:
-            if player.get("ip") == self._host:
+            if player.get("ip") and player["ip"] in (self._host, self._address):
                 return player
-        if len(players) > 1:
-            _LOGGER.debug(
-                "No HEOS player has the address %s; using %s",
-                self._host,
-                players[0].get("name"),
-            )
-        return players[0]
+        unnamed = [player for player in players if not player.get("ip")]
+        for candidates in (players, unnamed):
+            if len(candidates) == 1:
+                return candidates[0]
+        _LOGGER.debug("None of %s HEOS players has the address %s", len(players), self._host)
+        return None
 
     def _is_own(self, attrs: dict[str, str]) -> bool:
         return self._pid is not None and attrs.get("pid") == str(self._pid)
@@ -736,8 +756,13 @@ class HeosClient:
     def _apply_progress(self, attrs: dict[str, str]) -> None:
         try:
             position = int(attrs["cur_pos"]) / 1000
-            duration = int(attrs["duration"]) / 1000
+            # A stream has no length: 0.
+            duration = int(attrs["duration"]) / 1000 or None
         except (KeyError, ValueError):
+            return
+        if not position and duration is None:
+            # Neither is reported: no position, rather than one stuck at 0.
+            self._update(position=None, duration=None, position_at=None)
             return
         expected = self._expected_position()
         if (
@@ -745,7 +770,7 @@ class HeosClient:
             or abs(position - expected) > _POSITION_JUMP
             or duration != self._snapshot.get("duration")
         ):
-            self._update(position=position, duration=duration or None, position_at=self._clock())
+            self._update(position=position, duration=duration, position_at=self._clock())
 
     def _request_play_state(self) -> None:
         if self._pid is not None:
