@@ -100,7 +100,9 @@ modules start at 95 %.
     a recorded receiver are pinned in
     `tests/fixtures/entity_ids/AVC-X3700H.json`; update it on purpose
     (`UPDATE_ENTITY_SNAPSHOT=1 pytest tests/test_entity.py`) and say in the
-    pull request what changed for users.
+    pull request what changed for users. Names that dashboard cards of
+    others use (`docs/CARDS.md`) are pinned in `tests/fixtures/card_api.json`:
+    adding is fine, removing or renaming needs an announcement first.
 
 ## Pull requests
 

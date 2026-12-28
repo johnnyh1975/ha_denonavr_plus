@@ -32,7 +32,7 @@ After the move, a repair lists every place in your automations and scripts that 
 | `denonavr.get_command` | An entity from the [table below](#what-you-get), or `denonavr_plus.send_command` |
 | `denonavr.set_dynamic_eq` | `switch.turn_on` and `switch.turn_off` on *Dynamic EQ* |
 | `denonavr.update_audyssey` | Nothing: the values update themselves |
-| Attribute `sound_mode_raw` | The *Sound Mode* sensor |
+| Attribute `sound_mode_raw` | Nothing: the media player has it here, too |
 | Attribute `dynamic_eq` | The *Dynamic EQ* switch |
 | Sound modes `MOVIE`, `MUSIC`, `GAME` | The *Sound Mode Group* select. The media player lists the receiver's own modes. |
 

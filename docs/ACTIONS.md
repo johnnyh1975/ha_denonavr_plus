@@ -257,6 +257,7 @@ The keys of the receiver's on-screen menu. The remote entity starts disabled.
 
 - **Keys**: `up`, `down`, `left`, `right`, `enter`, `back`, `option`, `info`
 - **Menus**: `channel_level`, `setup_menu_on`, `setup_menu_off`
+- **Confirmed** so far is only the setup menu, on an AVR-X2600H. The keys follow the protocol documents.
 
 ```yaml
 action: remote.send_command

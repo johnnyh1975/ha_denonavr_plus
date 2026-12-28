@@ -146,14 +146,19 @@ const buttons = (entity, name) => ({
   features: [{type: 'select-options', style: 'buttons'}],
 });
 
-/** Dashboards: the example of examples/dashboard.yaml, and the two single cards. */
+/** Dashboards: examples/dashboard.yaml, the card of docs/CARDS.md, and the two single cards. */
 export async function dashboards(b, api, root, python) {
   const example = fs.readFileSync(path.join(root, 'examples/dashboard.yaml'), 'utf8').replaceAll('avr_x2600h', 'avc_x3700h');
   const heading = {type: 'heading', heading: 'Living room'};
   const activities = [heading, buttons('select.avc_x3700h_activity', 'Activity'), player(PLAYER, ['volume-slider', 'source', 'sound-mode'])];
   const one = [heading, {type: 'media-control', entity: PLAYER}, player(PLAYER, ['volume-slider', 'source', 'sound-mode'])];
   const section = (cards) => ({title: 'Receiver', type: 'sections', max_columns: 1, sections: [{type: 'grid', cards}]});
-  const views = [{...section(activities), path: 'activities'}, {...section(one), path: 'one'}];
+  // From the page itself, so that the picture shows what is to be copied.
+  const [, copied] = fs.readFileSync(path.join(root, 'docs/CARDS.md'), 'utf8').match(/```yaml\n(.*?)```/s);
+  const card = {...fromYaml(copied.replaceAll('avr_x2600h', 'avc_x3700h'), python), grid_options: {columns: 'full'}};
+  const views = [
+    {...section(activities), path: 'activities'}, {...section(one), path: 'one'}, {...section([heading, card]), path: 'card'},
+  ];
   await api.ws('lovelace/dashboards/create', {url_path: 'example-cards', title: 'Cards', mode: 'storage', show_in_sidebar: false});
   await api.ws('lovelace/config/save', {url_path: 'example-cards', config: {views}});
   await api.ws('lovelace/dashboards/create', {
@@ -165,6 +170,9 @@ export async function dashboards(b, api, root, python) {
   await sleep(2500);
   await b.open('/example-cards/activities', 520, 700);
   await b.part('activity-buttons', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
+
+  await b.open('/example-cards/card', 520, 900);
+  await b.part('card-example', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
 
   await b.open('/example-cards/one', 520, 800);
   await b.part('one-player', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
