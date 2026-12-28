@@ -6,6 +6,7 @@ entities. For a dashboard of your own, start from the [example dashboard](AUTOMA
 | I want to | Go to |
 |---|---|
 | show and control a receiver with one entity | [Start with the media player](#start-with-the-media-player) |
+| see an example | [An example](#an-example) |
 | find its other settings | [Find the other entities](#find-the-other-entities) |
 | show and set the volume in dB | [Volume](#volume) |
 | add arrow keys for the on-screen menu | [Remote](#remote) |
@@ -26,6 +27,46 @@ Each zone has one media player. It has the usual attributes and actions of Home 
 - **Show a button only when `supported_features` has it.** Play and pause come and go with the input.
 - **Take `source_list` and `sound_mode_list` as they are.** They depend on the receiver, the signal, and the user's choice.
 - **Title and cover** are in the usual attributes, also for a linked player.
+
+## An example
+
+These are Home Assistant's own cards. The volume in dB, the limit, and the sound mode are attributes of the media player.
+
+<p><img src="images/guide/card-example.png" alt="A tile with volume, source, and sound mode, and below it the volume in dB, the highest volume, and the receiver's word for the sound mode (example data)" width="420"></p>
+
+```yaml
+type: vertical-stack
+cards:
+  - type: tile
+    entity: media_player.avr_x2600h
+    name: Receiver
+    features_position: bottom
+    features:
+      - type: media-player-volume-slider
+      - type: media-player-source
+      - type: media-player-sound-mode
+  - type: entities
+    entities:
+      - type: attribute
+        entity: media_player.avr_x2600h
+        attribute: volume_db
+        name: Volume
+        icon: mdi:volume-high
+        suffix: "\u00a0dB"
+      - type: attribute
+        entity: media_player.avr_x2600h
+        attribute: max_volume_db
+        name: Highest volume
+        icon: mdi:volume-vibrate
+        suffix: "\u00a0dB"
+      - type: attribute
+        entity: media_player.avr_x2600h
+        attribute: sound_mode_raw
+        name: Sound mode
+        icon: mdi:surround-sound
+```
+
+Replace `avr_x2600h` with your receiver's.
 
 ## Find the other entities
 
