@@ -18,10 +18,14 @@ December 2026, Home Assistant 2026.12.*
 | The receiver, and HEOS favorites, playlists and the queue on it | Both built-in ones, or **Denon AVR Plus** alone |
 | The receiver in a group with HEOS speakers | **Denon HEOS** for the group, plus one of the other two for the receiver |
 | The receiver's settings too: Audyssey, speaker levels, HDMI output, graphic EQ | **Denon AVR Plus** |
-| A mini system or network player (Marantz M-CR611, Denon RCD-N9 …) | **Denon AVR Network Receivers**; Denon AVR Plus is made for AV receivers |
+| An AV receiver from before 2016 | **Denon AVR Network Receivers**; Denon AVR Plus works too, with fewer settings than on newer ones |
+| A mini system without HEOS (Marantz M-CR611, Denon RCD-N9 …) | **Denon AVR Network Receivers**; Denon AVR Plus is made for AV receivers |
+| A mini system with HEOS (Denon CEOL N10, N12) | **Denon HEOS**; it cannot switch the system on or off. Users report that Denon AVR Network Receivers does not connect to these |
 
-Marantz receivers use the same integrations; "Marantz" in Home Assistant's
-list leads to Denon AVR Network Receivers.
+Marantz receivers use the same integrations: under "Marantz" in Home
+Assistant's list, choose **Marantz**, which leads to Denon AVR Network
+Receivers. The RS-232 and infrared entries under Denon and Marantz are for a
+serial cable or an infrared transmitter, not for the network.
 
 ## What each one does
 
@@ -48,22 +52,24 @@ Stay with **Denon AVR Network Receivers** if you
 - prefer what ships with Home Assistant and is maintained with it, or
 - have it running and miss nothing.
 
-It updates live over the receiver's control connection (telnet), as Denon AVR
-Plus does. Switching does not make it faster.
+With *Use Telnet connection* on in its options (the default for new setups),
+it updates live, as Denon AVR Plus does. If yours lags, switch that on first:
+without it, the integration asks the receiver every 10 seconds.
 
 ## When you need both, and what that means
 
 `denonavr` knows the receiver, `heos` knows the music. With both, the receiver
 has two media players: one switches it on and selects the input, the other
-shows the queue and plays favorites. That works, and the two do not get in
-each other's way. To see them as one, Home Assistant describes a
+plays favorites and playlists. The queue is there through actions such as
+`heos.get_queue`, not in the media browser. That works, and the two do not get
+in each other's way. To see them as one, Home Assistant describes a
 [universal media player](https://www.home-assistant.io/integrations/universal/#denon-avr--heos)
 that combines them; you set it up in YAML, per receiver.
 
 ## When Denon AVR Plus is worth it
 
 - You want **one player** with input, volume, sound mode and what plays,
-  without a universal media player.
+  without a universal media player, and the HEOS queue in its media browser.
 - You want to **change settings** from a dashboard or an automation: Audyssey,
   subwoofer and speaker levels, dialogue, HDMI output, graphic EQ. What shows
   up depends on what your receiver has.
@@ -79,7 +85,7 @@ accept a single control connection. Denon HEOS can stay on next to either.
 **Trying it is reversible.** Denon AVR Plus can take over the entity IDs, rooms
 and history of the official integration, and **Configure → Undo the move** gives
 them back. Make a backup first, above all if you also move the player from
-Denon HEOS, which is the newer part.
+Denon HEOS: that part has not been tried on a real HEOS installation yet.
 [What changes when you switch](MIGRATING.md)
 
 ## Common questions
@@ -100,7 +106,8 @@ services. Volume, play and pause work without one.
 **The Audyssey MultEQ app cannot connect. Why?** Home Assistant holds the
 receiver's control connection. With `denonavr`, switch off *Use Telnet
 connection* in its options while you use the app; with Denon AVR Plus, switch on
-**HTTP only** under **Configure → Connection**.
+**HTTP only** under **Configure → Connection**. Until you switch it back,
+changes show up with a delay, and Denon AVR Plus has fewer settings.
 
 **And Music Assistant?** It plays to the receiver over HEOS, AirPlay or DLNA,
 whichever integration you choose here. There is also a
