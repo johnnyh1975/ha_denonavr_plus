@@ -4,7 +4,8 @@ This page is for you if your receiver runs in Home Assistant's own
 **Denon AVR Network Receivers** integration (`denonavr`), maybe together with
 **Denon HEOS** (`heos`), and you wonder what changes when you switch. The
 switch is a move: your entity IDs, rooms and history come along, and one
-click takes everything back.
+click takes everything back. Not sure you need to?
+[Denon AVR or HEOS, which one do I need?](DENON_AVR_OR_HEOS.md)
 
 The step-by-step part with every detail is in the
 [user guide, section 8](USER_GUIDE.md#8-move-over-from-another-denon-integration).

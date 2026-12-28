@@ -144,7 +144,8 @@ all you need, if you prefer what comes built in, or for a receiver from
 before 2016. Denon AVR Plus, if you want the receiver's settings, zones in
 their own rooms, or HEOS playback in the same place. Switching is reversible:
 [move over](docs/USER_GUIDE.md#8-move-over-from-another-denon-integration)
-and back without losing entity IDs or history.
+and back without losing entity IDs or history. The short version for all
+three: [Denon AVR or HEOS, which one do I need?](docs/DENON_AVR_OR_HEOS.md)
 
 ## Supported receivers
 
@@ -209,6 +210,7 @@ across VLANs, ports 23 and 8080 open
 | Document | Read it when |
 |---|---|
 | **[User guide](docs/USER_GUIDE.md)** | You set up and use the receiver: step by step, with screenshots and recommended settings. Start here. |
+| [Denon AVR or HEOS?](docs/DENON_AVR_OR_HEOS.md) | You wonder which integration you need, the built-in ones or this one. |
 | [Compatibility](docs/COMPATIBILITY.md) | You want to know whether your receiver works and what differs by generation. |
 | [Reference](docs/REFERENCE.md) | You look up an entity, option, action, port or limitation. |
 | [Upgrading](docs/UPGRADING.md) | You update, or move over from another Denon integration. |

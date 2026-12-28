@@ -23,6 +23,7 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Read-only probe of a receiver's capabilities | `tools/probe_receiver.py` |
 | Release notes, one file per version | `release-notes/` |
 | User guide (with screenshots) and reference | `docs/USER_GUIDE.md`, `docs/REFERENCE.md` |
+| Which integration fits, the built-in ones or this one | `docs/DENON_AVR_OR_HEOS.md` |
 | Switching from the official integration | `docs/MIGRATING.md` |
 | How to contribute and test a receiver | `CONTRIBUTING.md` |
 | Upgrade notes | `docs/UPGRADING.md` |
