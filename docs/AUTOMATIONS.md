@@ -6,6 +6,7 @@ Blueprints, triggers, and cards to copy. For the actions they use, see [Actions]
 |---|---|
 | use a ready automation | [Blueprints](#blueprints) |
 | copy a dashboard | [Example dashboard](#example-dashboard) |
+| use a card made for receivers | [Cards by others](#cards-by-others) |
 | react when input, sound, or picture changes | [Triggers for changes](#device-triggers-changes) |
 | turn on a receiver without network standby | [Turn on requested](#device-trigger-turn-on-requested) |
 | react when the receiver follows a player | [Input followed](#event-input-followed) |
@@ -67,6 +68,22 @@ features:
   - type: select-options
     style: buttons
 ```
+
+## Cards by others
+
+These worked with Denon AVR Plus in a test with a simulated receiver in December 2026, not with a real one. They come from their
+own authors, and we have no part in them.
+
+| Card | What it is | Good to know |
+|---|---|---|
+| [denon-avr-dashboard](https://github.com/mksp1996/denon-avr-dashboard) | A page in the sidebar, like a remote | In German. Shows the settings on the receiver's own device, not those on Audio, Speakers, and Zone 2 |
+| [ampli-panel-card](https://github.com/madmicio/ampli-panel-card) | The front of an amplifier, with zone 2 | Set it up in YAML, because its editor does not list Denon AVR Plus. Shows *MAIN OFF* while a linked player is idle |
+| [Denon Combo Card](https://github.com/tobivankenobi97/ha-denon-combo-card) | What plays, volume, source, and sound mode | Looks up missing covers on the internet; can be turned off |
+| [Home Theater Card](https://github.com/mvheimburg/lovelace-home-theater) | Sources, volume, and power for a TV and a receiver | Tried without a TV. The dB need the option below |
+| [Marantz Volume](https://github.com/mkraftman/mkraftman-marantz-volume) | A volume slider | The dB need the option below |
+
+**If a card shows other dB than the receiver**, turn on [**Volume scale of the official integration**](OPTIONS.md#volume). It
+changes what the percentages mean, also in your automations.
 
 ## Device triggers: changes
 
