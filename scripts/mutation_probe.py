@@ -1239,6 +1239,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         "                if mac:\n",
         ("tests/test_config_flow.py",),
     ),
+    Mutation(
+        "D147", "the graphic EQ writes the previous channel's curve to the one chosen now",
+        "avr/graphic_eq.py",
+        "            self.state = replace(self.state, bands={})\n",
+        "            pass\n",
+        ("tests/test_avr_graphic_eq.py",),
+    ),
+    Mutation(
+        "D148", "the graphic EQ sets every other band to 0 dB when its curve could not be read",
+        "avr/graphic_eq.py",
+        "            if not self.state.bands:\n                raise SetupWriteError(\"graphic EQ\")\n",
+        "",
+        ("tests/test_avr_graphic_eq.py",),
+    ),
+    Mutation(
+        "D149", "a late answer for the previous channel becomes the curve of the one chosen now",
+        "avr/graphic_eq.py",
+        "        if xml is None or channel != self._channel:\n",
+        "        if xml is None:\n",
+        ("tests/test_avr_graphic_eq.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",
