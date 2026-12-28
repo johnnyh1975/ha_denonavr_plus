@@ -36,6 +36,8 @@ DEVICEINFO = ROOT / "tests" / "fixtures" / "denonavr" / "AVC-X3700H-Deviceinfo-8
 #: Source names as a user may have named them: neutral ones for screenshots.
 RENAMED = {
     "Wohnen": "Media Player",
+    "Mediabox Next": "Cable box",
+    "Panasonic BD": "Blu-ray",
     "Quick Select 1": "TV",
     "Quick Select 2": "Music",
     "Quick Select 3": "Radio",

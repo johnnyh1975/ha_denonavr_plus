@@ -24,14 +24,11 @@ what is special here.
 <details>
 <summary>Details: rooms and names</summary>
 
-- A sub-device without a room takes the receiver's, and moves along with it. One you put
-  in another room stays there. Zones keep a room of their own.
-- When a zone's name on the receiver (Zone Rename) matches a room in Home Assistant, the
-  zone goes there once, while it has no room. Case, spaces, and umlauts do not matter:
-  *Kueche* finds *Küche*. No room is created. Confirmed on an AVR-X2600H.
-- **Firmware** on the device page includes the DTS decoder's version where it is reported,
-  for example `3.139.174 (DTS 4.30.10.15)`. The hardware is the HEOS network module. The
-  model ID, such as `CommApiVers 0301`, names the [generation](COMPATIBILITY.md#generations).
+- A sub-device moves with the receiver, unless you give it a room of its own.
+- When a zone's name on the receiver (Zone Rename) matches a room in Home Assistant, the zone goes there once. Case, spaces, and
+  umlauts do not matter.
+- **Firmware** includes the DTS decoder's version where it is reported: `3.139.174 (DTS 4.30.10.15)`. The hardware is the HEOS
+  network module, and the model ID, such as `CommApiVers 0301`, names the [generation](COMPATIBILITY.md#generations).
 
 </details>
 
@@ -56,10 +53,8 @@ whole group under **Configure > Entities**. Home Assistant keeps your choice.
 <details>
 <summary>Details: channel levels follow the speakers</summary>
 
-- When you remove a speaker on the receiver, its level is disabled. When you set it up
-  again, the level comes back if you use channel levels.
+- The Speakers group shows the levels of the speakers the receiver has. Remove one there, and its level is disabled here.
 - A level you disabled yourself stays disabled.
-- The Speakers group shows the levels of the speakers the receiver has.
 
 </details>
 
@@ -87,46 +82,34 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 <details>
 <summary>Details: playing media and HEOS</summary>
 
-- On receivers with HEOS, the main zone plays any URL and Home Assistant's media sources.
-  This has not been tried on a receiver yet. Other zones hear it by joining the main zone.
-- Albums and playlists play as a whole: now, next, at the end, or replacing the queue
-  (`enqueue` of `play_media`). Tracks and stations play alone.
-- `play_media` takes a favorite or quick select by name or number, for example
-  `media_content_type: favorite`, `media_content_id: Bayern 3`. For a tuner preset, play
-  `tuner_preset/01`. Named presets are found by their name too.
-- Zone 2 has its own quick selects in the browser. Folders are in pages of 50.
-- Favorites need the receiver signed in to a HEOS account, which the HEOS app normally has
-  done. This integration asks for no account.
-- `app_name` is the HEOS service, such as TuneIn, and `media_channel` the station. A
-  playback error raises a repair until something plays again.
-- A zone in standby turns on when you choose an input, a sound mode, or something to play.
+- **With HEOS**, the main zone plays any URL and Home Assistant's media sources (not tried on a receiver yet). Other zones hear it
+  when they join the main zone.
+- **Albums and playlists** play as a whole: now, next, at the end, or replacing the queue (`enqueue` of `play_media`).
+- **By name:** `play_media` takes a favorite, a quick select, or a tuner preset, for example `media_content_type: favorite` and
+  `media_content_id: Bayern 3`, or `tuner_preset/01`.
+- **Favorites** need the receiver signed in to a HEOS account, which the HEOS app normally has done.
+- **Attributes:** `app_name` is the HEOS service, such as TuneIn, and `media_channel` the station.
+- **A zone in standby** turns on when you choose an input, a sound mode, or something to play.
 
 </details>
 
 <details>
 <summary>Details: tuner, zones, and buttons</summary>
 
-- On DAB, the program type stands in for the artist and the ensemble for the album, as far
-  as the receiver reports them. Scrolling text and slideshow stay on its screen.
-- Play, pause, and skip show only while a network source or linked player plays; on the
-  tuner, skip only. Receivers without HEOS take them over telnet.
-- Zone 2 on the main zone's input or a network source shows what plays there, with its
-  buttons.
+- On DAB, the program type stands in for the artist, and the ensemble for the album.
+- Play, pause, and skip show only while a network source or linked player plays. The tuner has skip only.
+- Zone 2 on the main zone's input or a network source shows what plays there.
 - Leaving a group keeps the current input. Only the main zone leads.
-- The input list also has the quick selects, and favorite stations on receivers from 2012 to
-  2014.
 
 </details>
 
 <details>
 <summary>Details: announcements</summary>
 
-- Text to speech (`tts.speak`) and voice assistants use them. `extra: {volume: 0.5}` sets
-  the volume for one call.
-- The sound mode follows the input. HEOS music that played before does not resume.
-- Without HEOS, they play through the linked
-  [Music Assistant](MUSIC_ASSISTANT.md#announcements) player. Music Assistant's own music goes
-  on afterwards. Not yet tried on a receiver.
+- They come from text to speech (`tts.speak`) and voice assistants. `extra: {volume: 0.5}` sets the volume for one call.
+- HEOS music that played before does not resume.
+- Without HEOS, they play through the linked [Music Assistant](MUSIC_ASSISTANT.md#announcements) player, whose own music goes on
+  afterwards. Not yet tried on a receiver.
 
 </details>
 
@@ -180,36 +163,26 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 <details>
 <summary>Details: activity sensor, speech clarity, all zones</summary>
 
-- **The Activity sensor** goes by the linked player's media type while it plays or pauses, then
-  by the input: tuner and HEOS stations are *radio*, network inputs *music*, the game, TV, and
-  cable inputs *game* and *TV*, disc players *film*. A renamed input keeps its meaning.
-- **The Activity select** survives a restart while the zone is still on the input. An
-  announcement ends nothing.
-- **Speech clarity** sets the Dialogue Enhancer to medium, or raises the center level by 3 dB
-  (at most +12 dB) where there is none. It also sets Dynamic Volume to medium where that was off.
-- It remembers what it changed over a restart, and puts back a setting you change in between,
-  too. If the receiver refuses a step, the switch stays on: on again tries the rest, off again
-  puts back what is left.
-- **Mute all zones** and **All zones off** use each zone's own player, so limits and the logbook
-  apply. The main zone goes last. If one fails, the others still follow, and you get an error.
+- **The Activity sensor** goes by the linked player's media type, then by the input: tuner and HEOS stations are *radio*, network
+  inputs *music*, disc players *film*. A renamed input keeps its meaning.
+- **The Activity select** survives a restart while the zone is still on the input.
+- **Speech clarity** sets the Dialogue Enhancer to medium, or raises the center level by 3 dB where there is none. It also sets
+  Dynamic Volume to medium where that was off. If the receiver refuses a step, the switch stays on: switch on again to try the rest.
+- **Mute all zones** and **All zones off** use each zone's own player, so limits and fades apply. If one fails, the others still
+  follow.
 
 </details>
 
 <details>
 <summary>Details: sound modes, tuner presets, Music plays in</summary>
 
-- The sound mode group follows the receiver when it changes there.
-- Some receivers, such as the AVR-X2600H, have no command for a mode with an upmixer (*Dolby
-  Audio - DD + DSur*). It is then picked by its number in the receiver's list, as Denon's app
-  does, or by stepping through the modes, as the knob does.
-- **Tuner presets** are 01–56 or A1–G8. Where the receiver names them, the option includes the
-  name (`01 MNM`) and changes with the station stored there. In automations, play
-  `tuner_preset/01` instead. Both tuner entities are unknown while no zone plays the tuner.
-- **Music plays in**: changing the choice while music plays moves it. The receiver has one network
-  stream, so zones share it. With all zones, the volume shows the main zone's and moves every
-  zone by as much. The choice survives a restart.
-- **Network Music** and **Music plays in** start disabled and show up once a player is linked to
-  the network input. One you disabled yourself stays disabled.
+- **Tuner presets** are 01–56 or A1–G8. Where the receiver names them, the option includes the name (`01 MNM`) and changes with the
+  station. In automations, play `tuner_preset/01` instead.
+- **Music plays in**: changing it while music plays moves the music. With all zones, the volume shows the main zone's and moves every
+  zone by as much.
+- **Network Music** and **Music plays in** start disabled and show up once a player is linked to the network input.
+- **Modes with an upmixer** (*Dolby Audio - DD + DSur*) have no command on some receivers, such as the AVR-X2600H. They are picked by
+  their number in the receiver's list, or by stepping through the modes.
 
 </details>
 
@@ -236,56 +209,40 @@ Some settings are only taken with a certain signal or sound mode. The
 <summary>Details: settings that show up only when the receiver answers them</summary>
 
 - Auto Standby, 12 V Triggers 1 to 3, Speaker Preset, Bluetooth Transmitter
-- Dialogue Enhancer, Effect Speakers, Tactile Transducer (on/off, level, low-pass filter)
-- IMAX (mode, audio settings, filters, subwoofer and its output)
-- Auro-Matic 3D (preset, strength) and Auro-3D Mode
-- Dirac Live filter slot
+- Dialogue Enhancer, Effect Speakers, Tactile Transducer
+- IMAX, Auro-Matic 3D, Auro-3D Mode
+- Dirac Live filter slot, with the names of the filters
 - On Marantz: M-DAX, DAC Filter, and Illumination
 
-Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 command list. A
-Marantz AV 20 took most of them. Not confirmed on a receiver yet: the triggers, the Bluetooth
-Transmitter, IMAX mode and subwoofer, Auro-3D Mode, and Effect Speakers.
+Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 command list. A Marantz AV 20 took most of them. The
+[limitations](LIMITATIONS.md#not-tried-on-a-receiver-yet) say which nobody has confirmed.
 
-- **Dirac Live** slots show the names of their filters once the receiver has sent them. Empty
-  slots are left out.
-- **A speaker preset** holds the whole speaker setup. When it changes, sizes, distances, levels,
-  and crossovers are read again.
+**A speaker preset** holds the whole speaker setup. When it changes, sizes, distances, levels, and crossovers are read again.
 
 </details>
 
 <details>
 <summary>Details: ranges and choices</summary>
 
-- Selects and numbers follow what the receiver lists. An AVR-X2600H has no *Manual* for MultEQ;
-  8K resolution and Video Mode *Bypass* show up only where they exist.
-- **ARC and eARC** are shown in Input Mode but cannot be chosen: the receiver switches to them by
-  itself.
+- Selects and numbers follow what the receiver lists, so choices differ by model.
+- **ARC and eARC** are shown in Input Mode but cannot be chosen: the receiver switches to them by itself.
 - **Bass and Treble** go from −6 to +6 dB on receivers that report no range, such as the AVR-X2000.
-- **Effect Level** is 0–15. **Auro-Matic 3D Strength** takes the receiver's range (0–15 on an
-  AVC-A10H, 1–16 on an AVR-X4300H), or 0–15.
-- **Distances** are in the receiver's unit, meters or feet. They are unavailable while a Dirac Live
-  filter is active, because the receiver then reports delays. An AVR-X2000 shows them only in the
-  [setup report](ACTIONS.md#setup-report-denonavr_plussetup_report).
+- **Effect Level** is 0–15. **Auro-Matic 3D Strength** takes the receiver's range, or 0–15.
+- **Distances** are in the receiver's unit. They are unavailable while a Dirac Live filter is active. An AVR-X2000 shows them only
+  in the [setup report](ACTIONS.md#setup-report-denonavr_plussetup_report).
 - **Subwoofer Level** is unavailable while the subwoofer switch is off in Stereo or Direct.
-- **Subwoofers**: None, 1, 2; or None, 1 where the receiver answers only yes or no, such as the
-  AVR-X2000 and AVR-X2600H.
-- **Power On Level** is Last, Mute, or Level, with the level in dB beside it, up to the volume limit.
-  Writing it has not been tried on a receiver yet.
-- **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say
-  why. The attribute `settable` tells whether a change works now, `own_setting` what the receiver
-  has stored.
+- **Power On Level** is Last, Mute, or Level, with the level in dB beside it.
+- **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say why. The attribute `settable`
+  tells whether a change works now, `own_setting` what the receiver has stored.
 
 </details>
 
 <details>
 <summary>Details: crossovers and full range</summary>
 
-- The frequencies are Denon's fixed list, so they are a select. **Crossover Speaker Selection**
-  chooses between one crossover for all and one per group.
-- Receivers from about 2022 on, such as the AVR-X2800H, report no speaker size. They have *Full
-  range* and 70 Hz as crossovers instead, and no Crossover Speaker Selection.
-- *Full range* for the other groups may need the front speakers at *Full range*: so it is on an
-  AVR-X3800H. A receiver that keeps its value shows it again.
+- **Crossover Speaker Selection** chooses between one crossover for all and one per group.
+- **Receivers from about 2022 on**, such as the AVR-X2800H, report no speaker size. They have *Full range* and 70 Hz as crossovers
+  instead. On an AVR-X3800H, other groups take *Full range* only when the front speakers have it.
 
 </details>
 
@@ -294,18 +251,12 @@ Transmitter, IMAX mode and subwoofer, Auro-3D Mode, and Effect Speakers.
 
 From LaserGuruGuy's recordings of an AVC-X3900H, not yet tried by this integration:
 
-- **4K/8K signal format** and **HDCP** per input. An input the receiver grays out is shown, not
-  changed.
-- **Speaker layout** replaces Amp Assign. A new layout makes the receiver reset the speaker
-  positions and front speaker A/B. So the select only prepares it (attribute `prepared`), and the
-  button **Apply speaker layout** writes it.
-- If the receiver reset something, a repair offers to put it back: the layout first, then the
-  positions you have not changed since, then front speaker A/B.
-- The repair keeps the state before the first change, also over a restart. It refuses when another
-  speaker preset is active, or the layout was changed again.
-- A layout the receiver does not show in time is an error, and the repair stays.
-- **Speaker connection** sensors per position, and **Subwoofer mode** and **layout** (diagnostic, start
-  disabled). The layout is known only in directional mode.
+- **4K/8K signal format** and **HDCP** per input.
+- **Speaker layout** replaces Amp Assign. The select only prepares a layout (attribute `prepared`), and the button **Apply speaker
+  layout** writes it, because the receiver then resets the speaker positions and front speaker A/B.
+- **A repair offers to put back** what the receiver reset. It keeps the state before the first change, also over a restart, and
+  refuses when another speaker preset is active or the layout was changed again.
+- **Speaker connection** sensors per position, and **Subwoofer mode** and **layout** (start disabled).
 
 </details>
 
@@ -341,15 +292,11 @@ There is a [card with faders](AUTOMATIONS.md#graphic-equalizer-card) to copy.
 <details>
 <summary>Details: where the values come from</summary>
 
-- The video sensors and channels need the setup interface, so an AVR-X2000 has none. They are read at
-  setup, with each poll, and a few seconds after an input, power, or signal change.
-- Resolution and HDR also follow what the receiver sends over telnet (`SYSDVIN`, `SYSDVOUT`,
-  `SSINFSIGHDR`), seen on an AVR-X2600H and an AVR-X2700H.
-- **Connection** has the attributes `telnet`, `drops_24h`, `heos`, `web_interface`, `setup_port`,
-  and `generation`. The same is in Settings > System > Repairs > ⋮ > System information. Neither
-  holds an address, MAC, or serial number.
+- The video sensors and channels need the setup interface, so an AVR-X2000 has none. They are read at setup, with each poll, and a few
+  seconds after a change.
+- **Connection** has the attributes `telnet`, `drops_24h`, `heos`, `web_interface`, `setup_port`, and `generation`. The same is in
+  Settings > System > Repairs > ⋮ > System information, without address, MAC, or serial number.
 - **Firmware** is asked for twice a day. HEOS names no version, so the latest one reads "Newer version".
-  The **Firmware update** sensor says the same and starts disabled.
 
 </details>
 

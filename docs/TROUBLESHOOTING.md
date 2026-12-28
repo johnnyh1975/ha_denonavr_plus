@@ -4,7 +4,7 @@ Find what you see, and what helps.
 
 **No sound?** Press the zone's **Why no sound?** button. **No 4K or HDR?** Press **Picture check** on the receiver. Both name the cause.
 
-<p><img src="images/guide/why-no-sound.png" alt="Why no sound? names the cause (example data)" width="440"></p>
+<p><img src="images/guide/why-no-sound.png" alt="Why no sound? found the main zone muted and turned the sound on again (example data)" width="440"></p>
 
 | What is wrong | Go to |
 |---|---|
@@ -58,7 +58,7 @@ The repair goes away after 10 minutes without a drop. The diagnostics file lists
 
 ### Everything is unavailable for a moment
 
-**Description:** The receiver stopped answering. A new connection opens after 10 seconds.
+**Description:** The receiver stopped answering. Denon AVR Plus notices after 10 seconds, and opens a new connection.
 
 **Resolution:** Nothing. If it happens often, check the network to the receiver.
 

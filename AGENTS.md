@@ -21,6 +21,7 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Fixed defects put back, to see whether a test notices | `scripts/mutation_probe.py` |
 | Tests that assert on unconfirmed protocol facts | `scripts/list_assumed_tests.py` |
 | Read-only probe of a receiver's capabilities | `tools/probe_receiver.py` |
+| The pictures of the docs, taken by script | `tools/screenshots/take.mjs`, with the simulated receiver of `tools/simulate_receiver.py` |
 | Release notes, one file per version | `release-notes/` |
 | User guide, step by step with screenshots | `docs/USER_GUIDE.md` |
 | Everything to look up, one topic per page | `docs/OPTIONS.md`, `ENTITIES.md`, `ACTIONS.md`, `AUTOMATIONS.md`, `VOICE.md`, `MUSIC_ASSISTANT.md`, `LIMITATIONS.md`, `HOW_IT_WORKS.md`, `REMOVING.md` |

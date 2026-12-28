@@ -55,23 +55,14 @@ the receiver is off.
 <details>
 <summary>Details: jumps, volume per input, chime</summary>
 
-- **Largest jump up** covers `media_player.volume_set`: the slider,
-  automations, voice, AI agents, and Music Assistant. Volume down, single
-  steps, the volume number in dB, the turn-on volume, and activities go at once.
-- **Remember the volume per input** sets the volume 1.5 seconds after the
-  switch, within the zone's limit. If something else set the volume in between,
-  that volume stands and is remembered.
-- An input chosen while the zone turns on keeps the turn-on volume.
-- An announcement, zone 2 following the main zone, and an activity with its own
-  volume change nothing.
-- A volume that holds only for a while (duck, quiet mode, an activity's highest
-  volume) is not remembered.
-- The volumes per input survive a restart.
-- **The chime** is served at `/denonavr_plus/chime.wav`. The receiver has to
-  reach Home Assistant's local URL (Settings > System > Network).
-- The announcement waits at most 10 seconds for your own chime, and at most 5
-  seconds for one that does not start.
-- Announcements through Music Assistant use Music Assistant's own chime.
+- **Largest jump up** covers the slider, automations, voice, AI agents, and Music Assistant. The volume down, single steps, the
+  number in dB, the turn-on volume, and activities are set at once.
+- **Remember the volume per input** sets the volume 1.5 seconds after the switch, and survives a restart. A volume set in between
+  wins, and so do the turn-on volume and an activity's own volume.
+- It does not remember a volume that holds only for a while: a duck, quiet mode, or an activity's highest volume.
+- **The chime** comes from Home Assistant, so the receiver has to reach its local URL (Settings > System > Network). Your own
+  chime plays for at most 10 seconds.
+- Announcements through Music Assistant use its own chime.
 
 </details>
 
@@ -96,22 +87,14 @@ the receiver is off.
 <details>
 <summary>Details: standby, television</summary>
 
-- **Turn the receiver on for a setting** covers selects, switches, and numbers of
-  the main zone. It waits a few seconds until the receiver has started. A value
-  the receiver already has turns nothing on.
-- Speaker sizes, distances, crossovers, channel levels, the graphic EQ, and the
-  video setup do not turn it on. They go over the setup interface.
+- **Turn the receiver on for a setting** covers selects, switches, and numbers of the main zone, except speaker setup, the graphic
+  EQ, and video setup.
 - **Choose the input in standby** is confirmed on an AVR-X2700H only.
-- **An LG webOS TV** can be switched back to the receiver's sound (ARC) by the
-  *Why no sound?* button. Other TVs do not report where their sound goes. If TV
-  Audio comes over an optical cable, leave this to the TV's menu: the button
-  would choose ARC.
-- Only a switch of the TV counts. A TV that appears as Home Assistant starts,
-  comes back from *unavailable*, or switches during an announcement changes
-  nothing.
-- **Input for the TV** uses the main zone's own actions, so the turn-on volume
-  applies and the logbook names the TV.
-- A receiver with one zone does not show **Zones shown**.
+- **An LG webOS TV** can be switched back to the receiver's sound (ARC) by *Why no sound?*. Other TVs do not say where their sound
+  goes. If TV Audio comes over an optical cable, use the TV's menu instead: the button would choose ARC.
+- **Input for the TV** reacts only when the TV is switched, not when it appears at a start, comes back from *unavailable*, or
+  during an announcement.
+- A receiver with one zone has no **Zones shown**.
 
 </details>
 
@@ -130,27 +113,14 @@ Per zone. Empty means off.
 <details>
 <summary>Details: what stops a fade, what counts as empty</summary>
 
-- **To keep the zone on during a fade**, touch the volume, switch the zone on,
-  choose a source, play something, or switch **Music** on.
-- Turning the zone off again goes on from where the fade is. A duck during a
-  fade is skipped.
-- **An announcement during a fade** switches the zone off at once and plays.
-  Afterwards the zone is off again.
-- **No fade** when you switch off at the receiver, with its remote, with the
-  *Remote* entity, or with the *Music* switch.
-- **After a fade**, the next start brings back the volume from before, within the
-  zone's limit. A turn-on volume, the receiver's Power On Level, or a hand on the
-  knob wins. This holds over a restart.
-- A restart of Home Assistant during a fade stops it. The zone stays on at the
-  volume it had reached.
-- **The sleep timer fade** counts from each report of the timer and runs once per
-  timer. Whether every receiver reports the minutes left is not confirmed; one
-  that does not fades later, not earlier.
-- While a fade or a wake-up runs, the volume per input is neither set nor
-  remembered.
-- **The room**: occupancy, motion, or presence sensors, helpers, and switches. A
-  sensor that is unavailable counts as someone there. A change of volume or input
-  starts the wait over, and so does a restart.
+- **To keep the zone on during a fade**, touch the volume, switch the zone on, choose a source, or play something.
+- **An announcement during a fade** switches the zone off at once, plays, and leaves it off.
+- **No fade** when you switch off at the receiver, with its remote, or with the *Remote* or *Music* entity.
+- **After a fade**, the next start brings back the volume from before, unless a turn-on volume or the receiver's Power On Level
+  sets another.
+- **The sleep timer fade** goes by the minutes the receiver reports. Whether every receiver does is not confirmed.
+- **The room** takes occupancy, motion, and presence sensors, helpers, and switches. An unavailable sensor counts as someone there.
+  A change of volume or input, or a restart, starts the wait over.
 
 </details>
 
@@ -169,13 +139,10 @@ A lower limit and clearer speech while someone sleeps or is on the phone.
 <details>
 <summary>Details: switching it by hand, and the end</summary>
 
-- The **Quiet mode** switch turns it on by hand, also by voice with an alias such
-  as *night mode*. Switched on by hand, it stays on over a restart.
-- Its attributes `manual` and `held_by` say why it is on.
-- You cannot turn it off while one of the entities is on. The error names them.
-- When it ends, the volume stays where it is. Speech clarity goes off if quiet
-  mode switched it on.
-- Settings kept in the receiver, such as its Power On Level, are not limited.
+- The **Quiet mode** switch turns it on by hand, also by voice with an alias such as *night mode*. It then stays on over a restart.
+- You cannot turn it off while one of the entities is on. The error names them, and the attributes `manual` and `held_by` say why
+  it is on.
+- When it ends, the volume stays where it is. Speech clarity goes off if quiet mode switched it on.
 
 </details>
 
@@ -192,20 +159,13 @@ down and renames on top.
 <details>
 <summary>Details: zone 2, names, favorites</summary>
 
-- **Zone 2** starts without the HDMI inputs when the receiver reports no HDMI for
-  zone 2, because smaller receivers play none there. That covers CBL/SAT, DVD,
-  Blu-ray, Game, Media Player, AUX1, AUX2, and 8K.
-- An input zone 2 does not switch to within ten seconds leaves its list. You can
-  put it back here.
+- **Zone 2** starts without HDMI inputs when the receiver reports no HDMI for it, because smaller receivers play none there. An
+  input it does not switch to within ten seconds leaves its list, too. You can put both back here.
 - **Select all**, and inputs the receiver gains later show up too.
-- **Renamed inputs** can still be chosen by the receiver's name or code
-  (`AUX2`), so older automations keep working. A name given here must be unique.
-- **Inputs without a name** get a readable one: *Network*, *Tuner*, *Internet
-  Radio*, *Media Server*, *iPod/USB*.
-- Names that HDMI devices give themselves over CEC are not inputs and stay out.
-- An input the receiver no longer offers stays stored for when it comes back.
-- **Favorite stations** (*Favorite Station 1* to *4*) are on receivers from 2012 to
-  2014.
+- **Renamed inputs** can still be chosen by the receiver's name or code (`AUX2`), so older automations keep working. Each name can
+  be used once.
+- **Inputs without a name** get a readable one, such as *Network*, *Tuner*, or *Internet Radio*.
+- **Favorite stations** (*Favorite Station 1* to *4*) are on receivers from 2012 to 2014.
 
 </details>
 
@@ -222,17 +182,16 @@ on is always shown.
 <details>
 <summary>Details: how names are shortened</summary>
 
-- A mode with an upmixer shows the upmixer: `Multi In + Neural:X` is *DTS
-  Neural:X*, and so is `DOLBY D+NEURAL:X`.
-- Dolby formats are spelled out: `Dolby Audio - DD+` is *Dolby Digital Plus*.
-- Names in capitals, as on an AVR-X2000, are written as words: `PURE DIRECT` is
-  *Pure Direct*.
-- Other names with a digit or a sign (`DTS:X`, `7CH STEREO`) stay as they are.
-- Two modes that would get the same short name keep the receiver's names. A name
-  you set wins.
+| The receiver says | You see |
+|---|---|
+| `Multi In + Neural:X` | *DTS Neural:X* |
+| `Dolby Audio - DD+` | *Dolby Digital Plus* |
+| `PURE DIRECT` | *Pure Direct* |
+| `DTS:X`, `7CH STEREO` | the same |
+
+- Two modes that would get the same short name keep the receiver's. A name you set wins.
 - The receiver's names still work to choose a mode, in any case.
-- The **Sound Mode** select offers the modes of the current group. The media
-  player takes every mode the receiver has listed.
+- The **Sound Mode** select offers the modes of the current group, the media player all.
 
 </details>
 
@@ -242,7 +201,7 @@ A sound mode for each kind of signal in the main zone. When the kind changes, th
 main zone switches; a mode you choose by hand holds until the next change.
 
 - **Stereo** (default: empty): two channels, such as PCM, analog, and streaming.
-- **Multichannel** (default: empty): more than two channels.
+- **Multichannel** (default: empty): more than two channels, or Dolby or DTS without Atmos or DTS:X.
 - **Dolby Atmos** (default: empty)
 - **DTS:X** (default: empty)
 - **Not on these inputs** (default: none): for example a turntable.
@@ -250,17 +209,12 @@ main zone switches; a mode you choose by hand holds until the next change.
 <details>
 <summary>Details: what counts as a change</summary>
 
-- A pause or an input switch without a signal ends no kind. The same kind after it
-  is no change.
-- Nothing changes while the main zone is off, during an announcement or the
-  receiver test, until a start has settled, and for 30 seconds after an activity
+- A pause, or an input without a signal, is no change.
+- Nothing switches while the main zone is off, during an announcement or the receiver test, and for 30 seconds after an activity
   set its own sound mode.
-- The kind comes from the decoder the receiver reports (`SYSDA`), then the input
-  channels from the setup interface, then the audio format (`SSINFAISFOR`). Dolby
-  Digital 2.0 from a TV is stereo.
-- When a new channel layout (`OPINFINS`) comes without the format, the format is
-  asked again.
-- How receivers name Atmos and DTS:X is not confirmed yet.
+- Dolby Digital 2.0 from a TV is stereo.
+- How receivers name Atmos and DTS:X is not confirmed yet. The kind comes from the decoder (`SYSDA`), then the input channels,
+  then the audio format (`SSINFAISFOR`).
 
 </details>
 
@@ -292,65 +246,39 @@ Play, pause, and skip go to the device. Power, volume, and input stay with the r
 <details>
 <summary>Details: which players you can link</summary>
 
-- Every input but the tuner takes a player. The network input takes
-  [Music Assistant's](MUSIC_ASSISTANT.md), without the full volume option.
-- The receiver's own players are not offered, nor Music Assistant players made of
-  them. Play would go back and forth.
-- A player is suggested for an input renamed after its device (*Apple TV*), and for
-  the network input when one Music Assistant player has the receiver's name.
-- On receivers that list their network services one by one, each counts as a network
-  input. While the linked player is idle, the receiver's own title and controls come
-  back there.
-- A linked player with a media browser is a folder in the zone's browser. One that can
-  search is searched by Assist too. Playing from either switches the zone to its input.
-- The attribute `linked_player` names the player.
-- A renamed player stays linked. One that is gone raises the repair *Linked media
-  player not found*.
+- Every input but the tuner takes a player. The network input takes [Music Assistant's](MUSIC_ASSISTANT.md).
+- The receiver's own players are not offered, nor Music Assistant players made of them.
+- A player is suggested for an input named after its device (*Apple TV*).
+- While the player on a network input is idle, the receiver's own title and controls come back.
+- A player with a media browser is a folder in the zone's browser, and one that can search is found by voice.
+- A renamed player stays linked. One that is gone raises a [repair](TROUBLESHOOTING.md#linked-media-player-not-found).
+- The attribute `linked_player` names it.
 
 </details>
 
 <details>
 <summary>Details: when the main zone switches to the input</summary>
 
-- A start counts after 3 seconds of playing, so a chime or a doorbell does not switch
-  the receiver.
-- Nothing happens while a zone already plays the input, when the player comes back from
-  *unavailable*, or when it already plays as Home Assistant starts.
-- A second player that starts within 5 seconds is paused, so two players do not take
-  turns.
-- The turn-on volume and the limit apply. The logbook names the player, and
-  [an event](AUTOMATIONS.md#event-input-followed) tells automations.
-- **Once one input has this on**, linked players that no zone plays are paused when the
-  main zone moves to another linked input, by hand or remote too. A player that
-  zone 2 plays keeps playing.
-- Nothing is paused when the main zone goes to an input without a linked player, only
-  turns on, or first reports after a start.
-- On a switch from standby, the pause comes once the zone is on the new input.
+- A start counts after 3 seconds of playing, so a chime does not switch the receiver.
+- Nothing happens while a zone already plays the input, or when the player only comes back from *unavailable*.
+- A second player that starts within 5 seconds is paused, so two players do not take turns.
+- **Once one input has this on**, the player left behind is paused when the main zone moves to another linked input, also by hand
+  or remote. A player that zone 2 plays goes on.
+- The logbook names the player, and [an event](AUTOMATIONS.md#event-input-followed) tells automations.
 
 </details>
 
 <details>
 <summary>Details: on and off, idle, full volume, pause</summary>
 
-- **On and off with the input**: on when a zone switches to the input or turns on with
-  it, off when every zone that played it is off. Moving to another input leaves the
-  player on.
-- It is not switched after a start of Home Assistant, nor during an announcement, and only
-  if the player can be switched.
-- **Minutes without playing** counts while the player is paused, idle, off, or in
-  standby. A TV that reports just *on* counts as in use. Playing again, a change of the
-  volume, or a new time starts the wait over; a restart does too. An unavailable player
-  starts no wait.
-- **Full volume** sets 100 % and unmutes when a zone switches to the input and whenever
-  the player's volume changes. A player that refuses is left alone until its volume
-  changes again.
-- **Pause when switched off** needs a switch-off from Home Assistant, not at the receiver.
-  It pauses only a player that plays, and not while another zone plays the same input.
-- A player that cannot pause is stopped. With **Main zone off puts the receiver in
-  standby**, every zone that was on is covered.
-- **By the input signal** uses what the receiver reports for the main zone's input
-  (`SSINFAISFSV`). Network sources, the tuner, and linked players keep their own state.
-  Not yet tried on a receiver, and an HDMI device in its menu often sends a signal too.
+- **On and off with the input:** the player goes off when every zone that played it is off. Moving to another input leaves it on.
+  Nothing is switched at a start of Home Assistant or during an announcement.
+- **Minutes without playing** counts while the player is paused, idle, off, or in standby. A TV that reports just *on* counts as in
+  use, and an unavailable player starts no wait. A change of the volume or a restart starts it over.
+- **Full volume** also unmutes, and is set again whenever the player's volume changes.
+- **Pause when switched off** needs a switch-off from Home Assistant, not at the receiver. A player that another zone plays goes on.
+- **By the input signal** is not yet tried on a receiver, and an HDMI device in its menu often sends a signal, too
+  (`SSINFAISFSV`).
 
 </details>
 
@@ -374,16 +302,11 @@ activity**: first the name and zone, then the rest. What you leave empty stays a
 <details>
 <summary>Details: order, limits, lip sync</summary>
 
-- An activity switches the zone on, selects the input, then sets the sound mode, HDMI
-  output, audio delay, volume, and speech clarity. The devices are switched on last,
-  without waiting for them.
-- **Highest volume** also brings the zone down when someone turns the knob. An
-  announcement does not end it. After a restart it holds again if the zone is still on
-  the input.
+- **The order:** zone on, input, sound mode, HDMI output, audio delay, volume, speech clarity, and then the devices.
+- **Highest volume** also brings the zone down when someone turns the knob. An announcement or a restart does not end it.
 - With Auto Lip Sync on, the receiver may correct the audio delay itself.
-- Case and spaces in names do not matter. One name is used once.
-- A zone's first activity adds its **Activity** select, its last one removes it. No
-  restart needed.
+- Case and spaces in names do not matter. Each name can be used once.
+- A zone has its **Activity** select as long as it has an activity.
 
 </details>
 
@@ -415,11 +338,9 @@ A change restarts the integration. Works while the receiver is off.
 <details>
 <summary>Details: what works with HTTP only</summary>
 
-- Power, volume, mute, source, and the settings the receiver gives over HTTP. Changes made
-  on the receiver show within 10 seconds, whatever the check interval says.
-- Everything else is unavailable. Model-dependent settings show up only if an earlier start
-  or the capability check saw them.
-- Signal information and setup settings are not read again by themselves.
-- The receiver test and the capability check need telnet.
+- Power, volume, mute, source, and the settings the receiver gives over HTTP work. Changes made on the receiver show within 10
+  seconds.
+- Everything else is unavailable, and signal information and setup settings are not read again by themselves.
+- The receiver test needs telnet.
 
 </details>

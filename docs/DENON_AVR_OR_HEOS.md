@@ -27,7 +27,8 @@ arrive at once instead of every 10 seconds. New setups have it on already.
 <p><img src="images/guide/one-player.png" alt="The receiver's player with what the linked Apple TV plays, next to volume, source, and sound mode (example data)" width="380" align="right"></p>
 
 With both built-in integrations the receiver shows up twice: one player turns
-it on, the other knows the song. Joining them takes a
+it on and sets the sound mode, the other has the HEOS favorites, the queue, and the
+position in the song. Joining them takes a
 [universal media player](https://www.home-assistant.io/integrations/universal/#denon-avr--heos)
 written in YAML.
 
@@ -156,7 +157,7 @@ chose the rows, and a row you do not need counts for nothing.
 
 | | Denon AVR | Denon HEOS | Denon AVR Plus |
 |---|---|---|---|
-| Title and cover of network music | ✓ | ✓ | ✓ |
+| Title and cover of network music | ✓ on receivers from 2016 on only with telnet | ✓ | ✓ |
 | Position, repeat, and shuffle | – | ✓ | ✓ main zone; on receivers with HEOS |
 | HEOS favorites, playlists, and music services | – | ✓ | ✓ main zone |
 | Sign in to a HEOS account | – | ✓ | – uses the account the receiver is signed in to |
@@ -200,8 +201,8 @@ chose the rows, and a row you do not need counts for nothing.
 
 - **Both** come with Home Assistant, are maintained with it, and speak all of
   its languages.
-- **Denon AVR Network Receivers** does everything it can do without the telnet
-  connection too, and works with many mini systems.
+- **Denon AVR Network Receivers** needs the telnet connection for little (on
+  receivers from 2016 on, title and cover), and works with many mini systems.
 - **Denon HEOS** covers every HEOS device in the home, groups them, and signs in
   to your HEOS account by itself. Keep it for HEOS speakers: Denon AVR Plus
   does not replace it there.
@@ -213,8 +214,8 @@ Control** (older models: **IP Control**) to *Always On* in the receiver's
 network menu. Every integration that works over the network needs
 this, so switching does not help.
 
-**Do I need HEOS without HEOS speakers?** Only for HEOS favorites, playlists
-and the queue on the receiver itself.
+**Do I need HEOS without HEOS speakers?** Only for HEOS favorites, playlists,
+the queue, and the position in a song on the receiver itself.
 
 **My receiver is from before 2016.** It has no HEOS, so Denon HEOS is no use.
 Denon AVR Network Receivers is the safe choice; Denon AVR Plus works from 2010
@@ -222,9 +223,9 @@ on, with [fewer models tested](COMPATIBILITY.md#tested-recorded-expected).
 
 **I have a mini system.** Many without HEOS work with Denon AVR Network
 Receivers (such as Marantz M-CR611). For a Denon CEOL N10 or N12 use Denon HEOS:
-[users report](https://community.home-assistant.io/t/denonavr-doesnt-function-with-rcd-n10/798015)
+[users report](https://community.home-assistant.io/t/664613)
 that the other one cannot set them up. Denon AVR Plus is for AV receivers.
 
-**I have a Marantz.** Same answer. In Home Assistant's list, pick Denon AVR
-Network Receivers under Marantz; the infrared and RS-232 entries are for
+**I have a Marantz.** Same answer. In Home Assistant's list, choose
+**Marantz**: it leads to Denon AVR Network Receivers. The infrared and RS-232 entries are for
 control without the network.

@@ -55,7 +55,7 @@ Only what your receiver has shows up. What you rarely need stays hidden until yo
 
 **Why no sound?** names the cause and fixes what it can. **Picture check** says why 4K or HDR does not reach the TV.
 
-<img src="https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/why-no-sound.png" alt="Why no sound? says that the receiver does not reach the internet (example data)" width="380">
+<img src="https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/why-no-sound.png" alt="Why no sound? found the main zone muted and turned the sound on again (example data)" width="380">
 
 ### And also
 
