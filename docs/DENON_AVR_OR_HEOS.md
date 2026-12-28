@@ -24,7 +24,7 @@ arrive at once instead of every 10 seconds. New setups have it on already.
 
 ## One player instead of two
 
-<img src="images/guide/one-player.png" alt="The receiver's player with what the linked Apple TV plays, next to volume, source and sound mode" width="380" align="right">
+<p><img src="images/guide/one-player.png" alt="The receiver's player with what the linked Apple TV plays, next to volume, source, and sound mode (example data)" width="380" align="right"></p>
 
 With both built-in integrations the receiver shows up twice: one player turns
 it on, the other knows the song. Joining them takes a
@@ -65,7 +65,7 @@ Already using the built-in integration? Denon AVR Plus offers to take the
 receiver over. Entity IDs, rooms and history stay, and a list shows what to
 change in your automations. **Undo the move** gives everything back.
 
-<img src="images/guide/move-1-offer.png" alt="The offer to take the receiver over" width="450">
+<p><img src="images/guide/move-1-offer.png" alt="The offer to take the receiver over (example data)" width="450"></p>
 
 **[Install Denon AVR Plus](../README.md#installation)** ·
 [What changes when you switch](MIGRATING.md) ·
@@ -91,12 +91,12 @@ The chart shows the marks of the tables below; the limits are in the tables.
 Do not count the marks to find a winner: the maintainer of Denon AVR Plus
 chose the rows, and a row you do not need counts for nothing.
 
-**How this was checked.** The two built-in integrations were read in the
-source code of Home Assistant 2026.12 (`denonavr` library 1.3.3, `pyheos`
-1.0.6) on December 28, 2026, not tried side by side. Denon AVR Plus is as of
-2.3.0b2. Not all of it is confirmed on a receiver; the
-[reference](REFERENCE.md) says what is not. Is something wrong? Please
-[open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues).
+**How this was checked:**
+
+- The two built-in integrations were read in the source code of Home Assistant 2026.12 (`denonavr` library 1.3.3,
+  `pyheos` 1.0.6) on December 28, 2026, not tried side by side.
+- Denon AVR Plus is as of 2.3.0b2. [Not all of it](LIMITATIONS.md#not-tried-on-a-receiver-yet) is confirmed on a receiver.
+- Is something wrong? Please [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues).
 
 ✓ yes · ◐ partly · – no
 

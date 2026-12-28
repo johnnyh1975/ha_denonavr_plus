@@ -35,7 +35,8 @@ def test_a_name_or_menu_path_that_does_not_exist_is_reported(
     (tmp_path / "docs").mkdir()
     (tmp_path / "README.md").write_text(
         "Call `denonavr_plus.duck`, not `denonavr_plus.reset_volume`.\n"
-        "**Configure → Volume → Remember the volume per input**, **Configure → Lighting**.\n",
+        "**Configure → Volume → Remember the volume per input**, **Configure → Lighting**.\n"
+        "**Configure > Volume**, **Configure > Heating**.\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(guard, "ROOT", tmp_path)
@@ -44,4 +45,5 @@ def test_a_name_or_menu_path_that_does_not_exist_is_reported(
     assert [line.split(": ", 1)[1] for line in found] == [
         "action denonavr_plus.reset_volume does not exist",
         "Configure → Lighting: no such entry in the options menu",
+        "Configure → Heating: no such entry in the options menu",
     ]

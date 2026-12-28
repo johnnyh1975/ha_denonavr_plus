@@ -1,144 +1,144 @@
 # Compatibility
 
-Which Denon and Marantz receivers work with Denon AVR Plus, and what differs
-between them. The integration does not keep a list of models: every receiver
-from 2013 on describes itself in `Deviceinfo.xml`, and the integration reads
-its generation, brand and functions from there when it is added. Receivers
-from 2010 to 2012 have no such file; they are read the way the official
-integration reads them.
+Which Denon and Marantz receivers work, and what differs between them.
 
-## How a receiver is recognised
+**In short:** AV receivers with a network port from 2010 on should work. From 2016 on, with HEOS, you get everything. Older ones have fewer settings.
 
-`Deviceinfo.xml` tells three things:
-
-- **Interface level** (`CommApiVers`): the generation. It sets the web port
-  (80 or 8080) and how some values are written.
-- **Brand** (`BrandCode`): Denon or Marantz. Marantz names a few functions
-  differently.
-- **Kind of device** (`ProductCategory`): AV receiver, or a system such as a
-  network CD receiver.
-
-The functions a receiver lists there (zones, inputs, Audyssey, video setup …)
-decide which entities it gets. Receivers before 2014 list few of them; for
-those the integration also asks the receiver over telnet when it is added and
-offers what it answers.
-
-A receiver from 2010 to 2012 answers `Deviceinfo.xml` with an error page.
-Then, like the official integration (the `denonavr` library, receiver type
-"avr"), the integration reads:
-
-- model, manufacturer and serial number from the UPnP description on port
-  8080 (the serial number is the receiver's id, as there is no MAC address);
-- inputs, the names you gave them, which are in use, and the sound modes
-  from the main zone page (`formMainZone_MainZoneXml.xml`);
-- the zones from the answers to `Z2?` and `Z3?`, and every setting from its
-  telnet answer, as for the 2013 receivers.
+| I want to | Go to |
+|---|---|
+| find my model | [Generations](#generations), [Tested, recorded, expected](#tested-recorded-expected) |
+| know what mine can do | [What differs by generation](#what-differs-by-generation) |
+| confirm my model | [The receiver test](#the-receiver-test-is-optional) |
 
 ## Generations
 
-| Generation | Interface level, web port | Denon | Marantz | Works |
-|---|---|---|---|---|
-| 2016 on, with HEOS | 0301, 8080 | AVR-X…00H, AVR-S…H, AVC-X, AVC-A | SR…12 and newer, NR…08 and newer, AV7703, AV8805 and newer, Cinema | Yes, everything |
-| 2014–2016, without HEOS | 0300, 80 | AVR-X…100W, AVR-X…200W, AVR-X1300W to X3300W, AVR-S…W | SR…09 to SR…11, NR…05, NR1506, NR1606, NR1607, AV7702, AV8802 | Yes, without HEOS |
-| 2014 entry models | 0250, 80 | AVR-X1100W | – | Yes, as 2014–2016 |
-| 2013 | 0210, 80 | AVR-X…000, AVR-E…00, AVR-1713, AVR-1913, AVR-2113CI, AVR-3313 | SR…08, NR…04 | Yes, as 2014–2016, with the 2013 encodings |
-| 2010–2012 | none, 80 | AVR-991, AVR-1912, AVR-2112CI, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4311CI, AVR-4810, AVR-A100 | NR1602, SR5006, SR6006, SR7005, AV7005 | Yes, as 2013, with the 2011 encodings; not tested on a receiver yet |
+| Years | Denon, for example | Marantz, for example | Works |
+|---|---|---|---|
+| **2016 on**, with HEOS | AVR-X…00H, AVR-S…H, AVC-X, AVC-A | SR…12 and newer, NR…08 and newer, AV7703, AV8805 and newer, Cinema | Yes, everything |
+| **2014–2016**, without HEOS | AVR-X…100W, AVR-X…200W, AVR-X1300W to X3300W, AVR-S…W | SR…09 to SR…11, NR…05, NR1506, NR1606, NR1607, AV7702, AV8802 | Yes, without HEOS |
+| **2013** | AVR-X…000, AVR-E…00, AVR-1713, AVR-1913, AVR-2113CI, AVR-3313 | SR…08, NR…04 | Yes, as 2014–2016 |
+| **2010–2012** | AVR-991, AVR-1912, AVR-2112CI, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4311CI, AVR-4810, AVR-A100 | NR1602, SR5006, SR6006, SR7005, AV7005 | Expected as 2013, but not tested on a receiver yet |
 
-The model names are examples: by model year, from the manufacturer's apps and
-the recorded receivers. What counts is the interface level the receiver
-reports, not its name. Some 2012 models are in neither list (AVR-4520,
-Marantz SR…07, NR…03, AV7701); setup shows whether they report a level.
+**Not covered:** HEOS speakers, mini systems, and network players, such as the Marantz M-CR510, M-CR603, and M-CR610, and the Denon DRA-N4, DNP-720,
+and RCD-N7. Setup offers the receiver test for systems, and some functions may work.
 
-Not covered: systems and network players (Marantz M-CR510, M-CR603 and
-M-CR610, Denon DRA-N4, DNP-720, RCD-N7 and others with `ProductCategory`
-2), and HEOS speakers.
-Setup offers the receiver test for them (see below); some functions may
-work.
-
-### What differs by generation
-
-The integration picks the right form on its own; nothing to set.
-
-| | 2016 on | 2014–2016, 2014 entry | 2013 | 2010–2012 |
-|---|---|---|---|---|
-| Web port | 8080 | 80 | 80 | 80 |
-| Now playing on network sources | HEOS: title, artist, album, cover, position, repeat, shuffle | from the on-screen list: title, artist, album, cover | as 2014–2016 | as 2014–2016 |
-| HEOS music in the media browser, announcements over HEOS, firmware update notice | yes | – | – | – |
-| Announcements through a linked Music Assistant player | yes | yes | yes | yes |
-| Graphic EQ per band, video setup, amp assign, video signal sensors (setup web interface, port 10443 or 11080) | yes | not seen | not seen | – |
-| Audio delay | 0–500 ms | 0–200 ms | 0–200 ms | 0–200 ms |
-| Auto Lip Sync | `SSALS` | `SSHOSALS` | `SSHOSALS` | `SSHOSALS` |
-| Center level | `PSCLV` | `PSDIL` | `PSDIL` | `PSDIL` |
-| Restorer | `HI`, `MED`, `LOW` | `HI`, `MED`, `LOW` | AVR-X and AVR-E: `HI`, `MED`, `LOW`; other models: `MODE1`–`MODE3` | `MODE1`–`MODE3` |
-| Dynamic Volume | Off, Light, Medium, Heavy | as 2016 | as 2016 | Midnight, Evening, Day (`NGT`, `EVE`, `DAY`) |
-| Lowest volume | `MV00` | `MV00` | `MV00` | `MV99` |
-| Picture adjustments | three digits | three digits | two digits | two digits |
-| Tuner presets | 01–56 | 01–56 | A1–G8 (AVR-X2000 document) | A1–G8 |
-| Functions named by the receiver | almost all | almost all (0300); few (0250) | few; the rest found by asking the receiver | none; all found by asking the receiver |
-
-For the restorer, Mode 1 is High and Mode 3 is Low: so the receivers name
-them in their own `Deviceinfo.xml` (AVR-1713, AVR-3313), and so Denon's
-2015 document pairs them.
-
-### Marantz
-
-Marantz receivers use the same generations and the same commands, with three
-differences the integration follows:
-
-- **Smart Select** in place of Quick Select from interface level 0300 on
-  (`MSSMART`, `Z2SMART`). Below 0300 (NR1604, SR5008) Marantz receivers keep
-  Quick Select.
-- **M-DAX** in place of the Restorer (`PSMDAX`: Off, Low, Mid, High). From
-  level 0300 on these receivers list M-DAX under the name Restorer; the
-  integration shows it as M-DAX only.
-- Illumination, DAC filter and a few other Marantz settings appear when the
-  receiver answers them.
+**Not sure about a 2012 model?** Some are in neither list: AVR-4520, Marantz SR…07, NR…03, and AV7701. Add it, and setup shows whether it is known.
 
 ## Tested, recorded, expected
 
 | Status | Models |
 |---|---|
-| **Tested**: the receiver test ran on the receiver | AVC-X4700H, AVR-X3600H, AVR-X3400H, AVR-X2500H, AVR-X2600H, AVR-X2700H, AVR-X2800H, Marantz AV 20 (2016 on), AVR-X2000, AVR-X4000 (2013) |
-| **Recorded**: `Deviceinfo.xml` (from 2013) or the main zone page (2010–2012) of the model is in the tests | AVC-X3900H (2026, with all its telnet answers, recorded by [LaserGuruGuy](https://github.com/LaserGuruGuy/denon_avr)), AVR-X4500H, AVC-X3700H, AVC-X8500H, AVC-A10H, NR1609, SR6012, AV7703 (2016 on); AVR-X2100W, AVR-X4100W, SR6011 (2014–2016); AVR-X1100W (2014); AVR-1713, AVR-3313, NR1604, SR5008 (2013); AVR-1912, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4810 (2010–2012) |
-| **Expected**: same generation, not seen yet | every other Denon or Marantz AV receiver from 2010 on, including the 2026 models AVR-S980H, AVR-X2900H and Marantz CINEMA 50, 60 and 70s Series 2 |
+| **Tested** with the receiver test | 2016 on: AVC-X4700H, AVR-X2500H, AVR-X2600H, AVR-X2700H, AVR-X2800H, AVR-X3400H, AVR-X3600H, Marantz AV 20. 2013: AVR-X2000, AVR-X4000. |
+| **Recorded**: its data is in our tests | 2016 on: AVC-A10H, AVC-X3700H, AVC-X3900H (by [LaserGuruGuy](https://github.com/LaserGuruGuy/denon_avr)), AVC-X8500H, AVR-X4500H, AV7703, NR1609, SR6012. 2014–2016: AVR-X1100W, AVR-X2100W, AVR-X4100W, SR6011. 2013: AVR-1713, AVR-3313, NR1604, SR5008. 2010–2012: AVR-1912, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4810. |
+| **Expected**: same generation, not seen yet | Every other AV receiver from 2010 on, including the 2026 models AVR-S980H, AVR-X2900H, and Marantz CINEMA 50, 60, and 70s Series 2 |
 
-The receivers from about 2022 on (Web Control, the setup interface on port
-11080) answer some queries in a newer form: speakers as present or absent
-instead of a size, up to four subwoofers, quick selects in blocks, auto lip
-sync as `OPALS`, the volume limit in two digits (the AVR-X2700H of 2020
-already does that). Their setup interface also has settings per input
-(4K/8K format, HDCP), a speaker layout in place of Amp Assign and the
-connection of each speaker position. The integration
-reads both forms and offers these settings, checked against the recorded
-AVC-X3900H. Over telnet a Marantz AV 20 and an AVR-X2800H took what it writes in the
-newer form, such as the volume limit; writing the newer settings of the setup interface has
-not been tried on such a receiver yet.
+Firmware versions and reports are in [working models](../CONTRIBUTING.md#working-models).
 
-Protocol details per generation are in [docs/protocol](protocol/README.md):
-[interface levels](protocol/01-overview.md#interface-levels-commapivers),
-[value encodings](protocol/03-command-reference.md#differences-between-protocol-versions)
-and the [receivers before 2013](protocol/models/before-2013.md).
+## What differs by generation
+
+The integration picks the right form by itself. There is nothing to set.
+
+| Feature | 2016 on | 2013–2016 | 2010–2012 |
+|---|---|---|---|
+| What plays from the network | HEOS: with position, repeat, and shuffle | Title, artist, album, and cover | As 2013–2016 |
+| HEOS in the media browser, announcements over HEOS, firmware update notice | Yes | No | No |
+| Announcements through Music Assistant | Yes | Yes | Yes |
+| Graphic EQ, video setup, Amp Assign, video signal | Yes | Not seen | No |
+| Audio delay | 0–500 ms | 0–200 ms | 0–200 ms |
+| Dynamic Volume | Off, Light, Medium, Heavy | As 2016 | Midnight, Evening, Day |
+
+<details>
+<summary>Technical differences, by interface level</summary>
+
+| | 2016 on | 2014–2016 | 2014 entry (AVR-X1100W) | 2013 | 2010–2012 |
+|---|---|---|---|---|---|
+| Interface level | 0301 | 0300 | 0250 | 0210 | none |
+| Web port | 8080 | 80 | 80 | 80 | 80 |
+| Auto Lip Sync | `SSALS` | `SSHOSALS` | `SSHOSALS` | `SSHOSALS` | `SSHOSALS` |
+| Center level | `PSCLV` | `PSDIL` | `PSDIL` | `PSDIL` | `PSDIL` |
+| Restorer | `HI`, `MED`, `LOW` | `HI`, `MED`, `LOW` | `HI`, `MED`, `LOW` | AVR-X, AVR-E: `HI`, `MED`, `LOW`; others `MODE1`–`MODE3` | `MODE1`–`MODE3` |
+| Dynamic Volume | as shown above | as 2016 | as 2016 | as 2016 | `NGT`, `EVE`, `DAY` |
+| Lowest volume | `MV00` | `MV00` | `MV00` | `MV00` | `MV99` |
+| Picture adjustments | three digits | three digits | three digits | two digits | two digits |
+| Tuner presets | 01–56 | 01–56 | 01–56 | A1–G8 (AVR-X2000 document) | A1–G8 |
+| Functions it names | almost all | almost all | few | few | none |
+
+- Functions a receiver does not name are found by asking it.
+- For the restorer, Mode 1 is High and Mode 3 is Low. The AVR-1713 and AVR-3313 name them so, and Denon's 2015 document pairs them so.
+
+</details>
+
+### Receivers from about 2022 on
+
+They have Web Control, and offer more: a 4K/8K format and HDCP per input, a speaker layout in place of Amp Assign, and the connection of each speaker.
+
+**Not tried yet:** writing these setup settings on such a receiver. They are checked against a recorded AVC-X3900H only. What goes over telnet, such as
+the volume limit, was confirmed on a Marantz AV 20 and an AVR-X2800H.
+
+<details>
+<summary>Details: the newer form of their answers</summary>
+
+- Speakers are present or absent, instead of having a size.
+- There are up to four subwoofers.
+- Quick selects come in blocks, and auto lip sync as `OPALS`.
+- The volume limit has two digits. The AVR-X2700H of 2020 already does that.
+- The setup interface is on port 11080.
+
+</details>
+
+### Marantz
+
+Same generations, same commands, with three differences:
+
+- **Smart Select** instead of Quick Select, from 2014 on. Older ones (NR1604, SR5008) have Quick Select.
+- **M-DAX** instead of the Restorer.
+- **Illumination**, **DAC filter**, and a few others, where the receiver has them.
+
+<details>
+<summary>Details: the commands</summary>
+
+- Smart Select is `MSSMART` and `Z2SMART`, from interface level 0300 on.
+- M-DAX is `PSMDAX` with Off, Low, Mid, and High. From level 0300 on, receivers list it under the name Restorer. The integration shows it as M-DAX only.
+
+</details>
+
+<a id="how-a-receiver-is-recognised"></a>
+
+## How a receiver is recognized
+
+There is no list of models. The receiver describes itself, and the integration reads its generation, brand, and functions.
+
+<details>
+<summary>Details: what is read, from 2013 on and before</summary>
+
+**From 2013 on**, `Deviceinfo.xml` tells:
+
+- **Interface level** (`CommApiVers`): the generation. It sets the web port and how some values are written.
+- **Brand** (`BrandCode`): Denon or Marantz.
+- **Kind of device** (`ProductCategory`): AV receiver, or a system such as a network CD receiver (2).
+- **Functions**: zones, inputs, Audyssey, video setup, and more. They decide which entities there are. Receivers before 2014 list few, so the
+  integration also asks over telnet.
+
+**From 2010 to 2012**, the file does not exist. As the official integration does, this one reads:
+
+- Model, manufacturer, and serial number from the UPnP description on port 8080. The serial number identifies the receiver, as there is no MAC address.
+- Inputs, their names, which are in use, and the sound modes from `formMainZone_MainZoneXml.xml`.
+- Zones from the answers to `Z2?` and `Z3?`, and every setting from its telnet answer.
+
+</details>
+
+More in [docs/protocol](protocol/README.md): [interface levels](protocol/01-overview.md#interface-levels-commapivers),
+[value encodings](protocol/03-command-reference.md#differences-between-protocol-versions), and
+[receivers before 2013](protocol/models/before-2013.md).
 
 ## The receiver test is optional
 
-For an AV receiver of a generation above, setup asks nothing about tests:
-its commands are described. **Configure → Test the receiver** still runs the
-test at any time. It is worth running:
+Known receivers need no test. **Configure > Test the receiver** is worth running:
 
-- to confirm a model that is not tested yet, and share the result
-  ([how](../CONTRIBUTING.md#test-the-receiver));
-- after a firmware update;
-- when a setting does not behave as expected, before you open an issue.
+- to confirm a model that is not tested yet, and [share the result](USER_GUIDE.md#7-test-a-receiver-model)
+- after a firmware update
+- when a setting does not behave, before you open an issue
 
-Setup offers the test, and a repair asks for it, only when the receiver is
-not a described AV receiver: a system, or an interface level not seen yet
-(a future generation).
+Setup offers it, and a repair asks for it, only for a device that is not known: a system, or a new generation.
 
-The test covers every generation. Its first part asks every query of every
-generation (about 155, the Marantz and 2011 forms included), so each
-receiver answers the ones it knows. The command tests write the values in
-the form that fits the receiver's generation and brand, and only for the
-settings it answered. Recorded results exist for the AVR-X2500H, AVR-X2600H,
-AVR-X2700H, AVR-X2800H, AVR-X3400H, AVC-X4700H and Marantz AV 20 (2016 on) and the
-AVR-X2000 and AVR-X4000 (2013) so far; a result from any other generation, above all
-2010–2012 and 2014–2016, helps most.
+**Results from 2010–2012 and 2014–2016 help most.** There are none so far.

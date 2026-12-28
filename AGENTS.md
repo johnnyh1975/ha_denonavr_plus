@@ -22,7 +22,10 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Tests that assert on unconfirmed protocol facts | `scripts/list_assumed_tests.py` |
 | Read-only probe of a receiver's capabilities | `tools/probe_receiver.py` |
 | Release notes, one file per version | `release-notes/` |
-| User guide (with screenshots) and reference | `docs/USER_GUIDE.md`, `docs/REFERENCE.md` |
+| User guide, step by step with screenshots | `docs/USER_GUIDE.md` |
+| Everything to look up, one topic per page | `docs/OPTIONS.md`, `ENTITIES.md`, `ACTIONS.md`, `AUTOMATIONS.md`, `VOICE.md`, `MUSIC_ASSISTANT.md`, `LIMITATIONS.md`, `HOW_IT_WORKS.md`, `REMOVING.md` |
+| Signpost to them that keeps the old anchors | `docs/REFERENCE.md` |
+| Problems, one heading per symptom with **Description** and **Resolution** | `docs/TROUBLESHOOTING.md` |
 | Which integration fits, the built-in ones or this one, with every difference | `docs/DENON_AVR_OR_HEOS.md`, its chart drawn by `scripts/check_comparison_chart.py --write` |
 | Switching from the official integration | `docs/MIGRATING.md` |
 | How to contribute and test a receiver | `CONTRIBUTING.md` |

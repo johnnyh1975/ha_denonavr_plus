@@ -135,8 +135,8 @@ rules:
   docs-examples:
     status: done
     comment: >
-      Blueprints, an example dashboard and automation examples in the user
-      guide (docs/USER_GUIDE.md, section 6).
+      Blueprints, an example dashboard and automation examples in
+      docs/AUTOMATIONS.md and docs/ACTIONS.md.
   docs-high-level-description:
     status: done
   docs-known-limitations:
@@ -146,7 +146,7 @@ rules:
     comment: docs/COMPATIBILITY.md, tested, recorded and expected models.
   docs-troubleshooting:
     status: done
-    comment: Symptom, cause and fix table in docs/USER_GUIDE.md, section 10.
+    comment: docs/TROUBLESHOOTING.md, one heading per symptom.
   docs-use-cases:
     status: done
     comment: >

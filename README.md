@@ -7,7 +7,7 @@
 
 **Your Denon or Marantz receiver in Home Assistant, completely: the receiver and its HEOS music in one integration.** For AV receivers from 2010 on, over your local network. [Does mine work?](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/COMPATIBILITY.md)
 
-![A dashboard with what plays on the receiver, its volume, source, and sound mode, and zone 2 (example data)](https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/readme-dashboard.png)
+![A dashboard with what plays on the receiver, its volume, source, and sound mode, and zone 2 (example data)](https://raw.githubusercontent.com/johnnyh1975/ha_denonavr_plus/main/docs/images/guide/dashboard.png)
 
 [Install](#installation) · [First steps](#first-steps) · [Documentation](#documentation) · [Denon AVR, HEOS, or this one?](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/DENON_AVR_OR_HEOS.md) · [Forum](https://community.home-assistant.io/t/1036327)
 
@@ -63,8 +63,8 @@ Only what your receiver has shows up. What you rarely need stays hidden until yo
 - **Voices you can follow**, with the **Speech clarity** switch.
 - **Quiet when it matters**: a maximum volume per zone, quiet mode, and a fade before off.
 - **Off by itself** when nobody is in the room.
-- **Music Assistant** plays in [the zone you choose](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/USER_GUIDE.md#9-with-music-assistant). There is also [a provider for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr) itself.
-- **For automations**: [actions](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REFERENCE.md#actions), [blueprints and an example dashboard](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REFERENCE.md#blueprints-and-an-example-dashboard), and [voice assistants](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/USER_GUIDE.md#10-voice-assistants-and-apple-home).
+- **Music Assistant** plays in [the zone you choose](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/MUSIC_ASSISTANT.md). There is also [a provider for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr) itself.
+- **For automations**: [actions](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/ACTIONS.md), [blueprints and an example dashboard](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/AUTOMATIONS.md), and [voice assistants](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/VOICE.md).
 - **Eight languages**, with entity IDs in English everywhere.
 
 ## Safe to try
@@ -74,7 +74,7 @@ Only what your receiver has shows up. What you rarely need stays hidden until yo
 - **It never sets a zone louder** than the maximum volume you choose.
 - **When the control connection drops**, power, volume, mute, and source keep working.
 
-Not every model and function has been tried on a receiver yet: [tested models](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/COMPATIBILITY.md#tested-recorded-expected), [limitations](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REFERENCE.md#notes-and-limitations).
+Not every model and function has been tried on a receiver yet: [tested models](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/COMPATIBILITY.md#tested-recorded-expected), [limitations](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/LIMITATIONS.md).
 
 ## Installation
 
@@ -91,7 +91,7 @@ You need Home Assistant **2026.8** or newer, and [network standby](https://githu
      [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=johnnyh1975&repository=ha_denonavr_plus&category=integration)
 
 2. Restart Home Assistant.
-3. Add the receiver. It usually shows up under **Settings → Devices & services → Discovered**. If not, enter its address:
+3. Add the receiver. It usually shows up under **Settings > Devices & services > Discovered**. If not, enter its address:
 
    [![Open your Home Assistant instance and start setting up Denon AVR Plus.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=denonavr_plus)
 
@@ -116,14 +116,16 @@ If a button does not work, see [Installing without the buttons](https://github.c
 | know whether my receiver works | [Compatibility](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/COMPATIBILITY.md) |
 | choose between Denon AVR, HEOS, and this one | [Which integration do I need?](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/DENON_AVR_OR_HEOS.md) |
 | switch from the built-in integration | [Switching](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/MIGRATING.md) |
-| look up an option, entity, or action | [Reference](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REFERENCE.md) |
-| solve a problem | [Troubleshooting](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/USER_GUIDE.md#11-troubleshooting) |
-| know how the receivers talk | [Protocol](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/protocol/README.md) |
+| change an option | [Options](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/OPTIONS.md) |
+| build an automation or a dashboard | [Automations and dashboards](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/AUTOMATIONS.md), [Actions](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/ACTIONS.md), [Entities](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/ENTITIES.md) |
+| play Music Assistant, or control it by voice | [Music Assistant](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/MUSIC_ASSISTANT.md), [Voice assistants](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/VOICE.md) |
+| solve a problem | [Troubleshooting](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/TROUBLESHOOTING.md), [Known limitations](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/LIMITATIONS.md) |
+| know how it works | [How it works](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/HOW_IT_WORKS.md), [Protocol](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/protocol/README.md) |
 
 ## Upgrading and removing
 
 - **Before you upgrade**, see [what changes](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/UPGRADING.md).
-- **Before you remove it**, use **Undo the move** if you took the receiver over. Then follow [Removal](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REFERENCE.md#removal).
+- **Before you remove it**, use **Undo the move** if you took the receiver over. Then follow [Removing](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/REMOVING.md).
 
 ## Help and contributing
 
