@@ -56,6 +56,10 @@ KEEPALIVE_INTERVAL: Final = 30.0
 # query (always answered) checks whether it is only quiet.
 SILENCE_TIMEOUT: Final = 10.0
 
-# Reconnect backoff grows from MIN to MAX after each failed attempt.
+# Reconnect backoff grows from MIN to MAX after each failed attempt. A link
+# that opens but drops again within STABLE counts as failed too: a receiver
+# that hangs up at once would otherwise be connected to, and read in full,
+# about every second.
 RECONNECT_BACKOFF_MIN: Final = 1.0
 RECONNECT_BACKOFF_MAX: Final = 60.0
+RECONNECT_STABLE: Final = 30.0

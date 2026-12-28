@@ -1260,6 +1260,41 @@ MUTATIONS: tuple[Mutation, ...] = (
         "        if xml is None:\n",
         ("tests/test_avr_graphic_eq.py",),
     ),
+    Mutation(
+        "D150", "another HEOS device is shown and controlled in the receiver's place",
+        "avr/transport/heos.py",
+        '        for candidates in (players, unnamed):\n            if len(candidates) == 1:\n',
+        '        for candidates in (players, unnamed):\n            if candidates:\n',
+        ("tests/test_avr_heos.py",),
+    ),
+    Mutation(
+        "D151", "a receiver set up by its host name does not find its HEOS player",
+        "avr/transport/heos.py",
+        'in (self._host, self._address)',
+        'in (self._host,)',
+        ("tests/test_avr_heos.py",),
+    ),
+    Mutation(
+        "D152", "a stream without a length updates Home Assistant every second",
+        "avr/transport/heos.py",
+        '/ 1000 or None\n',
+        '/ 1000\n',
+        ("tests/test_avr_heos.py",),
+    ),
+    Mutation(
+        "D153", "a receiver that hangs up at once is connected to about every second",
+        "avr/transport/telnet.py",
+        '            if opened is not None and loop.time() - opened >= RECONNECT_STABLE:\n',
+        '            if opened is not None:\n',
+        ("tests/test_avr_telnet.py",),
+    ),
+    Mutation(
+        "D154", "HEOS is connected to about every second while it hangs up at once",
+        "avr/transport/heos.py",
+        '            if opened is not None and loop.time() - opened >= RECONNECT_STABLE:\n',
+        '            if opened is not None:\n',
+        ("tests/test_avr_heos.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

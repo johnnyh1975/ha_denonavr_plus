@@ -53,6 +53,91 @@ def test_single_player_without_address_is_taken() -> None:
     assert client._pid == 202
 
 
+def test_no_player_is_taken_where_none_is_the_receivers() -> None:
+    """Another device's player would be shown and controlled in its place."""
+    client, updates = _client()
+    other = {**SPEAKER, "name": "Bath", "pid": 303, "ip": "192.0.2.30"}
+    _feed(client, "player/get_players", payload=[SPEAKER, other])
+    assert client.player_id is None and _sent(client) == [] and updates == []
+
+    # The receiver's player joins: the list is read again.
+    _feed(client, "event/players_changed")
+    assert _sent(client) == ["heos://player/get_players"]
+    _feed(client, "player/get_players", payload=[SPEAKER, other, RECEIVER])
+    assert client.player_id == 202
+
+    # The only one that does not say its address is the receiver's.
+    client, _ = _client()
+    silent = {key: value for key, value in RECEIVER.items() if key != "ip"}
+    _feed(client, "player/get_players", payload=[SPEAKER, silent, other])
+    assert client.player_id == 202
+
+
+def test_a_player_that_leaves_takes_its_track_along() -> None:
+    client, updates = _client()
+    _playing(client)
+    _feed(client, "player/get_now_playing_media", "pid=202", {"type": "song", "song": "Track"})
+    assert updates[-1]["title"] == "Track"
+    _feed(client, "player/get_players", payload=[])
+    assert client.player_id is None and not client.connected
+    assert (updates[-1]["state"], updates[-1]["title"]) == ("stop", None)
+
+    # Read again with the same player: nothing is cleared.
+    _playing(client)
+    _feed(client, "player/get_now_playing_media", "pid=202", {"type": "song", "song": "Track"})
+    _feed(client, "player/get_players", payload=[SPEAKER, RECEIVER])
+    assert updates[-1]["title"] == "Track"
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_a_receiver_set_up_by_name_finds_its_player() -> None:
+    def replies(name: str, command: str) -> list[dict] | None:
+        if name != "player/get_players":
+            return None
+        return [_answer(name, payload=[SPEAKER, {**RECEIVER, "ip": "127.0.0.1"}])]
+
+    server = _HeosServer(answer_heartbeat=True, replies=replies)
+    client = HeosClient("localhost", on_update=lambda _: None, port=await server.start())
+    await client.async_start()
+    try:
+        async with asyncio.timeout(5):
+            while client.player_id is None:
+                await asyncio.sleep(0.01)
+        assert client.player_id == 202
+    finally:
+        await client.async_stop()
+        await server.stop()
+
+
+@pytest.mark.usefixtures("socket_enabled")
+@pytest.mark.parametrize(("stable", "again"), [(30.0, False), (0.0, True)])
+async def test_a_link_that_drops_at_once_is_retried_more_and_more_slowly(
+    stable: float, again: bool
+) -> None:
+    """Only a session that lasted starts the waits over."""
+    connections = 0
+
+    async def _hang_up(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        nonlocal connections
+        connections += 1
+        writer.close()
+
+    server = await asyncio.start_server(_hang_up, "127.0.0.1", 0)
+    client = HeosClient(
+        "127.0.0.1", on_update=lambda _: None, port=server.sockets[0].getsockname()[1]
+    )
+    with (
+        patch.object(heos, "RECONNECT_BACKOFF_MIN", 0.05),
+        patch.object(heos, "RECONNECT_STABLE", stable),
+    ):
+        await client.async_start()
+        await asyncio.sleep(1.2)
+        await client.async_stop()
+    server.close()
+    # Waits of 0.05, 0.1, 0.2, 0.4, 0.8 s against 0.05 s each time.
+    assert (connections > 6) is again
+
+
 def test_events_of_other_players_are_ignored() -> None:
     client, updates = _client()
     _feed(client, "player/get_players", payload=[SPEAKER, RECEIVER])
@@ -147,6 +232,26 @@ def test_progress_counts_only_when_the_position_jumps() -> None:
     now[0] += 1
     _feed(client, "event/player_now_playing_progress", "pid=202&cur_pos=120000&duration=240000")
     assert (updates[-1]["position"], updates[-1]["position_at"]) == (120.0, 1002.0)
+
+
+def test_a_stream_without_a_length_does_not_report_every_second() -> None:
+    client, updates = _client()
+    now = [1000.0]
+    client._clock = lambda: now[0]
+    _playing(client)
+    count = len(updates)
+    for second in range(1, 11):
+        now[0] += 1
+        _feed(client, "event/player_now_playing_progress", f"pid=202&cur_pos={second}000&duration=0")
+    assert len(updates) == count + 1
+    assert (updates[-1]["position"], updates[-1]["duration"]) == (1.0, None)
+
+    # A stream that reports no position either has none.
+    for _ in range(5):
+        now[0] += 1
+        _feed(client, "event/player_now_playing_progress", "pid=202&cur_pos=0&duration=0")
+    assert len(updates) == count + 2
+    assert updates[-1]["position"] is None and updates[-1]["position_at"] is None
 
 
 def test_pause_freezes_the_position_and_stop_clears_it() -> None:
