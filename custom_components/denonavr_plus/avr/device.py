@@ -225,6 +225,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # Isolated from control: if it never connects, only now-playing is absent.
         self._heos = HeosClient(host, on_update=self._handle_now_playing)
 
+        # The identifier to go on with instead of the reported one (keep_identifier).
+        self._kept_identifier: str | None = None
         self._update_callback: Callable[[], None] | None = None
         # Listeners for raw command replies (async_send_command); see there.
         self._reply_listeners: list[Callable[[str], None]] = []
@@ -311,13 +313,24 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
 
     @property
     def identifier(self) -> str:
-        """Stable device identifier: MAC, else serial number, else host."""
+        """Stable device identifier: MAC, else serial number, else host.
 
+        A receiver set up while it reported zeros keeps them until its MAC is
+        known (keep_identifier).
+        """
+
+        if self._kept_identifier is not None:
+            return self._kept_identifier
         device = self._discovery.device
         mac = device.mac_address
         if mac and not is_zero_mac(mac):
             return mac
         return device.serial_number or self._host
+
+    def keep_identifier(self, identifier: str) -> None:
+        """Go on under the identifier the entities were created with (zero_mac.py)."""
+
+        self._kept_identifier = identifier
 
     @property
     def discovery(self) -> Discovery:

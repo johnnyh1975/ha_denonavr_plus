@@ -398,6 +398,24 @@ async def test_reconfigure_refuses_a_different_receiver(hass: HomeAssistant) -> 
     assert entry.data[CONF_HOST] == "192.0.2.99"
 
 
+async def test_reconfigure_an_entry_added_under_a_zero_mac(hass: HomeAssistant) -> None:
+    """Added while the receiver reported zeros (#63): its serial number or real MAC is no other receiver."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        minor_version=CONFIG_MINOR_VERSION,
+        unique_id="00:00:00:00:00:00",
+        data={CONF_HOST: "192.0.2.99"},
+    )
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    with patch.object(DenonAvrDevice, "async_fetch_identity", _identity()):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST}
+        )
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == HOST
+
+
 async def test_reconfigure_cannot_connect(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain=DOMAIN, minor_version=CONFIG_MINOR_VERSION, unique_id=MAC, data={CONF_HOST: "192.0.2.99"})
     entry.add_to_hass(hass)

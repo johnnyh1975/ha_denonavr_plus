@@ -1206,6 +1206,39 @@ MUTATIONS: tuple[Mutation, ...] = (
         "",
         ("tests/test_coordinator.py",),
     ),
+    Mutation(
+        "D143", "a receiver added while it reported a zero MAC gets every entity anew (#63)",
+        "__init__.py",
+        "        await zero_mac.async_settle(hass, entry, coordinator)\n",
+        "",
+        ("tests/test_zero_mac.py",),
+    ),
+    Mutation(
+        "D144", "the migration removes the zero MAC set where it is the original (#63)",
+        "migrations.py",
+        "    if mac and _MAC.fullmatch(mac) and not is_zero_mac(mac):\n"
+        "        devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)\n"
+        "        if any((DOMAIN, mac) in device.identifiers for device in devices):\n"
+        "            await zero_mac.async_remove_set(hass, entry, zero=True, kept=mac)\n",
+        "    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)\n"
+        "    if len({value[:17] for device in devices for _, value in device.identifiers}) > 1:\n"
+        "        await zero_mac.async_remove_set(hass, entry, zero=True, kept=str(mac))\n",
+        ("tests/test_zero_mac.py",),
+    ),
+    Mutation(
+        "D145", "an entity taken over from another integration goes with the set that is removed",
+        "zero_mac.py",
+        "        if item.entity_id not in taken_over:\n",
+        "        if True:\n",
+        ("tests/test_zero_mac.py",),
+    ),
+    Mutation(
+        "D146", "an entry added under a zero MAC cannot change its address (wrong device)",
+        "config_flow.py",
+        "                if mac and not is_zero_mac(entry.unique_id):\n",
+        "                if mac:\n",
+        ("tests/test_config_flow.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

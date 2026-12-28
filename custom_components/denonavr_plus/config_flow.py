@@ -34,6 +34,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.ssdp import SsdpServiceInfo
 
 from .avr import DenonAvrDevice
+from .avr.parser import is_zero_mac
 from .avr.profile import load_profile
 from .avr.transport.telnet import async_answers
 from .const import (
@@ -483,7 +484,9 @@ class DenonAvrConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 # Make sure the new address still points at the same receiver, so
                 # a typo cannot silently rebind the entry to a different device.
-                if mac:
+                # An entry set up while the receiver reported a zero MAC has
+                # nothing to compare with.
+                if mac and not is_zero_mac(entry.unique_id):
                     await self.async_set_unique_id(mac)
                     self._abort_if_unique_id_mismatch(reason="wrong_device")
                 return self.async_update_reload_and_abort(
