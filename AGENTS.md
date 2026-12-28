@@ -16,6 +16,7 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Its texts (English source) | `custom_components/denonavr_plus/strings.json` |
 | Translations | `custom_components/denonavr_plus/translations/` |
 | Tests | `tests/test_<module>.py`, `tests/test_avr_<module>.py` for `avr/` |
+| The example dashboard and the example card of the docs | `examples/` |
 | Recorded receiver data for tests | `tests/fixtures/` |
 | Repository checks | `scripts/check_*.py` |
 | Fixed defects put back, to see whether a test notices | `scripts/mutation_probe.py` |

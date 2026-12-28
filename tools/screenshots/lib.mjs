@@ -33,6 +33,8 @@ export function makeConfig(dir, root) {
   const voice = fs.readFileSync(path.join(root, 'docs/VOICE.md'), 'utf8');
   fs.mkdirSync(path.join(dir, 'custom_sentences/en'), {recursive: true});
   fs.writeFileSync(path.join(dir, 'custom_sentences/en/denonavr_plus.yaml'), voice.match(/```yaml\n(language: "en"\n[^]*?)```/)[1]);
+  fs.mkdirSync(path.join(dir, 'www'));
+  fs.copyFileSync(path.join(root, 'examples/denonavr-example-card.js'), path.join(dir, 'www/denonavr-example-card.js'));
   fs.copyFileSync(path.join(root, 'tools/screenshots/configuration.yaml'), path.join(dir, 'configuration.yaml'));
   fs.copyFileSync(path.join(root, 'tools/screenshots/automations.yaml'), path.join(dir, 'automations.yaml'));
 }

@@ -158,7 +158,9 @@ export async function dashboards(b, api, root, python) {
   const card = {...fromYaml(copied.replaceAll('avr_x2600h', 'avc_x3700h'), python), grid_options: {columns: 'full'}};
   const views = [
     {...section(activities), path: 'activities'}, {...section(one), path: 'one'}, {...section([heading, card]), path: 'card'},
+    {...section([heading, {type: 'custom:denonavr-example-card', entity: PLAYER, grid_options: {columns: 'full'}}]), path: 'custom'},
   ];
+  await api.ws('lovelace/resources/create', {res_type: 'module', url: '/local/denonavr-example-card.js'});
   await api.ws('lovelace/dashboards/create', {url_path: 'example-cards', title: 'Cards', mode: 'storage', show_in_sidebar: false});
   await api.ws('lovelace/config/save', {url_path: 'example-cards', config: {views}});
   await api.ws('lovelace/dashboards/create', {
@@ -173,6 +175,8 @@ export async function dashboards(b, api, root, python) {
 
   await b.open('/example-cards/card', 520, 900);
   await b.part('card-example', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
+  await b.open('/example-cards/custom', 520, 900);
+  await b.part('custom-card-example', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
 
   await b.open('/example-cards/one', 520, 800);
   await b.part('one-player', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
