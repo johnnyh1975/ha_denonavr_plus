@@ -44,7 +44,6 @@ class Replacements:
     """The entities that take over what the official integration had elsewhere."""
 
     moved: frozenset[str]
-    sound_mode_sensor: str | None = None
     dynamic_eq_switch: str | None = None
     sound_mode_group_select: str | None = None
     sound_modes: frozenset[str] = frozenset()
@@ -168,8 +167,6 @@ def _attribute(owner: str, entity: str, attribute: str, replace: Replacements) -
     if entity not in replace.moved:
         return []
     old = f"{entity}.attributes.{attribute}"
-    if attribute == "sound_mode_raw":
-        return [Finding(owner, old, replace.sound_mode_sensor or NONE)]
     if attribute == "dynamic_eq":
         return [Finding(owner, old, replace.dynamic_eq_switch or NONE)]
     return []

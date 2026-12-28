@@ -90,7 +90,6 @@ _OFFICIAL_ZONES = {"Main": "media_player_main", "Zone2": "media_player_zone2", "
 #: The official integration's options that switch a zone on (default off).
 _OFFICIAL_ZONE_OPTIONS = {"zone2": "media_player_zone2", "zone3": "media_player_zone3"}
 #: Keys of the entities that replace attributes and sound modes of `denonavr`.
-_SOUND_MODE_SENSOR = "sensor_sound_mode"
 _DYNAMIC_EQ_SWITCH = "switch_dynamic_eq"
 _SOUND_MODE_GROUP = "select_sound_mode_group"
 _STORE_VERSION = 1
@@ -746,7 +745,6 @@ def _replacements(hass: HomeAssistant, entry: DenonAvrConfigEntry, moves: list[M
     return Replacements(
         moved=frozenset(item["entity_id"] for moved in moves for item in moved.entities),
         renamed={entity_id: main_id for moved in moves for entity_id in moved.left_behind if main_id},
-        sound_mode_sensor=ours.get(_SOUND_MODE_SENSOR),
         dynamic_eq_switch=ours.get(_DYNAMIC_EQ_SWITCH),
         sound_mode_group_select=ours.get(_SOUND_MODE_GROUP),
         sound_modes=frozenset(main.all_sound_modes),

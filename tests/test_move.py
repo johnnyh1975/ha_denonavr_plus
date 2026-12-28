@@ -637,7 +637,7 @@ async def test_next_to_the_official_player_the_heos_player_is_left_behind(
                     "id": "1",
                     "alias": "Queue",
                     "triggers": [{"trigger": "state", "entity_id": "media_player.wohnzimmer_heos", "to": "playing"}],
-                    "conditions": [{"condition": "template", "value_template": "{{ state_attr('media_player.wohnzimmer', 'sound_mode_raw') }}"}],
+                    "conditions": [{"condition": "template", "value_template": "{{ state_attr('media_player.wohnzimmer', 'dynamic_eq') }}"}],
                     "actions": [
                         {"action": "heos.get_queue", "target": {"entity_id": "media_player.wohnzimmer_heos"}},
                         {"action": "media_player.join", "target": {"entity_id": "media_player.kueche"}, "data": {"group_members": ["media_player.wohnzimmer_heos"]}},
@@ -662,7 +662,7 @@ async def test_next_to_the_official_player_the_heos_player_is_left_behind(
     assert issue.translation_placeholders["title"] == "Wohnzimmer"
     assert issue.translation_placeholders["findings"].splitlines() == [
         "- automation.queue: media_player.wohnzimmer_heos → media_player.wohnzimmer",
-        "- automation.queue: media_player.wohnzimmer.attributes.sound_mode_raw → sensor.avc_x3700h_sound_mode",
+        "- automation.queue: media_player.wohnzimmer.attributes.dynamic_eq → switch.avc_x3700h_audio_dynamic_eq",
         "- automation.queue: heos.get_queue → denonavr_plus.get_queue",
         "- automation.queue: media_player.wohnzimmer_heos → –",
     ]

@@ -7,7 +7,6 @@ from custom_components.denonavr_plus.move_check import NONE, Finding, Replacemen
 PLAYER = "media_player.wohnzimmer"
 REPLACE = Replacements(
     moved=frozenset({PLAYER}),
-    sound_mode_sensor="sensor.avr_sound_mode",
     dynamic_eq_switch="switch.avr_audio_dynamic_eq",
     sound_mode_group_select="select.avr_sound_mode_group",
     sound_modes=frozenset({"Stereo", "Multi Ch Stereo"}),
@@ -36,6 +35,7 @@ def test_actions_of_the_official_integration() -> None:
 
 
 def test_attributes_that_are_entities_now() -> None:
+    """`sound_mode_raw` is not among them: the media player has it here too."""
     config = {
         "conditions": [
             {"condition": "state", "entity_id": PLAYER, "attribute": "dynamic_eq", "state": True},
@@ -49,7 +49,6 @@ def test_attributes_that_are_entities_now() -> None:
     }
     assert _lines(config) == [
         f"automation.x: {PLAYER}.attributes.dynamic_eq → switch.avr_audio_dynamic_eq",
-        f"automation.x: {PLAYER}.attributes.sound_mode_raw → sensor.avr_sound_mode",
     ]
 
 
@@ -73,7 +72,7 @@ def test_without_a_replacement_entity() -> None:
     bare = Replacements(moved=frozenset({PLAYER}))
     config = [
         {"action": "denonavr.set_dynamic_eq"},
-        {"condition": "state", "entity_id": [PLAYER], "attribute": "sound_mode_raw"},
+        {"condition": "state", "entity_id": [PLAYER], "attribute": "dynamic_eq"},
         {
             "action": "media_player.select_sound_mode",
             "entity_id": f"{PLAYER}, media_player.tv",
@@ -82,7 +81,7 @@ def test_without_a_replacement_entity() -> None:
     ]
     assert _lines(config, bare) == [
         "automation.x: denonavr.set_dynamic_eq → switch.turn_on / switch.turn_off switch",
-        f"automation.x: {PLAYER}.attributes.sound_mode_raw → {NONE}",
+        f"automation.x: {PLAYER}.attributes.dynamic_eq → {NONE}",
         "automation.x: media_player.select_sound_mode MUSIC → sound_mode_list",
     ]
 
