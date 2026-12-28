@@ -11,6 +11,7 @@ Bug reports, receiver tests, and pull requests are welcome.
 | report a problem | Look into [troubleshooting](docs/TROUBLESHOOTING.md) first, then [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues) with the [diagnostics file](docs/TROUBLESHOOTING.md#get-help) |
 | confirm my receiver | [Test the receiver](#test-the-receiver), and share the result |
 | change the code | Read [AGENTS.md](AGENTS.md): the checks (`bash scripts/check_all.sh`), and the rules for tests, private data, and protocol facts |
+| improve the docs | Edit the page under [docs](docs). Changed a dialog? Take its picture anew with [tools/screenshots/take.mjs](tools/screenshots/take.mjs); its first lines say what it needs |
 
 ## Working models
 
