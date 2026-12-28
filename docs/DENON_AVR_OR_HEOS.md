@@ -1,116 +1,90 @@
 # Denon AVR or HEOS in Home Assistant: which integration do I need?
 
-Home Assistant finds a Denon or Marantz receiver and offers two integrations
-for the same box: **Denon AVR Network Receivers** and **Denon HEOS**. They do
-different jobs. This page says which one you need, when both, and when a third
-one, Denon AVR Plus, is worth a look.
+Home Assistant offers two integrations for the same Denon or Marantz receiver.
+**Denon AVR Network Receivers** controls the receiver. **Denon HEOS** controls
+the music on it. Neither does both.
 
-*Written by the maintainer of Denon AVR Plus, a community integration. For
-many homes the built-in ones are enough, and this page says when. As of
-December 2026, Home Assistant 2026.12.*
-
-## The short answer
-
-| You have or want | Use |
+| You want | Use |
 |---|---|
-| A receiver to switch on and off, with volume, input and sound mode | **Denon AVR Network Receivers** (built in) |
-| HEOS speakers such as Denon Home, but no receiver | **Denon HEOS** (built in) |
-| The receiver, and HEOS favorites, playlists and the queue on it | Both built-in ones, or **Denon AVR Plus** alone |
-| The receiver in a group with HEOS speakers | **Denon HEOS** for the group, plus one of the other two for the receiver |
-| The receiver's settings too: Audyssey, speaker levels, HDMI output, graphic EQ | **Denon AVR Plus** |
-| A mini system or network player (Marantz M-CR611, Denon RCD-N9 …) | **Denon AVR Network Receivers**; Denon AVR Plus is made for AV receivers |
+| Power, volume, input and sound mode | **Denon AVR Network Receivers**, built in |
+| HEOS speakers, alone or in groups | **Denon HEOS**, built in |
+| The receiver and its music in one player, and its settings too | **[Denon AVR Plus](../README.md#installation)**, from the Marketplace |
 
-Marantz receivers use the same integrations; "Marantz" in Home Assistant's
-list leads to Denon AVR Network Receivers.
+*This page is by the maintainer of Denon AVR Plus, a community integration.*
 
-## What each one does
+## The built-in one is enough if …
 
-| | Denon AVR Network Receivers (`denonavr`) | Denon HEOS (`heos`) | Denon AVR Plus (`denonavr_plus`) |
-|---|---|---|---|
-| **Made for** | The receiver | Every HEOS device in the home | The receiver, with its HEOS |
-| **Comes from** | Home Assistant, built in | Home Assistant, built in | The Marketplace (HACS before 2026.11), one maintainer |
-| **Power, input, sound mode** | Yes | No power or sound mode; inputs as a source | Yes |
-| **Zones 2 and 3** | A media player each, switched on in the options | No | A device each, for its own room |
-| **What plays** | Title, artist and cover of network sources | The same, with position, queue, repeat and shuffle | As `heos`, on the receiver's own player |
-| **HEOS favorites and playlists** | No | Yes | Yes |
-| **Groups with HEOS speakers** | No | Yes | No, that stays with `heos` |
-| **Receiver settings** | Dynamic EQ; the rest as raw commands | No | As switches, selects and numbers |
-| **When there is no sound** | – | – | A *Why no sound?* button names the cause |
+… you switch the receiver on, set the volume and pick an input. It is found by
+itself and is maintained with Home Assistant. If it does what you need, stay
+with it.
 
-HEOS is in most receivers from 2016 on. An older receiver has nothing for the
-HEOS integration to find.
+Does it lag? Switch on **Use Telnet connection** in its options: changes then
+arrive at once instead of every 10 seconds. New setups have it on already.
 
-## When the built-in integration is enough
+## One player instead of two
 
-Stay with **Denon AVR Network Receivers** if you
+<img src="images/guide/one-player.png" alt="The receiver's player with what the linked Apple TV plays, next to volume, source and sound mode" width="380" align="right">
 
-- want one media player per zone and nothing more,
-- prefer what ships with Home Assistant and is maintained with it, or
-- have it running and miss nothing.
-
-It updates live over the receiver's control connection (telnet), as Denon AVR
-Plus does. Switching does not make it faster.
-
-## When you need both, and what that means
-
-`denonavr` knows the receiver, `heos` knows the music. With both, the receiver
-has two media players: one switches it on and selects the input, the other
-shows the queue and plays favorites. That works, and the two do not get in
-each other's way. To see them as one, Home Assistant describes a
+With both built-in integrations the receiver shows up twice: one player turns
+it on, the other knows the song. Joining them takes a
 [universal media player](https://www.home-assistant.io/integrations/universal/#denon-avr--heos)
-that combines them; you set it up in YAML, per receiver.
+written in YAML.
 
-## When Denon AVR Plus is worth it
+Denon AVR Plus is one integration for the receiver:
 
-- You want **one player** with input, volume, sound mode and what plays,
-  without a universal media player.
-- You want to **change settings** from a dashboard or an automation: Audyssey,
-  subwoofer and speaker levels, dialogue, HDMI output, graphic EQ. What shows
-  up depends on what your receiver has.
-- You use **zone 2 in another room** and want it there as its own device.
+- **One player per zone** with power, input, volume, sound mode, and title and
+  cover of what plays. On the main zone's you also browse HEOS favorites and
+  the queue.
+- **The receiver's settings** as switches and sliders: Audyssey, subwoofer and
+  speaker levels, HDMI output, graphic EQ, as far as your model has them.
+- **Zone 2 in its own room**, as its own device.
+- **A *Why no sound?* button** that names the cause.
 
-What speaks against it: it is a community project with one maintainer, not part
-of Home Assistant; you install and update it from the Marketplace; and
-[not every receiver model has been tested](COMPATIBILITY.md#tested-recorded-expected).
+<br clear="right">
 
-Use only one of `denonavr` and Denon AVR Plus for a receiver: many receivers
-accept a single control connection. Denon HEOS can stay on next to either.
+## Try it, and go back if you like
 
-**Trying it is reversible.** Denon AVR Plus can take over the entity IDs, rooms
-and history of the official integration, and **Configure → Undo the move** gives
-them back. Make a backup first, above all if you also move the player from
-Denon HEOS, which is the newer part.
-[What changes when you switch](MIGRATING.md)
+Already using the built-in integration? Denon AVR Plus offers to take the
+receiver over. Entity IDs, rooms and history stay, and a list shows what to
+change in your automations. **Undo the move** gives everything back.
+
+<img src="images/guide/move-1-offer.png" alt="The offer to take the receiver over" width="450">
+
+**[Install Denon AVR Plus](../README.md#installation)** ·
+[What changes when you switch](MIGRATING.md) ·
+[Is my receiver supported?](COMPATIBILITY.md)
+
+Good to know before you start:
+
+- It is a community project with one maintainer, not part of Home Assistant.
+- Not every model has been tested; the list says which.
+- Use it instead of Denon AVR Network Receivers, not next to it: many receivers
+  take one control connection. Denon HEOS can stay for your other speakers.
+- Moving the player from Denon HEOS as well has hardly been tried on real
+  installations yet. Make a backup first.
 
 ## Common questions
 
-**The receiver cannot be switched on from Home Assistant, or is unavailable
-when it is off.** This is usually a setting on the receiver, not the
-integration: in standby it must stay on the network. Set **Network Control**
-(older models: **IP Control**) to *Always On* in its network menu. Another
-integration does not change that.
+**My receiver cannot be turned on from Home Assistant.** Set **Network
+Control** (older models: **IP Control**) to *Always On* in the receiver's
+network menu. Every integration that works over the network needs
+this, so switching does not help.
 
-**Do I need HEOS if I have no HEOS speakers?** No. It adds HEOS favorites,
-playlists and the queue on the receiver itself. If you play music another way,
-leave it out.
+**Do I need HEOS without HEOS speakers?** Only for HEOS favorites, playlists
+and the queue on the receiver itself.
 
-**Do I need a HEOS account?** Only for favorites, playlists and streaming
-services. Volume, play and pause work without one.
+**My receiver is from before 2016.** It has no HEOS, so Denon HEOS is no use.
+Denon AVR Network Receivers is the safe choice; Denon AVR Plus works from 2010
+on, with [fewer models tested](COMPATIBILITY.md#tested-recorded-expected).
 
-**The Audyssey MultEQ app cannot connect. Why?** Home Assistant holds the
-receiver's control connection. With `denonavr`, switch off *Use Telnet
-connection* in its options while you use the app; with Denon AVR Plus, switch on
-**HTTP only** under **Configure → Connection**.
+**I have a mini system.** Many without HEOS work with Denon AVR Network
+Receivers (such as Marantz M-CR611). For a Denon CEOL N10 or N12 use Denon HEOS:
+[users report](https://community.home-assistant.io/t/denonavr-doesnt-function-with-rcd-n10/798015)
+that the other one cannot set them up. Denon AVR Plus is for AV receivers.
 
-**And Music Assistant?** It plays to the receiver over HEOS, AirPlay or DLNA,
-whichever integration you choose here. There is also a
-[provider made for these receivers](https://github.com/johnnyh1975/ma-denon-avr),
-with a player per zone.
+**I have a Marantz.** Same answer. In Home Assistant's list, pick Denon AVR
+Network Receivers under Marantz; the infrared and RS-232 entries are for
+control without the network.
 
-## Links
-
-- Built in: [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/) ·
-  [Denon HEOS](https://www.home-assistant.io/integrations/heos/)
-- Denon AVR Plus: [overview and installation](../README.md#installation) ·
-  [full comparison](../README.md#compared-with-the-official-integrations) ·
-  [user guide](USER_GUIDE.md)
+**More detail?** The [full comparison](../README.md#compared-with-the-official-integrations)
+lists every difference.
