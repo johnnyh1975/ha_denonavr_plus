@@ -132,13 +132,13 @@ The repair goes away after 10 minutes without a drop. The diagnostics file lists
 
 **Description:** Speaker or Audyssey settings changed while Home Assistant was not watching, for example after a firmware update.
 
-**Resolution:** Compare the list with what you want. If it is fine, ignore the repair.
+**Resolution:** Compare the list with what you want. If it is fine, ignore the repair. If you did not change anything, check the speaker setup on the receiver, or run Audyssey again.
 
 ### "Speaker layout changed other settings"
 
 **Description:** A new speaker layout made the receiver reset other speaker settings.
 
-**Resolution:** Submit the repair to go back to the layout and settings from before.
+**Resolution:** Submit the repair to go back to the layout and settings from before. What you changed yourself since then stays.
 
 ### Every device shows up twice
 
