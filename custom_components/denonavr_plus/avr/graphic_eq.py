@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from .errors import SetupWriteError
@@ -202,11 +203,12 @@ class GraphicEqController:
         if not self.supported:
             return
         param = self._grammar.get("channel_read_param", "opt1")
+        channel = self._channel
         xml = await self._webconfig.async_get(
-            self._section(), self._type(), {param: str(self._channel), "opt2": "0"}
+            self._section(), self._type(), {param: str(channel), "opt2": "0"}
         )
-        if xml is None:
-            return
+        if xml is None or channel != self._channel:
+            return  # no answer, or another channel was chosen while it was read
         new_state = parse(xml, self._grammar)
         # Only notify on an actual change: this runs on every reconcile poll, so
         # an unconditional callback would write HA state every interval for no
@@ -236,25 +238,37 @@ class GraphicEqController:
         self._on_update()
 
     async def apply(self) -> None:
-        # Never write a full block from nothing: without a prior read every band
-        # would default to 0 and silently flatten the curve.
-        if not self.state.bands and not self._pending:
-            return
+        # Never write a full block from nothing: the receiver takes every band
+        # at once, so without this channel's curve the others would become 0 dB.
+        if not self.state.bands:
+            if not self._pending:
+                return
+            await self.refresh()
+            if not self.state.bands:
+                raise SetupWriteError("graphic EQ")
         bands = dict(self.state.bands)
         bands.update(self._pending)
         await self._apply_payload(adjust_payload(self._grammar, self._channel, bands))
         self._pending.clear()
 
+    def _forget_curve(self) -> None:
+        """Another channel is edited: its curve is unknown until it is read."""
+
+        self._pending.clear()
+        if self.state.bands:
+            self.state = replace(self.state, bands={})
+            self._on_update()
+
     async def set_channel(self, index: int) -> None:
         # A different channel has its own curve; drop staged edits and reload.
         self._channel = index
-        self._pending.clear()
+        self._forget_curve()
         await self.refresh()
 
     async def set_speaker_selection(self, code: str) -> None:
         # A new mode re-scopes the channel list; start from the first channel.
         self._channel = 0
-        self._pending.clear()
+        self._forget_curve()
         await self._apply_payload(speaker_selection_payload(self._grammar, code))
 
     async def curve_copy(self) -> None:
