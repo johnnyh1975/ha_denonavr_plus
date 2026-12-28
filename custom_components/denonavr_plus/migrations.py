@@ -32,7 +32,9 @@ Version history (the entry version, not the release version):
   1.5 (1.8.0): the markers are out of the options (copied to the store
                again first, where the store lacks one).
   1.6 (2.3.0): the second set of devices and entities, created while the
-               receiver reported 00:00:00:00:00:00 as its MAC, is removed.
+               receiver reported 00:00:00:00:00:00 as its MAC, is removed
+               where the entry was set up under the real one. What was set
+               up under the zeros is settled at each start (zero_mac.py).
 
 To add a step: raise CONFIG_VERSION or CONFIG_MINOR_VERSION in const.py,
 register a function under the version it starts from in STEPS, and add a
@@ -43,12 +45,14 @@ checks the result.
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Awaitable, Callable
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from . import markers
+from . import markers, zero_mac
+from .avr.parser import is_zero_mac
 from .const import (
     CHANNEL_TRIM_MARKER,
     CONFIG_MINOR_VERSION,
@@ -61,8 +65,7 @@ from .coordinator import DenonAvrConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-#: How the identifiers and unique ids of a receiver that reported zeros start.
-_ZERO_MAC = "00:00:00:00:00:00"
+_MAC = re.compile(r"[0-9a-f]{2}(:[0-9a-f]{2}){5}")
 
 #: A step brings an entry from the version it is registered under to the
 #: next one and returns that version as (major, minor). It updates the entry
@@ -142,24 +145,15 @@ async def _remove_the_zero_mac_set(
     """1.5 -> 1.6: remove what was created for the MAC 00:00:00:00:00:00.
 
     A receiver reported zeros for a while (issue #63), and every device and
-    entity was created a second time. From now on such an entry keeps its
-    MAC, so nothing uses the second set again. It stays where it is the only
-    one: a receiver set up while it reported zeros.
+    entity was created a second time. Only where the entry itself has a real
+    MAC: under a zero one the zero set is the original (zero_mac.py).
     """
 
-    registry = dr.async_get(hass)
-    zero, others = [], False
-    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
-        if any(
-            domain == DOMAIN and value.startswith(_ZERO_MAC) for domain, value in device.identifiers
-        ):
-            zero.append(device)
-        else:
-            others = True
-    if others:
-        # The entity registry removes the entities of a removed device.
-        for device in zero:
-            registry.async_remove_device(device.id)
+    mac = entry.unique_id
+    if mac and _MAC.fullmatch(mac) and not is_zero_mac(mac):
+        devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+        if any((DOMAIN, mac) in device.identifiers for device in devices):
+            await zero_mac.async_remove_set(hass, entry, zero=True, kept=mac)
     return (1, 6)
 
 

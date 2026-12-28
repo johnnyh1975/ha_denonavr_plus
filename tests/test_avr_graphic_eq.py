@@ -18,7 +18,7 @@ from .setup_api import FakeSetupApi
 
 
 class FakeWebConfig:
-    """Stands in for the setup API client; records writes, answers with ``accept``."""
+    """Stands in for the setup API client; a flat curve, writes answered with ``accept``."""
 
     def __init__(self, accept: bool) -> None:
         self.accept = accept
@@ -27,7 +27,7 @@ class FakeWebConfig:
     async def async_get(
         self, section: str, type_id: int, extra: dict[str, str] | None = None
     ) -> str | None:
-        return None
+        return "<GraphicEQ><AdjustEQ><Eq63Hz>0</Eq63Hz></AdjustEQ></GraphicEQ>"
 
     async def async_set(self, section: str, type_id: int, xml: str) -> bool:
         self.writes.append((section, type_id, xml))
@@ -181,6 +181,51 @@ async def test_apply_without_a_read_writes_nothing() -> None:
     await eq.apply()
 
     assert api.writes == []
+
+
+@pytest.mark.parametrize("change", ["channel", "speaker_selection"])
+async def test_a_curve_is_not_written_to_another_channel(change: str) -> None:
+    """The receiver does not answer the read after a change: nothing of the old curve is written."""
+    api = FakeSetupApi()
+    eq = _eq(api)
+    await eq.refresh()
+    documents, api.documents = api.documents, {}
+    if change == "channel":
+        await eq.set_channel(2)
+    else:
+        await eq.set_speaker_selection("3")
+    api.writes.clear()
+    assert eq.band_value("Eq63Hz") is None
+
+    await eq.set_band("Eq250Hz", -3.0)
+    with pytest.raises(SetupWriteError):
+        await eq.apply()
+    assert api.writes == []
+    assert eq.band_value("Eq250Hz") == -3.0
+
+    # It answers again: the edit goes out with the curve of this channel.
+    api.documents = documents
+    await eq.apply()
+    assert "<Eq63Hz>-15</Eq63Hz>" in api.writes[0][2] and "<Eq250Hz>-30</Eq250Hz>" in api.writes[0][2]
+
+
+async def test_a_late_answer_for_the_previous_channel_is_dropped() -> None:
+    """The poll reads the old channel while another one is chosen."""
+    api = FakeSetupApi()
+    eq = _eq(api)
+    read = api.async_get
+
+    async def _slow(section: str, type_id: int, extra: dict[str, str] | None = None) -> str | None:
+        answer = await read(section, type_id, extra)
+        if extra is not None and extra["opt1"] == "0":
+            api.documents = {}
+            await eq.set_channel(2)
+        return answer
+
+    api.async_get = _slow  # type: ignore[method-assign]
+    await eq.refresh()
+
+    assert eq.channel == 2 and eq.band_value("Eq63Hz") is None
 
 
 async def test_apply_sends_the_whole_block_with_the_edit() -> None:

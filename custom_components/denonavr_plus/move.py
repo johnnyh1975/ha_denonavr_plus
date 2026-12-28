@@ -198,13 +198,13 @@ def pairs(
 
     registry = er.async_get(hass)
     ours = {
-        (item.domain, _key(item.unique_id)): item
+        (item.domain, entity_key(item.unique_id)): item
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     found = []
     for item in er.async_entries_for_config_entry(registry, old.entry_id):
         if old.domain == LASERGURUGUY:
-            key = _key(item.unique_id)
+            key = entity_key(item.unique_id)
         else:
             zone = item.unique_id.rsplit("-", 1)[-1]
             key = _OFFICIAL_ZONES.get(zone, "") if item.domain == "media_player" else ""
@@ -224,7 +224,7 @@ def _changed(now: str, new: str) -> str | UndefinedType:
     return UNDEFINED if new == now else new
 
 
-def _key(unique_id: str) -> str:
+def entity_key(unique_id: str) -> str:
     """The entity's key: the unique id without the receiver's identifier."""
 
     return unique_id.split("_", 1)[1] if "_" in unique_id else unique_id
@@ -242,7 +242,7 @@ async def async_move(
     await async_disable(hass, old)
     registry = er.async_get(hass)
     moved = Moved(old.domain, old.entry_id, old.title)
-    ours = {_key(item.unique_id): item for item in er.async_entries_for_config_entry(registry, entry.entry_id)}
+    ours = {entity_key(item.unique_id): item for item in er.async_entries_for_config_entry(registry, entry.entry_id)}
     main = ours.get(_OFFICIAL_ZONES["Main"])
     devices = dr.async_get(hass)
     # Before the entities leave the old entry: they tell its zones.
@@ -449,7 +449,7 @@ async def async_move_heos(
     if found is None or player is None or player.disabled_by is not None:
         _LOGGER.info("No HEOS player of %s on in %s", entry.title, heos.title)
         return None
-    ours = {_key(item.unique_id): item for item in er.async_entries_for_config_entry(registry, entry.entry_id)}
+    ours = {entity_key(item.unique_id): item for item in er.async_entries_for_config_entry(registry, entry.entry_id)}
     main = ours.get(_OFFICIAL_ZONES["Main"])
     moved = Moved(HEOS, heos.entry_id, found.name_by_user or found.name or heos.title, entry_disabled=False)
     if main is not None:
@@ -738,7 +738,7 @@ def _configurations(hass: HomeAssistant) -> list[tuple[str, Any]]:
 def _replacements(hass: HomeAssistant, entry: DenonAvrConfigEntry, moves: list[Moved]) -> Replacements:
     registry = er.async_get(hass)
     ours = {
-        _key(item.unique_id): item.entity_id
+        entity_key(item.unique_id): item.entity_id
         for item in er.async_entries_for_config_entry(registry, entry.entry_id)
     }
     main = entry.runtime_data.device.discovery

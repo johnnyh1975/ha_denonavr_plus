@@ -45,6 +45,7 @@ from . import (
     tv_follow,
     zone_rooms,
     zone_sources,
+    zero_mac,
 )
 from .avr.profile import load_profile
 from .const import (
@@ -102,6 +103,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
         first_refresh = time.monotonic()
         await coordinator.async_config_entry_first_refresh()
         _took(coordinator, "first_refresh", first_refresh)
+        # Before anything uses the receiver's identifier.
+        await zero_mac.async_settle(hass, entry, coordinator)
     except ConnectionError as err:
         await coordinator.async_shutdown()
         raise ConfigEntryNotReady(
