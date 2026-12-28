@@ -10,6 +10,7 @@ Blueprints, triggers, and cards to copy. For the actions they use, see [Actions]
 | turn on a receiver without network standby | [Turn on requested](#device-trigger-turn-on-requested) |
 | react when the receiver follows a player | [Input followed](#event-input-followed) |
 | build an equalizer with faders | [Graphic equalizer card](#graphic-equalizer-card) |
+| develop a card for others | [Building cards](CARDS.md) |
 
 ## Blueprints
 
