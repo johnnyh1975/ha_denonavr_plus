@@ -80,6 +80,7 @@ own authors, and we have no part in them.
 | [ampli-panel-card](https://github.com/madmicio/ampli-panel-card) | The front of an amplifier, with zone 2 | Set it up in YAML, because its editor does not list Denon AVR Plus. Shows *MAIN OFF* while a linked player is idle |
 | [Denon Combo Card](https://github.com/tobivankenobi97/ha-denon-combo-card) | What plays, volume, source, and sound mode | Looks up missing covers on the internet; can be turned off |
 | [Home Theater Card](https://github.com/mvheimburg/lovelace-home-theater) | Sources, volume, and power for a TV and a receiver | Tried without a TV. The dB need the option below |
+| [Receiver-Karte](https://github.com/schwaxi/receiver-karte) | Power, volume, sources as buttons, sound mode, and what a linked player plays | In German. Shows the volume in percent |
 | [Marantz Volume](https://github.com/mkraftman/mkraftman-marantz-volume) | A volume slider | The dB need the option below |
 
 **If a card shows other dB than the receiver**, turn on [**Volume scale of the official integration**](OPTIONS.md#volume). It
