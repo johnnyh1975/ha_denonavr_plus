@@ -42,6 +42,22 @@ Denon AVR Plus is one integration for the receiver:
 
 <br clear="right">
 
+And for everyday use:
+
+| When you … | Denon AVR Plus … |
+|---|---|
+| watch over an Apple TV or streamer | shows its title and cover on the receiver's player, and can switch to its input when it starts |
+| start a film or music | sets input, sound mode, volume and HDMI output with one **activity** |
+| cannot follow the voices | makes them clearer with a **Speech clarity** switch |
+| get no 4K or HDR on the TV | says why, with **Picture check** |
+| do not want it too loud | keeps a **maximum volume** per zone, and has a quiet mode |
+| leave the room | turns the zone off, with a fade, once your motion sensors see nobody |
+| ask by voice | starts an activity, sets the sound mode or says why it is silent |
+| use Music Assistant | shows its queue and library, and puts its music in the zone you choose |
+
+The built-in integrations have none of these for the receiver. Most are
+switched on in the options, step by step in the [user guide](USER_GUIDE.md).
+
 ## Try it, and go back if you like
 
 Already using the built-in integration? Denon AVR Plus offers to take the
