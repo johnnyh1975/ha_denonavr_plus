@@ -216,3 +216,37 @@ async def test_sub_devices_link_to_the_receiver_without_setting_a_field_later(
     assert subs
     assert {device.via_device_id for device in subs} == {main[0].id}
     assert any(device.name and device.name.endswith("Audio") for device in subs)
+
+
+CARD_API = Path(__file__).parent / "fixtures" / "card_api.json"
+
+
+async def test_what_cards_build_on_stays(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """Names that dashboards and cards of others use: they may grow, not shrink.
+
+    Taking one away or renaming it breaks cards we do not know of. If it has to
+    be, announce it in the release notes first and then change the file by hand.
+    """
+    from custom_components.denonavr_plus.entity import SUB_DEVICE_NAMES
+
+    from .common import entity_id
+    from .common_media import _APPLE_TV, _link, _push
+
+    api = json.loads(CARD_API.read_text())
+    await _push(hass, "PWON", "ZMON", "MV40", "MSSTEREO", "SIDVD")
+    hass.states.async_set(_APPLE_TV, "playing", {})
+    _link(hass, loaded_entry)
+    await hass.async_block_till_done()
+    player = hass.states.get(entity_id(hass, loaded_entry, "media_player_main"))
+    assert player is not None
+    strings = json.loads(
+        (Path(__file__).parent.parent / "custom_components" / DOMAIN / "strings.json").read_text()
+    )["entity"]
+    current = {
+        "media_player_attributes": set(player.attributes),
+        "sub_devices": set(SUB_DEVICE_NAMES),
+        "remote_commands": set(loaded_entry.runtime_data.device.remote_commands),
+        **{f"translation_keys.{domain}": set(keys) for domain, keys in strings.items()},
+    }
+    gone = {kind: sorted(set(names) - current.get(kind, set())) for kind, names in api.items()}
+    assert not {kind: names for kind, names in gone.items() if names}

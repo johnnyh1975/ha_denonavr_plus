@@ -277,10 +277,27 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        """The linked player of the input that plays, for cards and automations."""
+        """What a card needs beside the standard attributes, in one place.
 
-        entity_id = self._input_link
-        return {"linked_player": entity_id} if entity_id else None
+        The volume in dB and the highest one Home Assistant sets (the same as
+        the zone's volume number), the receiver's own token for the sound mode
+        under the name the official integration uses, and the linked player of
+        the input that plays. Like the volume level, the first three only
+        while the zone is on. Their names are pinned (tests/fixtures/card_api.json).
+        """
+
+        attributes: dict[str, Any] = {}
+        if (entity_id := self._input_link) is not None:
+            attributes["linked_player"] = entity_id
+        if self._zone_state.power and self._reachable:
+            reference = self._device.volume_reference
+            if (raw := self._zone_state.volume_raw) is not None:
+                attributes["volume_db"] = round(raw - reference, 1)
+            ceiling = _volume.ceiling_raw(self._device, self._zone.id, self._entry_options)
+            attributes["max_volume_db"] = round(ceiling - reference, 1)
+            if self._zone.is_main and (mode := self.coordinator.data.values.get("sound_mode")):
+                attributes["sound_mode_raw"] = str(mode)
+        return attributes or None
 
     # State ----------------------------------------------------------------
 

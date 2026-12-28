@@ -1305,3 +1305,29 @@ async def test_a_named_preset_titles_the_tuner_without_a_station_name(
     # The station's own name wins.
     await _push(hass, "TFANNAMEBayern 3")
     assert hass.states.get(main).attributes["media_title"] == "Bayern 3"
+
+
+async def test_cards_find_the_volume_in_db_and_the_raw_sound_mode(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """One entity is enough: the same dB as the volume number, whatever the slider's scale."""
+    hass.config_entries.async_update_entry(
+        loaded_entry, options={"main": {volume.OPT_MAX_VOLUME: -20.0}}
+    )
+    await _push(hass, "PWON", "ZMON", "MV425", "MSSTEREO")
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    number = hass.states.get(entity_id(hass, loaded_entry, "number_volume_main"))
+    attributes = hass.states.get(main).attributes
+    assert attributes["volume_db"] == float(number.state) == -37.5
+    assert attributes["max_volume_db"] == number.attributes["max"] == -20.0
+    assert attributes["sound_mode_raw"] == "STEREO"
+
+    await _push(hass, "Z2ON", "Z230")
+    zone2 = hass.states.get(entity_id(hass, loaded_entry, "media_player_zone2")).attributes
+    assert zone2["volume_db"] == -50.0
+    assert "sound_mode_raw" not in zone2
+
+    # Off: gone with the volume level.
+    await _push(hass, "ZMOFF")
+    attributes = hass.states.get(main).attributes
+    assert not {"volume_db", "max_volume_db", "sound_mode_raw", "volume_level"} & set(attributes)
