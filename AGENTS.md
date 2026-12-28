@@ -23,7 +23,7 @@ without a telnet command, and HEOS (port 1255) for now playing.
 | Read-only probe of a receiver's capabilities | `tools/probe_receiver.py` |
 | Release notes, one file per version | `release-notes/` |
 | User guide (with screenshots) and reference | `docs/USER_GUIDE.md`, `docs/REFERENCE.md` |
-| Which integration fits, the built-in ones or this one | `docs/DENON_AVR_OR_HEOS.md` |
+| Which integration fits, the built-in ones or this one, with every difference | `docs/DENON_AVR_OR_HEOS.md`, its chart drawn by `scripts/check_comparison_chart.py --write` |
 | Switching from the official integration | `docs/MIGRATING.md` |
 | How to contribute and test a receiver | `CONTRIBUTING.md` |
 | Upgrade notes | `docs/UPGRADING.md` |
@@ -82,7 +82,9 @@ modules start at 95 %.
    `@pytest.mark.assumed("what is unconfirmed, and what would settle it")`.
    No texts or images copied from Denon or Marantz apps or manuals.
 9. **Docs say how things are now.** History goes in the release notes,
-   what a user must do in `docs/UPGRADING.md`.
+   what a user must do in `docs/UPGRADING.md`. The README is a front page of
+   about 850 words, with absolute links only, because the Marketplace shows
+   it outside GitHub; details go in `docs/`.
 10. **Leave versions to the maintainer.** No version bump in
     `manifest.json`, no new release-notes file; describe the change in the
     pull request and it is written up at release.

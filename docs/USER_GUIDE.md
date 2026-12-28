@@ -8,8 +8,8 @@ when something does not work. Each section starts with what you get from it
 and ends with the recommended setting.
 
 The [reference](REFERENCE.md) lists every entity, option and action; this
-guide links to it where details matter. The [README](../README.md) compares
-Denon AVR Plus with the official integration.
+guide links to it where details matter. [Denon AVR or HEOS?](DENON_AVR_OR_HEOS.md)
+compares Denon AVR Plus with the built-in integrations.
 
 > The screenshots come from Home Assistant 2026.10 talking to a simulated
 > AVC-X3700H ([tools/simulate_receiver.py](../tools/simulate_receiver.py)),
@@ -77,7 +77,7 @@ the receiver and on your network:
 
 Then install Denon AVR Plus from the Marketplace (HACS before Home Assistant
 2026.11) and restart Home Assistant (see
-[Installation](../README.md#installation)).
+[Installing](INSTALLING.md)).
 
 ## 2. Add the receiver
 

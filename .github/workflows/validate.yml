@@ -260,5 +260,8 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Check relative markdown links
+      - name: Check markdown links into this repository
         run: python3 scripts/check_markdown_links.py
+
+      - name: Check the comparison chart against its tables
+        run: python3 scripts/check_comparison_chart.py

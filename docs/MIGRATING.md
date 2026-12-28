@@ -83,7 +83,7 @@ offers to take that player over too:
 - Groups with other HEOS speakers stay with Denon HEOS. To keep grouping the
   receiver there, enable its HEOS player again; both may run side by side.
 
-[What each one covers](../README.md#and-the-heos-integration) ·
+[What each one covers](DENON_AVR_OR_HEOS.md#every-difference) ·
 [details in the user guide](USER_GUIDE.md#from-denon-heos)
 
 ## Switch

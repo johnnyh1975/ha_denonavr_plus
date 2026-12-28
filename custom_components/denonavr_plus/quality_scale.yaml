@@ -143,7 +143,7 @@ rules:
     status: done
   docs-supported-devices:
     status: done
-    comment: README table of confirmed and expected series.
+    comment: docs/COMPATIBILITY.md, tested, recorded and expected models.
   docs-troubleshooting:
     status: done
     comment: Symptom, cause and fix table in docs/USER_GUIDE.md, section 10.

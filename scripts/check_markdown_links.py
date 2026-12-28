@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Relative markdown link checker for README.md + docs/*.md.
+"""Markdown link checker for README.md + docs/*.md, for links into this repository.
 
 Ported from Roomba+ (johnnyh1975/ha_roomba_plus). Incidents and version
 numbers mentioned below happened there.
 
-Checks only relative links (../README.md, FEATURES.md, FEATURES.md#anchor)
-— the ones that can actually break from an edit in this repo. External
-(http://...) links are out of scope: checking those needs a network call
-per link and belongs to a tool like lychee if ever wanted, not this
-script.
+Checks relative links (../README.md, FEATURES.md, FEATURES.md#anchor) and
+absolute links to this repository's own files on main
+(https://github.com/<repo>/blob/main/... and the raw.githubusercontent.com
+form), also in src="..." of an <img> — the ones that can break from an edit
+in this repo. Other external links are out of scope: checking those needs a
+network call per link and belongs to a tool like lychee if ever wanted, not
+this script.
+
+README.md itself has only absolute links (and #anchors within it): the
+Marketplace and HACS show it outside GitHub, where a relative link leads
+nowhere.
 
 Verifies two things per link:
   1. The target file exists (relative to the linking file's own
@@ -54,6 +60,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LINK_PATTERN = re.compile(r"\[([^\]]*)\]\(([^)\s]+)\)")
+IMAGE_PATTERN = re.compile(r'<(img|source)\b[^>]*?\bsrc(?:set)?="([^"\s]+)"')
+REPO = "johnnyh1975/ha_denonavr_plus"
+OWN_LINK = re.compile(
+    rf"https://(?:github\.com/{REPO}/(?:blob|tree)|raw\.githubusercontent\.com/{REPO})/main/(.+)"
+)
 HEADING_PATTERN = re.compile(r"^#{1,6}\s+(.*)$", re.MULTILINE)
 
 
@@ -115,16 +126,25 @@ def main() -> int:
 
     for md_file in files_to_check():
         text = md_file.read_text(encoding="utf-8")
-        for match in LINK_PATTERN.finditer(text):
+        for match in (*LINK_PATTERN.finditer(text), *IMAGE_PATTERN.finditer(text)):
             link_text, target = match.groups()
 
-            if target.startswith(("http://", "https://", "mailto:")):
+            if own := OWN_LINK.fullmatch(target):
+                base, path = ROOT, own[1]
+            elif target.startswith(("http://", "https://", "mailto:")):
                 continue
+            else:
+                base, path = md_file.parent, target
+                if md_file == ROOT / "README.md" and not target.startswith("#"):
+                    problems.append(
+                        f"README.md: link '[{link_text}]({target})' is relative; "
+                        "the Marketplace shows the README outside GitHub, so make it absolute"
+                    )
 
-            file_part, _, fragment = target.partition("#")
+            file_part, _, fragment = path.partition("#")
 
             if file_part:
-                resolved = (md_file.parent / file_part).resolve()
+                resolved = (base / file_part).resolve()
                 if not resolved.exists():
                     problems.append(
                         f"{md_file.relative_to(ROOT)}: link '[{link_text}]({target})' "
@@ -149,7 +169,7 @@ def main() -> int:
             print(f"    {p}")
         return 1
 
-    print("OK: all relative markdown links resolve.")
+    print("OK: all markdown links into this repository resolve.")
     return 0
 
 

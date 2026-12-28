@@ -11,6 +11,7 @@ the music on it. Neither does both.
 | The receiver and its music in one player, and its settings too | **[Denon AVR Plus](../README.md#installation)**, from the Marketplace |
 
 *This page is by the maintainer of Denon AVR Plus, a community integration.*
+[Every difference](#every-difference) is in a chart further down.
 
 ## The built-in one is enough if …
 
@@ -79,6 +80,132 @@ Good to know before you start:
 - Moving the player from Denon HEOS as well has hardly been tried on real
   installations yet. Make a backup first.
 
+## Every difference
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/comparison-dark.svg">
+  <img src="images/comparison-light.svg" alt="Chart of the tables below: what Denon AVR, Denon HEOS, and Denon AVR Plus do fully, partly, or not" width="600">
+</picture>
+
+The chart shows the marks of the tables below; the limits are in the tables.
+Do not count the marks to find a winner: the maintainer of Denon AVR Plus
+chose the rows, and a row you do not need counts for nothing.
+
+**How this was checked.** The two built-in integrations were read in the
+source code of Home Assistant 2026.12 (`denonavr` library 1.3.3, `pyheos`
+1.0.6) on December 28, 2026, not tried side by side. Denon AVR Plus is as of
+2.3.0b2. Not all of it is confirmed on a receiver; the
+[reference](REFERENCE.md) says what is not. Is something wrong? Please
+[open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues).
+
+✓ yes · ◐ partly · – no
+
+<details>
+<summary><b>Receivers and connection</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Built in, nothing to install | ✓ | ✓ | – from the Marketplace, HACS before 2026.11 |
+| Maintained with Home Assistant | ✓ | ✓ | – one maintainer, community project |
+| Receivers from 2016 on | ✓ | ◐ the music on them | ✓ |
+| Receivers from 2010 to 2015 | ✓ | – they have no HEOS | ◐ with fewer settings; 2010 to 2012 not tested on a receiver yet |
+| Mini systems and network players | ◐ many without HEOS | ◐ those with HEOS | – made for AV receivers |
+| HEOS speakers and sound bars | – | ✓ | – |
+| Found by itself, follows a new address | ✓ | ✓ | ✓ |
+| Changes arrive at once | ✓ with telnet, on for new setups; otherwise every 10 seconds | ✓ | ✓ |
+| Works without the telnet connection | ✓ | ✓ does not use it | ◐ the players, sound mode, and some settings |
+
+</details>
+
+<details>
+<summary><b>Everyday control</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Turn on and off | ✓ | – | ✓ |
+| Choose the input | ✓ | ◐ HEOS favorites and the inputs HEOS lists | ✓ |
+| Volume and mute | ✓ | ✓ | ✓ |
+| Sound mode | ✓ | – | ✓ |
+| Only the sound modes that fit the signal | – | – | ✓ |
+| Zones | ✓ a player each | – | ✓ |
+| Each zone a device in its own room | – | – | ✓ |
+| Hide and rename inputs | ◐ as set on the receiver | – | ✓ also per zone |
+| Quick selects | ◐ by raw command | ◐ by action | ✓ buttons and a select |
+| Highest and turn-on volume per zone | – | – | ✓ |
+| Quiet mode, fade out, off when the room is empty | – | – | ✓ |
+
+</details>
+
+<details>
+<summary><b>Settings of the receiver</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Audyssey | ◐ Dynamic EQ, by action | – | ✓ MultEQ, Dynamic EQ, Dynamic Volume, and more |
+| Tone, dialogue, and subwoofer level | – | – | ✓ |
+| Speaker levels, distances, and crossovers | – | – | ✓ |
+| Graphic EQ | – | – | ✓ |
+| HDMI output and picture settings | – | – | ✓ |
+| Signal, decoder, and speakers in use | ◐ the raw sound mode | – | ✓ sensors |
+| Raw commands for the rest | ✓ over HTTP | – | ✓ over telnet, returns the answer |
+
+</details>
+
+<details>
+<summary><b>Music and devices on the inputs</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Title and cover of network music | ✓ | ✓ | ✓ |
+| Position, repeat, and shuffle | – | ✓ | ✓ main zone; on receivers with HEOS |
+| HEOS favorites, playlists, and music services | – | ✓ | ✓ main zone |
+| Sign in to a HEOS account | – | ✓ | – uses the account the receiver is signed in to |
+| HEOS queue | – | ◐ by action | ✓ in the media browser, and by action |
+| Groups with other HEOS speakers | – | ✓ | – zone 2 can join the main zone |
+| Play a URL or text to speech | – | ✓ | ✓ main zone |
+| Announcement, then back to input and volume | – | – | ✓ main zone; HEOS music does not resume |
+| What an Apple TV or streamer plays | – | – | ✓ once linked to its input |
+| Music Assistant into the zone you choose | – | – | ✓ |
+| Radio presets | ◐ shows the station | – | ✓ choose the preset |
+
+</details>
+
+<details>
+<summary><b>Automations and voice</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Activities such as Film or Music | – | – | ✓ |
+| Voice: start an activity, set the sound mode | – | – | ✓ with an AI agent, or sentences to copy (English, German) |
+| Ready blueprints | – | – | ✓ five |
+| Duck, volume ramp, snapshot and restore | – | – | ✓ |
+
+</details>
+
+<details>
+<summary><b>When something is off</b></summary>
+
+| | Denon AVR | Denon HEOS | Denon AVR Plus |
+|---|---|---|---|
+| Says why there is no sound | – | – | ✓ |
+| Says why 4K or HDR is missing | – | – | ✓ |
+| Repairs that explain a problem | – | – | ✓ |
+| Diagnostics to download | ✓ | ✓ | ✓ |
+| Shows new receiver firmware | – | – | ✓ |
+| Languages | ✓ all of Home Assistant's | ✓ all of Home Assistant's | ◐ eight |
+
+</details>
+
+## Where the built-in ones are ahead
+
+- **Both** come with Home Assistant, are maintained with it, and speak all of
+  its languages.
+- **Denon AVR Network Receivers** does everything it can do without the telnet
+  connection too, and works with many mini systems.
+- **Denon HEOS** covers every HEOS device in the home, groups them, and signs in
+  to your HEOS account by itself. Keep it for HEOS speakers: Denon AVR Plus
+  does not replace it there.
+
 ## Common questions
 
 **My receiver cannot be turned on from Home Assistant.** Set **Network
@@ -101,6 +228,3 @@ that the other one cannot set them up. Denon AVR Plus is for AV receivers.
 **I have a Marantz.** Same answer. In Home Assistant's list, pick Denon AVR
 Network Receivers under Marantz; the infrared and RS-232 entries are for
 control without the network.
-
-**More detail?** The [full comparison](../README.md#compared-with-the-official-integrations)
-lists every difference.
