@@ -226,7 +226,9 @@ async def test_1_5_removes_the_set_created_for_a_zero_mac(
     hass: HomeAssistant, macs: tuple[str, ...]
 ) -> None:
     """Issue #63: every device and entity existed twice; the only set stays, whatever its MAC."""
-    entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: HOST}, version=1, minor_version=5)
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_HOST: HOST}, unique_id=macs[0], version=1, minor_version=5
+    )
     entry.add_to_hass(hass)
     devices, entities = dr.async_get(hass), er.async_get(hass)
     for mac in macs:
