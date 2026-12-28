@@ -6,7 +6,8 @@ entities. For a dashboard of your own, start from the [example dashboard](AUTOMA
 | I want to | Go to |
 |---|---|
 | show and control a receiver with one entity | [Start with the media player](#start-with-the-media-player) |
-| see an example | [An example](#an-example) |
+| see an example without code | [An example](#an-example) |
+| start from a finished card | [A card to copy](#a-card-to-copy) |
 | find its other settings | [Find the other entities](#find-the-other-entities) |
 | show and set the volume in dB | [Volume](#volume) |
 | add arrow keys for the on-screen menu | [Remote](#remote) |
@@ -67,6 +68,27 @@ cards:
 ```
 
 Replace `avr_x2600h` with your receiver's.
+
+## A card to copy
+
+[examples/denonavr-example-card.js](../examples/denonavr-example-card.js) is a small card in plain JavaScript, without a library
+or a build step. Change it as you like: it has the same MIT license as the integration.
+
+<p><img src="images/guide/custom-card-example.png" alt="The example card with the title that plays, volume in dB, source, sound mode, and buttons for Dynamic EQ, Speech clarity, and Tone Control (example data)" width="420"></p>
+
+1. Copy the file to the folder `www` of your Home Assistant configuration.
+2. Add `/local/denonavr-example-card.js` as a dashboard resource of the type JavaScript module.
+3. Add the card:
+
+   ```yaml
+   type: custom:denonavr-example-card
+   entity: media_player.avr_x2600h
+   ```
+
+- **It finds the settings by itself.** Buttons show only for what the receiver has.
+- **It hides what does not work now**, such as the volume while the zone is off.
+- **It sends the volume once**, when the slider is let go.
+- **It works for every zone.** Give it the media player of zone 2, for example.
 
 ## Find the other entities
 
