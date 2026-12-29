@@ -170,6 +170,8 @@ _NETAUDIO_KEYS: dict[str, Spec] = {
     "art_path": STR,
     "tuner_presets": _TUNER_PRESETS,
     "tuner_queries": STRINGS,
+    "more_sources": STRINGS,
+    "more_sources_doc": STR,
     "tuner_sources": STRINGS,
     "tuner_band": Struct({"prefix": STR, "bands": STRINGS}),
     "dab": Struct({"band": STR, "query": STR, "lines": MapOf(STR)}),

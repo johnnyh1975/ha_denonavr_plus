@@ -326,6 +326,8 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         elif self._network_media:
             # Play, pause and skip only where they reach what plays.
             features |= self._media_features(self.coordinator)
+        elif self._plays_on_unheard:
+            features |= MediaPlayerEntityFeature.STOP
         if self._announcer is not None:
             features |= MediaPlayerEntityFeature.MEDIA_ANNOUNCE
         if self._zone.is_main and self._device.heos is not None:
@@ -385,24 +387,35 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
     def _now_playing(self) -> NowPlaying | None:
         """The network player's now playing, where this zone hears it.
 
-        The main zone always; another zone while it plays a network source or
-        the same source as the main zone (Z2SOURCE included). Never on an
-        input with a linked player: that player decides what is shown, and a
-        paused network session must not lend it a title or cover.
+        Not on another input, where HEOS can play on unheard: a Marantz AV 20
+        kept playing a station for two hours after a change to HDMI
+        (may_hear_network_player). Never on an input with a linked player:
+        that player decides what is shown, and a paused network session must
+        not lend it a title or cover.
         """
 
         if self._linked_entity_id is not None:
             return None
-        if self._zone.is_main:
-            return self.coordinator.data.now_playing
-        if not self._zone_state.power:
+        if not self._zone.is_main and not self._zone_state.power:
             return None
-        source = self._source_code
-        main = self.coordinator.data.zone("main")
-        network = source in self._device.profile.netaudio.get("sources", [])
-        if network or (source is not None and main.power and source == main.source):
-            return self.coordinator.data.now_playing
-        return None
+        if not self._device.may_hear_network_player(self._zone.id):
+            return None
+        return self.coordinator.data.now_playing
+
+    @property
+    def _plays_on_unheard(self) -> bool:
+        """Whether HEOS plays on while no zone is on it: it can still be stopped."""
+
+        device = self._device
+        return (
+            self._zone.is_main
+            and device.heos is not None
+            and self.coordinator.data.now_playing.active
+            and not any(
+                zone.power and device.may_hear_network_player(zone_id)
+                for zone_id, zone in self.coordinator.data.zones.items()
+            )
+        )
 
     @property
     def _source_code(self) -> str | None:

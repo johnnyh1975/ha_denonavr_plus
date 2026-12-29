@@ -1330,6 +1330,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         'if False:',
         ("tests/test_avr_command_test.py",),
     ),
+    Mutation(
+        "D160", "HEOS playing on unheard makes an HDMI input 'playing'",
+        "media_player.py",
+        '        if not self._device.may_hear_network_player(self._zone.id):\n',
+        '        if not self._zone.is_main:\n',
+        ("tests/test_media_player.py",),
+    ),
+    Mutation(
+        "D161", "HEOS playing on unheard can no longer be stopped",
+        "media_player.py",
+        '            features |= MediaPlayerEntityFeature.STOP\n        if self._announcer',
+        '            pass\n        if self._announcer',
+        ("tests/test_media_player.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

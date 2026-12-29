@@ -54,8 +54,8 @@ These come from protocol documents, the `denonavr` library, or recordings. If yo
 
 - **Music and radio**: playing a URL over HEOS, announcements through Music Assistant, choosing
   a tuner preset or frequency, and **Music plays in** with Music Assistant
-- **Back up and restore**: one Marantz AV 20 restored sound settings and a crossover. The graphic EQ's curves
-  are not tried and the least certain part
+- **Back up and restore**: the graphic EQ's curves, and speaker settings other than a crossover. A Marantz
+  AV 20 restored the crossover, levels, and Audyssey settings that were tried
 - **Settings**: writing **Power On Level**, the 12 V triggers, the Bluetooth Transmitter, IMAX mode,
   Auro-3D Mode, and Effect Speakers
 - **Receivers with Web Control**: writing the settings per input and the speaker layout
