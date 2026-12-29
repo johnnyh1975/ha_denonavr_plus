@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from unittest.mock import AsyncMock, PropertyMock, patch
 
 import pytest
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -176,7 +177,17 @@ async def test_two_sets_stay_where_the_entry_does_not_tell_the_original(hass: Ho
 
 async def test_the_real_mac_of_another_entry_is_left_to_it(hass: HomeAssistant) -> None:
     """The receiver was added a second time under its real MAC: nothing collides."""
-    other = _entry(hass, REAL, 6)
+    # Disabled: the first setup of a domain starts all its entries, and _start would give
+    # this one the zeros too. Which of the two then got the entities was a matter of timing.
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "192.0.2.11"},
+        unique_id=REAL,
+        version=1,
+        minor_version=6,
+        disabled_by=ConfigEntryDisabler.USER,
+    )
+    other.add_to_hass(hass)
     entry = _entry(hass, ZERO, 6)
     registry = er.async_get(hass)
     registry.async_get_or_create("switch", DOMAIN, f"{REAL}_power", config_entry=other)
