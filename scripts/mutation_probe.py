@@ -1423,6 +1423,31 @@ MUTATIONS: tuple[Mutation, ...] = (
         'item.key',
         ("tests/test_avr_backup.py",),
     ),
+    Mutation(
+        "X41-1", 'the sound mode select stays unknown after All Zone Stereo (AVR-X4100W)',
+        'avr/refresh.py',
+        'if group.get("only_current_list") and not self._only_current_list():',
+        'if group.get("only_current_list"):',
+        ("tests/test_select.py",),
+    ),
+    Mutation(
+        "X41-2", 'the sound mode groups of an AVR-X4100W read Movie, Mus and 3',
+        'avr/parser.py',
+        'if not discovery.sound_mode_genres.keys() <= _GENRE_FUNCTIONS.keys():',
+        'if False:',
+        ("tests/test_select.py",),
+    ),
+    Mutation(
+        "X41-3", 'a zone being disabled writes its state once more',
+        'media_player.py',
+        '''        self.async_on_remove(self._announcement.cancel)
+        await super().async_added_to_hass()
+''',
+        '''        await super().async_added_to_hass()
+        self.async_on_remove(self._announcement.cancel)
+''',
+        ("tests/test_media_player.py",),
+    ),
 )
 
 

@@ -10,7 +10,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
@@ -18,11 +18,12 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import volume
 from custom_components.denonavr_plus.avr.profile import load_profile
+from custom_components.denonavr_plus.avr.transport import GoformClient
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 from custom_components.denonavr_plus.helpers import FULL_RANGE, enum_options, option_key
 
 from .common import async_enable, entity_id, power_on_entry, registry_entry
-from .fakes import HOST, FakeTelnet
+from .fakes import HOST, FakeTelnet, deviceinfo
 from .setup_api import FakeSetupApi, answering_receiver
 
 
@@ -468,7 +469,7 @@ async def test_the_resolution_follows_the_receivers_list(
     without 1080p:24Hz and 4K (60/50); it answers VSSCH ? as an AVR-X2600H does."""
     from unittest.mock import AsyncMock, patch
 
-    from homeassistant.const import CONF_HOST
+    from homeassistant.const import CONF_HOST, CONF_PORT
     from homeassistant.helpers import entity_registry as er
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -920,3 +921,70 @@ async def test_the_power_on_level_is_offered_only_where_answered(
     registry = er.async_get(hass)
     keys = [item.unique_id for item in er.async_entries_for_config_entry(registry, loaded_entry.entry_id)]
     assert not any(key.endswith("_power_on_volume") for key in keys)
+
+
+async def x4100w_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """An AVR-X4100W: its recorded device description, on port 80."""
+    with patch.object(
+        GoformClient,
+        "async_get_device_info",
+        AsyncMock(return_value=deviceinfo("AVR-X4100W-Deviceinfo.xml")),
+    ):
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            data={CONF_HOST: HOST, CONF_PORT: 80},
+            minor_version=CONFIG_MINOR_VERSION,
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry
+
+
+async def test_the_sound_mode_select_follows_a_receiver_without_the_full_list(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """AVR-X4100W diagnostics (2.3.0b5): after All Zone Stereo the select was unknown.
+
+    The receiver answers OPSML ? but not OPSMLALL ?, and pushes neither. The
+    list was read while All Zone Stereo was on, where it has no Dolby
+    Surround, and not again when the receiver went back to that mode.
+    """
+    entry = await x4100w_entry(hass)
+    telnet = FakeTelnet.instances[-1]
+    surround = ("OPSML 010Stereo", "OPSML 021Dolby Surround", "OPSML 030Multi Ch Stereo", "OPSML END")
+    await _push(hass, "SSSMG MOV", "MSDOLBY SURROUND", *surround)
+    await _push(hass, "MSALL ZONE STEREO", "OPSML 010Stereo", "OPSML 021Multi Ch Stereo", "OPSML END")
+    await asyncio.sleep(1.1)
+    telnet.sent.clear()
+
+    async def answer(command: str) -> None:
+        telnet.sent.append(command)
+        if command == "OPSML ?":
+            telnet.push(*surround)
+
+    with patch.object(telnet, "async_send", answer):
+        await _push(hass, "MSDOLBY SURROUND", "MNZST OFF", "MSDOLBY SURROUND")
+        await asyncio.sleep(1.1)
+        await _push(hass)
+    assert telnet.sent.count("OPSML ?") == 1
+    assert "SSSMG ?" in telnet.sent
+    state = hass.states.get(entity_id(hass, entry, "select_sound_mode"))
+    assert state is not None and state.state == "Dolby Surround"
+    assert state.attributes["options"] == ["Stereo", "Dolby Surround", "Multichannel stereo"]
+
+
+async def test_the_sound_mode_groups_of_a_garbled_list_are_named(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """The AVR-X4100W lists its groups as MOVIE, MOVIE, MUS and 3."""
+    entry = await x4100w_entry(hass)
+    await _push(hass, "SSSMG MOV")
+    select = entity_id(hass, entry, "select_sound_mode_group")
+    state = hass.states.get(select)
+    assert state is not None and state.state == "Movie"
+    assert state.attributes["options"] == ["Movie", "Music", "Game", "Pure"]
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "Game"}, blocking=True
+    )
+    assert "MSGAME" in FakeTelnet.instances[-1].sent

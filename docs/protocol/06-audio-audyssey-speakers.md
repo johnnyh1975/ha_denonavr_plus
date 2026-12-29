@@ -73,6 +73,10 @@ its table pairs the labels one row off. Use the token names, not the labels.
 | `PSNEURAL`, `PSCES` | Neural:X, center spread | `ON`/`OFF` | — | yes | `PSNEURAL` yes; `PSCES` none of the five |
 | `PSBSC`, `PSDEH` | Bass sync, dialogue enhancer | | — | none of the four models | `PSBSC` X4700H and up, `PSDEH` X6700H |
 
+`PSDIL` and `PSSWL` answer in two lines, the level adjust and the level: an
+AVR-X4100W sent `PSDIL OFF` and `PSDIL 525`, and kept both levels when new ones
+were sent. That `ON` opens them is not confirmed.
+
 Mode gating: many `PS…` parameters only answer in a sound mode where they
 apply (for example `PSEFF` in DSP modes, `PSCEN` in Neo:6). Silence to a
 query in the wrong mode does not mean the command is missing.

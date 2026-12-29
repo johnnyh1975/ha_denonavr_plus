@@ -41,6 +41,7 @@ def test_a_model_with_a_recorded_check_is_known() -> None:
         "AVR-X2800H",
         "AVR-X3400H",
         "AVR-X4000",
+        "AVR-X4100W",
     }
     assert models <= capability_check.KNOWN_MODELS
 

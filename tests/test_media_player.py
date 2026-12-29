@@ -15,6 +15,7 @@ from homeassistant.components.media_player import (
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -1403,3 +1404,14 @@ async def test_cards_find_the_volume_in_db_and_the_raw_sound_mode(
     await _push(hass, "ZMOFF")
     attributes = hass.states.get(main).attributes
     assert not {"volume_db", "max_volume_db", "sound_mode_raw", "volume_level"} & set(attributes)
+
+
+async def test_a_zone_being_disabled_writes_no_state(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Reported with an AVR-X4100W: Home Assistant warned of an update while disabled."""
+    zone2 = entity_id(hass, loaded_entry, "media_player_zone2")
+    er.async_get(hass).async_update_entity(zone2, disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    assert hass.states.get(zone2) is None
+    assert "incorrectly being triggered" not in caplog.text

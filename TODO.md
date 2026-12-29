@@ -46,6 +46,10 @@ first says so; the last items move on when a version gets too large.
 - Bass, treble, and the graphic EQ on a speaker preset with Dirac Live: whether they
   need Dynamic EQ and MultEQ off there too. A Marantz AV 20 shows the graphic EQ as
   settable there with the Dirac filter off.
+- Center and subwoofer level on receivers from 2014 to 2016: an AVR-X4100W kept both
+  levels while it answered `PSDIL OFF` and `PSSWL OFF`. Whether it takes them after
+  `PSDIL ON` and `PSSWL ON`, which Denon's 2015 document lists, has to be tried
+  ([discussion 91](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/91)).
 - 12 V triggers: whether a receiver takes a new value. A Marantz AV 20 answers
   them; the receiver test does not try them.
 - Zone 3 levels, sleep timer and auto standby: a Marantz AV 20 answers them
