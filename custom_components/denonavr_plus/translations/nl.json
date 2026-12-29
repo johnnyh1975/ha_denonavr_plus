@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Controleer de receiver",
-        "description": "Niet overgenomen door de receiver ({left_count}). Stel dit daar in, of zet de back-up nog eens terug terwijl een film of muziek met passend geluid speelt:\n\n{left}\n\nTeruggezet: {count}. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug."
+        "description": "Niet zoals in de back-up ({left_count}). Stel dit op de receiver in, of zet de back-up nog eens terug terwijl een film of muziek met passend geluid speelt:\n\n{left}\n\nTeruggezet: {count}. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug."
       },
       "backup_delete": {
         "title": "Back-ups verwijderen",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Zet de hoofdzone aan en probeer het opnieuw. In stand-by neemt de receiver geen instellingen aan.",
       "backup_same": "Niets te doen: de receiver is ingesteld zoals in deze back-up.",
       "backup_none": "Maak eerst een back-up. Er is er nog geen.",
-      "backup_failed": "Probeer het opnieuw. De back-up of de vergelijking is niet afgerond; de reden staat in het logboek."
+      "backup_failed": "Probeer het opnieuw. De back-up of de vergelijking is niet afgerond; de reden staat in het logboek.",
+      "backup_place_changed": "Start het terugzetten opnieuw: de ingang, de luidsprekerpreset of de eenheid van de afstanden is sinds de vergelijking veranderd. Er is niets geschreven.",
+      "backup_no_answer": "Probeer het zo opnieuw. De receiver is verbonden maar antwoordt niet; er is niets geschreven.",
+      "backup_broken": "Controleer de receiver: het schrijven eindigde met een fout en sommige instellingen kunnen veranderd zijn. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug. De reden staat in het logboek."
     },
     "progress": {
       "test_part_1": "**Functies lezen**\n\nNu: {current}\n\n→ Functies lezen  \n○ Stil testen  \n○ Testen wat je hoort en ziet\n\nLeest alleen; er verandert niets.",

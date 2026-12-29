@@ -41,6 +41,14 @@ MAIN_ZONE_OFF = "backup_main_zone_off"
 type Backup = dict[str, Any]
 
 
+class PlaceChanged(Exception):
+    """Another input or speaker preset is chosen than when the backup was compared."""
+
+
+class RestoreBroken(Exception):
+    """Writing ended with an unexpected error; some settings may be written."""
+
+
 def obstacle(device: DenonAvrDevice) -> str | None:
     """Why the settings cannot be read or written now (an abort reason), or None.
 
@@ -123,24 +131,40 @@ class Backups:
         coordinator: DenonAvrCoordinator,
         backup: Backup,
         on_progress: Callable[[float], None] | None = None,
-    ) -> list[Difference]:
-        """What is not as in the backup now."""
+    ) -> tuple[list[Difference], dict[str, Any]]:
+        """What is not as in the backup now, and the input and preset this holds for."""
 
+        device = coordinator.device
         async with self._lock:
-            now = await receiver_backup.async_read(coordinator.device, on_progress)
-        return receiver_backup.compare(coordinator.device, backup, now)
+            now = await receiver_backup.async_read(device, on_progress)
+            return receiver_backup.compare(device, backup, now), receiver_backup.context(device)
 
     async def async_restore(
         self,
         coordinator: DenonAvrCoordinator,
         backup: Backup,
         changes: list[Difference],
+        compared_in: dict[str, Any],
         on_progress: Callable[[float], None] | None = None,
     ) -> list[Difference]:
-        """Keep the settings of now, then write the changes; returns those not taken."""
+        """Keep the settings of now, then write the changes; returns what is not as in the backup.
 
+        `compared_in` is the context async_compare() gave with the changes. In
+        another one nothing is written: PlaceChanged.
+        """
+
+        device = coordinator.device
         async with self._lock:
-            await self._async_make(coordinator, backup["name"], BEFORE_RESTORE)
-            return await receiver_backup.async_write(
-                coordinator.device, changes, on_progress
-            )
+            # Looked at before too, so that a way back is not kept for nothing
+            # in the place of an older one.
+            if receiver_backup.context(device) != compared_in:
+                raise PlaceChanged
+            before = await self._async_make(coordinator, backup["name"], BEFORE_RESTORE)
+            if before["context"] != compared_in:
+                raise PlaceChanged
+            try:
+                return await receiver_backup.async_write(
+                    device, backup, before["values"], changes, on_progress
+                )
+            except Exception as err:
+                raise RestoreBroken from err

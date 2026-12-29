@@ -385,8 +385,13 @@ something out or after a reset. Needs the control connection and the main zone o
   speaker preset of the backup.
 - **Not taken now**: a setting the receiver does not report, or keeps in its [present
   state](LIMITATIONS.md#settings-that-need-a-condition), is not written.
+- **Speech clarity**: a backup made while it is on holds its raised values, not your usual ones.
+  Switch it off first; quiet mode and activities can switch it on.
+- If the input or the speaker preset changes before the writing starts, nothing is written. If it
+  changes while it writes, or the receiver turns off, the writing stops there, and the rest is listed.
 - The order follows what the receiver needs: bass, for example, is written before Dynamic EQ is
-  switched on. At the end the receiver is asked again, and what it did not take is listed.
+  switched on. At the end everything is read again, and what is not as in the backup is listed,
+  also a setting that changed along with another.
 - The Audyssey or Dirac measurement itself cannot be read, so it is not in the backup.
 - The backups are part of Home Assistant's own backup, and are deleted with the integration entry.
 

@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Prüfe den Receiver",
-        "description": "Vom Receiver nicht angenommen ({left_count}). Stelle das dort ein, oder stelle die Sicherung noch einmal wieder her, während ein Film oder Musik mit passendem Ton läuft:\n\n{left}\n\nWiederhergestellt: {count}. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
+        "description": "Nicht wie in der Sicherung ({left_count}). Stelle das am Receiver ein, oder stelle die Sicherung noch einmal wieder her, während ein Film oder Musik mit passendem Ton läuft:\n\n{left}\n\nWiederhergestellt: {count}. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
       },
       "backup_delete": {
         "title": "Sicherungen löschen",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Schalte die Hauptzone ein und versuche es noch einmal. Im Standby nimmt der Receiver keine Einstellungen an.",
       "backup_same": "Nichts zu tun: Der Receiver ist so eingestellt wie in dieser Sicherung.",
       "backup_none": "Lege zuerst eine Sicherung an. Es gibt noch keine.",
-      "backup_failed": "Versuche es noch einmal. Die Sicherung oder der Vergleich wurde nicht fertig, der Grund steht im Protokoll."
+      "backup_failed": "Versuche es noch einmal. Die Sicherung oder der Vergleich wurde nicht fertig, der Grund steht im Protokoll.",
+      "backup_place_changed": "Starte das Wiederherstellen noch einmal: Eingang, Lautsprecher-Preset oder Einheit der Abstände haben sich seit dem Vergleich geändert. Es wurde nichts geschrieben.",
+      "backup_no_answer": "Versuche es gleich noch einmal. Der Receiver ist verbunden, antwortet aber nicht. Es wurde nichts geschrieben.",
+      "backup_broken": "Prüfe den Receiver: Das Schreiben endete mit einem Fehler, ein Teil der Einstellungen kann geändert sein. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her. Der Grund steht im Protokoll."
     },
     "progress": {
       "test_part_1": "**Fähigkeiten lesen**\n\nGerade: {current}\n\n→ Fähigkeiten lesen  \n○ Leise testen  \n○ Hörbar und sichtbar testen\n\nLiest nur; nichts ändert sich.",

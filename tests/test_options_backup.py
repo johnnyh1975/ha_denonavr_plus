@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.denonavr_plus import backup as backups
+from custom_components.denonavr_plus.avr import backup as receiver_backup
 
 from .common import options_step
 
@@ -105,7 +106,12 @@ async def test_the_page_before_shows_every_change_with_old_and_new(
     assert settings_receiver.written() == []
 
     # Every change is ticked to begin with.
-    done = await _next(hass, page, {"sound": {}, "speakers": {}})
+    ticked = [
+        next(iter(part.schema.schema)).description["suggested_value"]
+        for part in page["data_schema"].schema.values()
+    ]
+    assert ticked == [given["changes"] for given in _all(page).values()]
+    done = await _next(hass, page, _all(page))
     assert done["step_id"] == "backup_done"
     assert done["description_placeholders"]["count"] == "3"
     assert set(settings_receiver.written()) == {"PSCLV 50", "SSSPCFRO LAR", "SSSDEFL 0360"}
@@ -121,7 +127,8 @@ async def test_only_the_ticked_changes_are_written(hass: HomeAssistant, settings
     await _backed_up(hass, settings_receiver)
     settings_receiver.turn("PSCLV 56", "SSSDEFL 0400", "SSSDEFR 0400")
     page = await _preview(hass, settings_receiver)
-    page = await _next(hass, page, {"sound": {"changes": []}, "speakers": {"changes": []}})
+    # Left out means that nothing is ticked.
+    page = await _next(hass, page, {"sound": {}, "speakers": {"changes": []}})
     assert page["errors"] == {"base": "backup_nothing_chosen"}
     given = {"sound": {"changes": []}, "speakers": {"changes": ["distance:FL"]}}
     done = await _next(hass, page, given)
@@ -178,6 +185,51 @@ async def test_a_setting_not_taken_is_named_at_the_end(hass: HomeAssistant, sett
     assert (shown["count"], shown["left_count"]) == ("1", "1")
     assert "4.00 m → 3.60 m" in shown["left"]
     assert (await _next(hass, result))["type"] is FlowResultType.CREATE_ENTRY
+
+
+@pytest.mark.parametrize("line", ["SITUNER", "SPPR 2"])
+async def test_another_input_or_preset_since_the_comparison_writes_nothing(
+    hass: HomeAssistant, settings_receiver: Any, line: str
+) -> None:
+    settings_receiver.turn("SPPR 1")
+    await _backed_up(hass, settings_receiver)
+    settings_receiver.turn("PSCLV 56", "SSSDEFL 0400")
+    page = await _preview(hass, settings_receiver)
+    settings_receiver.turn(line)
+    result = await _next(hass, page, _all(page))
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "backup_place_changed")
+    assert settings_receiver.written() == []
+
+
+async def test_a_receiver_that_does_not_answer_gives_no_backup(
+    hass: HomeAssistant, settings_receiver: Any
+) -> None:
+    page = await _open(hass, settings_receiver, "backup_make")
+    settings_receiver.refused = ("",)
+    result = await _next(hass, page, {"name": "Film night"})
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "backup_no_answer")
+    assert settings_receiver.entry.runtime_data.backups.backups == []
+
+
+async def test_an_error_while_writing_says_how_to_go_back(
+    hass: HomeAssistant, settings_receiver: Any
+) -> None:
+    await _backed_up(hass, settings_receiver)
+    settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400")
+    page = await _preview(hass, settings_receiver)
+    write = receiver_backup._write
+
+    async def second_breaks(device: Any, change: Any) -> None:
+        if change.key == "distance:FR":
+            raise ValueError("broken")
+        await write(device, change)
+
+    with patch.object(receiver_backup, "_write", second_breaks):
+        result = await _next(hass, page, _all(page))
+    assert settings_receiver.written() == ["SSSDEFL 0360"]
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "backup_broken")
+    way_back = settings_receiver.entry.runtime_data.backups.backups[0]
+    assert way_back["kind"] == backups.BEFORE_RESTORE
 
 
 async def test_closing_the_window_does_not_stop_the_writing(

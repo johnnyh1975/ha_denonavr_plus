@@ -34,6 +34,7 @@ from homeassistant.util import dt as dt_util
 from . import backup as backups
 from .avr import backup as receiver_backup
 from .avr.backup import Difference
+from .avr.errors import CommandNotSent
 from .backup_texts import BackupTexts
 from .options_base import OptionsFlowBase
 from .setting_texts import SettingTexts, async_setting_texts
@@ -69,7 +70,9 @@ class BackupSteps(OptionsFlowBase):
     _backup_name: str = ""
     _backup: backups.Backup | None = None
     _differences: list[Difference]
+    _compared_in: dict[str, Any]
     _to_write: list[Difference]
+    _failure: str = "backup_failed"
 
     def _coordinator(self) -> DenonAvrCoordinator | None:
         if self.config_entry.state is not ConfigEntryState.LOADED:
@@ -233,7 +236,7 @@ class BackupSteps(OptionsFlowBase):
     ) -> ConfigFlowResult:
         """Which page follows: what changes, only what does not, or that all is the same."""
 
-        self._differences = self._backup_tasks["backup_compare"].result()
+        self._differences, self._compared_in = self._backup_tasks["backup_compare"].result()
         if not self._differences:
             return self.async_abort(reason="backup_same")
         if all(item.reason is not None for item in self._differences):
@@ -268,7 +271,7 @@ class BackupSteps(OptionsFlowBase):
                 item
                 for area, found in parts.items()
                 for item in found
-                if item.key in user_input[area][FIELD_CHANGES]
+                if item.key in user_input.get(area, {}).get(FIELD_CHANGES, [])
             ]
             if left and not user_input.get(FIELD_ACCEPT):
                 errors[FIELD_ACCEPT] = "backup_accept_left"
@@ -300,7 +303,10 @@ class BackupSteps(OptionsFlowBase):
                 )
             )
             fields[vol.Required(area)] = section(
-                vol.Schema({vol.Optional(FIELD_CHANGES, default=ticked): selector}),
+                # Suggested, not a default: left out means that nothing is ticked.
+                vol.Schema(
+                    {vol.Optional(FIELD_CHANGES, description={"suggested_value": ticked}): selector}
+                ),
                 {"collapsed": True},
             )
         return self.async_show_form(
@@ -349,7 +355,7 @@ class BackupSteps(OptionsFlowBase):
             writing = self.config_entry.async_create_background_task(
                 self.hass,
                 coordinator.backups.async_restore(
-                    coordinator, backup, self._to_write, progress
+                    coordinator, backup, self._to_write, self._compared_in, progress
                 ),
                 "denonavr_plus restore backup",
             )
@@ -385,7 +391,7 @@ class BackupSteps(OptionsFlowBase):
         return self.async_show_form(
             step_id=step_id,
             description_placeholders={
-                "count": str(len(self._to_write) - len(not_taken)),
+                "count": str(len({item.key for item in self._to_write} - {item.key for item in not_taken})),
                 "left_count": str(len(not_taken)),
                 "left": texts.lines(not_taken),
             },
@@ -396,7 +402,7 @@ class BackupSteps(OptionsFlowBase):
     async def async_step_backup_failed(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return self.async_abort(reason="backup_failed")
+        return self.async_abort(reason=self._failure)
 
     def _backup_progress(
         self, step_id: str, run: _Run, next_step: str
@@ -420,11 +426,21 @@ class BackupSteps(OptionsFlowBase):
             return self.async_show_progress(
                 step_id=step_id, progress_action=step_id, progress_task=task
             )
-        if task.cancelled() or (error := task.exception()) is not None:
+        error = None if task.cancelled() else task.exception()
+        if isinstance(error, backups.PlaceChanged | CommandNotSent):
+            # Expected, and nothing was written: writing itself takes both.
+            self._failure = (
+                "backup_place_changed" if isinstance(error, backups.PlaceChanged) else "backup_no_answer"
+            )
+            return self.async_show_progress_done(next_step_id="backup_failed")
+        if task.cancelled() or error is not None:
+            self._failure = (
+                "backup_broken" if isinstance(error, backups.RestoreBroken) else "backup_failed"
+            )
             _LOGGER.error(
                 "Backup of the receiver's settings: %s failed",
                 step_id,
-                exc_info=None if task.cancelled() else error,
+                exc_info=error,
             )
             return self.async_show_progress_done(next_step_id="backup_failed")
         return self.async_show_progress_done(next_step_id=next_step)

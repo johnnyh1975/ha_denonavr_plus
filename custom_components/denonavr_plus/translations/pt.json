@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Verifique o recetor",
-        "description": "Não aceite pelo recetor ({left_count}). Ajuste isto no recetor, ou restaure a cópia outra vez enquanto toca um filme ou música com o som adequado:\n\n{left}\n\nRestauradas: {count}. Para voltar atrás, restaure a cópia *Antes de restaurar*."
+        "description": "Diferente da cópia ({left_count}). Ajuste isto no recetor, ou restaure a cópia outra vez enquanto toca um filme ou música com o som adequado:\n\n{left}\n\nRestauradas: {count}. Para voltar atrás, restaure a cópia *Antes de restaurar*."
       },
       "backup_delete": {
         "title": "Eliminar cópias",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Ligue a zona principal e tente de novo. Em espera, o recetor não aceita definições.",
       "backup_same": "Nada a fazer: o recetor está definido como nesta cópia.",
       "backup_none": "Crie primeiro uma cópia. Ainda não existe nenhuma.",
-      "backup_failed": "Tente de novo. A cópia ou a comparação não terminou; o motivo está no registo."
+      "backup_failed": "Tente de novo. A cópia ou a comparação não terminou; o motivo está no registo.",
+      "backup_place_changed": "Inicie o restauro de novo: a entrada, a predefinição de colunas ou a unidade das distâncias mudou desde a comparação. Nada foi escrito.",
+      "backup_no_answer": "Tente de novo daqui a pouco. O recetor está ligado, mas não responde; nada foi escrito.",
+      "backup_broken": "Verifique o recetor: a escrita terminou com um erro e algumas definições podem ter mudado. Para voltar atrás, restaure a cópia *Antes de restaurar*. O motivo está no registo."
     },
     "progress": {
       "test_part_1": "**Ler funções**\n\nAgora: {current}\n\n→ Ler funções  \n○ Testar em silêncio  \n○ Testar o que se ouve e vê\n\nSó lê; nada muda.",

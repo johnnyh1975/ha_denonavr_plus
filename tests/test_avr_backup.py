@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
@@ -14,6 +16,7 @@ from custom_components.denonavr_plus.avr.backup import (
     OTHER_PRESET,
     Difference,
 )
+from custom_components.denonavr_plus.avr.errors import CommandNotSent
 
 
 async def _saved(receiver: Any) -> dict[str, Any]:
@@ -30,9 +33,11 @@ async def _compared(receiver: Any, saved: dict[str, Any]) -> dict[str, Differenc
 async def _restored(receiver: Any, saved: dict[str, Any]) -> list[Difference]:
     """Write everything that can be written; returns what was not taken."""
 
-    found = (await _compared(receiver, saved)).values()
+    before = (await _saved(receiver))["values"]
+    found = backup.compare(receiver.device, saved, before)
     receiver.telnet.sent.clear()
-    return await backup.async_write(receiver.device, [item for item in found if item.reason is None])
+    changes = [item for item in found if item.reason is None]
+    return await backup.async_write(receiver.device, saved, before, changes)
 
 
 async def test_a_backup_holds_the_settings_and_not_what_the_receiver_does(settings_receiver: Any) -> None:
@@ -195,6 +200,101 @@ async def test_a_lost_connection_ends_it_and_names_the_rest(settings_receiver: A
     assert "SSSDEC 0360" not in settings_receiver.written()
 
 
+@pytest.mark.parametrize("lines", [("SITUNER",), ("SPPR 2",), ("ZMOFF",)])
+async def test_writing_stops_when_the_receiver_is_somewhere_else(
+    settings_receiver: Any, lines: tuple[str, ...]
+) -> None:
+    """Another input or speaker preset has settings of its own; in standby nothing is taken."""
+
+    settings_receiver.turn("SPPR 1")
+    saved = await _saved(settings_receiver)
+    settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400", "SSSDEC 0400")
+
+    def move(command: str) -> None:
+        if command == "SSSDEFL 0360":
+            settings_receiver.turn(*lines)
+
+    settings_receiver.on_command = move
+    left = await _restored(settings_receiver, saved)
+    assert settings_receiver.written() == ["SSSDEFL 0360"]
+    assert {item.key for item in left} == {"distance:FR", "distance:C"}
+
+
+async def test_a_curve_is_not_written_into_another_speaker_selection(settings_receiver: Any) -> None:
+    settings_receiver.turn("PSGEQ ON")
+    saved = await _saved(settings_receiver)
+    eq = settings_receiver.device.graphic_eq
+    await eq.async_write_curve(2, dict(saved["values"]["eq:2:2"], Eq63Hz=-3.5))
+    before = (await _saved(settings_receiver))["values"]
+    changes = backup.compare(settings_receiver.device, saved, before)
+    api = settings_receiver.api
+    # Chosen on the setup page, which telnet does not report.
+    api.documents[("audio", 10)] = api.documents[("audio", 10)].replace(
+        "<SpeakerSelection>2<", "<SpeakerSelection>3<"
+    )
+    api.writes.clear()
+    left = await backup.async_write(settings_receiver.device, saved, before, changes)
+    assert api.writes == []
+    # The selection is not as in the backup either.
+    assert {item.key for item in left} == {"eq_mode:", "eq:2:2"}
+
+
+async def test_what_the_way_back_does_not_hold_is_not_written(settings_receiver: Any) -> None:
+    saved = await _saved(settings_receiver)
+    settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400")
+    changes = list((await _compared(settings_receiver, saved)).values())
+    before = (await _saved(settings_receiver))["values"]
+    del before["distance:FL"]
+    settings_receiver.telnet.sent.clear()
+    left = await backup.async_write(settings_receiver.device, saved, before, changes)
+    assert settings_receiver.written() == ["SSSDEFR 0360"]
+    assert [item.key for item in left] == ["distance:FL"]
+
+
+@pytest.mark.parametrize("sent", [True, False])
+async def test_a_receiver_that_does_not_answer_gives_no_values(settings_receiver: Any, sent: bool) -> None:
+    """What it said before may be out of date: changed in its menu, not reported."""
+
+    settings_receiver.state.set("PSCLV 56")
+    settings_receiver.refused = ("",)
+    if not sent:
+        settings_receiver.telnet.queued = 3
+    with patch.object(backup, "SEND_WAIT", 0), pytest.raises(CommandNotSent, match="no_answer"):
+        await backup.async_read(settings_receiver.device)
+
+
+async def test_the_power_query_goes_only_after_every_question_is_sent(settings_receiver: Any) -> None:
+    """One that waits already is not queued twice, and would be answered too early."""
+
+    telnet = settings_receiver.telnet
+    telnet.queued = 3
+    reading = asyncio.create_task(backup.async_read(settings_receiver.device))
+    await asyncio.sleep(0.1)
+    assert "SSLEV ?" in telnet.sent
+    assert "PW?" not in telnet.sent
+    telnet.queued = 0
+    await reading
+    assert "PW?" in telnet.sent
+
+
+@pytest.mark.assumed(
+    "whether a receiver switches Dynamic EQ on with MultEQ; made up to have a setting that "
+    "changes along. Switch MultEQ on with Dynamic EQ off on a receiver and look at PSDYNEQ"
+)
+async def test_a_setting_that_changed_along_is_named(settings_receiver: Any) -> None:
+    settings_receiver.turn("PSMULTEQ:AUDYSSEY", "PSDYNEQ OFF")
+    saved = await _saved(settings_receiver)
+    settings_receiver.turn("PSMULTEQ:OFF")
+
+    def along(command: str) -> None:
+        if command == "PSMULTEQ:AUDYSSEY":
+            settings_receiver.turn("PSDYNEQ ON")
+
+    settings_receiver.on_command = along
+    left = await _restored(settings_receiver, saved)
+    assert [(item.key, item.old, item.new) for item in left] == [("control:dynamic_eq", True, False)]
+
+
 @pytest.mark.assumed(
     "that a whole curve written to a channel other than the one being edited is kept; "
     "the setup page only writes the channel it shows. Restore a backup with two changed curves on a receiver"
@@ -223,5 +323,6 @@ async def test_progress_ends_below_all_while_the_last_look_is_missing(settings_r
     settings_receiver.turn("PSCLV 56", "SSLFL 100")
     found = [item for item in (await _compared(settings_receiver, saved)).values()]
     shown: list[float] = []
-    await backup.async_write(settings_receiver.device, found, shown.append)
+    before = (await _saved(settings_receiver))["values"]
+    await backup.async_write(settings_receiver.device, saved, before, found, shown.append)
     assert shown == [pytest.approx(1 / 3), pytest.approx(2 / 3)]

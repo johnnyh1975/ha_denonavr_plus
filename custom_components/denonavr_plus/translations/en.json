@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Check the receiver",
-        "description": "Not taken by the receiver ({left_count}). Set this there, or restore the backup again while a film or music with the matching sound plays:\n\n{left}\n\nRestored: {count}. To go back, restore the backup *Before restoring*."
+        "description": "Not as in the backup ({left_count}). Set this on the receiver, or restore the backup again while a film or music with the matching sound plays:\n\n{left}\n\nRestored: {count}. To go back, restore the backup *Before restoring*."
       },
       "backup_delete": {
         "title": "Delete backups",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Turn on the main zone, then try again. In standby the receiver takes no settings.",
       "backup_same": "Nothing to do: the receiver is set as in this backup.",
       "backup_none": "Make a backup first. There is none yet.",
-      "backup_failed": "Try again. The backup or the comparison did not finish; the log has the reason."
+      "backup_failed": "Try again. The backup or the comparison did not finish; the log has the reason.",
+      "backup_place_changed": "Start the restore again: the input, the speaker preset, or the unit of the distances changed since the comparison. Nothing was written.",
+      "backup_no_answer": "Try again in a moment. The receiver is connected but does not answer; nothing was written.",
+      "backup_broken": "Check the receiver: writing ended with an error, and some settings may have changed. To go back, restore the backup *Before restoring*. The log has the reason."
     },
     "progress": {
       "test_part_1": "**Read capabilities**\n\nNow: {current}\n\n→ Read capabilities  \n○ Test quietly  \n○ Test what you hear and see\n\nOnly reads; nothing changes.",

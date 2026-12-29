@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Sprawdź amplituner",
-        "description": "Nieprzyjęte przez amplituner ({left_count}). Ustaw to w amplitunerze albo przywróć kopię jeszcze raz podczas odtwarzania filmu lub muzyki z odpowiednim dźwiękiem:\n\n{left}\n\nPrzywrócone: {count}. Aby wrócić, przywróć kopię *Przed przywróceniem*."
+        "description": "Inne niż w kopii ({left_count}). Ustaw to w amplitunerze albo przywróć kopię jeszcze raz podczas odtwarzania filmu lub muzyki z odpowiednim dźwiękiem:\n\n{left}\n\nPrzywrócone: {count}. Aby wrócić, przywróć kopię *Przed przywróceniem*."
       },
       "backup_delete": {
         "title": "Usuń kopie",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Włącz strefę główną i spróbuj ponownie. W trybie czuwania amplituner nie przyjmuje ustawień.",
       "backup_same": "Nic do zrobienia: amplituner jest ustawiony tak jak w tej kopii.",
       "backup_none": "Najpierw utwórz kopię. Nie ma jeszcze żadnej.",
-      "backup_failed": "Spróbuj ponownie. Kopia lub porównanie nie zostało ukończone; powód jest w dzienniku."
+      "backup_failed": "Spróbuj ponownie. Kopia lub porównanie nie zostało ukończone; powód jest w dzienniku.",
+      "backup_place_changed": "Rozpocznij przywracanie od nowa: od porównania zmieniło się wejście, ustawienie głośników lub jednostka odległości. Nic nie zapisano.",
+      "backup_no_answer": "Spróbuj ponownie za chwilę. Amplituner jest połączony, ale nie odpowiada; nic nie zapisano.",
+      "backup_broken": "Sprawdź amplituner: zapis zakończył się błędem i część ustawień mogła się zmienić. Aby wrócić, przywróć kopię *Przed przywróceniem*. Powód jest w dzienniku."
     },
     "progress": {
       "test_part_1": "**Odczytaj funkcje**\n\nTeraz: {current}\n\n→ Odczytaj funkcje  \n○ Testuj po cichu  \n○ Testuj to, co słychać i widać\n\nTylko odczyt; nic się nie zmienia.",

@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Controlla il ricevitore",
-        "description": "Non accettato dal ricevitore ({left_count}). Impostalo lì, oppure ripristina di nuovo il backup mentre è in riproduzione un film o musica con il suono adatto:\n\n{left}\n\nRipristinate: {count}. Per tornare indietro, ripristina il backup *Prima del ripristino*."
+        "description": "Diverso dal backup ({left_count}). Impostalo sul ricevitore, oppure ripristina di nuovo il backup mentre è in riproduzione un film o musica con il suono adatto:\n\n{left}\n\nRipristinate: {count}. Per tornare indietro, ripristina il backup *Prima del ripristino*."
       },
       "backup_delete": {
         "title": "Elimina backup",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Accendi la zona principale, poi riprova. In standby il ricevitore non accetta impostazioni.",
       "backup_same": "Niente da fare: il ricevitore è impostato come in questo backup.",
       "backup_none": "Crea prima un backup. Non ce n'è ancora nessuno.",
-      "backup_failed": "Riprova. Il backup o il confronto non è terminato; il motivo è nel registro."
+      "backup_failed": "Riprova. Il backup o il confronto non è terminato; il motivo è nel registro.",
+      "backup_place_changed": "Avvia di nuovo il ripristino: l'ingresso, il preset diffusori o l'unità delle distanze è cambiato dopo il confronto. Non è stato scritto nulla.",
+      "backup_no_answer": "Riprova tra un momento. Il ricevitore è connesso ma non risponde; non è stato scritto nulla.",
+      "backup_broken": "Controlla il ricevitore: la scrittura è terminata con un errore e alcune impostazioni potrebbero essere cambiate. Per tornare indietro, ripristina il backup *Prima del ripristino*. Il motivo è nel registro."
     },
     "progress": {
       "test_part_1": "**Leggi funzioni**\n\nOra: {current}\n\n→ Leggi funzioni  \n○ Prova in silenzio  \n○ Prova ciò che si sente e si vede\n\nSolo lettura; nulla cambia.",

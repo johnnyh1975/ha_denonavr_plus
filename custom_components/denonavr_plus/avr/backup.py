@@ -93,7 +93,8 @@ _NO_WRITE = frozenset(
 )
 #: A change of these makes the receiver reload its sound path.
 _HEAVY = frozenset({"multeq", "dynamic_eq", "graphic_eq", "dirac_filter"})
-#: How long to wait for the answers once every question is sent.
+#: How long to wait until every question is sent, and then for the answers.
+SEND_WAIT = 30.0
 READ_BACK_WAIT = 3.0
 
 _GRAPHIC_EQ = "graphic_eq"
@@ -158,12 +159,17 @@ def _per_input(device: DenonAvrDevice, key: str) -> bool:
 # Reading -----------------------------------------------------------------
 
 
+def _place(device: DenonAvrDevice) -> tuple[Any, Any]:
+    """Where a write lands: in the settings of this input and this speaker preset."""
+
+    return device.state.zone("main").source, device.state.values.get("speaker_preset")
+
+
 def context(device: DenonAvrDevice) -> dict[str, Any]:
-    """What the settings belong to: the input and the speaker preset of the moment."""
+    """What the settings belong to: the input, the speaker preset, the unit of the moment."""
 
     return {
-        "input": device.state.zone("main").source,
-        "speaker_preset": device.state.values.get("speaker_preset"),
+        **dict(zip(("input", "speaker_preset"), _place(device), strict=True)),
         "distance_unit": device.state.distance_unit,
     }
 
@@ -237,17 +243,24 @@ def _queries(device: DenonAvrDevice, keys: Iterable[str]) -> list[str]:
 
 
 async def _ask(device: DenonAvrDevice, keys: Iterable[str]) -> None:
-    """Have the receiver report these settings again, and wait for it."""
+    """Have the receiver report these settings again, and wait for it.
 
-    async def ask() -> None:
-        for query in _queries(device, keys):
-            await device.async_send_command(query)
-        # Answered in order, so its answer says that the others are through.
-        await device.async_send_command("PW?")
+    Raises CommandNotSent when it does not answer: what it said before may be
+    out of date.
+    """
 
-    await device.async_collect(
-        lambda line: line.startswith("PW"), ask, READ_BACK_WAIT, last=lambda _line: True
-    )
+    for query in _queries(device, keys):
+        await device.async_send_command(query)
+    # The power query last: the receiver always answers it, and in order, so
+    # the others are through by then. Only once they are sent, because a power
+    # query that waits already would be answered before them.
+    sent = await device.async_all_sent(SEND_WAIT)
+    if not sent or not await device.async_collect(
+        lambda line: line.startswith("PW"),
+        lambda: device.async_send_command("PW?"),
+        READ_BACK_WAIT,
+    ):
+        raise CommandNotSent("no_answer")
 
 
 async def async_read(
@@ -256,7 +269,7 @@ async def async_read(
     """Every setting of a backup as the receiver has it now, as plain data.
 
     Asked again before: no document says that a change made in the receiver's
-    own menu is always reported. Raises CommandNotSent without telnet.
+    own menu is always reported. Raises CommandNotSent when it does not answer.
     """
 
     await _ask(device, _reported(device))
@@ -428,24 +441,51 @@ async def _write(device: DenonAvrDevice, change: Difference) -> None:
         )
 
 
+async def _stays(device: DenonAvrDevice, place: tuple[Any, Any], change: Difference) -> bool:
+    """Whether the change still lands where it was compared.
+
+    Another input or speaker preset has settings of its own, and so has
+    another speaker selection of the graphic EQ. In standby nothing is taken.
+    """
+
+    if change.key.startswith("eq:"):
+        await device.graphic_eq.refresh()
+        if change.key.split(":")[1] != device.graphic_eq.state.speaker_selection:
+            return False
+    return (
+        device.telnet_connected
+        and device.state.zone("main").power is not False
+        and _place(device) == place
+    )
+
+
 async def async_write(
     device: DenonAvrDevice,
+    saved: dict[str, Any],
+    before: dict[str, Any],
     changes: list[Difference],
     on_progress: Callable[[float], None] | None = None,
 ) -> list[Difference]:
-    """Write the changes; returns those the receiver does not report afterwards.
+    """Write changes of the backup `saved`; returns what is not as in it afterwards.
 
-    A setting the receiver refuses does not stop the others. A lost
-    connection does: what was not written by then is returned as well.
+    `before` holds the values just read, the way back: what is not in it is
+    not written. A setting the receiver refuses does not stop the others. A
+    lost connection, standby, another input or speaker preset does.
+
+    Returned are the changes the receiver does not report, and settings that
+    were right and changed along with others.
     """
 
-    order, rest = _plan(changes, device.state.values)
+    place = _place(device)
+    writable = {item.key for item in compare(device, saved, before) if item.reason is None}
+    order, rest = _plan([item for item in changes if item.key in writable], device.state.values)
     # The rest is tried too: what it needs may be a part the user left out,
     # and the answer afterwards tells.
     todo = order + rest
+    now: dict[str, Any] | None = None
     try:
         for index, change in enumerate(todo):
-            if not device.telnet_connected:
+            if not await _stays(device, place, change):
                 break
             try:
                 await _write(device, change)
@@ -455,13 +495,26 @@ async def async_write(
                 await command_test.async_settled(device)
             if on_progress is not None:
                 on_progress((index + 1) / (len(todo) + 1))
-        await _ask(device, [item.key for item in todo])
+        now = await async_read(device)
     except CommandNotSent:
         pass  # The connection is gone; the values tell how far it came.
-    reported = _reported(device)
-    now = reported | (
-        await _curves(device) if any(item.area == EQ for item in todo) else {}
-    )
+    chosen = {item.key for item in changes}
+    if now is None:
+        now = _reported(device)
+    elif _place(device) == place:
+        # Everything was read again, so what changed along with it shows.
+        found = compare(device, saved, now)
+        return [
+            item
+            for item in found
+            if item.key in chosen
+            # Not reported any more is not changed.
+            or (
+                item.old is not None
+                and item.key in before
+                and not command_test.same(before[item.key], item.old)
+            )
+        ]
     return [
         change
         for change in changes

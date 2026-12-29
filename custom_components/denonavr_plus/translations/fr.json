@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Vérifiez l'ampli",
-        "description": "Non accepté par l'ampli ({left_count}). Réglez-le sur l'ampli, ou restaurez la sauvegarde encore une fois pendant un film ou une musique avec le son adapté :\n\n{left}\n\nRestaurés : {count}. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
+        "description": "Différent de la sauvegarde ({left_count}). Réglez-le sur l'ampli, ou restaurez la sauvegarde encore une fois pendant un film ou une musique avec le son adapté :\n\n{left}\n\nRestaurés : {count}. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
       },
       "backup_delete": {
         "title": "Supprimer des sauvegardes",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Allumez la zone principale, puis réessaie. En veille, l'ampli n'accepte aucun réglage.",
       "backup_same": "Rien à faire : l'ampli est réglé comme dans cette sauvegarde.",
       "backup_none": "Créez d'abord une sauvegarde. Il n'y en a pas encore.",
-      "backup_failed": "Réessayez. La sauvegarde ou la comparaison ne s'est pas terminée ; la raison est dans le journal."
+      "backup_failed": "Réessayez. La sauvegarde ou la comparaison ne s'est pas terminée ; la raison est dans le journal.",
+      "backup_place_changed": "Recommencez la restauration : l'entrée, le préréglage d'enceintes ou l'unité des distances a changé depuis la comparaison. Rien n'a été écrit.",
+      "backup_no_answer": "Réessayez dans un instant. L'ampli est connecté mais ne répond pas ; rien n'a été écrit.",
+      "backup_broken": "Vérifiez l'ampli : l'écriture s'est terminée par une erreur et certains réglages ont pu changer. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*. La raison est dans le journal."
     },
     "progress": {
       "test_part_1": "**Lire les fonctions**\n\nEn cours : {current}\n\n→ Lire les fonctions  \n○ Tester discrètement  \n○ Tester ce qui s'entend et se voit\n\nLecture seule ; rien ne change.",

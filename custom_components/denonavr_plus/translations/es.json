@@ -651,7 +651,7 @@
       },
       "backup_left": {
         "title": "Comprueba el receptor",
-        "description": "No aceptado por el receptor ({left_count}). Ajústalo allí, o restaura la copia otra vez mientras suena una película o música con el sonido adecuado:\n\n{left}\n\nRestaurados: {count}. Para volver atrás, restaura la copia *Antes de restaurar*."
+        "description": "Distinto de la copia ({left_count}). Ajústalo en el receptor, o restaura la copia otra vez mientras suena una película o música con el sonido adecuado:\n\n{left}\n\nRestaurados: {count}. Para volver atrás, restaura la copia *Antes de restaurar*."
       },
       "backup_delete": {
         "title": "Eliminar copias",
@@ -679,7 +679,10 @@
       "backup_main_zone_off": "Enciende la zona principal e inténtalo de nuevo. En espera, el receptor no acepta ajustes.",
       "backup_same": "No hay nada que hacer: el receptor está ajustado como en esta copia.",
       "backup_none": "Crea primero una copia. Todavía no hay ninguna.",
-      "backup_failed": "Inténtalo de nuevo. La copia o la comparación no terminó; el motivo está en el registro."
+      "backup_failed": "Inténtalo de nuevo. La copia o la comparación no terminó; el motivo está en el registro.",
+      "backup_place_changed": "Inicia la restauración de nuevo: la entrada, el preajuste de altavoces o la unidad de las distancias han cambiado desde la comparación. No se ha escrito nada.",
+      "backup_no_answer": "Inténtalo de nuevo en un momento. El receptor está conectado, pero no responde; no se ha escrito nada.",
+      "backup_broken": "Comprueba el receptor: la escritura terminó con un error y algunos ajustes pueden haber cambiado. Para volver atrás, restaura la copia *Antes de restaurar*. El motivo está en el registro."
     },
     "progress": {
       "test_part_1": "**Leer funciones**\n\nAhora: {current}\n\n→ Leer funciones  \n○ Probar en silencio  \n○ Probar lo que se oye y se ve\n\nSolo lee; nada cambia.",
