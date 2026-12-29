@@ -32,8 +32,8 @@ both receivers.
 | `Z2SLP` | 001–120, `OFF` | Documented | Documented | Sleep timer |
 | `Z2QUICK1`–`5`, `… MEMORY` | recall / store | Documented | Documented | |
 | `Z2STBY` | `2H`, `4H`, `8H`, `OFF` | — | all four models | Auto standby |
-| `Z2PSBAS`, `Z2PSTRE` | tone, 40–60, 50 = 0 dB | — | X4200W, X3200W | A Marantz AV 20 answers `50`; setting not tried |
-| `Z2HPF`, `Z2CS` (`ST`/`MONO`), `Z2HDA` (`THR`/`PCM`) | filter (`ON`/`OFF`), channel mode, HDMI audio | — | X4200W, X3200W | A Marantz AV 20 answers `Z2HPFOFF`, `Z2CSST`, `Z2HDA THR`; setting the first two not tried |
+| `Z2PSBAS`, `Z2PSTRE` | tone, 40–60, 50 = 0 dB | — | X4200W, X3200W | Answered and written on a Marantz AV 20 |
+| `Z2HPF`, `Z2CS` (`ST`/`MONO`), `Z2HDA` (`THR`/`PCM`) | filter (`ON`/`OFF`), channel mode, HDMI audio | — | X4200W, X3200W | A Marantz AV 20 answers `Z2HPFOFF`, `Z2CSST`, `Z2HDA THR` and takes new values of all three |
 | `Z2?` | returns power, source and volume as separate lines | Documented | Documented | Parser separates them by content |
 
 `Z3…` mirrors `Z2…` on models with a third zone (X4200W in the 2015

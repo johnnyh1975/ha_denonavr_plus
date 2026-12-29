@@ -152,6 +152,8 @@ async def test_controls_without_a_feature_name_appear_when_they_answer(
         assert registry_entry(hass, entry, key)
     with pytest.raises(AssertionError):
         registry_entry(hass, entry, "select_imax")
+    await device.async_set_control("trigger_3", False)
+    assert FakeTelnet.instances[-1].sent[-1] == "TR3 OFF"
 
 
 async def test_the_setup_probe_ends_at_the_first_pause(
@@ -810,12 +812,11 @@ async def test_http_only_keeps_what_the_receiver_answered_before(
     assert registry_entry(hass, entry, "select_auto_standby")
 
 
-@pytest.mark.assumed(
-    "a Marantz AV 20 answers the four queries (tests/fixtures); that a receiver "
-    "takes a new value has not been tried: the receiver test on one settles it"
-)
 async def test_zone_2_tone_filter_and_channel_mode(hass: HomeAssistant, receiver_network: Any) -> None:
-    """Where the receiver answers them, on the Zone 2 device; written as Denon's lists give them."""
+    """Where the receiver answers them, on the Zone 2 device; written as Denon's lists give them.
+
+    A Marantz AV 20 took a new value of each (its owner's receiver test, discussion 41).
+    """
     from homeassistant.helpers import entity_registry as er
 
     with patch("custom_components.denonavr_plus.avr.discovery.async_probe", _probe_answering):
@@ -844,13 +845,11 @@ async def test_zone_2_tone_filter_and_channel_mode(hass: HomeAssistant, receiver
     await device.async_set_control("zone2_treble", 10)
     await device.async_set_control("zone2_high_pass", True)
     await device.async_set_control("zone2_channel_mode", "MONO")
-    await device.async_set_control("trigger_3", False)
-    assert FakeTelnet.instances[-1].sent[-5:] == [
+    assert FakeTelnet.instances[-1].sent[-4:] == [
         "Z2PSBAS 47",
         "Z2PSTRE 60",
         "Z2HPFON",
         "Z2CSMONO",
-        "TR3 OFF",
     ]
 
 

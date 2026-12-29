@@ -27,10 +27,11 @@ first says so; the last items move on when a version gets too large.
   be confirmed on a receiver.
 - **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
   confirm on an AVR-X2600H.
-- **Receiver test with Dirac Live**: with a Dirac filter active a Marantz AV 20
-  took no change of Dynamic EQ, Dynamic Volume, reference level or LFC, and the
-  test calls that "no effect". Whether Dirac is the reason shows a run with the
-  filter off; if so, the test names it as the missing precondition.
+- **Receiver test with Dirac Live**: on a speaker preset with Dirac Live a Marantz
+  AV 20 takes no change of Dynamic EQ, Dynamic Volume, reference level or LFC,
+  also with the filter off, and on one with Audyssey no Dirac filter. The test
+  calls that "no effect"; it should name the preset as the missing precondition.
+  Open: which answer tells the two kinds of preset apart.
 
 ### 2.4.0 — Signal and settings
 
@@ -48,9 +49,8 @@ first says so; the last items move on when a version gets too large.
 
 ### With a tester
 
-- Zone 2 bass, treble, high-pass filter and channel setting, and the 12 V
-  triggers: whether a receiver takes a new value. A Marantz AV 20 answers all of
-  them; the receiver test tries the zone 2 settings, not the triggers.
+- 12 V triggers: whether a receiver takes a new value. A Marantz AV 20 answers
+  them; the receiver test does not try them.
 - Zone 3 levels, sleep timer and auto standby: a Marantz AV 20 answers them
   (issue #16). Zone 3 tone: no receiver has been asked yet.
 - Auro-3D mode: a Marantz AV 20 kept `EXP` when `DRCT` was sent; other values and

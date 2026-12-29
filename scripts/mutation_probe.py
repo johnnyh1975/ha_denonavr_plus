@@ -1374,6 +1374,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         '.get(FIELD_CHANGES, [item.key])',
         ("tests/test_options_backup.py",),
     ),
+    Mutation(
+        "BK9", 'a setting the receiver dropped behind another one stays unrestored',
+        'avr/backup.py',
+        'if lost := [change for change in todo if not _arrived(change, now)]:',
+        'if lost := []:',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK10", 'a subwoofer level is listed twice, the second time to set by hand',
+        'avr/backup.py',
+        'changed.get(_FOLLOWS.get(item.key, "")) != (item.old, item.new)',
+        'item.key',
+        ("tests/test_avr_backup.py",),
+    ),
 )
 
 

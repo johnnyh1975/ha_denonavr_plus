@@ -149,7 +149,6 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 - **Tuner preset** and **Tuner frequency** (start disabled): choosing one turns the main zone
   on and to the tuner. Not yet tried on a receiver.
 - **Add station to favorites** (button, starts disabled): the radio station HEOS plays now.
-  Not yet tried on a receiver.
 - **Favorites** (sensor, starts disabled): how many HEOS favorites and quick selects there are,
   with their names as attributes.
 
@@ -158,7 +157,7 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 - Sleep timer, front levels, quick selects, auto standby, HDMI audio, and volume limit,
   where the receiver answers them.
 - On larger models also bass, treble, high-pass filter, and stereo or mono. These start
-  disabled and are not confirmed on a receiver yet.
+  disabled.
 
 <details>
 <summary>Details: activity sensor, speech clarity, all zones</summary>

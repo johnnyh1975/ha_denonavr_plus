@@ -106,6 +106,18 @@ async def test_names_levels_and_missing_speakers_are_left_to_the_user(settings_r
     assert found["size:SWF"].reason is None
 
 
+async def test_the_measured_level_that_follows_the_subwoofer_level_is_not_a_second_change(
+    settings_receiver: Any,
+) -> None:
+    # A Marantz AV 20 answers PSSWL 49 with SSLEVSW 49 too.
+    saved = await _saved(settings_receiver)
+    settings_receiver.turn("PSSWL 49", "SSLEVSW 49")
+    assert set(await _compared(settings_receiver, saved)) == {"control:subwoofer_level"}
+    # Measured anew, it is one of its own.
+    settings_receiver.turn("SSLEVSW 47")
+    assert set(await _compared(settings_receiver, saved)) == {"control:subwoofer_level", "level:SW"}
+
+
 async def test_what_may_belong_to_an_input_waits_for_that_input(settings_receiver: Any) -> None:
     saved = await _saved(settings_receiver)
     settings_receiver.turn("SITUNER", "PSCLV 56", "CVFL 52", "SSSDEFL 0400", "SSLFL 100")
@@ -183,6 +195,27 @@ async def test_a_refused_setting_is_named_and_the_others_are_written(settings_re
     left = await _restored(settings_receiver, saved)
     assert [item.key for item in left] == ["distance:FL"]
     assert {"PSCLV 50", "SSLFL 120"} <= set(settings_receiver.written())
+
+
+async def test_a_command_the_receiver_dropped_is_written_again(settings_receiver: Any) -> None:
+    # A Marantz AV 20 dropped PSSWL 48 sent 81 ms after PSDEH OFF, and took it on its own.
+    saved = await _saved(settings_receiver)
+    level = saved["values"]["control:subwoofer_level"]
+    settings_receiver.turn("PSCLV 56", "PSSWL 44", "SSLFL 100")
+    dropped: list[str] = []
+
+    def drop_once(command: str) -> None:
+        lost = command.startswith("PSSWL ") and not command.endswith("?") and not dropped
+        settings_receiver.refused = (command,) if lost else ()
+        if lost:
+            dropped.append(command)
+
+    settings_receiver.on_command = drop_once
+    assert await _restored(settings_receiver, saved) == []
+    written = settings_receiver.written()
+    assert written.count(dropped[0]) == 2
+    assert written.count("PSCLV 50") == 1  # What arrived is not written again.
+    assert (await _saved(settings_receiver))["values"]["control:subwoofer_level"] == level
 
 
 async def test_a_lost_connection_ends_it_and_names_the_rest(settings_receiver: Any) -> None:

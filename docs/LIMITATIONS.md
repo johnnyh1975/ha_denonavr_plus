@@ -31,6 +31,8 @@ its old value, and an error says why where the receiver tells.
 | Graphic EQ | with MultEQ off |
 | Bass, Treble | with Tone Control on and Dynamic EQ off |
 | Tone Control | with Dynamic EQ off |
+| Dynamic EQ, Dynamic Volume, Reference Level Offset, LFC with Dirac Live | on a speaker preset with Audyssey (seen on a Marantz AV 20) |
+| Dirac filter | on a speaker preset with Dirac Live (seen on a Marantz AV 20) |
 | Contrast, Brightness, Saturation, Enhancer, Noise Reduction | in the Custom picture mode |
 | Center and subwoofer level, restorer or M-DAX, audio delay, Audyssey, graphic EQ, Dirac filter, DAC filter | while the receiver's Audio menu shows the item (from the AVR-X3600H on) |
 
@@ -49,12 +51,12 @@ its old value, and an error says why where the receiver tells.
 These come from protocol documents, the `denonavr` library, or recordings. If you use one, a
 [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/categories/receiver-reports) helps.
 
-- **Music and radio**: playing a URL over HEOS, announcements through Music Assistant, adding a station to
-  the favorites, choosing a tuner preset or frequency, and **Music plays in** with Music Assistant
-- **Back up and restore**: tried with recorded answers of an AVC-X4700H only. The graphic EQ's curves are the
-  least certain part
+- **Music and radio**: playing a URL over HEOS, announcements through Music Assistant, choosing
+  a tuner preset or frequency, and **Music plays in** with Music Assistant
+- **Back up and restore**: one Marantz AV 20 restored sound settings and a crossover. The graphic EQ's curves
+  are not tried and the least certain part
 - **Settings**: writing **Power On Level**, the 12 V triggers, the Bluetooth Transmitter, IMAX mode and
-  subwoofer, Auro-3D Mode, Effect Speakers, and zone 2's bass, treble, high-pass filter, and channels
+  subwoofer, Auro-3D Mode, and Effect Speakers
 - **Receivers with Web Control**: writing the settings per input and the speaker layout
 - **Options**: *Playing or idle by the input signal*, how receivers name Atmos and DTS:X for *Sound by
   signal*, and whether they report the minutes left of the sleep timer
