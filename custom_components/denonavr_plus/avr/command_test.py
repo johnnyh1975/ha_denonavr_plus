@@ -387,13 +387,43 @@ def _applies(device: DenonAvrDevice, control_id: str) -> bool:
     return spec is not None and device.discovery.has_control(spec.scope, spec.feature, spec.id)
 
 
+def _audyssey_condition(control_id: str, values: dict[str, Any]) -> str | None:
+    """Why MultEQ keeps the receiver from taking a setting, or None."""
+
+    if control_id in _AUDYSSEY_SETTINGS and values.get("multeq") == "OFF":
+        return "audyssey_off"
+    if control_id in _NEEDS_AUDYSSEY_OFF and values.get("multeq") not in (None, "OFF"):
+        return "audyssey_on"
+    return None
+
+
+def _holds(control_id: str, value: Any, values: dict[str, Any]) -> bool:
+    """Whether a requirement is met: the setting has the value, or does nothing now."""
+
+    when = _ONLY_WHEN.get(control_id)
+    return same(values.get(control_id), value) or (
+        when is not None and not when(values)
+    )
+
+
+def takes(control_id: str, values: dict[str, Any]) -> bool:
+    """Whether the receiver takes a setting while the others have these values.
+
+    As far as REQUIRES and the Audyssey settings tell. One the receiver does
+    not report is no obstacle: it may not have it.
+    """
+
+    return _audyssey_condition(control_id, values) is None and all(
+        values.get(needed) is None or _holds(needed, value, values)
+        for needed, value in REQUIRES.get(control_id, ())
+    )
+
+
 def _precondition(device: DenonAvrDevice, control_id: str) -> Callable[[], str | None]:
     def missing() -> str | None:
         values = device.state.values
-        if control_id in _AUDYSSEY_SETTINGS and values.get("multeq") == "OFF":
-            return "audyssey_off"
-        if control_id in _NEEDS_AUDYSSEY_OFF and values.get("multeq") not in (None, "OFF"):
-            return "audyssey_on"
+        if (reason := _audyssey_condition(control_id, values)) is not None:
+            return reason
         if control_id in _ZONE2_SETTINGS and not device.state.zone("zone2").power:
             return "zone2_off"
         if control_id in _NEEDS_TWO_CHANNEL and values.get("sound_mode") not in _TWO_CHANNEL_MODES:
@@ -677,7 +707,7 @@ async def async_run(
         else:
             entry = await _run_probe(device, probe, undo)
             if _heavy(probe) and "written" in entry:
-                answering = await _settled(device)
+                answering = await async_settled(device)
             else:
                 answering = not _unanswered(entry) or await _answers(device)
             if not answering:
@@ -702,7 +732,7 @@ def _heavy(probe: Probe) -> bool:
     return probe.group == AUDIBLE or probe.key in _HEAVY
 
 
-async def _settled(device: DenonAvrDevice) -> bool:
+async def async_settled(device: DenonAvrDevice) -> bool:
     """Give the receiver a moment, then wait until it answers again."""
 
     await asyncio.sleep(SETTLE)
@@ -802,8 +832,7 @@ async def _prepare(
 
     for control_id, value in probe.requires:
         old = device.state.values.get(control_id)
-        when = _ONLY_WHEN.get(control_id)
-        if same(old, value) or (when is not None and not when(device.state.values)):
+        if _holds(control_id, value, device.state.values):
             continue
         changed.append((control_id, old))
         await _set(device, control_id, value)
@@ -863,7 +892,7 @@ async def _test(
         entry["result"] = _classify(echoed, same(after, target), echo + answer)
         if _heavy(probe):
             # Not straight back: the receiver may still be switching.
-            await _settled(device)
+            await async_settled(device)
         entry["restored"] = await _restore(device, probe, before, snapshots, log)
         written = False
     except CommandNotSent:

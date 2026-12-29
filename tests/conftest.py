@@ -135,6 +135,16 @@ async def web_control(hass: HomeAssistant, receiver_network: Any) -> Any:
 
 
 @pytest.fixture
+async def settings_receiver(hass: HomeAssistant, receiver_network: Any) -> AsyncIterator[Any]:
+    """A receiver whose settings can be read, changed and written back (tests/backup_receiver.py)."""
+
+    from .backup_receiver import backup_receiver
+
+    async with backup_receiver(hass) as receiver:
+        yield receiver
+
+
+@pytest.fixture
 async def flow_without_setup(
     request: pytest.FixtureRequest, hass: HomeAssistant
 ) -> AsyncIterator[None]:

@@ -123,7 +123,8 @@
           "move_back": "Umzug rückgängig machen",
           "quiet": "Rücksichtsmodus",
           "sound_rules": "Klang nach Signal",
-          "turn_off": "Ausblenden und Ausschalten"
+          "turn_off": "Ausblenden und Ausschalten",
+          "backup": "Sichern und wiederherstellen"
         },
         "menu_option_descriptions": {
           "volume": "Höchstlautstärke der Hauptzone: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} von {groups_all} ausgeblendeten Gruppen eingeblendet",
           "connection": "Verbunden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
-          "move_back": "Die Entitäten an die alte Integration zurückgeben"
+          "move_back": "Die Entitäten an die alte Integration zurückgeben",
+          "backup": "Einstellungen des Receivers, {backups} Sicherungen"
         }
       },
       "volume": {
@@ -544,24 +546,154 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Sichern und wiederherstellen",
+        "menu_options": {
+          "backup_make": "Sicherung anlegen",
+          "backup_restore": "Sicherung wiederherstellen",
+          "backup_delete": "Sicherungen löschen"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Klang, Lautsprecher, Grafik-EQ und Namen",
+          "backup_restore": "Zeigt zuerst, was sich ändern würde"
+        }
+      },
+      "backup_make": {
+        "title": "Sicherung anlegen",
+        "description": "Liest die Einstellungen für Klang, Lautsprecher und Grafik-EQ sowie die Namen der Eingänge und Quick Selects. Am Receiver ändert sich nichts.\n\nDer Inhalt der Quick Selects lässt sich nicht lesen und fehlt deshalb in der Sicherung.",
+        "data": {
+          "name": "Name"
+        },
+        "submit": "Sichern"
+      },
+      "backup_making": {
+        "title": "Sicherung anlegen"
+      },
+      "backup_compare": {
+        "title": "Sicherung wiederherstellen"
+      },
+      "backup_writing": {
+        "title": "Sicherung wiederherstellen"
+      },
+      "backup_made": {
+        "title": "Sicherung angelegt",
+        "description": "**{name}** enthält {count} Einstellungen."
+      },
+      "backup_restore": {
+        "title": "Sicherung wiederherstellen",
+        "description": "Noch ändert sich nichts. Die nächste Seite zeigt, was jetzt anders ist.",
+        "data": {
+          "backup": "Sicherung"
+        },
+        "submit": "Vergleichen"
+      },
+      "backup_preview": {
+        "title": "{count} Einstellungen ändern sich",
+        "description": "Sicherung **{name}** vom {when}. Klappe einen Bereich auf, um jede Einstellung vorher und nachher zu sehen.\n\nDer jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
+        "sections": {
+          "sound": {
+            "name": "Klang ({sound_count})",
+            "description": "{sound_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          },
+          "speakers": {
+            "name": "Lautsprecher ({speakers_count})",
+            "description": "{speakers_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          },
+          "eq": {
+            "name": "Grafik-EQ ({eq_count})",
+            "description": "{eq_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          }
+        },
+        "submit": "Wiederherstellen"
+      },
+      "backup_preview_left": {
+        "title": "{count} Einstellungen ändern sich",
+        "description": "Sicherung **{name}** vom {when}.\n\n**{left_count} Einstellungen bleiben, wie sie sind:**\n\n{left}\n\n---\n\n**{count} Einstellungen ändern sich.** Klappe einen Bereich auf, um jede vorher und nachher zu sehen. Der jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
+        "data": {
+          "accept_left": "Ohne diese {left_count} Einstellungen wiederherstellen"
+        },
+        "sections": {
+          "sound": {
+            "name": "Klang ({sound_count})",
+            "description": "{sound_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          },
+          "speakers": {
+            "name": "Lautsprecher ({speakers_count})",
+            "description": "{speakers_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          },
+          "eq": {
+            "name": "Grafik-EQ ({eq_count})",
+            "description": "{eq_changes}",
+            "data": {
+              "include": "Diesen Bereich wiederherstellen"
+            }
+          }
+        },
+        "submit": "Wiederherstellen"
+      },
+      "backup_by_hand": {
+        "title": "Jetzt lässt sich nichts wiederherstellen",
+        "description": "{left_count} Einstellungen sind anders, aber keine davon lässt sich jetzt schreiben:\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Sicherung wiederhergestellt",
+        "description": "{count} Einstellungen wurden geschrieben, und der Receiver hat sie bestätigt.\n\nUm zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
+      },
+      "backup_left": {
+        "title": "Prüfe den Receiver",
+        "description": "{left_count} Einstellungen hat der Receiver nicht angenommen. Stelle sie dort ein, oder stelle die Sicherung noch einmal wieder her, während ein Film oder Musik mit passendem Ton läuft:\n\n{left}\n\n{count} Einstellungen wurden wiederhergestellt. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
+      },
+      "backup_delete": {
+        "title": "Sicherungen löschen",
+        "description": "Gelöschte Sicherungen lassen sich nicht zurückholen.",
+        "data": {
+          "backups": "Sicherungen"
+        },
+        "submit": "Löschen"
       }
     },
     "error": {
       "turn_on_above_max": "Die Einschaltlautstärke liegt über der maximalen Lautstärke.",
       "duplicate_name": "Zwei Einträge hätten denselben Namen.",
-      "activity_incomplete": "Eine Aktivität braucht einen Namen, eine Zone und einen Eingang."
+      "activity_incomplete": "Eine Aktivität braucht einen Namen, eine Zone und einen Eingang.",
+      "backup_accept_left": "Setze den Haken, um weiterzumachen, oder schließe das Fenster: Noch hat sich nichts geändert.",
+      "backup_nothing_chosen": "Schalte mindestens einen Bereich ein."
     },
     "abort": {
       "not_connected": "Der Receiver ist nicht verbunden. Seine Quellen und Klangmodi werden von ihm gelesen; versuche es erneut, wenn er eingeschaltet ist.",
       "no_sound_modes": "Der Receiver hat noch keine Klangmodi gemeldet.",
       "test_not_connected": "Der Receiver ist nicht verbunden. Der Befehlstest braucht seine Telnet-Verbindung; versuche es erneut, wenn er eingeschaltet ist.",
       "no_hidden_entities": "Dieser Receiver hat keine ausgeblendeten Entitäten.",
-      "moved_back": "Der Umzug wird rückgängig gemacht: Denon AVR Plus wird deaktiviert und der alte Eintrag wieder eingeschaltet."
+      "moved_back": "Der Umzug wird rückgängig gemacht: Denon AVR Plus wird deaktiviert und der alte Eintrag wieder eingeschaltet.",
+      "backup_not_connected": "Versuche es noch einmal, wenn der Receiver verbunden ist. Seine Einstellungen werden über die Steuerverbindung gelesen und geschrieben.",
+      "backup_main_zone_off": "Schalte die Hauptzone ein und versuche es noch einmal. Im Standby nimmt der Receiver keine Einstellungen an.",
+      "backup_same": "Nichts zu tun: Der Receiver ist so eingestellt wie in dieser Sicherung.",
+      "backup_none": "Lege zuerst eine Sicherung an. Es gibt noch keine.",
+      "backup_failed": "Versuche es noch einmal. Die Sicherung oder der Vergleich wurde nicht fertig, der Grund steht im Protokoll."
     },
     "progress": {
       "test_part_1": "**Fähigkeiten lesen**\n\nGerade: {current}\n\n→ Fähigkeiten lesen  \n○ Leise testen  \n○ Hörbar und sichtbar testen\n\nLiest nur; nichts ändert sich.",
       "test_part_2": "**Leise testen**\n\nGerade: {current}\n\n✓ Fähigkeiten lesen  \n→ Leise testen  \n○ Hörbar und sichtbar testen\n\nKlang, Bild, Timer und Display ändern sich kurz und werden zurückgestellt. Schließen bricht den Test ab und stellt alles zurück.",
-      "test_part_3": "**Hörbar und sichtbar testen**\n\nGerade: {current}\n\n✓ Fähigkeiten lesen  \n✓ Leise testen  \n→ Hörbar und sichtbar testen\n\nStumm, Lautsprecher, HDMI-Ausgang, Tuner, Zone 2 und das Setup-Menü am Fernseher ändern sich kurz und werden zurückgestellt. Schließen bricht den Test ab und stellt alles zurück."
+      "test_part_3": "**Hörbar und sichtbar testen**\n\nGerade: {current}\n\n✓ Fähigkeiten lesen  \n✓ Leise testen  \n→ Hörbar und sichtbar testen\n\nStumm, Lautsprecher, HDMI-Ausgang, Tuner, Zone 2 und das Setup-Menü am Fernseher ändern sich kurz und werden zurückgestellt. Schließen bricht den Test ab und stellt alles zurück.",
+      "backup_making": "**Einstellungen werden gelesen**\n\nEs ändert sich nichts.",
+      "backup_compare": "**Vergleich läuft**\n\nEs wird nur gelesen, nichts ändert sich.",
+      "backup_writing": "**Wiederherstellen läuft**\n\nDer jetzige Stand wird gesichert, dann werden die Änderungen geschrieben. Das läuft weiter, auch wenn du das Fenster schließt."
     }
   },
   "entity": {
@@ -2117,6 +2249,23 @@
         "no": "Nein",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Eingemessener Pegel",
+        "input": "Name des Eingangs",
+        "input_hidden": "Eingang ausgeblendet",
+        "quick_select": "Name von Quick Select",
+        "before_restore": "Vor dem Wiederherstellen"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Um auch diese wiederherzustellen, wähle zuerst den Eingang der Sicherung",
+        "other_preset": "Um auch diese wiederherzustellen, wähle zuerst das Lautsprecher-Preset der Sicherung",
+        "not_now": "Diese nimmt oder meldet der Receiver jetzt nicht",
+        "by_hand": "Stelle diese selbst ein, am Receiver oder in seiner Weboberfläche"
       }
     }
   },

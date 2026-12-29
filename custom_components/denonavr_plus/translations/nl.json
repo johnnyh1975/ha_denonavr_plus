@@ -123,7 +123,8 @@
           "move_back": "Verhuizing ongedaan maken",
           "quiet": "Stille modus",
           "sound_rules": "Geluid naar signaal",
-          "turn_off": "Uitfaden en uitschakelen"
+          "turn_off": "Uitfaden en uitschakelen",
+          "backup": "Back-up en herstel"
         },
         "menu_option_descriptions": {
           "volume": "Hoogste volume in de hoofdzone: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} van {groups_all} verborgen groepen getoond",
           "connection": "Verbonden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
-          "move_back": "De entiteiten teruggeven aan de oude integratie"
+          "move_back": "De entiteiten teruggeven aan de oude integratie",
+          "backup": "Instellingen van de receiver, {backups} back-ups"
         }
       },
       "volume": {
@@ -544,24 +546,154 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Back-up en herstel",
+        "menu_options": {
+          "backup_make": "Back-up maken",
+          "backup_restore": "Back-up terugzetten",
+          "backup_delete": "Back-ups verwijderen"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Geluid, luidsprekers, grafische EQ en namen",
+          "backup_restore": "Laat eerst zien wat er zou veranderen"
+        }
+      },
+      "backup_make": {
+        "title": "Back-up maken",
+        "description": "Leest de instellingen voor geluid, luidsprekers en grafische EQ, en de namen van ingangen en Quick Selects. Op de receiver verandert niets.\n\nDe inhoud van Quick Selects kan niet worden gelezen en zit dus niet in de back-up.",
+        "data": {
+          "name": "Naam"
+        },
+        "submit": "Back-up maken"
+      },
+      "backup_making": {
+        "title": "Back-up maken"
+      },
+      "backup_compare": {
+        "title": "Back-up terugzetten"
+      },
+      "backup_writing": {
+        "title": "Back-up terugzetten"
+      },
+      "backup_made": {
+        "title": "Back-up gemaakt",
+        "description": "**{name}** bevat {count} instellingen."
+      },
+      "backup_restore": {
+        "title": "Back-up terugzetten",
+        "description": "Er verandert nog niets. De volgende pagina laat zien wat nu anders is.",
+        "data": {
+          "backup": "Back-up"
+        },
+        "submit": "Vergelijken"
+      },
+      "backup_preview": {
+        "title": "{count} instellingen veranderen",
+        "description": "Back-up **{name}** van {when}. Open een onderdeel om elke instelling voor en na te zien.\n\nDe huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
+        "sections": {
+          "sound": {
+            "name": "Geluid ({sound_count})",
+            "description": "{sound_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          },
+          "speakers": {
+            "name": "Luidsprekers ({speakers_count})",
+            "description": "{speakers_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          },
+          "eq": {
+            "name": "Grafische EQ ({eq_count})",
+            "description": "{eq_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          }
+        },
+        "submit": "Terugzetten"
+      },
+      "backup_preview_left": {
+        "title": "{count} instellingen veranderen",
+        "description": "Back-up **{name}** van {when}.\n\n**{left_count} instellingen blijven zoals ze zijn:**\n\n{left}\n\n---\n\n**{count} instellingen veranderen.** Open een onderdeel om elke instelling voor en na te zien. De huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
+        "data": {
+          "accept_left": "Terugzetten zonder deze {left_count} instellingen"
+        },
+        "sections": {
+          "sound": {
+            "name": "Geluid ({sound_count})",
+            "description": "{sound_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          },
+          "speakers": {
+            "name": "Luidsprekers ({speakers_count})",
+            "description": "{speakers_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          },
+          "eq": {
+            "name": "Grafische EQ ({eq_count})",
+            "description": "{eq_changes}",
+            "data": {
+              "include": "Dit onderdeel terugzetten"
+            }
+          }
+        },
+        "submit": "Terugzetten"
+      },
+      "backup_by_hand": {
+        "title": "Er kan nu niets worden teruggezet",
+        "description": "{left_count} instellingen zijn anders, maar geen ervan kan nu worden geschreven:\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Back-up teruggezet",
+        "description": "{count} instellingen zijn geschreven en de receiver heeft ze bevestigd.\n\nOm terug te gaan, zet je de back-up *Voor het terugzetten* terug."
+      },
+      "backup_left": {
+        "title": "Controleer de receiver",
+        "description": "De receiver heeft {left_count} instellingen niet overgenomen. Stel ze daar in, of zet de back-up nog eens terug terwijl een film of muziek met passend geluid speelt:\n\n{left}\n\n{count} instellingen zijn teruggezet. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug."
+      },
+      "backup_delete": {
+        "title": "Back-ups verwijderen",
+        "description": "Verwijderde back-ups kunnen niet worden teruggehaald.",
+        "data": {
+          "backups": "Back-ups"
+        },
+        "submit": "Verwijderen"
       }
     },
     "error": {
       "turn_on_above_max": "Het volume bij inschakelen ligt boven het maximale volume.",
       "duplicate_name": "Twee items zouden dezelfde naam krijgen.",
-      "activity_incomplete": "Een activiteit heeft een naam, een zone en een ingang nodig."
+      "activity_incomplete": "Een activiteit heeft een naam, een zone en een ingang nodig.",
+      "backup_accept_left": "Zet het vinkje om door te gaan, of sluit het venster: er is nog niets veranderd.",
+      "backup_nothing_chosen": "Schakel minstens één onderdeel in."
     },
     "abort": {
       "not_connected": "De receiver is niet verbonden. De bronnen en geluidsmodi worden van de receiver gelezen; probeer het opnieuw als hij aan staat.",
       "no_sound_modes": "De receiver heeft nog geen geluidsmodi gemeld.",
       "test_not_connected": "De receiver is niet verbonden. De commandotest heeft zijn telnetverbinding nodig; probeer het opnieuw als hij aan staat.",
       "no_hidden_entities": "Deze receiver heeft geen verborgen entiteiten.",
-      "moved_back": "De verhuizing wordt ongedaan gemaakt: Denon AVR Plus wordt uitgeschakeld en de oude invoer weer ingeschakeld."
+      "moved_back": "De verhuizing wordt ongedaan gemaakt: Denon AVR Plus wordt uitgeschakeld en de oude invoer weer ingeschakeld.",
+      "backup_not_connected": "Probeer het opnieuw als de receiver verbonden is. De instellingen worden via de besturingsverbinding gelezen en geschreven.",
+      "backup_main_zone_off": "Zet de hoofdzone aan en probeer het opnieuw. In stand-by neemt de receiver geen instellingen aan.",
+      "backup_same": "Niets te doen: de receiver is ingesteld zoals in deze back-up.",
+      "backup_none": "Maak eerst een back-up. Er is er nog geen.",
+      "backup_failed": "Probeer het opnieuw. De back-up of de vergelijking is niet afgerond; de reden staat in het logboek."
     },
     "progress": {
       "test_part_1": "**Functies lezen**\n\nNu: {current}\n\n→ Functies lezen  \n○ Stil testen  \n○ Testen wat je hoort en ziet\n\nLeest alleen; er verandert niets.",
       "test_part_2": "**Stil testen**\n\nNu: {current}\n\n✓ Functies lezen  \n→ Stil testen  \n○ Testen wat je hoort en ziet\n\nKlank, beeld, timers en display veranderen even en worden teruggezet. Het venster sluiten stopt de test en zet alles terug.",
-      "test_part_3": "**Testen wat je hoort en ziet**\n\nNu: {current}\n\n✓ Functies lezen  \n✓ Stil testen  \n→ Testen wat je hoort en ziet\n\nDempen, luidsprekers, HDMI-uitgang, tuner, Zone 2 en het instelmenu op de tv veranderen even en worden teruggezet. Het venster sluiten stopt de test en zet alles terug."
+      "test_part_3": "**Testen wat je hoort en ziet**\n\nNu: {current}\n\n✓ Functies lezen  \n✓ Stil testen  \n→ Testen wat je hoort en ziet\n\nDempen, luidsprekers, HDMI-uitgang, tuner, Zone 2 en het instelmenu op de tv veranderen even en worden teruggezet. Het venster sluiten stopt de test en zet alles terug.",
+      "backup_making": "**Instellingen lezen**\n\nEr verandert niets.",
+      "backup_compare": "**Vergelijken**\n\nAlleen lezen; er verandert niets.",
+      "backup_writing": "**Terugzetten**\n\nDe huidige instellingen worden opgeslagen, daarna worden de wijzigingen geschreven. Dit gaat door als je het venster sluit."
     }
   },
   "entity": {
@@ -2117,6 +2249,23 @@
         "no": "Nee",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Gemeten niveau",
+        "input": "Naam van ingang",
+        "input_hidden": "Ingang verborgen",
+        "quick_select": "Naam van Quick Select",
+        "before_restore": "Voor het terugzetten"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Kies eerst de ingang van de back-up om ook deze terug te zetten",
+        "other_preset": "Kies eerst de luidsprekerpreset van de back-up om ook deze terug te zetten",
+        "not_now": "De receiver neemt deze nu niet aan of meldt ze niet",
+        "by_hand": "Stel deze zelf in, op de receiver of in de webinstellingen"
       }
     }
   },

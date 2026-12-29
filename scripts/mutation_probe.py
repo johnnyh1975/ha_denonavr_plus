@@ -219,9 +219,9 @@ MUTATIONS: tuple[Mutation, ...] = (
     ),
     Mutation(
         "D3", "the setup report lists channels without a speaker",
-        "setup_report.py",
-        "if not configured or code in configured or",
-        "if True or code in configured or",
+        "avr/models.py",
+        "            not configured\n",
+        "            True\n",
         ("tests/test_setup_report.py",),
     ),
     Mutation(

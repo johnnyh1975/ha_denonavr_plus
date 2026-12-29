@@ -25,10 +25,10 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
-from homeassistant.helpers.translation import async_get_translations
 
 from .const import DOMAIN
-from .helpers import FULL_RANGE, enum_options, group_name, option_key
+from .helpers import FULL_RANGE
+from .setting_texts import async_setting_texts
 
 if TYPE_CHECKING:
     from .avr.device import DenonAvrDevice
@@ -81,18 +81,12 @@ def report(device: DenonAvrDevice) -> dict[str, dict[str, Any]]:
 
     state = device.state
     names = {channel.code: channel.name for channel in device.discovery.channels}
-    configured = device.discovery.configured_channels
 
     def set_up(values: dict[str, float]) -> dict[str, float]:
-        """The channels of speakers set up: the receiver reports every channel it has.
-
-        The AVR-X2000 names the surround distances SLA and SRA (speaker set A).
-        """
-
         return {
             names.get(code, code): value
             for code, value in values.items()
-            if not configured or code in configured or (code.endswith("A") and code[:-1] in configured)
+            if device.discovery.is_set_up(code)
         }
 
     # The calibrated levels (SSLEV); the channel adjust (CV) only where the
@@ -153,57 +147,23 @@ async def async_describe(hass: HomeAssistant, device: DenonAvrDevice, changes: l
     speakers keep the receiver's own names, as their entities do.
     """
 
-    language = hass.config.language
-    texts = await async_get_translations(hass, language, "entity", [DOMAIN])
-    texts |= await async_get_translations(hass, language, "selector", [DOMAIN])
-    base = f"component.{DOMAIN}"
-
-    def text(key: str, fallback: str) -> str:
-        return texts.get(f"{base}.{key}") or fallback
-
-    def size(token: Any) -> str:
-        return text(f"selector.setup_size.options.{str(token).lower()}", str(token))
-
-    def crossover(value: Any) -> str:
-        if value == FULL_RANGE:
-            return text("entity.select.speaker_crossover.state.full_range", FULL_RANGE)
-        return f"{value} Hz"
-
-    def setting(key: str, value: Any) -> str:
-        spec = device.profile.control(key)
-        if spec is not None and spec.values:
-            option = enum_options(spec)[2].get(str(value))
-            if option is not None:
-                return text(f"entity.select.{key}.state.{option}", str(value))
-        return text(f"entity.select.{key}.state.{option_key(str(value))}", str(value))
-
-    groups = {
-        **device.profile.speakers.get("groups", {}),
-        **{
-            group: spec.get("double", [])
-            for group, spec in device.profile.speakers.get("count_groups", {}).items()
-            if isinstance(spec, dict)
-        },
-    }
-
-    def speaker_group(code: str) -> str:
-        return group_name(device.discovery, list(groups.get(code) or [code])) or code
-
+    texts = await async_setting_texts(hass, device)
     lines: list[str] = []
     for part, key, old, new in changes:
-        heading = text(f"selector.setup_part.options.{part}", PARTS[part])
+        heading = texts.text(f"selector.setup_part.options.{part}", PARTS[part])
         if part == "speaker_sizes":
-            item, before, after = speaker_group(key), size(old), size(new)
+            item, before, after = texts.speaker_group(key), texts.size(old), texts.size(new)
         elif part == "crossovers_hz":
-            item, before, after = speaker_group(key), crossover(old), crossover(new)
+            item = texts.speaker_group(key)
+            before, after = texts.crossover(old), texts.crossover(new)
         elif part == "distances":
             unit = device.state.distance_unit
             item, before, after = key, f"{old:.2f} {unit}", f"{new:.2f} {unit}"
         elif part == "levels_db":
             item, before, after = key, f"{old:+.1f} dB", f"{new:+.1f} dB"
         else:
-            item = text(f"entity.select.{key}.name", key)
-            before, after = setting(key, old), setting(key, new)
+            item = texts.text(f"entity.select.{key}.name", key)
+            before, after = texts.option(key, old), texts.option(key, new)
         lines.append(f"{heading}, {item}: {before} → {after}")
     return lines
 

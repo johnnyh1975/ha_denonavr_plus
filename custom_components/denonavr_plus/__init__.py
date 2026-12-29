@@ -48,6 +48,7 @@ from . import (
     zero_mac,
 )
 from .avr.profile import load_profile
+from .backup import Backups
 from .const import (
     CHANNEL_DISTANCE_MARKER,
     CHANNEL_TRIM_MARKER,
@@ -247,13 +248,14 @@ def _platforms(coordinator: DenonAvrCoordinator) -> list[Platform]:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> None:
-    """Remove the kept discovery, capability check and command test with the entry."""
+    """Remove the kept discovery, capability check, command test and backups with the entry."""
 
     await snapshot_store(hass, entry.entry_id).async_remove()
     results = CapabilityResults(hass, entry.entry_id)
     await results.async_remove()
     results.async_delete_issues()
     await command_results.CommandTestResults(hass, entry.entry_id, results.lock).async_remove()
+    await Backups(hass, entry.entry_id, results.lock).async_remove()
     await move.store(hass, entry.entry_id).async_remove()
     await markers.async_remove(hass, entry.entry_id)
     ma_setup.async_remove(hass, entry.entry_id)
