@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Optionen",
-        "description": "Quellen, Klangmodi, Wiedergabe, Aktivitäten und der Receiver-Test erscheinen, solange der Receiver verbunden ist.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Lautstärke",
           "zones": "Zonen und Einschalten",
@@ -126,13 +126,19 @@
           "turn_off": "Ausblenden und Ausschalten"
         },
         "menu_option_descriptions": {
+          "volume": "Höchstlautstärke der Hauptzone: {max_volume}",
+          "sources": "{sources_shown} von {sources_all} Eingängen in der Hauptzone angezeigt",
+          "playback": "Verknüpfte Player: {linked}",
+          "activities": "Eingang, Klang und Lautstärke mit einer Auswahl: {activities}",
+          "sound_modes": "{sound_modes_shown} von {sound_modes_all} angezeigt",
+          "sound_rules": "{sound_rules} von {sound_rules_all} Signalarten haben einen Klangmodus",
+          "quiet": "Grenze, solange jemand schläft: {quiet_limit}",
+          "turn_off": "Ausblenden: {fade_out}, leerer Raum: {empty_room}",
+          "zones": "{zones_shown} von {zones_all} Zonen angezeigt. Fernseher: {television}",
+          "entities": "{groups_shown} von {groups_all} ausgeblendeten Gruppen eingeblendet",
+          "connection": "Verbunden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
-          "move_back": "Die Entitäten an die alte Integration zurückgeben",
-          "playback": "Verknüpfte Player an Eingängen, Wiedergabe nach Eingangssignal",
-          "activities": "Eine Auswahl, die Eingang, Klangmodus, Lautstärke und mehr setzt",
-          "quiet": "Eine niedrigere Grenze und klarere Sprache, solange jemand schläft oder telefoniert",
-          "sound_rules": "Ein Klangmodus für Stereo, Mehrkanal, Atmos und DTS:X",
-          "turn_off": "Vor dem Ausschalten und vor dem Sleep-Timer ausblenden, aus bei leerem Raum"
+          "move_back": "Die Entitäten an die alte Integration zurückgeben"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant ist eingerichtet, aber nicht mit dem Netzwerkeingang verknüpft. Unter Konfigurieren → Wiedergabe verknüpfen, dann in Music Assistant diese Player-Steuerung nutzen: Ein/Aus {power}, Lautstärke {volume}, Stumm {mute}."
+    },
+    "options_not_connected": {
+      "message": "Was hier fehlt, braucht eine Verbindung zum Receiver."
     }
   },
   "issues": {

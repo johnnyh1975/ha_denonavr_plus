@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Opcje",
-        "description": "Źródła, tryby dźwięku, odtwarzanie, aktywności i test amplitunera pojawiają się, gdy amplituner jest połączony.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Głośność",
           "zones": "Strefy i włączanie",
@@ -126,13 +126,19 @@
           "turn_off": "Wyciszanie i wyłączanie"
         },
         "menu_option_descriptions": {
+          "volume": "Maksymalna głośność strefy głównej: {max_volume}",
+          "sources": "Wejścia widoczne w strefie głównej: {sources_shown} z {sources_all}",
+          "playback": "Powiązane odtwarzacze: {linked}",
+          "activities": "Wejście, dźwięk i głośność jednym wyborem: {activities}",
+          "sound_modes": "Widoczne: {sound_modes_shown} z {sound_modes_all}",
+          "sound_rules": "Rodzaje sygnału z trybem dźwięku: {sound_rules} z {sound_rules_all}",
+          "quiet": "Limit, gdy ktoś śpi: {quiet_limit}",
+          "turn_off": "Wyciszanie: {fade_out}, pusty pokój: {empty_room}",
+          "zones": "Widoczne strefy: {zones_shown} z {zones_all}. Telewizor: {television}",
+          "entities": "Pokazane ukryte grupy: {groups_shown} z {groups_all}",
+          "connection": "Połączono: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
-          "move_back": "Oddaj encje starej integracji",
-          "playback": "Odtwarzacze powiązane z wejściami, odtwarzanie według sygnału wejściowego",
-          "activities": "Jeden wybór, który ustawia wejście, tryb dźwięku, głośność i więcej",
-          "quiet": "Niższy limit i wyraźniejsza mowa, gdy ktoś śpi lub rozmawia przez telefon",
-          "sound_rules": "Tryb dźwięku dla stereo, wielokanałowego, Atmos i DTS:X",
-          "turn_off": "Wyciszanie przed wyłączeniem i przed wyłącznikiem czasowym, wyłączenie przy pustym pokoju"
+          "move_back": "Oddaj encje starej integracji"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant jest skonfigurowany, ale nie połączony z wejściem sieciowym. Połącz go w Konfiguruj → Odtwarzanie, a potem użyj w Music Assistant: zasilanie {power}, głośność {volume}, wyciszenie {mute}."
+    },
+    "options_not_connected": {
+      "message": "To, czego tu brakuje, wymaga połączenia z amplitunerem."
     }
   },
   "issues": {

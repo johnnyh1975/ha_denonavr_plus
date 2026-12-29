@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Opciones",
-        "description": "Fuentes, modos de sonido, reproducción, actividades y la prueba del receptor aparecen mientras el receptor está conectado.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Volumen",
           "zones": "Zonas y encendido",
@@ -126,13 +126,19 @@
           "turn_off": "Atenuar y apagar"
         },
         "menu_option_descriptions": {
+          "volume": "Volumen máximo de la zona principal: {max_volume}",
+          "sources": "{sources_shown} de {sources_all} entradas visibles en la zona principal",
+          "playback": "Reproductores vinculados: {linked}",
+          "activities": "Entrada, sonido y volumen con una elección: {activities}",
+          "sound_modes": "{sound_modes_shown} de {sound_modes_all} visibles",
+          "sound_rules": "{sound_rules} de {sound_rules_all} tipos de señal tienen un modo de sonido",
+          "quiet": "Límite mientras alguien duerme: {quiet_limit}",
+          "turn_off": "Atenuar: {fade_out}, sala vacía: {empty_room}",
+          "zones": "{zones_shown} de {zones_all} zonas visibles. Televisor: {television}",
+          "entities": "{groups_shown} de {groups_all} grupos ocultos visibles",
+          "connection": "Conectado: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Tres pasos, unos seis minutos; todo se restablece.",
-          "move_back": "Devolver las entidades a la integración antigua",
-          "playback": "Reproductores vinculados a entradas, reproducción según la señal de entrada",
-          "activities": "Una elección que fija entrada, modo de sonido, volumen y más",
-          "quiet": "Un límite más bajo y voces más claras mientras alguien duerme o habla por teléfono",
-          "sound_rules": "Un modo de sonido para estéreo, multicanal, Atmos y DTS:X",
-          "turn_off": "Atenuar antes de apagar y antes del temporizador, apagar con la sala vacía"
+          "move_back": "Devolver las entidades a la integración antigua"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant está configurado pero no vinculado a la entrada de red. Vincúlalo en Configurar → Reproducción y usa estos controles en Music Assistant: encendido {power}, volumen {volume}, silencio {mute}."
+    },
+    "options_not_connected": {
+      "message": "Lo que falta aquí necesita una conexión con el receptor."
     }
   },
   "issues": {

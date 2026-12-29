@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Opties",
-        "description": "Bronnen, geluidsmodi, afspelen, activiteiten en de receivertest verschijnen zolang de receiver verbonden is.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Volume",
           "zones": "Zones en inschakelen",
@@ -126,13 +126,19 @@
           "turn_off": "Uitfaden en uitschakelen"
         },
         "menu_option_descriptions": {
+          "volume": "Hoogste volume in de hoofdzone: {max_volume}",
+          "sources": "{sources_shown} van {sources_all} ingangen getoond in de hoofdzone",
+          "playback": "Gekoppelde spelers: {linked}",
+          "activities": "Ingang, geluid en volume met één keuze: {activities}",
+          "sound_modes": "{sound_modes_shown} van {sound_modes_all} getoond",
+          "sound_rules": "{sound_rules} van {sound_rules_all} signaalsoorten hebben een geluidsmodus",
+          "quiet": "Grens terwijl iemand slaapt: {quiet_limit}",
+          "turn_off": "Uitfaden: {fade_out}, lege kamer: {empty_room}",
+          "zones": "{zones_shown} van {zones_all} zones getoond. Tv: {television}",
+          "entities": "{groups_shown} van {groups_all} verborgen groepen getoond",
+          "connection": "Verbonden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
-          "move_back": "De entiteiten teruggeven aan de oude integratie",
-          "playback": "Gekoppelde spelers aan ingangen, afspelen volgens het ingangssignaal",
-          "activities": "Eén keuze die ingang, geluidsmodus, volume en meer instelt",
-          "quiet": "Een lagere grens en duidelijkere stemmen terwijl iemand slaapt of belt",
-          "sound_rules": "Een geluidsmodus voor stereo, meerkanaals, Atmos en DTS:X",
-          "turn_off": "Uitfaden voor het uitschakelen en voor de slaaptimer, uit als de kamer leeg is"
+          "move_back": "De entiteiten teruggeven aan de oude integratie"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant is ingesteld maar niet gekoppeld aan de netwerkingang. Koppel het onder Configureren → Afspelen en gebruik dan deze spelerbediening in Music Assistant: aan/uit {power}, volume {volume}, dempen {mute}."
+    },
+    "options_not_connected": {
+      "message": "Wat hier ontbreekt, heeft een verbinding met de receiver nodig."
     }
   },
   "issues": {
