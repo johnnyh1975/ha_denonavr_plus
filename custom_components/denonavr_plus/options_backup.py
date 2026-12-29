@@ -36,7 +36,7 @@ from .avr import backup as receiver_backup
 from .avr.backup import Difference
 from .backup_texts import BackupTexts
 from .options_base import OptionsFlowBase
-from .setting_texts import async_setting_texts
+from .setting_texts import SettingTexts, async_setting_texts
 
 if TYPE_CHECKING:
     from .coordinator import DenonAvrCoordinator
@@ -107,7 +107,7 @@ class BackupSteps(OptionsFlowBase):
             for item in self._kept()
         ]
 
-    async def _backup_texts(self) -> Any:
+    async def _backup_texts(self) -> SettingTexts:
         return await async_setting_texts(
             self.hass, self.config_entry.runtime_data.device
         )

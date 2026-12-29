@@ -1,9 +1,8 @@
 """A receiver to back up and restore: recorded answers that change with what is written.
 
 Telnet is the simulated receiver of tools/simulate_receiver.py with the
-capability check of an AVC-X4700H. The setup interface serves the graphic EQ
-of a recorded AVC-X3900H; what a write does to a curve there is assumed from
-the setup page's own request.
+capability check of an AVC-X4700H. The setup interface is a recorded
+AVC-X3900H's, but its graphic EQ is made up: no recording has a curve.
 """
 
 from __future__ import annotations
@@ -30,11 +29,21 @@ from .setup_api import FakeSetupApi, get, recorded, set_
 CHECK = Path(__file__).parent / "fixtures" / "capability_check" / "AVC-X4700H-3.139.175.json"
 
 
+#: Made up, in the form avr/graphic_eq.py documents: each speaker its own
+#: curve, front left and center selectable.
+GRAPHIC_EQ = (
+    "<GraphicEQ><SpeakerSelection>2</SpeakerSelection><SelectableSpeaker><Each>313</Each></SelectableSpeaker>"
+    "<AdjustEQ><Channel>0</Channel>"
+    + "".join(f"<Eq{band}Hz>0</Eq{band}Hz>" for band in ("63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"))
+    + "</AdjustEQ></GraphicEQ>"
+)
+
+
 class SetupApi(FakeSetupApi):
     """Keeps a graphic EQ curve per channel."""
 
     def __init__(self) -> None:
-        super().__init__(recorded("AVC-X3900H"))
+        super().__init__(recorded("AVC-X3900H") | {("audio", 10): GRAPHIC_EQ})
         self.curves: dict[str, str] = {}
 
     async def async_get(

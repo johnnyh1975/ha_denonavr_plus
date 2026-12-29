@@ -20,8 +20,8 @@ No Home Assistant here; a backup is kept by the caller.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from . import command_test
@@ -93,7 +93,7 @@ _NO_WRITE = frozenset(
 )
 #: A change of these makes the receiver reload its sound path.
 _HEAVY = frozenset({"multeq", "dynamic_eq", "graphic_eq", "dirac_filter"})
-#: How long to wait for the answers of the last look at everything written.
+#: How long to wait for the answers once every question is sent.
 READ_BACK_WAIT = 3.0
 
 _GRAPHIC_EQ = "graphic_eq"
@@ -211,14 +211,55 @@ def _reported(device: DenonAvrDevice) -> dict[str, Any]:
     return {key: value for key, value in found.items() if value is not None}
 
 
+def _queries(device: DenonAvrDevice, keys: Iterable[str]) -> list[str]:
+    """The questions whose answers hold these settings."""
+
+    introspection = device.profile.introspection_query
+    trims = device.profile.control("channel_level")
+    of_kind = {
+        "size": introspection("speaker_config"),
+        "distance": introspection("channel_distances"),
+        "level": introspection("channel_levels"),
+        "trim": trims.read_query if trims else None,
+        **dict.fromkeys(
+            ("crossover", "crossover_all", "crossover_mode"), introspection("crossover")
+        ),
+        "input": introspection("source_names"),
+        "input_hidden": introspection("source_visibility"),
+        "quick_select": introspection("quick_select_names"),
+    }
+    queries = []
+    for key in keys:
+        kind, item = _split(key)
+        spec = device.profile.control(item) if kind == "control" else None
+        queries.append(device.read_query(spec) if spec else of_kind.get(kind))
+    return [query for query in dict.fromkeys(queries) if query]
+
+
+async def _ask(device: DenonAvrDevice, keys: Iterable[str]) -> None:
+    """Have the receiver report these settings again, and wait for it."""
+
+    async def ask() -> None:
+        for query in _queries(device, keys):
+            await device.async_send_command(query)
+        # Answered in order, so its answer says that the others are through.
+        await device.async_send_command("PW?")
+
+    await device.async_collect(
+        lambda line: line.startswith("PW"), ask, READ_BACK_WAIT, last=lambda _line: True
+    )
+
+
 async def async_read(
     device: DenonAvrDevice, on_progress: Callable[[float], None] | None = None
 ) -> dict[str, Any]:
     """Every setting of a backup as the receiver has it now, as plain data.
 
-    What telnet reports is current already; the setup interface is asked again.
+    Asked again before: no document says that a change made in the receiver's
+    own menu is always reported. Raises CommandNotSent without telnet.
     """
 
+    await _ask(device, _reported(device))
     await device.async_refresh_setup()
     return _reported(device) | await _curves(device, on_progress)
 
@@ -313,9 +354,15 @@ def compare(
             return NOT_NOW
         return None
 
+    values = saved.get("values", {})
+    # Of the crossovers, only those in use in the backup count: the one for
+    # all speakers, or one per group.
+    unused = "crossover" if values.get("crossover_mode:") == "ALL" else "crossover_all"
     found = []
-    for key, new in saved.get("values", {}).items():
+    for key, new in values.items():
         old = now.get(key)
+        if _split(key)[0] == unused:
+            continue
         if old == new or command_test.same(old, new):
             continue
         found.append(
@@ -326,61 +373,37 @@ def compare(
 
 
 def _without_unmet(device: DenonAvrDevice, found: list[Difference]) -> list[Difference]:
-    """Mark what the receiver takes neither before nor after the other changes."""
+    """Mark what the receiver takes in no order of the changes."""
 
-    while True:
-        first = dict(device.state.values)
-        last = first
-        for change in found:
-            if change.reason is None:
-                last = _with(last, change)
-        unmet = {
-            change.key
-            for change in found
-            if change.reason is None
-            and not _takes(change.key, first)
-            and not _takes(change.key, last)
-        }
-        if not unmet:
-            return found
-        # One left out can be what another needs, so look again.
-        found = [
-            Difference(item.key, item.area, item.old, item.new, NOT_NOW)
-            if item.key in unmet
-            else item
-            for item in found
-        ]
+    _, unmet = _plan([item for item in found if item.reason is None], device.state.values)
+    return [replace(item, reason=NOT_NOW) if item in unmet else item for item in found]
 
 
 # Writing -----------------------------------------------------------------
 
 
-def ordered(changes: list[Difference], values: dict[str, Any]) -> list[Difference]:
-    """The changes in an order in which the receiver takes them.
+def _plan(
+    changes: list[Difference], values: dict[str, Any]
+) -> tuple[list[Difference], list[Difference]]:
+    """The changes in an order in which the receiver takes them, and those it takes in none.
 
     A setting that needs another one goes while that one holds: bass before
     Dynamic EQ is switched on, and after it is switched off.
     """
 
-    values = dict(values)
     left = list(changes)
-    result: list[Difference] = []
-    while left:
-        ready = [change for change in left if _takes(change.key, values)]
+    order: list[Difference] = []
+    while ready := [change for change in left if _takes(change.key, values)]:
         free = [
             change
             for change in ready
-            if all(
-                _takes(other.key, _with(values, change))
-                for other in ready
-                if other is not change
-            )
+            if all(_takes(other.key, _with(values, change)) for other in ready if other is not change)
         ]
-        following = (free or ready or left)[0]
+        following = (free or ready)[0]
         left.remove(following)
-        result.append(following)
+        order.append(following)
         values = _with(values, following)
-    return result
+    return order, left
 
 
 async def _write(device: DenonAvrDevice, change: Difference) -> None:
@@ -405,35 +428,6 @@ async def _write(device: DenonAvrDevice, change: Difference) -> None:
         )
 
 
-def _queries(device: DenonAvrDevice, changes: list[Difference]) -> list[str]:
-    """The questions whose answers show what was written."""
-
-    introspection = device.profile.introspection_query
-    trims = device.profile.control("channel_level")
-    of_kind = {
-        "size": introspection("speaker_config"),
-        "distance": introspection("channel_distances"),
-        "trim": trims.read_query if trims else None,
-        **dict.fromkeys(
-            ("crossover", "crossover_all", "crossover_mode"), introspection("crossover")
-        ),
-    }
-    queries = []
-    for change in changes:
-        kind, item = _split(change.key)
-        spec = device.profile.control(item) if kind == "control" else None
-        queries.append(device.read_query(spec) if spec else of_kind.get(kind))
-    return [query for query in dict.fromkeys(queries) if query]
-
-
-async def _look_again(device: DenonAvrDevice, changes: list[Difference]) -> None:
-    async def ask() -> None:
-        for query in _queries(device, changes):
-            await device.async_send_command(query)
-
-    await device.async_collect(lambda _line: True, ask, READ_BACK_WAIT)
-
-
 async def async_write(
     device: DenonAvrDevice,
     changes: list[Difference],
@@ -445,7 +439,10 @@ async def async_write(
     connection does: what was not written by then is returned as well.
     """
 
-    todo = ordered(changes, device.state.values)
+    order, rest = _plan(changes, device.state.values)
+    # The rest is tried too: what it needs may be a part the user left out,
+    # and the answer afterwards tells.
+    todo = order + rest
     try:
         for index, change in enumerate(todo):
             if not device.telnet_connected:
@@ -458,7 +455,7 @@ async def async_write(
                 await command_test.async_settled(device)
             if on_progress is not None:
                 on_progress((index + 1) / (len(todo) + 1))
-        await _look_again(device, todo)
+        await _ask(device, [item.key for item in todo])
     except CommandNotSent:
         pass  # The connection is gone; the values tell how far it came.
     reported = _reported(device)

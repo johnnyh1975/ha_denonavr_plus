@@ -19,9 +19,11 @@ integration entry opens them. For pictures and what we recommend, see the
 | show zone 2, or have the receiver follow the TV | [Zones and power](#zones-and-power) |
 | show speaker, video, or EQ settings | [Entities](#entities) |
 | free the control connection for another program | [Connection](#connection) |
+| keep the receiver's settings, or go back to them | [Back up and restore](#back-up-and-restore) |
 
 - The options change what Home Assistant shows and does, not the receiver.
-  Only **Test the receiver** changes settings there, and puts them back.
+  Only two entries change settings there: **Test the receiver**, which puts them
+  back, and **Back up and restore**, after showing you what changes.
 - Each step saves when you submit it.
 - Under each menu entry you see how it is set now. *–* means that nothing is set, or not
   known.
@@ -345,5 +347,45 @@ A change restarts the integration. Works while the receiver is off.
   seconds.
 - Everything else is unavailable, and signal information and setup settings are not read again by themselves.
 - The receiver test needs telnet.
+
+</details>
+
+## Back up and restore
+
+Keeps the receiver's settings in Home Assistant, to go back to them after trying
+something out or after a reset. Needs the control connection and the main zone on.
+
+- **Make a backup** reads the settings and keeps them under a name. The receiver does
+  not change.
+- **Restore a backup** first compares, then shows how many settings change, each with its
+  old and new value. You can leave out sound, speakers, or the graphic EQ. What stays
+  as it is comes first, with the reason, and wants a check mark.
+- Before anything is written, the settings of now are backed up as *Before restoring*. To
+  go back, restore that one. The last three are kept; your own stay until you delete them.
+- The sound can drop out for a moment. Closing the window does not stop the writing.
+
+| | In the backup | Restored |
+|---|---|---|
+| Sound: tone, levels, Audyssey, surround settings | yes | yes, on the input it was made on |
+| Speakers: size, crossover, distance, channel trims, LPF for LFE | yes | yes |
+| Graphic EQ: on or off, and the curves of the current speaker selection | yes | yes, while it is on |
+| Measured levels, speaker layout, Amp Assign, whether a speaker is there | yes | no, shown to set yourself |
+| Names of inputs and quick selects, hidden inputs | yes | no, shown to set yourself |
+| What a quick select holds, volume, input, sound mode, video, zone settings | no | no |
+
+<details>
+<summary>Details: why some settings wait or stay</summary>
+
+- **Another input**: some receivers keep sound settings per input, and which ones is not
+  documented. To not change another input's settings, they are written only while the input of the
+  backup is chosen.
+- **Another speaker preset**: sound and speaker settings are written only with the
+  speaker preset of the backup.
+- **Not taken now**: a setting the receiver does not report, or keeps in its [present
+  state](LIMITATIONS.md#settings-that-need-a-condition), is not written.
+- The order follows what the receiver needs: bass, for example, is written before Dynamic EQ is
+  switched on. At the end the receiver is asked again, and what it did not take is listed.
+- The Audyssey or Dirac measurement itself cannot be read, so it is not in the backup.
+- The backups are part of Home Assistant's own backup, and are deleted with the integration entry.
 
 </details>
