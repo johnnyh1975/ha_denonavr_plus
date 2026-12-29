@@ -9,6 +9,11 @@
     "enabled": false,
     "category": "diagnostic"
   },
+  "binary_sensor_problem": {
+    "entity_id": "binary_sensor.avc_x3700h_problem",
+    "enabled": true,
+    "category": "diagnostic"
+  },
   "button_add_favorite": {
     "entity_id": "button.avc_x3700h_add_station_to_favorites",
     "enabled": false,

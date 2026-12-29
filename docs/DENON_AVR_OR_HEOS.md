@@ -191,6 +191,7 @@ chose the rows, and a row you do not need counts for nothing.
 | Says why there is no sound | – | – | ✓ |
 | Says why 4K or HDR is missing | – | – | ✓ |
 | Repairs that explain a problem | – | – | ✓ |
+| A sensor for problems, for automations | – | – | ✓ |
 | Diagnostics to download | ✓ | ✓ | ✓ |
 | Shows new receiver firmware | – | – | ✓ |
 | Languages | ✓ all of Home Assistant's | ✓ all of Home Assistant's | ◐ eight |
