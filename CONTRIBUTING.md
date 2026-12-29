@@ -28,6 +28,15 @@ Bug reports, receiver tests, and pull requests are welcome.
 
 The maintainer reviews and squash-merges it, and writes the release notes.
 
+### Change a text or a dialog
+
+Many read them on a phone, and only once. [AGENTS.md](AGENTS.md) has the rules (7 and 19 to 22), in short:
+
+- **A field:** one sentence on what it does. The details go in [docs](docs).
+- **A repair or an error:** first what to do, then why.
+- **Something that overwrites settings:** say before it starts what changes, and how to go back.
+- **The pull request:** pictures of the dialog at phone width, light and dark, with example data.
+
 ## Working models
 
 | Receiver | Firmware | Status | How we know |

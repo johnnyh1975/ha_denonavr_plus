@@ -19,5 +19,6 @@ Coding assistant used (fine either way): yes / no
 - [ ] A fix or a restructuring, not both (rule 15)
 - [ ] No private data; placeholders as in `AGENTS.md`, rule 5
 - [ ] Unconfirmed protocol facts are marked `assumed` (rule 8)
-- [ ] If texts changed: in `strings.json` and every translation (rule 7)
+- [ ] If texts changed: in `strings.json` and every translation (rule 7), short, and with the next step in a message (rules 19 and 20)
+- [ ] If a dialog changed: pictures at phone width, light and dark (rule 22)
 - [ ] No version bump in `manifest.json` and no new file in `release-notes/` (rule 10)
