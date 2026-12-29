@@ -57,4 +57,7 @@ These come from protocol documents, the `denonavr` library, or recordings. If yo
 - **Options**: *Playing or idle by the input signal*, how receivers name Atmos and DTS:X for *Sound by
   signal*, and whether they report the minutes left of the sleep timer
 - **Moving from Denon HEOS**: hardly tried on real installations. Make a backup first.
-- **Receivers from 2010 to 2012**: none tested.
+- **Receivers from 2010 to 2012**: none tested. On the 2011 models AVR-1912, AVR-2112CI, and AVR-2312CI,
+  AirPlay in zone 2 possibly stops when **Music plays in** moves from the main zone to zone 2, because that
+  turns the main zone off. An [AVS Forum FAQ](https://www.avsforum.com/threads/denon-2011-and-2012-avr-faq-setup-and-troubleshooting-guide.1550945/)
+  suggests it; it is not confirmed.
