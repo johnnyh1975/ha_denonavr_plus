@@ -400,8 +400,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         if self._pending_snapshot is not None:
             # A reload starts from it; the delayed save would come too late.
             await self._snapshot.async_save(self._take_pending_snapshot())
-        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
-        ir.async_delete_issue(self.hass, DOMAIN, self._unstable_issue_id)
+        ir.async_delete_issue(self.hass, DOMAIN, self.telnet_unavailable_issue_id)
+        ir.async_delete_issue(self.hass, DOMAIN, self.telnet_unstable_issue_id)
         # A playback error is about the session that ends here.
         ir.async_delete_issue(self.hass, DOMAIN, self._playback_issue_id)
         # Asked again at the next start; the new coordinator starts from "on".
@@ -543,7 +543,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         return f"heos_playback_error_{self.config_entry.entry_id}"
 
     @property
-    def _issue_id(self) -> str:
+    def telnet_unavailable_issue_id(self) -> str:
         assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         return f"telnet_unavailable_{self.config_entry.entry_id}"
 
@@ -577,14 +577,14 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         model = self.device.discovery.device.model_name or "Denon AVR"
         if self.connection[OPT_HTTP_ONLY]:
             # Telnet is never opened, on purpose: nothing to repair.
-            ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+            ir.async_delete_issue(self.hass, DOMAIN, self.telnet_unavailable_issue_id)
             return
         if self.device.available:
             if self._outage_reported:
                 _LOGGER.info("Telnet connection to %s is back", model)
             self._link_down_since = None
             self._outage_reported = False
-            ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+            ir.async_delete_issue(self.hass, DOMAIN, self.telnet_unavailable_issue_id)
             return
         now = dt_util.utcnow()
         if self._link_down_since is None:
@@ -612,7 +612,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
-                self._issue_id,
+                self.telnet_unavailable_issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 learn_more_url=CONNECTION_HELP_URL,
@@ -650,7 +650,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
-                self._unstable_issue_id,
+                self.telnet_unstable_issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
                 learn_more_url=CONNECTION_HELP_URL,
@@ -660,10 +660,10 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
             return
         if self._unstable_reported and not recent:
             self._unstable_reported = False
-            ir.async_delete_issue(self.hass, DOMAIN, self._unstable_issue_id)
+            ir.async_delete_issue(self.hass, DOMAIN, self.telnet_unstable_issue_id)
 
     @property
-    def _unstable_issue_id(self) -> str:
+    def telnet_unstable_issue_id(self) -> str:
         assert self.config_entry is not None  # noqa: S101 -- narrows the type for mypy
         return f"telnet_unstable_{self.config_entry.entry_id}"
 

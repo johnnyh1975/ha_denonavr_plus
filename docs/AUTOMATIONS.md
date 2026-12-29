@@ -8,6 +8,7 @@ Blueprints, triggers, and cards to copy. For the actions they use, see [Actions]
 | copy a dashboard | [Example dashboard](#example-dashboard) |
 | use a card made for receivers | [Cards by others](#cards-by-others) |
 | react when input, sound, or picture changes | [Triggers for changes](#device-triggers-changes) |
+| get a message when something is wrong | [Problem sensor](#a-message-when-something-is-wrong) |
 | turn on a receiver without network standby | [Turn on requested](#device-trigger-turn-on-requested) |
 | react when the receiver follows a player | [Input followed](#event-input-followed) |
 | build an equalizer with faders | [Graphic equalizer card](#graphic-equalizer-card) |
@@ -126,6 +127,25 @@ actions:
   `audio_format`, `video_format`), `from`, `to`, and `to_name` for an input.
 
 </details>
+
+## A message when something is wrong
+
+The sensor **Problem** is on while the control connection is disturbed, or after settings were reset. What it covers is under
+[Signal and diagnostics](ENTITIES.md#signal-and-diagnostics).
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.avr_x2600h_problem
+    to: "on"
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_phone
+    data:
+      title: Problem with the receiver
+      message: "{{ state_attr('binary_sensor.avr_x2600h_problem', 'problems') | join(', ') }}. See Settings > System > Repairs."
+```
 
 ## Device trigger: turn on requested
 

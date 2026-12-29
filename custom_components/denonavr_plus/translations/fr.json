@@ -571,6 +571,20 @@
       },
       "firmware_update": {
         "name": "Mise à jour du firmware"
+      },
+      "problem": {
+        "name": "Problème",
+        "state_attributes": {
+          "problems": {
+            "name": "Problèmes",
+            "state": {
+              "telnet_unavailable": "Pas de connexion de commande",
+              "telnet_unstable": "La connexion de commande se coupe sans cesse",
+              "setup_changed": "Configuration modifiée",
+              "speaker_layout_changed": "La disposition des enceintes a modifié d'autres réglages"
+            }
+          }
+        }
       }
     },
     "sensor": {

@@ -30,7 +30,8 @@
   ],
   "translation_keys.binary_sensor": [
     "connectivity",
-    "firmware_update"
+    "firmware_update",
+    "problem"
   ],
   "translation_keys.button": [
     "add_favorite",

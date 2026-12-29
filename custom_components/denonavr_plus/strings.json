@@ -571,6 +571,20 @@
       },
       "firmware_update": {
         "name": "Firmware update"
+      },
+      "problem": {
+        "name": "Problem",
+        "state_attributes": {
+          "problems": {
+            "name": "Problems",
+            "state": {
+              "telnet_unavailable": "No control connection",
+              "telnet_unstable": "Control connection keeps breaking",
+              "setup_changed": "Setup changed",
+              "speaker_layout_changed": "Speaker layout changed other settings"
+            }
+          }
+        }
       }
     },
     "sensor": {

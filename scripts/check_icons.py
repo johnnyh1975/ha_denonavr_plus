@@ -28,6 +28,7 @@ PACKAGE = Path(__file__).resolve().parent.parent / "custom_components" / "denona
 #: (platform, translation key) whose icon comes from the device class.
 DEVICE_CLASS_ICONS = {
     ("binary_sensor", "connectivity"),
+    ("binary_sensor", "problem"),
     ("media_player", "zone"),
 }
 
