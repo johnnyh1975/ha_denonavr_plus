@@ -148,7 +148,7 @@
           "official_volume_scale": "Volume scale of the official integration"
         },
         "data_description": {
-          "official_volume_scale": "0 % is −80 dB and 100 % is +20 dB. Volumes in your automations stay as loud as before."
+          "official_volume_scale": "0 % is −80 dB and 100 % is +20 dB. Changes how loud percentages in automations are."
         },
         "sections": {
           "main": {

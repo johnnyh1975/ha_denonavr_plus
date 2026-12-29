@@ -148,7 +148,7 @@
           "official_volume_scale": "Skala głośności oficjalnej integracji"
         },
         "data_description": {
-          "official_volume_scale": "0 % to −80 dB, a 100 % to +20 dB. Głośności w automatyzacjach pozostają takie jak wcześniej."
+          "official_volume_scale": "0 % to −80 dB, a 100 % to +20 dB. Zmienia, jak głośno brzmią wartości procentowe w automatyzacjach."
         },
         "sections": {
           "main": {
