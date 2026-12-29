@@ -347,9 +347,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         """Whether this zone hears the network player (playing, or its source)."""
 
         now = self._now_playing
-        if now is None:
-            return False
-        return now.active or self._source_code in self._device.profile.netaudio.get("sources", [])
+        return now is not None and (now.active or self._device.plays_network(self._zone.id))
 
     @staticmethod
     def _media_features(coordinator: DenonAvrCoordinator) -> MediaPlayerEntityFeature:
@@ -385,22 +383,19 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
     def _now_playing(self) -> NowPlaying | None:
         """The network player's now playing, where this zone hears it.
 
-        The main zone always; another zone while it plays a network source or
-        the same source as the main zone (Z2SOURCE included). Never on an
-        input with a linked player: that player decides what is shown, and a
-        paused network session must not lend it a title or cover.
+        That is on a network source, zone 2 on the main zone's included. On
+        another input HEOS can play on unheard: a Marantz AV 20 kept playing
+        a station for two hours after a change to HDMI. Never on an input
+        with a linked player: that player decides what is shown, and a paused
+        network session must not lend it a title or cover. While the main
+        zone's input is not known, what plays is shown.
         """
 
         if self._linked_entity_id is not None:
             return None
-        if self._zone.is_main:
-            return self.coordinator.data.now_playing
-        if not self._zone_state.power:
-            return None
-        source = self._source_code
-        main = self.coordinator.data.zone("main")
-        network = source in self._device.profile.netaudio.get("sources", [])
-        if network or (source is not None and main.power and source == main.source):
+        if self._device.plays_network(self._zone.id) or (
+            self._zone.is_main and self._source_code is None
+        ):
             return self.coordinator.data.now_playing
         return None
 

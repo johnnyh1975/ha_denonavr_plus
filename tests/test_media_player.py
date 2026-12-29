@@ -561,6 +561,50 @@ async def test_zone_2_joins_the_main_zone_as_a_group(
         )
 
 
+async def test_heos_playing_on_unheard_is_not_what_an_hdmi_input_plays(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """A Marantz AV 20 changed from a TuneIn station to HDMI: HEOS played on (issue #95)."""
+
+    from .fakes import FakeHeos
+
+    main = entity_id(hass, loaded_entry, "media_player_main")
+    zone2 = entity_id(hass, loaded_entry, "media_player_zone2")
+    await _push(hass, "PWON", "ZMON", "SINET", "Z2ON", "Z2SOURCE")
+    station = {
+        "state": "play",
+        "media_type": "station",
+        "title": "Concertzender",
+        "station": "Concertzender",
+        "service": "TuneIn",
+    }
+    FakeHeos.instances[-1].on_update(station)
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    state = hass.states.get(main)
+    assert state.state == "playing" and state.attributes["app_name"] == "TuneIn"
+
+    await _push(hass, "SISAT/CBL")
+    for player in (main, zone2):
+        state = hass.states.get(player)
+        assert state.state == "on"
+        assert state.attributes["media_title"] == hass.states.get(main).attributes["source"]
+        assert "app_name" not in state.attributes and "media_channel" not in state.attributes
+        assert not MediaPlayerEntityFeature(state.attributes["supported_features"]) & (
+            MediaPlayerEntityFeature.PAUSE
+        )
+    # A session left paused is not shown either.
+    FakeHeos.instances[-1].on_update(station | {"state": "pause"})
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+    assert hass.states.get(main).state == "on"
+
+    # Zone 2 alone on the network hears it, the main zone still does not.
+    await _push(hass, "Z2NET")
+    assert hass.states.get(zone2).state == "paused"
+    assert hass.states.get(main).state == "on"
+
+
 async def test_transport_only_while_the_network_plays(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:

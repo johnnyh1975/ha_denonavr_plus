@@ -1330,6 +1330,13 @@ MUTATIONS: tuple[Mutation, ...] = (
         'if False:',
         ("tests/test_avr_command_test.py",),
     ),
+    Mutation(
+        "D160", "HEOS playing on unheard makes an HDMI input 'playing'",
+        "media_player.py",
+        '            self._zone.is_main and self._source_code is None\n',
+        '            self._zone.is_main\n',
+        ("tests/test_media_player.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",
