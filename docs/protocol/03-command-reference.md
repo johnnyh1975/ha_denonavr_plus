@@ -100,7 +100,7 @@ AVR-X2000.
 | `SSOUTFAISFOR ?` | Answers with the `CV…` lines of the active output channels, ending in `CVEND` | denon_avr_parameter |
 | `SSINFAISFSV ?` | Sampling frequency (`441` = 44.1 kHz) according to one marantz-denon-mqtt document, "speaker setup flag" according to another | marantz-denon-mqtt (contradictory) |
 | `SSSMG ?` | Sound mode group `MOV`, `MUS`, `GAM`, `PUR` | marantz-denon-mqtt; this integration |
-| `OPSML ?`, `OPSMLALL ?` | Available sound modes per group, ending in `OPSMLALL END` | this integration; marantz-denon-mqtt |
+| `OPSML ?`, `OPSMLALL ?` | Available sound modes per group, ending in `OPSMLALL END`. An AVR-X4100W answers `OPSML ?` only and pushes neither list, so the list is read again after an `MS` report | this integration; marantz-denon-mqtt |
 | `PSAUROMODE ?` | Auro-3D mode | denon_avr_parameter, `denonavr` |
 | `SSINFAISSIG ?` | Input signal type as a raw code | this integration |
 | `SSQSNZMA ?` | Quick Select names of the main zone, one per line (`SSQSNZMAQS<n> <name>`), ending in `SSQSNZMA END` | this integration |

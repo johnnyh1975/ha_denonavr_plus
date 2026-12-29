@@ -353,6 +353,7 @@ REFRESH_GROUP = Struct(
         "on_new_line": STRINGS,
         "debounce": NUMBER,
         "setup_interface": BOOL,
+        "only_current_list": BOOL,
     },
     frozenset({"queries"}),
 )

@@ -64,6 +64,10 @@ def _format_mac(raw: str | None) -> str | None:
 APP_CONTROL = {"NSARA ": "remote_app_control", "NSHEA ": "heos_app_control"}
 APP_CONTROL_QUERIES = ("NSARA ?", "NSHEA ?")
 
+#: The sound mode groups by the code SSSMG and OPSMLALL give them, and the
+#: function (FuncName) under which Deviceinfo.xml names each.
+_GENRE_FUNCTIONS = {"MOV": "MOVIE", "MUS": "MUSIC", "GAM": "GAME", "PUR": "PURE"}
+
 #: A sound mode list entry: two digits for its place, one for the selected
 #: flag, then the name, which may itself start with a digit (7ch Stereo).
 _SOUND_MODE_ENTRY = re.compile(r"^(\d{2})(\d)(.*)$")
@@ -334,6 +338,14 @@ def parse_device_info(
             disp = (value.findtext("DispName") or "").strip()
             if disp:
                 discovery.sound_mode_genres[disp[:3].upper()] = disp.title()
+        if not discovery.sound_mode_genres.keys() <= _GENRE_FUNCTIONS.keys():
+            # The AVR-X2100W and X4100W list MOVIE, MOVIE, MUS and 3, and name
+            # the four groups right among their functions.
+            discovery.sound_mode_genres = {
+                code: name.title()
+                for code, name in _GENRE_FUNCTIONS.items()
+                if discovery.supports(name)
+            }
 
     # Master volume scale, read from the receiver's Volume block: the absolute
     # maximum, the step, and the reference (the absolute value shown as 0.0 dB).

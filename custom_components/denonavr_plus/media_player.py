@@ -247,6 +247,10 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         self._turn_on_action = PluggableAction(self.async_write_ha_state)
 
     async def async_added_to_hass(self) -> None:
+        # Before the coordinator's listener, as these run in reverse on removal:
+        # cancel updates every listener, and a zone being disabled must not
+        # write its state any more.
+        self.async_on_remove(self._announcement.cancel)
         await super().async_added_to_hass()
         if (entry := self.registry_entry) and entry.device_id:
             self.async_on_remove(
@@ -258,7 +262,6 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         self.async_on_remove(self._cancel_duck_end)
         self.async_on_remove(self._cancel_sleep_fade)
         self.async_on_remove(self._untrack_linked)
-        self.async_on_remove(self._announcement.cancel)
         self._track_linked()
         if self._zone.is_main:
             self._sound_mode_words = await sound_modes.async_words(self.hass)

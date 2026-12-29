@@ -33,6 +33,7 @@ KNOWN_MODELS = frozenset(
         "AVR-X3400H",
         "AVR-X3600H",
         "AVR-X4000",
+        "AVR-X4100W",
     }
 )
 

@@ -175,8 +175,20 @@ class RefreshMixin(DeviceBase):
             return
         for group_id, group in self._refresh_groups.items():
             on = group.get("on")
+            if group.get("only_current_list") and not self._only_current_list():
+                continue
             if on and line.startswith(tuple(on)):
                 self._schedule_refresh(group_id)
+
+    def _only_current_list(self) -> bool:
+        """Whether the receiver lists the current sound modes (OPSML) but never all of them.
+
+        An AVR-X4100W does, and pushes neither list, so only its mode report
+        tells that the list may have changed. The others push OPSMLALL.
+        """
+
+        discovery = self._discovery
+        return bool(discovery.current_sound_modes) and not discovery.all_sound_modes
 
     def _watched_values(self) -> dict[str, Any]:
         """The values whose change re-reads a refresh group (its `on_change`)."""

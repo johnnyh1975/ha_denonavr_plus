@@ -28,8 +28,8 @@ and RCD-N7. Setup offers the receiver test for systems, and some functions may w
 
 | Status | Models |
 |---|---|
-| **Tested** with the receiver test | 2016 on: AVC-X4700H, AVR-X2500H, AVR-X2600H, AVR-X2700H, AVR-X2800H, AVR-X3400H, AVR-X3600H, Marantz AV 20. 2013: AVR-X2000, AVR-X4000. |
-| **Recorded**: its data is in our tests | 2016 on: AVC-A10H, AVC-X3700H, AVC-X3900H (by [LaserGuruGuy](https://github.com/LaserGuruGuy/denon_avr)), AVC-X8500H, AVR-X4500H, AV7703, NR1609, SR6012. 2014–2016: AVR-X1100W, AVR-X2100W, AVR-X4100W, SR6011. 2013: AVR-1713, AVR-3313, NR1604, SR5008. 2010–2012: AVR-1912, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4810. |
+| **Tested** with the receiver test | 2016 on: AVC-X4700H, AVR-X2500H, AVR-X2600H, AVR-X2700H, AVR-X2800H, AVR-X3400H, AVR-X3600H, Marantz AV 20. 2014–2016: AVR-X4100W. 2013: AVR-X2000, AVR-X4000. |
+| **Recorded**: its data is in our tests | 2016 on: AVC-A10H, AVC-X3700H, AVC-X3900H (by [LaserGuruGuy](https://github.com/LaserGuruGuy/denon_avr)), AVC-X8500H, AVR-X4500H, AV7703, NR1609, SR6012. 2014–2016: AVR-X1100W, AVR-X2100W, SR6011. 2013: AVR-1713, AVR-3313, NR1604, SR5008. 2010–2012: AVR-1912, AVR-2312CI, AVR-3311CI, AVR-3312, AVR-4810. |
 | **Expected**: same generation, not seen yet | Every other AV receiver from 2010 on, including the 2026 models AVR-S980H, AVR-X2900H, and Marantz CINEMA 50, 60, and 70s Series 2 |
 
 Firmware versions and reports are in [working models](../CONTRIBUTING.md#working-models).

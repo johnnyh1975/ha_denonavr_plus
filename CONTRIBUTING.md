@@ -50,6 +50,7 @@ Many read them on a phone, and only once. [AGENTS.md](AGENTS.md) has the rules (
 | Marantz AV 20 | 3.139.175 | Works | Receiver test with Auro-3D and Dirac Live, reported by a tester: 37 commands confirmed on 2.2.0 ([recording](tests/fixtures/command_test/AV20.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/16)), 54 on 2.3.0b5 on a speaker preset with Audyssey ([recording](tests/fixtures/command_test/AV20-audyssey-preset.json)), 47 on one with Dirac Live ([recording](tests/fixtures/command_test/AV20-dirac-preset.json)), both with zone 2, and Back up and restore ([report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/41)) |
 | Denon AVR-X2000 | | Works, with limits | Capability check ([recording](tests/fixtures/capability_check/AVR-X2000.json)). Most settings stay hidden, as on receivers before 2016 in general |
 | Denon AVR-X4000 | | Works, with limits | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X4000.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/5)); favorite stations in the source menu since 2.0.9 |
+| Denon AVR-X4100W | 6005-0295-6015-07 | Works | Capability check and receiver test with PCM stereo over HDMI, reported by a tester on 2.3.0b5: 25 commands confirmed; zones 2 and 3 in everyday use and the tuner not tried ([recording](tests/fixtures/command_test/AVR-X4100W.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/91)) |
 
 **Not in the table?**
 
