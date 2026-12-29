@@ -17,6 +17,11 @@ from homeassistant.const import (
 
 DOMAIN = "denonavr_plus"
 
+# Where a repair about the connection sends its reader ("Learn more").
+CONNECTION_HELP_URL = (
+    "https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/TROUBLESHOOTING.md#connection"
+)
+
 # The config entry schema version (not the release version). Raise it, and
 # add a step in migrations.py, whenever entry data, options, unique ids or
 # device identifiers change.

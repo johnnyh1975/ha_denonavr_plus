@@ -142,7 +142,7 @@
           "official_volume_scale": "Échelle de volume de l'intégration officielle"
         },
         "data_description": {
-          "official_volume_scale": "Activé : 100 % correspond à +20 dB et 0 % à −80 dB, comme dans l'intégration officielle Denon AVR, afin que les volumes des automatisations restent identiques après le changement. Désactivé : 0 à 100 % couvrent toute la plage de l'ampli-tuner jusqu'à son maximum."
+          "official_volume_scale": "0 % correspond à −80 dB et 100 % à +20 dB. Les volumes de vos automatisations restent comme avant."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
-              "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
+              "max_volume": "En dB. Home Assistant ne monte pas plus haut ; les touches de l'ampli-tuner le peuvent. Vide : aucune limite.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
-              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "announce_volume": "Volume des annonces (synthèse vocale avec announce), en dB. Vide : le volume tel quel. Après l'annonce, le volume, l'entrée et l'alimentation sont rétablis.",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
-              "announce_chime": "Un court carillon retentit d'abord, puis l'annonce une fois qu'il est terminé. Par Music Assistant, c'est le carillon de Music Assistant.",
-              "chime_url": "Un son à vous à la place du carillon de l'intégration. Vide : le carillon de l'intégration, servi par Home Assistant ; l'ampli doit atteindre l'URL locale de Home Assistant.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "volume_step": "En dB, pour monter et baisser le volume. Vide : le pas de l'ampli-tuner (0,5 dB).",
+              "announce_volume": "En dB. Vide : le volume tel quel.",
+              "volume_per_input": "Chaque entrée retrouve le volume de sa dernière lecture.",
+              "announce_chime": "Un court carillon retentit d'abord. Music Assistant utilise le sien.",
+              "chime_url": "Votre propre son, à une adresse accessible à l'ampli-tuner. Vide : le carillon de l'intégration.",
+              "largest_jump": "En dB. Un saut plus grand monte lentement, 5 dB par seconde. Vide : aucune limite."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
-              "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
+              "max_volume": "En dB. Home Assistant ne monte pas plus haut ; les touches de l'ampli-tuner le peuvent. Vide : aucune limite.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
-              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "volume_step": "En dB, pour monter et baisser le volume. Vide : le pas de l'ampli-tuner (0,5 dB).",
+              "volume_per_input": "Chaque entrée retrouve le volume de sa dernière lecture.",
+              "largest_jump": "En dB. Un saut plus grand monte lentement, 5 dB par seconde. Vide : aucune limite."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Plus grand saut vers le haut"
             },
             "data_description": {
-              "max_volume": "Home Assistant ne règle jamais le volume de cette zone plus haut, en dB comme l'affiche l'ampli-tuner (0 dB est la référence). Les touches de l'ampli-tuner ne sont pas limitées.",
+              "max_volume": "En dB. Home Assistant ne monte pas plus haut ; les touches de l'ampli-tuner le peuvent. Vide : aucune limite.",
               "turn_on_volume": "Appliqué lorsque Home Assistant allume cette zone, en dB.",
-              "volume_step": "dB par hausse ou baisse du volume depuis Home Assistant. Vide : le pas de l'ampli-tuner (0,5 dB).",
-              "volume_per_input": "Quand la zone, allumée, passe sur une autre entrée, le volume auquel elle a joué cette entrée la dernière fois revient. À l'allumage, le volume d'allumage reste ; le volume propre d'une activité l'emporte.",
-              "largest_jump": "Si une commande de volume devait monter cette zone de plus de dB d'un coup (un curseur, une automatisation, un assistant vocal, un agent IA, Music Assistant), elle y monte à la place à 5 dB par seconde. La baisse est immédiate. Vide : aucune limite."
+              "volume_step": "En dB, pour monter et baisser le volume. Vide : le pas de l'ampli-tuner (0,5 dB).",
+              "volume_per_input": "Chaque entrée retrouve le volume de sa dernière lecture.",
+              "largest_jump": "En dB. Un saut plus grand monte lentement, 5 dB par seconde. Vide : aucune limite."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Entrée pour le téléviseur"
         },
         "data_description": {
-          "zones": "Une zone non sélectionnée n'a ni lecteur multimédia, ni volume, ni capteur de source ; ses entités sont supprimées.",
-          "main_off_standby": "Éteindre la zone principale depuis Home Assistant met tout l'ampli-tuner en veille, aucune autre zone ne continue de jouer. Sans cette option, seule la zone principale s'éteint.",
-          "settings_turn_on": "Un réglage de la zone principale modifié depuis Home Assistant pendant la veille allume d'abord la zone principale, car l'ampli-tuner n'accepte aucun réglage en veille. Sans cette option, le réglage indique que l'ampli-tuner est en veille.",
-          "source_in_standby": "Choisir depuis Home Assistant une entrée pour la zone principale éteinte laisse l'ampli en veille, comme avec la télécommande ; il s'allume ensuite sur cette entrée. Un AVR-X2700H accepte une entrée en veille ; pour les autres modèles, ce n'est pas encore confirmé. Sans cette option, choisir une entrée allume la zone principale.",
-          "television": "Le téléviseur sur la sortie HDMI de la zone principale. Sur TV Audio, « Pourquoi pas de son ? » indique alors quand il joue sur ses propres haut-parleurs et, avec un téléviseur LG webOS, envoie son son vers l'ampli (ARC).",
-          "tv_input": "Avec un téléviseur choisi : quand il s'allume, la zone principale s'allume et passe sur cette entrée ; quand il s'éteint pendant que la zone principale lit cette entrée, la zone principale s'éteint. Les autres zones continuent, sauf si « Éteindre la zone principale met l'ampli-tuner en veille » est activé. Vide : la zone principale ne suit pas le téléviseur."
+          "zones": "Une zone non sélectionnée perd son appareil et ses entités.",
+          "main_off_standby": "Éteindre la zone principale depuis Home Assistant éteint aussi les autres zones.",
+          "settings_turn_on": "Modifier un réglage en veille allume d'abord la zone principale.",
+          "source_in_standby": "Choisir une entrée laisse l'ampli en veille. Confirmé uniquement sur un AVR-X2700H.",
+          "television": "Le téléviseur sur la sortie HDMI de la zone principale. « Pourquoi pas de son ? » le vérifie alors aussi.",
+          "tv_input": "La zone principale s'allume avec le téléviseur sur cette entrée et s'éteint avec lui. Vide : non."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Selects et favoris dans le menu des sources"
         },
         "data_description": {
-          "source_shortcuts": "Les Quick Selects, les stations favorites (récepteurs de 2012 à 2014) et les favoris HEOS de la zone principale suivent les entrées dans son menu des sources."
+          "source_shortcuts": "Ils suivent les entrées dans le menu des sources de la zone principale."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Sélectionnez tout pour afficher aussi les modes proposés plus tard.",
-          "readable_sound_modes": "Des noms courts comme Dolby Surround au lieu de Dolby Audio - DD + DSur du récepteur. Les noms du récepteur choisissent toujours un mode, dans le lecteur multimédia et dans la sélection du mode sonore."
+          "readable_sound_modes": "Dolby Surround au lieu de Dolby Audio - DD + DSur de l'ampli."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Lecteur lié",
-        "description": "**{input}** : le lecteur multimédia de l'appareil branché sur cette entrée. Laissez vide pour délier l'entrée ; les interrupteurs n'ont alors aucun effet. Valider enregistre le lien.",
+        "description": "Liez l'appareil sur **{input}** à l'ampli. Vide supprime le lien.",
         "data": {
           "player": "Lecteur multimédia",
           "follow": "La zone principale passe à cette entrée quand le lecteur démarre",
@@ -305,11 +305,11 @@
           "off_after": "Éteindre après ce nombre de minutes sans lecture"
         },
         "data_description": {
-          "player": "Son titre, sa pochette, sa position et son état apparaissent sur chaque zone qui joue cette entrée ; lecture, pause, saut et avance rapide lui sont envoyés.",
-          "follow": "Quand le lecteur démarre, la zone principale s'allume si besoin et passe ici. Les lecteurs liés qu'aucune zone ne joue sont alors mis en pause, aussi quand la zone principale passe à la main ou par la télécommande sur une autre entrée avec un lecteur lié. Un lecteur qui démarre dans les 5 secondes suivant un changement est mis en pause à la place. Un démarrage ne compte qu'après 3 secondes de lecture, pour qu'un carillon ou une courte annonce ne change pas l'entrée.",
-          "full_volume": "Le volume se règle sur le récepteur : tant qu'une zone allumée joue cette entrée, le lecteur est mis au volume maximal et sans sourdine, puis à nouveau dès que son volume change. Pas pour un appareil avec ses propres haut-parleurs, comme un téléviseur : il y jouerait au volume maximal.",
-          "power": "Quand une zone passe sur cette entrée, le lecteur est allumé s'il est éteint ; quand toutes les zones qui le diffusaient sont éteintes, le lecteur est éteint aussi. Une zone qui change seulement d'entrée le laisse allumé.",
-          "off_after": "Si le lecteur s'est arrêté (en pause, inactif, éteint ou en veille ; un téléviseur qui indique seulement allumé compte comme utilisé) et qu'une zone joue encore cette entrée, cette zone s'éteint après ce nombre de minutes. Changer le volume relance l'attente, une autre entrée y met fin ; après un redémarrage de Home Assistant, l'attente recommence. Vide ou 0 : jamais."
+          "player": "Le titre, la pochette et les commandes viennent de cet appareil.",
+          "follow": "L'allume si besoin et met en pause les autres lecteurs liés.",
+          "full_volume": "Le volume se règle sur l'ampli. Pas pour un téléviseur : il jouerait au volume maximal.",
+          "power": "S'allume avec l'entrée et s'éteint avec la dernière zone qui la joue.",
+          "off_after": "Éteint la zone. Vide : jamais."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Lire les réglages de configuration toutes les"
         },
         "data_description": {
-          "poll_interval": "Fréquence à laquelle l'ampli-tuner est vérifié par HTTP tant que telnet est connecté, en secondes. Les changements arrivent de toute façon immédiatement par telnet ; si telnet est coupé, la vérification a lieu toutes les 10 secondes.",
-          "heos": "Affiche le titre, l'artiste et la pochette des sources réseau et propose lecture, pause et saut. Désactivez-le si un autre programme a besoin de la connexion HEOS ou si vous n'utilisez pas de sources réseau.",
-          "http_only": "N'ouvre jamais la connexion telnet, pour un récepteur dont un autre programme occupe l'unique session telnet. Marche/arrêt, volume, sourdine, source et les réglages lus en HTTP restent utilisables et suivent les changements sur le récepteur en 10 secondes ; tout le reste est indisponible. Les informations du signal et les réglages de configuration ne sont pas relus d'eux-mêmes.",
-          "setup_refresh": "L'égaliseur graphique, la configuration vidéo et l'affectation des amplis sont lus à l'établissement de la connexion et après chaque modification depuis Home Assistant. Ceci les lit en plus toutes les tant de minutes, pour remarquer les modifications faites dans le menu de l'ampli-tuner ; 0 ne les lit qu'à ces moments-là."
+          "poll_interval": "En secondes. Les changements arrivent de toute façon aussitôt par telnet.",
+          "heos": "Titre, pochette et commandes des sources réseau. Désactivez-le si un autre programme a besoin de HEOS.",
+          "http_only": "Laisse la connexion telnet à un autre programme. Moins de réglages fonctionnent.",
+          "setup_refresh": "En minutes. Remarque les changements d'égaliseur, de vidéo et d'amplis dans le menu de l'ampli-tuner."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Lier un lecteur à une entrée",
-        "description": "Tant que l'entrée joue, sa zone montre le titre, la pochette, la position et l'état du lecteur lié, et lecture, pause, saut et avance rapide lui sont envoyés. L'alimentation, le volume et l'entrée restent au récepteur. Une entrée avec lecteur l'affiche après la flèche. L'entrée réseau accepte le lecteur de Music Assistant : sa file d'attente et sa bibliothèque suivent alors. Une recherche vocale sur l'ampli cherche aussi dans les lecteurs liés qui le peuvent, comme Music Assistant.",
+        "description": "La zone montre alors le titre et la pochette de l'appareil. Pour l'entrée réseau, choisissez le lecteur de Music Assistant.",
         "data": {
           "input": "Entrée"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Lecture ou inactif selon le signal d'entrée"
         },
         "data_description": {
-          "pause_on_off": "Éteindre une zone dans Home Assistant met en pause le lecteur lié de l'entrée qu'elle jouait, pour qu'il ne continue pas sans être entendu. Pas tant qu'une autre zone joue encore cette entrée.",
-          "signal_state": "Une zone sur une entrée sans lecteur lié affiche « Lecture en cours » tant que l'entrée porte un signal et « Inactif » sans signal, au lieu de « Allumé ». Les sources réseau et le tuner gardent leur propre état. Expérimental : tous les récepteurs ne signalent peut-être pas la fin d'un signal. Une source HDMI qui affiche son menu envoie souvent aussi un signal."
+          "pause_on_off": "Sauf si une autre zone joue encore cette entrée.",
+          "signal_state": "Pour les entrées sans lecteur lié. Expérimental : tous les amplis ne signalent peut-être pas la fin d'un signal."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Vide : le mode son reste tel quel.",
-          "volume_db": "En dB sur l'échelle de l'ampli. Vide : le volume à l'allumage ou le volume tel quel. Reste sous le volume maximal de la zone.",
+          "volume_db": "En dB. Vide : le volume à l'allumage ou le volume tel quel.",
           "hdmi_output": "Vide : la sortie reste telle quelle.",
-          "audio_delay": "Pour caler le son sur l'image de cette activité. Vide : le retard reste tel quel. L'Auto Lip Sync de l'ampli peut le remplacer.",
+          "audio_delay": "Pour caler le son sur l'image ; Auto Lip Sync peut le remplacer. Vide : tel quel.",
           "clarity": ": allumer ou éteindre l'interrupteur de clarté des dialogues, ou le laisser.",
-          "wake_player": "Allume le lecteur multimédia associé à l'entrée (Configurer → Lecture), par exemple un boîtier de streaming.",
-          "wake_entity": "Un autre appareil à allumer, par exemple le téléviseur quand le lecteur associé à l'entrée est un boîtier de streaming.",
-          "max_volume_db": "Pendant l'activité (jusqu'à ce que sa zone s'éteigne, quitte son entrée ou qu'une autre activité démarre), Home Assistant ne règle pas de volume plus haut et baisse la zone si le bouton de l'ampli la monte. En dB comme l'ampli l'affiche. Vide : pas de limite propre."
+          "wake_player": "Par exemple un boîtier de streaming, lié sous Configurer → Lecture.",
+          "wake_entity": "Un autre appareil, par exemple le téléviseur.",
+          "max_volume_db": "En dB, aussi pour le bouton de l'ampli. Vide : pas de limite propre."
         }
       },
       "quiet": {
         "title": "Mode silencieux",
-        "description": "Tant que le mode silencieux est actif, Home Assistant garde les zones choisies à la limite ou en dessous et les baisse si elles sont plus fortes, même quand le volume est monté sur l'ampli. Il est actif tant qu'une des entités choisies est allumée, ou s'il est allumé avec l'interrupteur Mode silencieux.",
+        "description": "Garde les zones choisies moins fortes, même si quelqu'un monte le volume sur l'ampli.",
         "data": {
           "quiet_zones": "Zones",
           "quiet_when": "Actif tant que l'une d'elles est allumée",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "Les zones concernées ; sans zone, pas d'interrupteur Mode silencieux.",
-          "quiet_when": "Capteurs binaires, entrées, interrupteurs ou plannings, comme une chambre d'enfant occupée ou quelqu'un au téléphone. Vide : seul l'interrupteur l'allume.",
-          "quiet_max_volume": "Le volume le plus haut dans ces zones pendant le mode, en dB comme l'ampli l'affiche. Il n'est pas remonté ensuite.",
-          "quiet_clarity": "Allume la clarté des voix avec le mode silencieux et l'éteint ensuite, si c'est lui qui l'a allumée."
+          "quiet_when": "Par exemple un capteur dans une chambre d'enfant, un appel ou un planning. Vide : seulement l'interrupteur.",
+          "quiet_max_volume": "En dB. Une zone plus forte est baissée et le reste ensuite.",
+          "quiet_clarity": "S'éteint ensuite, si c'est le mode silencieux qui l'a allumée."
         }
       },
       "sound_rules": {
         "title": "Son selon le signal",
-        "description": "Quand le type de signal de la zone principale change, l'ampli passe au mode sonore choisi pour lui. Un mode choisi à la main reste jusqu'au prochain changement de signal. Vide : ce type ne change rien.",
+        "description": "La zone principale change de mode quand le type de signal change. Un mode choisi à la main tient jusque-là.",
         "data": {
           "sound_for_stereo": "Stéréo",
           "sound_for_multichannel": "Multicanal",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minutes de pièce vide"
             },
             "data_description": {
-              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
-              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
-              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
-              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+              "fade_out": "En secondes. Toucher au volume entre-temps laisse la zone allumée. Vide : pas de fondu.",
+              "sleep_fade": "En secondes. L'ampli-tuner s'éteint ensuite de lui-même. Vide : pas de fondu.",
+              "empty_room": "Les capteurs d'occupation, de mouvement ou de présence de la pièce. Un capteur indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Un changement de volume ou d'entrée relance l'attente."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minutes de pièce vide"
             },
             "data_description": {
-              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
-              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
-              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
-              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+              "fade_out": "En secondes. Toucher au volume entre-temps laisse la zone allumée. Vide : pas de fondu.",
+              "sleep_fade": "En secondes. L'ampli-tuner s'éteint ensuite de lui-même. Vide : pas de fondu.",
+              "empty_room": "Les capteurs d'occupation, de mouvement ou de présence de la pièce. Un capteur indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Un changement de volume ou d'entrée relance l'attente."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minutes de pièce vide"
             },
             "data_description": {
-              "fade_out": "Secondes pendant lesquelles l'extinction de la zone depuis Home Assistant la baisse d'abord de 40 dB. Toucher au volume ou rallumer la zone entre-temps la laisse allumée. Quand la zone se rallume au volume du fondu, le volume d'avant revient.",
-              "sleep_fade": "Secondes avant la fin de la minuterie de mise en veille du récepteur pendant lesquelles la zone baisse de 40 dB ; le récepteur s'éteint ensuite de lui-même.",
-              "empty_room": "Capteurs d'occupation, de mouvement ou de présence actifs tant que quelqu'un est dans la pièce. Quand tous sont inactifs depuis les minutes ci-dessous, la zone s'éteint, avec son fondu. Indisponible compte comme quelqu'un présent.",
-              "empty_minutes": "Minutes pendant lesquelles tous les capteurs doivent être inactifs. Un changement de volume ou d'entrée entre-temps relance l'attente."
+              "fade_out": "En secondes. Toucher au volume entre-temps laisse la zone allumée. Vide : pas de fondu.",
+              "sleep_fade": "En secondes. L'ampli-tuner s'éteint ensuite de lui-même. Vide : pas de fondu.",
+              "empty_room": "Les capteurs d'occupation, de mouvement ou de présence de la pièce. Un capteur indisponible compte comme quelqu'un présent.",
+              "empty_minutes": "Un changement de volume ou d'entrée relance l'attente."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "La zone principale"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant n'a pas de connexion avec l'ampli pour le moment et ne peut pas le vérifier."
+      "message": "Vérifiez le réseau de l'ampli, les autres programmes qui le commandent et que « HTTP uniquement » est désactivé : sans la connexion de commande, rien ne peut être vérifié."
     },
     "no_sound_zone_off": {
       "message": "{zone} est éteinte."
@@ -1733,10 +1733,10 @@
       "message": "{zone} était en sourdine ; le son est rétabli."
     },
     "no_sound_volume_low": {
-      "message": "Le volume est très bas ({volume})."
+      "message": "Montez le volume : il est très bas ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} diffuse ce que diffuse la zone principale, et la zone principale est éteinte."
+      "message": "Allumez la zone principale ou choisissez une autre entrée pour {zone} : elle diffuse ce que diffuse la zone principale, qui est éteinte."
     },
     "no_sound_refused_input": {
       "message": "{zone} ne peut pas lire {input} ; l'ampli l'a déjà refusée. Choisissez une autre entrée."
@@ -1748,10 +1748,10 @@
       "message": "Le son HDMI allait au téléviseur ; il revient à l'ampli maintenant."
     },
     "no_sound_speakers_b": {
-      "message": "Les enceintes B sont sélectionnées ; si rien n'y est branché, les enceintes A restent muettes."
+      "message": "Sélectionnez les enceintes A, si rien n'est branché sur B : seules les enceintes B sont actives, les A restent muettes."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} sur {input} ne lit rien."
+      "message": "Lancez la lecture sur {player} : rien n'est lu sur {input}."
     },
     "no_sound_no_signal": {
       "message": "L'ampli ne reçoit pas de son de {input} : l'appareil est-il allumé et en lecture ?"
@@ -1802,7 +1802,7 @@
       "message": "Le récepteur n'atteint aucun routeur : les sources réseau ne peuvent pas jouer. Vérifiez son câble réseau ou son Wi-Fi."
     },
     "no_sound_no_internet": {
-      "message": "Le récepteur atteint son routeur mais pas Internet : les services de streaming et la radio Internet ne peuvent pas jouer."
+      "message": "Vérifiez le routeur et son accès à Internet : l'ampli atteint le routeur mais pas Internet, les services de streaming et la radio Internet ne peuvent donc pas jouer."
     },
     "picture_check_title": {
       "message": "Contrôle de l'image"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "Le {model} n'accepte pas de connexion de commande",
-      "description": "Le {model} répond sur le réseau, mais n'accepte plus de connexion telnet sur le port 23 depuis plusieurs minutes. En attendant, les lecteurs multimédias fonctionnent uniquement via l'interface web : alimentation, volume, sourdine et source, avec jusqu'à 10 secondes de retard. À partir de 2013, le mode sonore et le contrôle de tonalité y sont aussi lus, à partir de 2014 MultEQ, Dynamic EQ et Dynamic Volume et, si le récepteur y répond, d'autres réglages comme le niveau du caisson de basses, la limite du volume, le mode Eco et la luminosité de l'afficheur. Tous les autres réglages sont indisponibles.\n\nL'ampli-tuner n'accepte qu'une seule connexion telnet à la fois. Causes fréquentes :\n\n- Une autre intégration ou un autre programme occupe cette connexion, par exemple l'intégration officielle Denon AVR ou un autre système domotique. Supprimez-la ou désactivez-la pour cet ampli-tuner.\n- L'application Denon ou Marantz AVR Remote tant que son écran du tuner est ouvert. Fermez cet écran ou l'application.\n- Une règle de pare-feu ou de VLAN bloque le port 23 entre Home Assistant et l'ampli-tuner, alors que les ports web sont ouverts.\n\nLe message disparaît de lui-même dès que la connexion fonctionne à nouveau."
+      "description": "Désactivez l'autre intégration ou application qui commande l'ampli-tuner : il n'accepte qu'une connexion. S'il n'y en a pas, autorisez le port 23 depuis Home Assistant.\n\nEn attendant, seules les fonctions de base du {model} marchent, avec jusqu'à 10 secondes de retard. Le message disparaît de lui-même."
     },
     "telnet_unstable": {
       "title": "La connexion de contrôle au {model} se coupe sans cesse",
-      "description": "La connexion telnet au {model} s'est coupée plusieurs fois en {minutes} minutes. Elle revient à chaque fois, mais les changements faits sur l'amplificateur ou dans d'autres applications arrivent en retard dans Home Assistant, et les commandes envoyées à ce moment peuvent se perdre.\n\nL'amplificateur n'accepte qu'une seule connexion telnet à la fois. Causes fréquentes :\n\n- Une autre intégration ou un autre programme se connecte de temps en temps au port telnet de l'amplificateur, par exemple l'intégration officielle Denon AVR avec telnet activé, ou un module qui lit les réglages de l'amplificateur. Supprimez-le, désactivez son usage de telnet ou n'utilisez qu'un seul des deux pour cet amplificateur.\n- L'application Denon ou Marantz AVR Remote tant que son écran tuner est ouvert. Fermez cet écran ou l'application.\n- Une connexion réseau instable vers l'amplificateur, par exemple un Wi-Fi faible. Un câble ou un meilleur Wi-Fi aide.\n\nLes diagnostics de cette intégration indiquent quand la connexion s'est coupée. Le message disparaît de lui-même dès que la connexion tient {minutes} minutes."
+      "description": "Laissez une seule intégration ou application commander l'ampli-tuner. S'il n'y en a qu'une, utilisez un câble ou un meilleur Wi-Fi.\n\nLa connexion au {model} s'est coupée plusieurs fois en {minutes} minutes : les changements arrivent en retard et des commandes peuvent se perdre. Le message disparaît dès que la connexion tient {minutes} minutes."
     },
     "capability_check": {
       "title": "{model} : type d'ampli-tuner pas encore décrit",

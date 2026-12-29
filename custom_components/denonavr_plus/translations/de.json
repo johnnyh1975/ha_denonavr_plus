@@ -57,7 +57,7 @@
       },
       "move_offer_both": {
         "title": "Zwei Integrationen ersetzen?",
-        "description": "Denon AVR Plus ersetzt für {model} zwei Integrationen: {integration} (Eintrag „{title}“) und {heos} (der Player des Receivers). Der Eintrag in {integration} wird deaktiviert (er bleibt und lässt sich wieder einschalten), und seine Entitäten ziehen mit Entitäts-IDs, Namen, Bereichen und Verlauf hierher um. Automationen und Dashboards laufen also weiter. Den Player des Receivers in {heos} braucht es dann nicht mehr: Ist der Receiver das einzige Gerät in {heos}, wird dieser Eintrag deaktiviert; sonst nur der Player, und {heos} bleibt für Ihre anderen HEOS-Geräte eingeschaltet. Automationen, die die ID des Players nutzen, stehen danach mit der ID, die sie ersetzt, in einer Reparaturmeldung, zusammen mit allem, was hier sonst anders geht. Der Umzug lässt sich in den Optionen rückgängig machen.",
+        "description": "Denon AVR Plus ersetzt für {model} zwei Integrationen: {integration} (Eintrag „{title}“) und {heos} (der Player des Receivers). Der Eintrag in {integration} wird deaktiviert (er bleibt und lässt sich wieder einschalten), und seine Entitäten ziehen mit Entitäts-IDs, Namen, Bereichen und Verlauf hierher um. Automationen und Dashboards laufen also weiter. Den Player des Receivers in {heos} braucht es dann nicht mehr: Ist der Receiver das einzige Gerät in {heos}, wird dieser Eintrag deaktiviert; sonst nur der Player, und {heos} bleibt für deine anderen HEOS-Geräte eingeschaltet. Automationen, die die ID des Players nutzen, stehen danach mit der ID, die sie ersetzt, in einer Reparaturmeldung, zusammen mit allem, was hier sonst anders geht. Der Umzug lässt sich in den Optionen rückgängig machen.",
         "menu_options": {
           "move_yes": "Beide übernehmen",
           "move_no": "Getrennt einrichten"
@@ -69,7 +69,7 @@
       },
       "move_offer_heos": {
         "title": "Von Denon HEOS übernehmen?",
-        "description": "{model} ist auch ein Player in {heos}. Denon AVR Plus zeigt, was über HEOS läuft, auf dem eigenen Media Player des Receivers. Ist der Receiver das einzige Gerät in {heos}, wird dieser Eintrag deaktiviert, und der Player zieht mit Entitäts-ID, Namen, Bereich und Verlauf hierher um. Sonst bleibt {heos} für Ihre anderen HEOS-Geräte eingeschaltet, und nur der Player des Receivers wird deaktiviert, weil der Player einer laufenden Integration nicht umziehen kann; Automationen, die seine ID nutzen, stehen dann mit der ID, die sie ersetzt, in einer Reparaturmeldung. Gruppen mit anderen HEOS-Lautsprechern bleiben bei {heos}. Der Umzug lässt sich in den Optionen rückgängig machen.",
+        "description": "{model} ist auch ein Player in {heos}. Denon AVR Plus zeigt, was über HEOS läuft, auf dem eigenen Media Player des Receivers. Ist der Receiver das einzige Gerät in {heos}, wird dieser Eintrag deaktiviert, und der Player zieht mit Entitäts-ID, Namen, Bereich und Verlauf hierher um. Sonst bleibt {heos} für deine anderen HEOS-Geräte eingeschaltet, und nur der Player des Receivers wird deaktiviert, weil der Player einer laufenden Integration nicht umziehen kann; Automationen, die seine ID nutzen, stehen dann mit der ID, die sie ersetzt, in einer Reparaturmeldung. Gruppen mit anderen HEOS-Lautsprechern bleiben bei {heos}. Der Umzug lässt sich in den Optionen rückgängig machen.",
         "menu_options": {
           "move_yes": "Player übernehmen",
           "move_no": "Getrennt einrichten"
@@ -142,7 +142,7 @@
           "official_volume_scale": "Lautstärke-Skala der offiziellen Integration"
         },
         "data_description": {
-          "official_volume_scale": "An: 100 % sind +20 dB und 0 % sind −80 dB, wie in der offiziellen Denon-AVR-Integration. Lautstärken in Automationen klingen nach dem Umzug gleich. Aus: 0 bis 100 % umfassen den ganzen Bereich des Receivers bis zu seinem Maximum."
+          "official_volume_scale": "0 % sind −80 dB, 100 % sind +20 dB. Lautstärken in deinen Automationen bleiben wie vorher."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
-              "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
+              "max_volume": "In dB. Lauter stellt Home Assistant nicht, die Tasten am Receiver schon. Leer: keine Grenze.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
-              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "announce_volume": "Lautstärke von Durchsagen (Sprachausgabe mit announce), in dB. Leer: die Lautstärke, wie sie ist. Nach der Durchsage werden Lautstärke, Eingang und Ein/Aus zurückgestellt.",
-              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
-              "announce_chime": "Erst spielt ein kurzer Gong und die Durchsage, sobald er verklungen ist. Über Music Assistant ist es der Gong von Music Assistant.",
-              "chime_url": "Ein eigener Ton statt des Gongs der Integration. Leer: der Gong der Integration, von Home Assistant bereitgestellt; der Receiver muss die lokale URL von Home Assistant erreichen.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "volume_step": "In dB, für Lauter und Leiser. Leer: der Schritt des Receivers (0,5 dB).",
+              "announce_volume": "In dB. Leer: die Lautstärke, wie sie ist.",
+              "volume_per_input": "Jeder Eingang bekommt die Lautstärke zurück, mit der er zuletzt spielte.",
+              "announce_chime": "Erst spielt ein kurzer Gong. Music Assistant spielt stattdessen seinen eigenen.",
+              "chime_url": "Dein eigener Ton, unter einer Adresse, die der Receiver erreicht. Leer: der Gong der Integration.",
+              "largest_jump": "In dB. Ein größerer Sprung steigt langsam, 5 dB pro Sekunde. Leer: keine Grenze."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
-              "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
+              "max_volume": "In dB. Lauter stellt Home Assistant nicht, die Tasten am Receiver schon. Leer: keine Grenze.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
-              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "volume_step": "In dB, für Lauter und Leiser. Leer: der Schritt des Receivers (0,5 dB).",
+              "volume_per_input": "Jeder Eingang bekommt die Lautstärke zurück, mit der er zuletzt spielte.",
+              "largest_jump": "In dB. Ein größerer Sprung steigt langsam, 5 dB pro Sekunde. Leer: keine Grenze."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Größter Sprung nach oben"
             },
             "data_description": {
-              "max_volume": "Höher stellt Home Assistant die Lautstärke dieser Zone nie, in dB wie am Receiver angezeigt (0 dB ist der Referenzpegel). Die Tasten am Receiver werden nicht begrenzt.",
+              "max_volume": "In dB. Lauter stellt Home Assistant nicht, die Tasten am Receiver schon. Leer: keine Grenze.",
               "turn_on_volume": "Wird gesetzt, wenn Home Assistant diese Zone einschaltet, in dB.",
-              "volume_step": "dB pro Lauter oder Leiser aus Home Assistant. Leer: der Schritt des Receivers (0,5 dB).",
-              "volume_per_input": "Wechselt die eingeschaltete Zone auf einen anderen Eingang, kommt die Lautstärke zurück, mit der sie diesen Eingang zuletzt gespielt hat. Beim Einschalten gilt weiter die Einschaltlautstärke; die eigene Lautstärke einer Aktivität hat Vorrang.",
-              "largest_jump": "Würde ein Lautstärkebefehl diese Zone um mehr dB auf einmal anheben (ein Schieberegler, eine Automation, ein Sprachassistent, ein KI-Agent, Music Assistant), steigt sie stattdessen mit 5 dB pro Sekunde dorthin. Leiser geht sofort. Leer: keine Grenze."
+              "volume_step": "In dB, für Lauter und Leiser. Leer: der Schritt des Receivers (0,5 dB).",
+              "volume_per_input": "Jeder Eingang bekommt die Lautstärke zurück, mit der er zuletzt spielte.",
+              "largest_jump": "In dB. Ein größerer Sprung steigt langsam, 5 dB pro Sekunde. Leer: keine Grenze."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Eingang für den Fernseher"
         },
         "data_description": {
-          "zones": "Eine nicht gewählte Zone hat keinen Media Player, keine Lautstärke und keinen Quellen-Sensor; ihre Entitäten werden entfernt.",
-          "main_off_standby": "Schaltet Home Assistant die Hauptzone aus, geht der ganze Receiver in Standby, und keine andere Zone spielt weiter. Ohne diese Option schaltet nur die Hauptzone aus.",
-          "settings_turn_on": "Eine Einstellung der Hauptzone, die Home Assistant im Standby ändert, schaltet zuerst die Hauptzone ein, weil der Receiver im Standby keine Einstellung übernimmt. Ohne diese Option meldet die Einstellung, dass der Receiver im Standby ist.",
-          "source_in_standby": "Ein Eingang, der in Home Assistant für die ausgeschaltete Hauptzone gewählt wird, lässt den Receiver im Standby, wie bei der Fernbedienung; er schaltet später mit diesem Eingang ein. Ein AVR-X2700H nimmt einen Eingang im Standby an; für andere Modelle ist das noch nicht bestätigt. Ohne diese Option schaltet die Wahl eines Eingangs die Hauptzone ein.",
-          "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. Auf TV Audio sagt „Warum kein Ton?“ dann, wenn er über seine eigenen Lautsprecher spielt, und bei einem LG-Fernseher mit webOS schaltet es seinen Ton auf den Receiver (ARC).",
-          "tv_input": "Mit gewähltem Fernseher: Geht er an, schaltet sich die Hauptzone ein und wechselt auf diesen Eingang; geht er aus, während die Hauptzone diesen Eingang spielt, schaltet sich die Hauptzone aus. Andere Zonen spielen weiter, außer wenn „Hauptzone aus schaltet den Receiver in Standby“ an ist. Leer: Die Hauptzone folgt dem Fernseher nicht."
+          "zones": "Eine nicht gewählte Zone verliert ihr Gerät und ihre Entitäten.",
+          "main_off_standby": "Schaltet Home Assistant die Hauptzone aus, gehen auch die anderen Zonen aus.",
+          "settings_turn_on": "Wer im Standby eine Einstellung ändert, schaltet zuerst die Hauptzone ein.",
+          "source_in_standby": "Wer einen Eingang wählt, lässt den Receiver im Standby. Nur am AVR-X2700H bestätigt.",
+          "television": "Der Fernseher am HDMI-Ausgang der Hauptzone. „Warum kein Ton?“ prüft dann auch ihn.",
+          "tv_input": "Die Hauptzone geht mit dem Fernseher auf diesem Eingang an und mit ihm aus. Leer: gar nicht."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Selects und Favoriten in der Quellenliste"
         },
         "data_description": {
-          "source_shortcuts": "Die Quick Selects, Favoriten-Sender (Receiver von 2012 bis 2014) und HEOS-Favoriten der Hauptzone folgen in ihrer Quellenliste auf die Eingänge."
+          "source_shortcuts": "Sie folgen in der Quellenliste der Hauptzone auf die Eingänge."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Alle wählen, damit auch Modi erscheinen, die der Receiver später anbietet.",
-          "readable_sound_modes": "Kurze Namen wie Dolby Surround statt Dolby Audio - DD + DSur des Receivers. Die Namen des Receivers wählen weiterhin einen Modus, im Media Player und in der Klangmodus-Auswahl."
+          "readable_sound_modes": "Dolby Surround statt Dolby Audio - DD + DSur wie am Receiver."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Verknüpfter Player",
-        "description": "**{input}**: der Media Player des Geräts an diesem Eingang. Leer lassen, um die Verknüpfung zu lösen; die Schalter wirken dann nicht. Absenden speichert die Verknüpfung.",
+        "description": "Verbinde das Gerät an **{input}** mit dem Receiver. Leer löst die Verknüpfung.",
         "data": {
           "player": "Media Player",
           "follow": "Hauptzone schaltet auf diesen Eingang, wenn der Player startet",
@@ -305,11 +305,11 @@
           "off_after": "Ausschalten nach so vielen Minuten ohne Wiedergabe"
         },
         "data_description": {
-          "player": "Titel, Cover, Position und Zustand erscheinen auf jeder Zone, die diesen Eingang spielt; Wiedergabe, Pause, Springen und Spulen gehen an ihn.",
-          "follow": "Startet der Player, schaltet sich die Hauptzone bei Bedarf ein und wechselt hierher. Verknüpfte Player, die keine Zone spielt, werden dann angehalten, auch wenn die Hauptzone von Hand oder per Fernbedienung auf einen anderen Eingang mit verknüpftem Player wechselt. Ein Player, der binnen 5 Sekunden nach einem Wechsel startet, wird stattdessen angehalten. Ein Start zählt erst nach 3 Sekunden Wiedergabe, damit ein Gong oder eine kurze Durchsage nicht umschaltet.",
-          "full_volume": "Die Lautstärke wird am Receiver eingestellt. Solange eine eingeschaltete Zone diesen Eingang spielt, wird der Player deshalb auf volle Lautstärke gesetzt und die Stummschaltung aufgehoben, und erneut, sobald sich seine Lautstärke ändert. Nicht für ein Gerät mit eigenen Lautsprechern wie einen Fernseher: Es würde dort mit voller Lautstärke spielen.",
-          "power": "Wechselt eine Zone auf diesen Eingang, wird der Player eingeschaltet, wenn er aus ist; werden alle Zonen ausgeschaltet, die ihn spielten, wird auch der Player ausgeschaltet. Wechselt eine Zone nur den Eingang, bleibt er an.",
-          "off_after": "Hat der Player aufgehört (Pause, Leerlauf, aus oder Standby; ein Fernseher, der nur „an“ meldet, gilt als in Benutzung) und spielt eine Zone noch diesen Eingang, schaltet sich diese Zone nach so vielen Minuten aus. Eine Änderung der Lautstärke startet die Wartezeit neu, ein anderer Eingang beendet sie; nach einem Neustart von Home Assistant beginnt sie von vorn. Leer oder 0: nie."
+          "player": "Titel, Cover und Tasten kommen von diesem Gerät.",
+          "follow": "Schaltet sie bei Bedarf ein und hält andere verknüpfte Player an.",
+          "full_volume": "Du regelst am Receiver. Nicht für Fernseher: Er würde mit voller Lautstärke spielen.",
+          "power": "An mit dem Eingang, aus mit der letzten Zone, die ihn spielt.",
+          "off_after": "Schaltet die Zone aus. Leer: nie."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Setup-Einstellungen lesen alle"
         },
         "data_description": {
-          "poll_interval": "Wie oft der Receiver über HTTP geprüft wird, solange Telnet verbunden ist, in Sekunden. Änderungen kommen ohnehin sofort über Telnet; ist Telnet getrennt, wird alle 10 Sekunden geprüft.",
-          "heos": "Zeigt Titel, Interpret und Cover von Netzwerkquellen und bietet Wiedergabe, Pause und Springen. Schalte es aus, wenn ein anderes Programm die HEOS-Verbindung braucht oder du keine Netzwerkquellen nutzt.",
-          "http_only": "Öffnet nie die Telnet-Verbindung, für einen Receiver, dessen einzige Telnet-Sitzung ein anderes Programm belegt. Ein/Aus, Lautstärke, Stummschaltung, Quelle und die über HTTP gelesenen Einstellungen bleiben nutzbar und folgen Änderungen am Receiver innerhalb von 10 Sekunden; alles andere ist nicht verfügbar. Die Signalinformationen und die Setup-Einstellungen werden nicht von selbst erneut gelesen.",
-          "setup_refresh": "Grafik-EQ, Video-Setup und Endstufenzuweisung werden beim Verbindungsaufbau und nach jeder Änderung aus Home Assistant gelesen. Zusätzlich alle so viele Minuten, um Änderungen im Menü des Receivers zu bemerken; 0 liest sie nur dann."
+          "poll_interval": "In Sekunden. Änderungen kommen ohnehin sofort über Telnet.",
+          "heos": "Titel, Cover und Tasten für Netzwerkquellen. Schalte es aus, wenn ein anderes Programm HEOS braucht.",
+          "http_only": "Überlässt die Telnet-Verbindung einem anderen Programm. Weniger Einstellungen funktionieren.",
+          "setup_refresh": "In Minuten. Bemerkt Änderungen an EQ, Video und Endstufenzuweisung im Menü des Receivers."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Player mit einem Eingang verknüpfen",
-        "description": "Solange der Eingang spielt, zeigt seine Zone Titel, Cover, Position und Zustand des verknüpften Players, und Wiedergabe, Pause, Springen und Spulen gehen an ihn. Ein/Aus, Lautstärke und Eingang bleiben beim Receiver. Ein Eingang mit Player zeigt ihn hinter dem Pfeil. Der Netzwerkeingang nimmt den Player von Music Assistant: Dessen Warteschlange und Bibliothek kommen dann mit. Eine Sprachsuche am Receiver durchsucht auch die verknüpften Player, die suchen können, etwa Music Assistant.",
+        "description": "Die Zone zeigt dann Titel und Cover des Geräts. Für den Netzwerkeingang wähle den Player von Music Assistant.",
         "data": {
           "input": "Eingang"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Wiedergabe oder Leerlauf nach dem Eingangssignal"
         },
         "data_description": {
-          "pause_on_off": "Wird eine Zone in Home Assistant ausgeschaltet, pausiert der verknüpfte Player des Eingangs, den sie gespielt hat, damit er nicht ungehört weiterspielt. Nicht, solange eine andere Zone diesen Eingang noch spielt.",
-          "signal_state": "Eine Zone an einem Eingang ohne verknüpften Player zeigt „Wiedergabe“, solange der Eingang ein Signal führt, und „Leerlauf“ ohne Signal, statt „Ein“. Netzwerkquellen und der Tuner behalten ihren eigenen Zustand. Experimentell: Nicht jeder Receiver meldet womöglich, wenn ein Signal endet. Eine HDMI-Quelle, die ihr Menü zeigt, sendet oft auch ein Signal."
+          "pause_on_off": "Außer eine andere Zone spielt diesen Eingang noch.",
+          "signal_state": "Für Eingänge ohne verknüpften Player. Experimentell: Vielleicht meldet nicht jeder Receiver das Ende eines Signals."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Leer: der Klangmodus bleibt, wie er ist.",
-          "volume_db": "In dB auf der Skala des Receivers. Leer: die Einschaltlautstärke oder die Lautstärke, wie sie ist. Bleibt unter der Höchstlautstärke der Zone.",
+          "volume_db": "In dB. Leer: die Einschaltlautstärke oder die Lautstärke, wie sie ist.",
           "hdmi_output": "Leer: der Ausgang bleibt, wie er ist.",
-          "audio_delay": "Für lippensynchronen Ton zum Bild dieser Aktivität. Leer: die Verzögerung bleibt, wie sie ist. Auto Lip Sync am Receiver kann sie übersteuern.",
+          "audio_delay": "Für lippensynchronen Ton; Auto Lip Sync kann sie übersteuern. Leer: wie sie ist.",
           "clarity": "Den Schalter Sprachverständlichkeit ein- oder ausschalten oder lassen.",
-          "wake_player": "Schaltet den mit dem Eingang verknüpften Media Player ein (Konfigurieren → Wiedergabe), etwa eine Streaming-Box.",
-          "wake_entity": "Ein weiteres Gerät zum Einschalten, etwa der Fernseher, wenn der verknüpfte Player des Eingangs eine Streaming-Box ist.",
-          "max_volume_db": "Solange die Aktivität läuft (bis ihre Zone ausgeht, ihren Eingang verlässt oder eine andere Aktivität startet), stellt Home Assistant keine höhere Lautstärke ein und regelt herunter, wenn der Knopf am Receiver lauter dreht. In dB wie am Receiver. Leer: keine eigene Grenze."
+          "wake_player": "Etwa eine Streaming-Box, verknüpft unter Konfigurieren → Wiedergabe.",
+          "wake_entity": "Ein weiteres Gerät, etwa der Fernseher.",
+          "max_volume_db": "In dB, auch für den Knopf am Receiver. Leer: keine eigene Grenze."
         }
       },
       "quiet": {
         "title": "Rücksichtsmodus",
-        "description": "Solange der Rücksichtsmodus an ist, hält Home Assistant die gewählten Zonen auf oder unter der Grenze und regelt sie herunter, wenn sie lauter sind, auch wenn die Lautstärke am Receiver erhöht wird. Er ist an, solange eine der gewählten Entitäten an ist, oder wenn er mit dem Schalter Rücksichtsmodus eingeschaltet wird.",
+        "description": "Hält die gewählten Zonen leiser, auch wenn jemand am Receiver lauter dreht.",
         "data": {
           "quiet_zones": "Zonen",
           "quiet_when": "An, solange eines davon an ist",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "Die Zonen, für die der Rücksichtsmodus gilt; ohne Zone gibt es keinen Schalter Rücksichtsmodus.",
-          "quiet_when": "Binärsensoren, Helfer, Schalter oder Zeitpläne, etwa Kinderzimmer belegt oder jemand telefoniert. Leer: Nur der Schalter schaltet ihn ein.",
-          "quiet_max_volume": "Die höchste Lautstärke in diesen Zonen, solange der Rücksichtsmodus an ist, in dB wie am Receiver. Danach wird nicht wieder lauter gestellt.",
-          "quiet_clarity": "Schaltet die Sprachverständlichkeit mit dem Rücksichtsmodus ein und danach wieder aus, wenn der Rücksichtsmodus sie eingeschaltet hat."
+          "quiet_when": "Etwa ein Sensor im Kinderzimmer, ein Anruf oder ein Zeitplan. Leer: nur der Schalter.",
+          "quiet_max_volume": "In dB. Eine lautere Zone wird leiser gestellt und bleibt danach so.",
+          "quiet_clarity": "Geht danach wieder aus, wenn der Rücksichtsmodus sie eingeschaltet hat."
         }
       },
       "sound_rules": {
         "title": "Klang nach Signal",
-        "description": "Wechselt die Art des Signals an der Hauptzone, schaltet der Receiver auf den dafür gewählten Klangmodus. Ein von Hand gewählter Modus gilt, bis sich das Signal wieder ändert. Leer: Diese Art ändert nichts.",
+        "description": "Die Hauptzone schaltet um, wenn sich die Art des Signals ändert. Bis dahin gilt ein von Hand gewählter Modus.",
         "data": {
           "sound_for_stereo": "Stereo",
           "sound_for_multichannel": "Mehrkanal",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minuten, die der Raum leer ist"
             },
             "data_description": {
-              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
-              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
-              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
-              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+              "fade_out": "In Sekunden. Wer dabei die Lautstärke ändert, lässt die Zone an. Leer: kein Ausblenden.",
+              "sleep_fade": "In Sekunden. Danach schaltet sich der Receiver selbst aus. Leer: kein Ausblenden.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren des Raums. Ist einer nicht verfügbar, gilt der Raum als belegt.",
+              "empty_minutes": "Eine Änderung von Lautstärke oder Eingang startet das Warten neu."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minuten, die der Raum leer ist"
             },
             "data_description": {
-              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
-              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
-              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
-              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+              "fade_out": "In Sekunden. Wer dabei die Lautstärke ändert, lässt die Zone an. Leer: kein Ausblenden.",
+              "sleep_fade": "In Sekunden. Danach schaltet sich der Receiver selbst aus. Leer: kein Ausblenden.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren des Raums. Ist einer nicht verfügbar, gilt der Raum als belegt.",
+              "empty_minutes": "Eine Änderung von Lautstärke oder Eingang startet das Warten neu."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minuten, die der Raum leer ist"
             },
             "data_description": {
-              "fade_out": "Sekunden, über die das Ausschalten aus Home Assistant die Zone zuerst um 40 dB leiser macht. Wer währenddessen die Lautstärke ändert oder die Zone einschaltet, lässt sie an. Kommt die Zone beim nächsten Mal mit der ausgeblendeten Lautstärke an, kommt die Lautstärke von vorher zurück.",
-              "sleep_fade": "Sekunden vor dem Ende des Sleep-Timers des Receivers, über die die Zone um 40 dB leiser wird; danach schaltet sich der Receiver selbst aus.",
-              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren, die an sind, solange jemand im Raum ist. Sind alle für die Minuten unten aus, schaltet die Zone aus, mit ihrem Ausblenden. Nicht verfügbar zählt als jemand da.",
-              "empty_minutes": "Minuten, die alle Sensoren aus sein müssen. Eine Änderung von Lautstärke oder Eingang dazwischen startet das Warten neu."
+              "fade_out": "In Sekunden. Wer dabei die Lautstärke ändert, lässt die Zone an. Leer: kein Ausblenden.",
+              "sleep_fade": "In Sekunden. Danach schaltet sich der Receiver selbst aus. Leer: kein Ausblenden.",
+              "empty_room": "Belegungs-, Bewegungs- oder Anwesenheitssensoren des Raums. Ist einer nicht verfügbar, gilt der Raum als belegt.",
+              "empty_minutes": "Eine Änderung von Lautstärke oder Eingang startet das Warten neu."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "Die Hauptzone"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant hat gerade keine Verbindung zum Receiver und kann ihn nicht prüfen."
+      "message": "Prüfe das Netzwerk des Receivers, andere Programme, die ihn steuern, und ob „Nur HTTP“ aus ist: Ohne Steuerverbindung lässt sich nichts prüfen."
     },
     "no_sound_zone_off": {
       "message": "{zone} ist aus."
@@ -1733,10 +1733,10 @@
       "message": "{zone} war stummgeschaltet; der Ton ist wieder an."
     },
     "no_sound_volume_low": {
-      "message": "Die Lautstärke ist sehr niedrig ({volume})."
+      "message": "Stell lauter: Die Lautstärke ist sehr niedrig ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} spielt, was die Hauptzone spielt, und die Hauptzone ist aus."
+      "message": "Schalte die Hauptzone ein oder wähle für {zone} einen anderen Eingang: Sie spielt, was die Hauptzone spielt, und die ist aus."
     },
     "no_sound_refused_input": {
       "message": "{zone} kann {input} nicht spielen; der Receiver hat den Eingang schon abgelehnt. Wähle einen anderen Eingang."
@@ -1748,10 +1748,10 @@
       "message": "Der HDMI-Ton ging an den Fernseher; jetzt geht er wieder an den Receiver."
     },
     "no_sound_speakers_b": {
-      "message": "Lautsprecher B sind gewählt; hängt dort nichts, bleiben Lautsprecher A stumm."
+      "message": "Wähle Lautsprecher A, falls an B nichts hängt: Nur Lautsprecher B sind an, A bleiben stumm."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} an {input} spielt nicht."
+      "message": "Starte die Wiedergabe auf {player}: Das Gerät an {input} spielt nicht."
     },
     "no_sound_no_signal": {
       "message": "Der Receiver bekommt keinen Ton von {input}: Ist das Gerät an und spielt es?"
@@ -1802,7 +1802,7 @@
       "message": "Der Receiver erreicht keinen Router: Netzwerkquellen können nicht spielen. Prüfe sein Netzwerkkabel oder WLAN."
     },
     "no_sound_no_internet": {
-      "message": "Der Receiver erreicht seinen Router, aber nicht das Internet: Streamingdienste und Internetradio können nicht spielen."
+      "message": "Prüfe den Router und seinen Internetzugang: Der Receiver erreicht den Router, aber nicht das Internet. Streamingdienste und Internetradio können nicht spielen."
     },
     "picture_check_title": {
       "message": "Bild-Check"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "{model} nimmt keine Steuerverbindung an",
-      "description": "Der {model} antwortet im Netzwerk, nimmt aber seit einigen Minuten keine Telnet-Verbindung auf Port 23 an. Bis dahin funktionieren die Media Player nur über die Weboberfläche: Ein/Aus, Lautstärke, Stummschaltung und Quelle, mit bis zu 10 Sekunden Verzögerung. Ab 2013 werden dort auch Klangmodus und Klangregelung gelesen, ab 2014 MultEQ, Dynamic EQ und Dynamic Volume, und sofern der Receiver darauf antwortet weitere Einstellungen wie Subwoofer-Pegel, Lautstärkegrenze, Eco-Modus und Dimmer. Alle anderen Einstellungen sind nicht verfügbar.\n\nDer Receiver erlaubt nur eine Telnet-Verbindung gleichzeitig. Häufige Ursachen:\n\n- Eine andere Integration oder ein anderes Programm belegt diese Verbindung, zum Beispiel die offizielle Denon-AVR-Integration oder ein anderes Hausautomationssystem. Entferne oder deaktiviere sie für diesen Receiver.\n- Die App Denon oder Marantz AVR Remote, solange ihre Tuner-Ansicht offen ist. Schließe diese Ansicht oder die App.\n- Eine Firewall- oder VLAN-Regel sperrt Port 23 zwischen Home Assistant und dem Receiver, während die Web-Ports offen sind.\n\nDie Meldung verschwindet von selbst, sobald die Verbindung wieder funktioniert."
+      "description": "Schalte die andere Integration oder App aus, die den Receiver steuert: Er nimmt nur eine Verbindung an. Gibt es keine, erlaube Port 23 von Home Assistant aus.\n\nBis dahin gehen beim {model} nur Grundfunktionen, bis zu 10 Sekunden verzögert. Die Meldung verschwindet von selbst."
     },
     "telnet_unstable": {
       "title": "Steuerverbindung zum {model} bricht immer wieder ab",
-      "description": "Die Telnet-Verbindung zum {model} ist innerhalb von {minutes} Minuten mehrmals abgebrochen. Sie kommt jedes Mal zurück, aber Änderungen am Receiver oder in anderen Apps kommen verspätet in Home Assistant an, und Befehle aus diesem Moment können verloren gehen.\n\nDer Receiver erlaubt nur eine Telnet-Verbindung gleichzeitig. Häufige Ursachen:\n\n- Eine andere Integration oder ein anderes Programm verbindet sich ab und zu mit dem Telnet-Port des Receivers, zum Beispiel die offizielle Denon-AVR-Integration mit eingeschaltetem Telnet oder ein Add-on, das Einstellungen des Receivers liest. Entferne es, schalte seine Telnet-Nutzung aus oder nutze für diesen Receiver nur eines davon.\n- Die App Denon oder Marantz AVR Remote, solange ihre Tuner-Ansicht offen ist. Schließe diese Ansicht oder die App.\n- Eine instabile Netzwerkverbindung zum Receiver, zum Beispiel schwaches WLAN. Ein Kabel oder besseres WLAN hilft.\n\nDie Diagnose dieser Integration zeigt, wann die Verbindung abbrach. Die Meldung verschwindet von selbst, sobald die Verbindung {minutes} Minuten lang hält."
+      "description": "Lass nur eine Integration oder App den Receiver steuern. Gibt es nur eine, hilft ein Kabel oder besseres WLAN.\n\nDie Verbindung zum {model} ist innerhalb von {minutes} Minuten mehrmals abgebrochen. Änderungen kommen deshalb verspätet an, und Befehle können verloren gehen. Die Meldung verschwindet, sobald die Verbindung {minutes} Minuten hält."
     },
     "capability_check": {
       "title": "{model}: Receiver-Typ noch nicht beschrieben",
@@ -1958,12 +1958,12 @@
         "step": {
           "confirm": {
             "title": "HEOS-Player übernehmen",
-            "description": "Der Receiver erscheint zweimal: hier und als Player in {integration}. Ist der Receiver das einzige Gerät in {integration}, wird dieser Eintrag deaktiviert, und sein Player zieht mit Entitäts-ID, Namen, Bereich und Verlauf hierher um. Sonst bleibt {integration} für Ihre anderen HEOS-Geräte eingeschaltet, und nur der Player des Receivers wird deaktiviert; Automationen, die seine ID nutzen, werden danach mit der ID aufgelistet, die sie ersetzt. Der Umzug lässt sich in den Optionen rückgängig machen. Um beide zu behalten, ignorieren Sie diese Meldung."
+            "description": "Der Receiver erscheint zweimal: hier und als Player in {integration}. Ist der Receiver das einzige Gerät in {integration}, wird dieser Eintrag deaktiviert, und sein Player zieht mit Entitäts-ID, Namen, Bereich und Verlauf hierher um. Sonst bleibt {integration} für deine anderen HEOS-Geräte eingeschaltet, und nur der Player des Receivers wird deaktiviert; Automationen, die seine ID nutzen, werden danach mit der ID aufgelistet, die sie ersetzt. Der Umzug lässt sich in den Optionen rückgängig machen. Um beide zu behalten, ignoriere diese Meldung."
           }
         },
         "abort": {
           "move_not_possible": "Der Umzug geht gerade nicht: Einer der beiden Einträge ist nicht geladen.",
-          "heos_player_not_found": "Der HEOS-Player des Receivers wurde nicht gefunden: Seine HEOS-Verbindung steht noch nicht, oder der Player ist aus oder weg. Versuchen Sie es in einer Minute noch einmal."
+          "heos_player_not_found": "Der HEOS-Player des Receivers wurde nicht gefunden: Seine HEOS-Verbindung steht noch nicht, oder der Player ist aus oder weg. Versuche es in einer Minute noch einmal."
         }
       }
     },

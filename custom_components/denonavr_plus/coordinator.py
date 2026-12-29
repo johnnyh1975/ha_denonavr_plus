@@ -33,6 +33,7 @@ from .markers import MOVE_PENDING, Markers
 from .receiver_test.command_results import CommandTestResults
 from .const import (
     CONF_PORT,
+    CONNECTION_HELP_URL,
     DEFAULT_SETUP_REFRESH,
     DOMAIN,
     HTTP_FALLBACK_INTERVAL,
@@ -614,6 +615,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
                 self._issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
+                learn_more_url=CONNECTION_HELP_URL,
                 translation_key="telnet_unavailable",
                 translation_placeholders={"model": model},
             )
@@ -651,6 +653,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
                 self._unstable_issue_id,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
+                learn_more_url=CONNECTION_HELP_URL,
                 translation_key="telnet_unstable",
                 translation_placeholders={"model": model, "minutes": str(minutes)},
             )

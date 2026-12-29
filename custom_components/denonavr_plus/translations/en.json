@@ -142,7 +142,7 @@
           "official_volume_scale": "Volume scale of the official integration"
         },
         "data_description": {
-          "official_volume_scale": "On: 100 % is +20 dB and 0 % is −80 dB, as in the official Denon AVR integration, so volume levels in automations sound the same after moving over. Off: 0 to 100 % spans the receiver's whole range up to its maximum."
+          "official_volume_scale": "0 % is −80 dB and 100 % is +20 dB. Volumes in your automations stay as loud as before."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Largest jump up"
             },
             "data_description": {
-              "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
+              "max_volume": "In dB. Home Assistant goes no louder; the receiver's own buttons still can. Empty: no limit.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
-              "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
-              "announce_volume": "Volume of announcements (text to speech with announce), in dB. Empty: the volume as it is. After the announcement the volume, input and power are put back.",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "announce_chime": "A short chime plays first and the announcement once it has ended. Through Music Assistant it is Music Assistant's own chime.",
-              "chime_url": "A sound of your own instead of the integration's chime. Empty: the integration's chime, served by Home Assistant; the receiver needs to reach Home Assistant's local URL.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "volume_step": "In dB, for volume up and down. Empty: the receiver's own step (0.5 dB).",
+              "announce_volume": "In dB. Empty: the volume as it is.",
+              "volume_per_input": "Each input gets back the volume it last played at.",
+              "announce_chime": "A short chime plays first. Music Assistant plays its own instead.",
+              "chime_url": "Your own sound, at an address the receiver can reach. Empty: the integration's chime.",
+              "largest_jump": "In dB. A bigger jump rises slowly, 5 dB a second. Empty: no limit."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Largest jump up"
             },
             "data_description": {
-              "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
+              "max_volume": "In dB. Home Assistant goes no louder; the receiver's own buttons still can. Empty: no limit.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
-              "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "volume_step": "In dB, for volume up and down. Empty: the receiver's own step (0.5 dB).",
+              "volume_per_input": "Each input gets back the volume it last played at.",
+              "largest_jump": "In dB. A bigger jump rises slowly, 5 dB a second. Empty: no limit."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Largest jump up"
             },
             "data_description": {
-              "max_volume": "Home Assistant never sets the volume of this zone higher, in dB as the receiver shows it (0 dB is the reference). The receiver's own buttons are not limited.",
+              "max_volume": "In dB. Home Assistant goes no louder; the receiver's own buttons still can. Empty: no limit.",
               "turn_on_volume": "Set when Home Assistant switches this zone on, in dB.",
-              "volume_step": "dB per volume up or down from Home Assistant. Empty: the receiver's own step (0.5 dB).",
-              "volume_per_input": "When the zone, being on, switches to another input, the volume it last played that input at comes back. Turning the zone on keeps the turn-on volume; an activity's own volume wins.",
-              "largest_jump": "A volume set that would raise this zone by more dB at once (the slider, an automation, a voice assistant, an AI agent, Music Assistant) rises there as a ramp of 5 dB a second instead. Down goes at once. Empty: no limit."
+              "volume_step": "In dB, for volume up and down. Empty: the receiver's own step (0.5 dB).",
+              "volume_per_input": "Each input gets back the volume it last played at.",
+              "largest_jump": "In dB. A bigger jump rises slowly, 5 dB a second. Empty: no limit."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Input for the TV"
         },
         "data_description": {
-          "zones": "A zone that is not selected has no media player, volume or source sensor; its entities are removed.",
-          "main_off_standby": "Turning the main zone off from Home Assistant puts the whole receiver in standby, so no other zone keeps playing. Without it, only the main zone turns off.",
-          "settings_turn_on": "A setting of the main zone changed from Home Assistant while the receiver is in standby turns the main zone on first, because the receiver takes no setting in standby. Without it, the setting reports that the receiver is in standby.",
-          "source_in_standby": "Choosing an input for the main zone from Home Assistant while it is off leaves the receiver in standby, as the remote does; the receiver turns on with that input. An AVR-X2700H takes an input in standby; for other models it is not confirmed yet. Without it, choosing an input turns the main zone on.",
-          "television": "The TV on the main zone's HDMI output. On TV Audio, \"Why no sound?\" then says when it plays through its own speakers, and with an LG webOS TV it switches its sound to the receiver (ARC).",
-          "tv_input": "With a TV chosen: when it turns on, the main zone turns on and switches to this input; when it turns off while the main zone plays this input, the main zone turns off. Other zones keep playing, unless *Main zone off puts the receiver in standby* is on. Empty: the main zone does not follow the TV."
+          "zones": "A zone you do not select loses its device and entities.",
+          "main_off_standby": "Turning the main zone off from Home Assistant turns the other zones off too.",
+          "settings_turn_on": "Changing a setting in standby turns the main zone on first.",
+          "source_in_standby": "Choosing an input leaves the receiver in standby. Confirmed on an AVR-X2700H only.",
+          "television": "The TV on the main zone's HDMI output. \"Why no sound?\" then checks it too.",
+          "tv_input": "The main zone turns on with the TV, on this input, and off with it. Empty: it does not."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick selects and favorites in the source menu"
         },
         "data_description": {
-          "source_shortcuts": "The main zone's quick selects, favorite stations (receivers from 2012 to 2014) and HEOS favorites follow the inputs in its source menu."
+          "source_shortcuts": "They follow the inputs in the main zone's source menu."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Select all to also show modes the receiver offers later.",
-          "readable_sound_modes": "Short names such as Dolby Surround instead of the receiver's Dolby Audio - DD + DSur. The receiver's names still choose a mode, in the media player and in the sound mode select."
+          "readable_sound_modes": "Dolby Surround instead of the receiver's Dolby Audio - DD + DSur."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Linked player",
-        "description": "**{input}**: the media player of the device connected to this input. Leave it empty to unlink the input; the switches then do nothing. Submit saves the link.",
+        "description": "Link the device on **{input}** to the receiver. Empty removes the link.",
         "data": {
           "player": "Media player",
           "follow": "Main zone switches to this input when the player starts",
@@ -305,11 +305,11 @@
           "off_after": "Turn off after this many minutes without playing"
         },
         "data_description": {
-          "player": "Its title, artwork, position and state show on every zone that plays this input; play, pause, skip and seek go to it.",
-          "follow": "When the player starts, the main zone turns on if needed and switches here. Linked players that no zone plays are then paused, also when the main zone is switched by hand or remote to another input with a linked player. A player that starts within 5 seconds of a switch is paused instead. A start counts only after 3 seconds of playing, so a chime or a short announcement does not switch.",
-          "full_volume": "The volume is set on the receiver, so while a zone that is on plays this input, the player is set to full volume and unmuted, and again whenever its volume changes. Not for a device with its own speakers, such as a television: it would play at full volume there.",
-          "power": "When a zone switches to this input, the player is switched on if it is off; when every zone that played it is switched off, the player is switched off too. A zone moving to another input leaves it on.",
-          "off_after": "When the player has stopped (paused, idle, off or standby; a TV that is just on counts as in use) and a zone still plays this input, that zone turns off after this many minutes. Changing the volume starts the wait over, another input ends it; after a restart of Home Assistant the wait starts over. Empty or 0: never."
+          "player": "Title, cover, and controls come from this device.",
+          "follow": "Turns the main zone on if needed, and pauses other linked players.",
+          "full_volume": "You set the volume on the receiver. Not for a TV: it would play at full volume.",
+          "power": "On with the input, off with the last zone that plays it.",
+          "off_after": "Turns the zone off. Empty: never."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Read setup settings every"
         },
         "data_description": {
-          "poll_interval": "How often the receiver is checked over HTTP while telnet is connected, in seconds. Changes arrive over telnet at once anyway; while telnet is down the check runs every 10 seconds.",
-          "heos": "Shows title, artist and cover of network sources and offers play, pause and skip. Turn it off if another program needs the HEOS connection or you do not use network sources.",
-          "http_only": "Never opens the telnet connection, for a receiver whose one telnet session another program keeps. Power, volume, mute, source and the settings read over HTTP stay usable and follow changes on the receiver within 10 seconds; everything else is unavailable. The signal information and the setup settings are not read again by themselves.",
-          "setup_refresh": "The graphic EQ, video setup and amp assign are read when the connection comes up and after every change from Home Assistant. This also reads them every so many minutes, to notice changes made on the receiver's menu; 0 reads them only then."
+          "poll_interval": "In seconds. Changes arrive at once over telnet anyway.",
+          "heos": "Title, cover, and controls of network sources. Turn it off if another program needs HEOS.",
+          "http_only": "Leaves the telnet connection to another program. Fewer settings work.",
+          "setup_refresh": "In minutes. Notices changes to EQ, video, and amp assign in the receiver's menu."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Link a player to an input",
-        "description": "While the input plays, its zone shows the linked player's title, artwork, position and state, and play, pause, skip and seek go to it. Power, volume and the input stay with the receiver. An input with a player shows it after the arrow. The network input takes Music Assistant's player: its queue and library then go with it. A voice search on the receiver also searches the linked players that can, such as Music Assistant.",
+        "description": "The zone then shows the device's title and cover. For the network input, choose Music Assistant's player.",
         "data": {
           "input": "Input"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Playing or idle by the input signal"
         },
         "data_description": {
-          "pause_on_off": "Switching a zone off in Home Assistant pauses the linked player of the input it played, so it does not play on unheard. Not while another zone still plays that input.",
-          "signal_state": "A zone on an input without a linked player shows \"Playing\" while the input carries a signal and \"Idle\" without one, instead of \"On\". Network sources and the tuner keep their own state. Experimental: not every receiver may report when a signal stops. An HDMI source showing its menu often sends a signal too."
+          "pause_on_off": "Unless another zone still plays that input.",
+          "signal_state": "For inputs without a linked player. Experimental: not every receiver may report when a signal stops."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Empty: the sound mode stays as it is.",
-          "volume_db": "In dB on the receiver's scale. Empty: the turn-on volume or the volume as it is. Kept below the zone's maximum volume.",
+          "volume_db": "In dB. Empty: the turn-on volume, or the volume as it is.",
           "hdmi_output": "Empty: the output stays as it is.",
-          "audio_delay": "For lip sync with this activity's picture. Empty: the delay stays as it is. Auto Lip Sync on the receiver may override it.",
+          "audio_delay": "For lip sync; Auto Lip Sync may override it. Empty: as it is.",
           "clarity": "Switch the speech clarity switch on or off, or leave it.",
-          "wake_player": "Switches on the media player linked to the input (Configure → Playback), such as a streaming box.",
-          "wake_entity": "Another device to switch on, such as the TV when the input's linked player is a streaming box.",
-          "max_volume_db": "While the activity runs (until its zone turns off, leaves its input or another activity starts), Home Assistant sets no volume above this, and brings the zone down when the receiver's knob raises it. In dB as the receiver shows it. Empty: no limit of its own."
+          "wake_player": "Such as a streaming box, linked under Configure → Playback.",
+          "wake_entity": "One more device, such as the TV.",
+          "max_volume_db": "In dB, also for the knob on the receiver. Empty: no limit of its own."
         }
       },
       "quiet": {
         "title": "Quiet mode",
-        "description": "While quiet mode is on, Home Assistant keeps the chosen zones at or below the limit and brings them down when they are louder, also when the volume is raised on the receiver. It is on while any of the chosen entities is on, or when switched on with the Quiet mode switch.",
+        "description": "Keeps the chosen zones at a lower volume, also when someone turns the knob on the receiver.",
         "data": {
           "quiet_zones": "Zones",
           "quiet_when": "On while any of these is on",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "The zones quiet mode holds for; with none, there is no Quiet mode switch.",
-          "quiet_when": "Binary sensors, helpers, switches or schedules, such as a child's room occupied or someone on the phone. Empty: only the switch turns it on.",
-          "quiet_max_volume": "The highest volume in these zones while quiet mode is on, in dB as the receiver shows it. The volume is not raised back afterwards.",
-          "quiet_clarity": "Switches speech clarity on with quiet mode and off again afterwards, if quiet mode switched it on."
+          "quiet_when": "For example a child's room sensor, a call, or a schedule. Empty: only the switch.",
+          "quiet_max_volume": "In dB. A louder zone is turned down, and stays there afterwards.",
+          "quiet_clarity": "Goes off again afterwards, if quiet mode switched it on."
         }
       },
       "sound_rules": {
         "title": "Sound by signal",
-        "description": "When the kind of signal on the main zone changes, the receiver switches to the sound mode chosen for it. A mode chosen by hand holds until the signal changes again. Empty: that kind changes nothing.",
+        "description": "The main zone switches when the kind of signal changes. A mode you choose by hand holds until then.",
         "data": {
           "sound_for_stereo": "Stereo",
           "sound_for_multichannel": "Multichannel",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minutes the room is empty"
             },
             "data_description": {
-              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
-              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
-              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
-              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+              "fade_out": "In seconds. Touch the volume meanwhile to keep the zone on. Empty: no fade.",
+              "sleep_fade": "In seconds. The receiver then switches off by itself. Empty: no fade.",
+              "empty_room": "The room's occupancy, motion, or presence sensors. An unavailable one counts as someone there.",
+              "empty_minutes": "A change of volume or input starts the wait over."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minutes the room is empty"
             },
             "data_description": {
-              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
-              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
-              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
-              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+              "fade_out": "In seconds. Touch the volume meanwhile to keep the zone on. Empty: no fade.",
+              "sleep_fade": "In seconds. The receiver then switches off by itself. Empty: no fade.",
+              "empty_room": "The room's occupancy, motion, or presence sensors. An unavailable one counts as someone there.",
+              "empty_minutes": "A change of volume or input starts the wait over."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minutes the room is empty"
             },
             "data_description": {
-              "fade_out": "Seconds over which turning the zone off from Home Assistant first lowers it by 40 dB. Touching the volume or switching the zone on meanwhile keeps it on. When the zone next comes on at the faded volume, the volume from before comes back.",
-              "sleep_fade": "Seconds before the receiver's sleep timer runs out over which the zone is lowered by 40 dB; the receiver then switches off by itself.",
-              "empty_room": "Occupancy, motion or presence sensors that are on while someone is in the room. When all of them have been off for the minutes below, the zone turns off, with its fade. Unavailable counts as someone there.",
-              "empty_minutes": "Minutes all sensors must be off. A change of volume or input in between starts the wait over."
+              "fade_out": "In seconds. Touch the volume meanwhile to keep the zone on. Empty: no fade.",
+              "sleep_fade": "In seconds. The receiver then switches off by itself. Empty: no fade.",
+              "empty_room": "The room's occupancy, motion, or presence sensors. An unavailable one counts as someone there.",
+              "empty_minutes": "A change of volume or input starts the wait over."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "The main zone"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant has no connection to the receiver right now, so it cannot check it."
+      "message": "Check the receiver's network, other programs that control it, and that HTTP only is off: without the control connection, nothing can be checked."
     },
     "no_sound_zone_off": {
       "message": "{zone} is off."
@@ -1733,10 +1733,10 @@
       "message": "{zone} was muted; the sound is on again."
     },
     "no_sound_volume_low": {
-      "message": "The volume is very low ({volume})."
+      "message": "Turn the volume up: it is very low ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} plays what the main zone plays, and the main zone is off."
+      "message": "Turn the main zone on, or choose another input for {zone}: it plays what the main zone plays, and that is off."
     },
     "no_sound_refused_input": {
       "message": "{zone} cannot play {input}; the receiver refused it before. Choose another input."
@@ -1748,10 +1748,10 @@
       "message": "HDMI audio went to the TV; it goes to the receiver again now."
     },
     "no_sound_speakers_b": {
-      "message": "Speakers B are selected; with nothing on them, Speakers A stay silent."
+      "message": "Select Speakers A, unless speakers are connected to B: only Speakers B are on, so A stay silent."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} on {input} is not playing."
+      "message": "Start playback on {player}: it is not playing on {input}."
     },
     "no_sound_no_signal": {
       "message": "The receiver gets no audio from {input}: is the device on and playing?"
@@ -1802,7 +1802,7 @@
       "message": "The receiver reaches no router: network sources cannot play. Check its network cable or Wi-Fi."
     },
     "no_sound_no_internet": {
-      "message": "The receiver reaches its router but not the internet: streaming services and internet radio cannot play."
+      "message": "Check the router and its internet access: the receiver reaches the router but not the internet, so streaming services and internet radio cannot play."
     },
     "picture_check_title": {
       "message": "Picture check"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "{model} does not accept a control connection",
-      "description": "The {model} answers on the network, but has not accepted a telnet connection on port 23 for several minutes. Until it does, the media players work over the web interface only: power, volume, mute and source, with up to 10 seconds delay. From 2013 on the sound mode and tone control, from 2014 on MultEQ, Dynamic EQ and Dynamic Volume are read there too, and where the receiver answers them more settings such as subwoofer level, volume limit, Eco mode and dimmer. All other settings are unavailable.\n\nThe receiver allows only one telnet connection at a time. Common causes:\n\n- Another integration or program holds that connection, for example the official Denon AVR integration or another home automation system. Remove or disable it for this receiver.\n- The Denon or Marantz AVR Remote app while its tuner screen is open. Close that screen or the app.\n- A firewall or VLAN rule blocks port 23 between Home Assistant and the receiver, while the web ports are open.\n\nThe message disappears by itself as soon as the connection works again."
+      "description": "Switch off the other integration or app that controls the receiver: it takes only one connection. If there is none, allow port 23 from Home Assistant.\n\nUntil then only the basics of the {model} work, up to 10 seconds late. The message disappears by itself."
     },
     "telnet_unstable": {
       "title": "Control connection to {model} keeps breaking",
-      "description": "The telnet connection to the {model} went down repeatedly within {minutes} minutes. It comes back each time, but changes made on the receiver or in other apps reach Home Assistant late, and commands sent at that moment can get lost.\n\nThe receiver allows only one telnet connection at a time. Common causes:\n\n- Another integration or program connects to the receiver's telnet port from time to time, for example the official Denon AVR integration with telnet switched on, or an add-on that reads the receiver's settings. Remove it, switch its telnet use off, or use only one of them for this receiver.\n- The Denon or Marantz AVR Remote app while its tuner screen is open. Close that screen or the app.\n- An unstable network connection to the receiver, for example weak Wi-Fi. A cable or a better Wi-Fi connection helps.\n\nThe diagnostics of this integration list when the connection went down. The message disappears by itself once the connection stays up for {minutes} minutes."
+      "description": "Let only one integration or app control the receiver. If there is only one, use a cable or better Wi-Fi.\n\nThe connection to the {model} went down several times within {minutes} minutes, so changes arrive late and commands can get lost. The message disappears once the connection holds for {minutes} minutes."
     },
     "capability_check": {
       "title": "{model}: receiver type not described yet",
