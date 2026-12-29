@@ -148,7 +148,7 @@
           "official_volume_scale": "Volumeschaal van de officiële integratie"
         },
         "data_description": {
-          "official_volume_scale": "0 % is −80 dB en 100 % is +20 dB. Volumes in je automatiseringen blijven zoals ze waren."
+          "official_volume_scale": "0 % is −80 dB en 100 % is +20 dB. Verandert hoe hard percentages in automatiseringen klinken."
         },
         "sections": {
           "main": {

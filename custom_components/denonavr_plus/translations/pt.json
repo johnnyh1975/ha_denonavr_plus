@@ -148,7 +148,7 @@
           "official_volume_scale": "Escala de volume da integração oficial"
         },
         "data_description": {
-          "official_volume_scale": "0 % é −80 dB e 100 % é +20 dB. Os volumes das suas automações ficam como antes."
+          "official_volume_scale": "0 % é −80 dB e 100 % é +20 dB. Altera a intensidade real das percentagens nas automações."
         },
         "sections": {
           "main": {

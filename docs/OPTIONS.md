@@ -51,8 +51,9 @@ the receiver is off.
   the announcement, over HEOS.
 - **Own chime (URL)** (default: empty): your own sound instead.
 - **Volume scale of the official integration** (default: off; on after a move):
-  0 % is −80 dB and 100 % is +20 dB, so `volume_set` in automations stays as
-  loud as before. Off, 0 to 100 % spans the receiver's own range.
+  0 % is −80 dB and 100 % is +20 dB, as in the official integration, so automations
+  you bring from there stay as loud as before. Off, 0 to 100 % spans the receiver's own
+  range. Switching it yourself changes how loud every percentage in your automations is.
 
 <details>
 <summary>Details: jumps, volume per input, chime</summary>
