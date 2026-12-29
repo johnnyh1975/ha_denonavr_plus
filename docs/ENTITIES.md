@@ -98,8 +98,9 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 
 - On DAB, the program type stands in for the artist, and the ensemble for the album.
 - Play, pause, and skip show only while a network source or linked player plays. The tuner has skip only.
-- What HEOS or the network plays shows only on a network source, also in zone 2 when it follows the main zone.
-  On another input the player is *on*, even if HEOS plays on unheard. *Playing* and *idle* there come from a
+- What HEOS or the network plays shows only on a network source or Bluetooth, also in zone 2 when it follows
+  the main zone. On another input the player is *on*, even if HEOS plays on unheard. The main zone then offers
+  stop, unless another zone listens. *Playing* and *idle* there come from a
   linked player or from [the input signal](OPTIONS.md#playback).
 - Leaving a group keeps the current input. Only the main zone leads.
 

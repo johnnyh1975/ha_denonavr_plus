@@ -70,6 +70,30 @@ async def test_a_command_over_http_reads_the_zones_again(
     assert status.await_count > reads
 
 
+async def test_an_input_named_by_the_status_page_still_shows_what_plays(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """The name is the one on the recorded page of an AVR-3312; telnet says IRADIO."""
+
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = False
+    telnet.set_available(False)
+    status = AsyncMock(return_value={"power": True, "source": "Internet Radio"})
+    with patch.object(GoformClient, "async_get_status", status):
+        freezer.tick(timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert device.zone_source("main") == "Internet Radio"
+    assert device.may_hear_network_player("main")
+    status.return_value = {"power": True, "source": "SAT/CBL"}
+    with patch.object(GoformClient, "async_get_status", status):
+        freezer.tick(timedelta(seconds=11))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert not device.may_hear_network_player("main")
+
+
 async def _after(hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: float) -> None:
     freezer.tick(timedelta(seconds=seconds))
     # Exact: the plain helper also fires what is due within the next 0.5 s.

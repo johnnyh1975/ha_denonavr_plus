@@ -522,6 +522,20 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         sources = self._profile.netaudio.get("sources", [])
         return bool(zone.power) and self.zone_source(zone_id) in sources
 
+    def may_hear_network_player(self, zone_id: str) -> bool:
+        """Whether what HEOS or the network player plays can be what a zone plays.
+
+        On a network source or Bluetooth, by any name telnet or HTTP gives it,
+        and in a main zone whose input is not known yet. Not on another input:
+        HEOS can play on unheard there.
+        """
+
+        source = self.zone_source(zone_id)
+        if source is None:
+            return zone_id == self._main_zone_id()
+        netaudio = self._profile.netaudio
+        return source in (*netaudio.get("sources", []), *netaudio.get("more_sources", []))
+
     def zone_source(self, zone_id: str) -> str | None:
         """The source a zone plays: the main zone's when it follows it (SOURCE)."""
 
