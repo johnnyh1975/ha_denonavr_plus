@@ -17,7 +17,8 @@ class CommandNotSent(Exception):
 
     `reason` says why: "query_needs_telnet" when the telnet link is down and
     the command is a query, whose answer only telnet can bring back;
-    "unreachable" when neither telnet nor HTTP reached the receiver.
+    "unreachable" when neither telnet nor HTTP reached the receiver;
+    "no_answer" when the link is up but the receiver does not answer.
     """
 
     def __init__(self, reason: str) -> None:

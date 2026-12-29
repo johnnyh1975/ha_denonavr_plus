@@ -1,7 +1,7 @@
 """What the steps of the options flow share: the flow's state and helpers.
 
 The steps are split by topic (options_flow.py, options_playback.py,
-options_activities.py); each part derives from OptionsFlowBase.
+options_activities.py, options_backup.py); each part derives from OptionsFlowBase.
 """
 
 from __future__ import annotations

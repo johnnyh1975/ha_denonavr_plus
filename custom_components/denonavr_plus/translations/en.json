@@ -123,7 +123,8 @@
           "move_back": "Undo the move",
           "quiet": "Quiet mode",
           "sound_rules": "Sound by signal",
-          "turn_off": "Fade and turn off"
+          "turn_off": "Fade and turn off",
+          "backup": "Back up and restore"
         },
         "menu_option_descriptions": {
           "volume": "Highest volume in the main zone: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} of {groups_all} hidden groups shown",
           "connection": "Connected: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Three steps, about six minutes; everything is put back.",
-          "move_back": "Give the entities back to the old integration"
+          "move_back": "Give the entities back to the old integration",
+          "backup": "Settings of the receiver, {backups} kept"
         }
       },
       "volume": {
@@ -544,24 +546,151 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Back up and restore",
+        "menu_options": {
+          "backup_make": "Make a backup",
+          "backup_restore": "Restore a backup",
+          "backup_delete": "Delete backups"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Sound, speakers, graphic EQ and names",
+          "backup_restore": "Shows first what would change"
+        }
+      },
+      "backup_make": {
+        "title": "Make a backup",
+        "description": "Reads the settings for sound, speakers, and graphic EQ, and the names of inputs and quick selects. The receiver does not change.\n\nThe content of quick selects cannot be read, so it is not in the backup.",
+        "data": {
+          "name": "Name"
+        },
+        "submit": "Back up"
+      },
+      "backup_making": {
+        "title": "Make a backup"
+      },
+      "backup_compare": {
+        "title": "Restore a backup"
+      },
+      "backup_writing": {
+        "title": "Restore a backup"
+      },
+      "backup_made": {
+        "title": "Backup made",
+        "description": "Settings in **{name}**: {count}."
+      },
+      "backup_restore": {
+        "title": "Restore a backup",
+        "description": "Nothing changes yet. The next page shows what is different now.",
+        "data": {
+          "backup": "Backup"
+        },
+        "submit": "Compare"
+      },
+      "backup_preview": {
+        "title": "Check the changes ({count})",
+        "description": "Backup **{name}** from {when}. Open a part to see each setting, old and new, and untick what should stay.\n\nThe settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
+        "sections": {
+          "sound": {
+            "name": "Sound ({sound_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          },
+          "speakers": {
+            "name": "Speakers ({speakers_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          },
+          "eq": {
+            "name": "Graphic EQ ({eq_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          }
+        },
+        "submit": "Restore"
+      },
+      "backup_preview_left": {
+        "title": "Check the changes ({count})",
+        "description": "Backup **{name}** from {when}.\n\n**Stays as it is ({left_count}):**\n\n{left}\n\n---\n\n**Changes ({count}):** open a part to see each setting, old and new, and untick what should stay. The settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
+        "data": {
+          "accept_left": "Restore the rest anyway"
+        },
+        "sections": {
+          "sound": {
+            "name": "Sound ({sound_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          },
+          "speakers": {
+            "name": "Speakers ({speakers_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          },
+          "eq": {
+            "name": "Graphic EQ ({eq_count})",
+            "data": {
+              "changes": "Restore"
+            }
+          }
+        },
+        "submit": "Restore"
+      },
+      "backup_by_hand": {
+        "title": "Nothing can be restored now",
+        "description": "Different from the backup, but not possible to write now ({left_count}):\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Backup restored",
+        "description": "Written and confirmed by the receiver: {count}.\n\nTo go back, restore the backup *Before restoring*."
+      },
+      "backup_left": {
+        "title": "Check the receiver",
+        "description": "Not as in the backup ({left_count}). Set this on the receiver, or restore the backup again while a film or music with the matching sound plays:\n\n{left}\n\nRestored: {count}. To go back, restore the backup *Before restoring*."
+      },
+      "backup_delete": {
+        "title": "Delete backups",
+        "description": "Deleted backups cannot be brought back.",
+        "data": {
+          "backups": "Backups"
+        },
+        "submit": "Delete"
       }
     },
     "error": {
       "turn_on_above_max": "The turn-on volume is above the maximum volume.",
       "duplicate_name": "Two entries would get the same name.",
-      "activity_incomplete": "An activity needs a name, a zone and an input."
+      "activity_incomplete": "An activity needs a name, a zone and an input.",
+      "backup_accept_left": "Switch this on to go on, or close the window: nothing has changed yet.",
+      "backup_nothing_chosen": "Tick at least one setting."
     },
     "abort": {
       "not_connected": "The receiver is not connected. Its sources and sound modes are read from it; try again when it is on.",
       "no_sound_modes": "The receiver has not reported any sound modes yet.",
       "test_not_connected": "The receiver is not connected. The command test needs its telnet connection; try again when it is on.",
       "no_hidden_entities": "This receiver has no hidden entities.",
-      "moved_back": "The move is being undone: Denon AVR Plus is disabled and the old entry enabled again."
+      "moved_back": "The move is being undone: Denon AVR Plus is disabled and the old entry enabled again.",
+      "backup_not_connected": "Try again when the receiver is connected. Its settings are read and written over the control connection.",
+      "backup_main_zone_off": "Turn on the main zone, then try again. In standby the receiver takes no settings.",
+      "backup_same": "Nothing to do: the receiver is set as in this backup.",
+      "backup_none": "Make a backup first. There is none yet.",
+      "backup_failed": "Try again. The backup or the comparison did not finish; the log has the reason.",
+      "backup_place_changed": "Start the restore again: the input, the speaker preset, or the unit of the distances changed since the comparison. Nothing was written.",
+      "backup_no_answer": "Try again in a moment. The receiver is connected but does not answer; nothing was written.",
+      "backup_broken": "Check the receiver: writing ended with an error, and some settings may have changed. To go back, restore the backup *Before restoring*. The log has the reason."
     },
     "progress": {
       "test_part_1": "**Read capabilities**\n\nNow: {current}\n\n→ Read capabilities  \n○ Test quietly  \n○ Test what you hear and see\n\nOnly reads; nothing changes.",
       "test_part_2": "**Test quietly**\n\nNow: {current}\n\n✓ Read capabilities  \n→ Test quietly  \n○ Test what you hear and see\n\nTone, picture, timers and the display change for a moment and are put back. Closing the window stops the test and puts everything back.",
-      "test_part_3": "**Test what you hear and see**\n\nNow: {current}\n\n✓ Read capabilities  \n✓ Test quietly  \n→ Test what you hear and see\n\nMute, speakers, HDMI output, tuner, Zone 2 and the setup menu on the TV change for a moment and are put back. Closing the window stops the test and puts everything back."
+      "test_part_3": "**Test what you hear and see**\n\nNow: {current}\n\n✓ Read capabilities  \n✓ Test quietly  \n→ Test what you hear and see\n\nMute, speakers, HDMI output, tuner, Zone 2 and the setup menu on the TV change for a moment and are put back. Closing the window stops the test and puts everything back.",
+      "backup_making": "**Reading the settings**\n\nNothing changes.",
+      "backup_compare": "**Comparing**\n\nOnly reads; nothing changes.",
+      "backup_writing": "**Restoring**\n\nThe settings of now are backed up, then the changes are written. This goes on if you close the window."
     }
   },
   "entity": {
@@ -2131,6 +2260,23 @@
         "no": "No",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Measured level",
+        "input": "Input name",
+        "input_hidden": "Input hidden",
+        "quick_select": "Quick select name",
+        "before_restore": "Before restoring"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "To restore these too, first choose the input the backup was made on",
+        "other_preset": "To restore these too, first choose the speaker preset of the backup",
+        "not_now": "The receiver does not take or report these now",
+        "by_hand": "Set these yourself, on the receiver or in its web setup"
       }
     }
   },

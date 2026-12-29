@@ -123,7 +123,8 @@
           "move_back": "Cofnij przeniesienie",
           "quiet": "Tryb cichy",
           "sound_rules": "Dźwięk według sygnału",
-          "turn_off": "Wyciszanie i wyłączanie"
+          "turn_off": "Wyciszanie i wyłączanie",
+          "backup": "Kopia zapasowa i przywracanie"
         },
         "menu_option_descriptions": {
           "volume": "Maksymalna głośność strefy głównej: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "Pokazane ukryte grupy: {groups_shown} z {groups_all}",
           "connection": "Połączono: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
-          "move_back": "Oddaj encje starej integracji"
+          "move_back": "Oddaj encje starej integracji",
+          "backup": "Ustawienia amplitunera, kopie: {backups}"
         }
       },
       "volume": {
@@ -544,24 +546,151 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Kopia zapasowa i przywracanie",
+        "menu_options": {
+          "backup_make": "Utwórz kopię",
+          "backup_restore": "Przywróć kopię",
+          "backup_delete": "Usuń kopie"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Dźwięk, głośniki, korektor graficzny i nazwy",
+          "backup_restore": "Najpierw pokazuje, co się zmieni"
+        }
+      },
+      "backup_make": {
+        "title": "Utwórz kopię",
+        "description": "Odczytuje ustawienia dźwięku, głośników i korektora graficznego oraz nazwy wejść i Quick Select. W amplitunerze nic się nie zmienia.\n\nZawartości Quick Select nie da się odczytać, więc nie ma jej w kopii.",
+        "data": {
+          "name": "Nazwa"
+        },
+        "submit": "Utwórz"
+      },
+      "backup_making": {
+        "title": "Utwórz kopię"
+      },
+      "backup_compare": {
+        "title": "Przywróć kopię"
+      },
+      "backup_writing": {
+        "title": "Przywróć kopię"
+      },
+      "backup_made": {
+        "title": "Kopia utworzona",
+        "description": "Ustawienia w kopii **{name}**: {count}."
+      },
+      "backup_restore": {
+        "title": "Przywróć kopię",
+        "description": "Na razie nic się nie zmienia. Następna strona pokaże, co jest teraz inne.",
+        "data": {
+          "backup": "Kopia"
+        },
+        "submit": "Porównaj"
+      },
+      "backup_preview": {
+        "title": "Sprawdź zmiany ({count})",
+        "description": "Kopia **{name}** z {when}. Otwórz część, aby zobaczyć każde ustawienie przed i po, i odznacz to, co ma pozostać.\n\nNajpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
+        "sections": {
+          "sound": {
+            "name": "Dźwięk ({sound_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          },
+          "speakers": {
+            "name": "Głośniki ({speakers_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          },
+          "eq": {
+            "name": "Korektor graficzny ({eq_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          }
+        },
+        "submit": "Przywróć"
+      },
+      "backup_preview_left": {
+        "title": "Sprawdź zmiany ({count})",
+        "description": "Kopia **{name}** z {when}.\n\n**Pozostaje bez zmian ({left_count}):**\n\n{left}\n\n---\n\n**Zmieni się ({count}):** otwórz część, aby zobaczyć każde ustawienie przed i po, i odznacz to, co ma pozostać. Najpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
+        "data": {
+          "accept_left": "Mimo to przywróć pozostałe"
+        },
+        "sections": {
+          "sound": {
+            "name": "Dźwięk ({sound_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          },
+          "speakers": {
+            "name": "Głośniki ({speakers_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          },
+          "eq": {
+            "name": "Korektor graficzny ({eq_count})",
+            "data": {
+              "changes": "Przywróć"
+            }
+          }
+        },
+        "submit": "Przywróć"
+      },
+      "backup_by_hand": {
+        "title": "Teraz nie można nic przywrócić",
+        "description": "Inne niż w kopii, ale teraz nie można tego zapisać ({left_count}):\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Kopia przywrócona",
+        "description": "Zapisane i potwierdzone przez amplituner: {count}.\n\nAby wrócić, przywróć kopię *Przed przywróceniem*."
+      },
+      "backup_left": {
+        "title": "Sprawdź amplituner",
+        "description": "Inne niż w kopii ({left_count}). Ustaw to w amplitunerze albo przywróć kopię jeszcze raz podczas odtwarzania filmu lub muzyki z odpowiednim dźwiękiem:\n\n{left}\n\nPrzywrócone: {count}. Aby wrócić, przywróć kopię *Przed przywróceniem*."
+      },
+      "backup_delete": {
+        "title": "Usuń kopie",
+        "description": "Usuniętych kopii nie można odzyskać.",
+        "data": {
+          "backups": "Kopie"
+        },
+        "submit": "Usuń"
       }
     },
     "error": {
       "turn_on_above_max": "Głośność po włączeniu jest wyższa niż maksymalna głośność.",
       "duplicate_name": "Dwa wpisy miałyby tę samą nazwę.",
-      "activity_incomplete": "Aktywność potrzebuje nazwy, strefy i wejścia."
+      "activity_incomplete": "Aktywność potrzebuje nazwy, strefy i wejścia.",
+      "backup_accept_left": "Włącz to, aby kontynuować, albo zamknij okno: nic się jeszcze nie zmieniło.",
+      "backup_nothing_chosen": "Zaznacz co najmniej jedno ustawienie."
     },
     "abort": {
       "not_connected": "Amplituner nie jest połączony. Jego źródła i tryby dźwięku są odczytywane z urządzenia; spróbuj ponownie, gdy będzie włączony.",
       "no_sound_modes": "Amplituner nie zgłosił jeszcze żadnych trybów dźwięku.",
       "test_not_connected": "Amplituner nie jest połączony. Test poleceń wymaga jego połączenia telnet; spróbuj ponownie, gdy będzie włączony.",
       "no_hidden_entities": "Ten amplituner nie ma ukrytych encji.",
-      "moved_back": "Przeniesienie jest cofane: Denon AVR Plus zostaje wyłączony, a stary wpis ponownie włączony."
+      "moved_back": "Przeniesienie jest cofane: Denon AVR Plus zostaje wyłączony, a stary wpis ponownie włączony.",
+      "backup_not_connected": "Spróbuj ponownie, gdy amplituner będzie połączony. Jego ustawienia są odczytywane i zapisywane przez połączenie sterujące.",
+      "backup_main_zone_off": "Włącz strefę główną i spróbuj ponownie. W trybie czuwania amplituner nie przyjmuje ustawień.",
+      "backup_same": "Nic do zrobienia: amplituner jest ustawiony tak jak w tej kopii.",
+      "backup_none": "Najpierw utwórz kopię. Nie ma jeszcze żadnej.",
+      "backup_failed": "Spróbuj ponownie. Kopia lub porównanie nie zostało ukończone; powód jest w dzienniku.",
+      "backup_place_changed": "Rozpocznij przywracanie od nowa: od porównania zmieniło się wejście, ustawienie głośników lub jednostka odległości. Nic nie zapisano.",
+      "backup_no_answer": "Spróbuj ponownie za chwilę. Amplituner jest połączony, ale nie odpowiada; nic nie zapisano.",
+      "backup_broken": "Sprawdź amplituner: zapis zakończył się błędem i część ustawień mogła się zmienić. Aby wrócić, przywróć kopię *Przed przywróceniem*. Powód jest w dzienniku."
     },
     "progress": {
       "test_part_1": "**Odczytaj funkcje**\n\nTeraz: {current}\n\n→ Odczytaj funkcje  \n○ Testuj po cichu  \n○ Testuj to, co słychać i widać\n\nTylko odczyt; nic się nie zmienia.",
       "test_part_2": "**Testuj po cichu**\n\nTeraz: {current}\n\n✓ Odczytaj funkcje  \n→ Testuj po cichu  \n○ Testuj to, co słychać i widać\n\nBarwa dźwięku, obraz, timery i wyświetlacz zmieniają się na chwilę i są przywracane. Zamknięcie okna przerywa test i przywraca wszystko.",
-      "test_part_3": "**Testuj to, co słychać i widać**\n\nTeraz: {current}\n\n✓ Odczytaj funkcje  \n✓ Testuj po cichu  \n→ Testuj to, co słychać i widać\n\nWyciszenie, głośniki, wyjście HDMI, tuner, Strefa 2 i menu konfiguracji na telewizorze zmieniają się na chwilę i są przywracane. Zamknięcie okna przerywa test i przywraca wszystko."
+      "test_part_3": "**Testuj to, co słychać i widać**\n\nTeraz: {current}\n\n✓ Odczytaj funkcje  \n✓ Testuj po cichu  \n→ Testuj to, co słychać i widać\n\nWyciszenie, głośniki, wyjście HDMI, tuner, Strefa 2 i menu konfiguracji na telewizorze zmieniają się na chwilę i są przywracane. Zamknięcie okna przerywa test i przywraca wszystko.",
+      "backup_making": "**Odczytywanie ustawień**\n\nNic się nie zmienia.",
+      "backup_compare": "**Porównywanie**\n\nTylko odczyt; nic się nie zmienia.",
+      "backup_writing": "**Przywracanie**\n\nZapisywane są obecne ustawienia, a potem zmiany. Trwa to dalej także po zamknięciu okna."
     }
   },
   "entity": {
@@ -2131,6 +2260,23 @@
         "no": "Nie",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Zmierzony poziom",
+        "input": "Nazwa wejścia",
+        "input_hidden": "Wejście ukryte",
+        "quick_select": "Nazwa Quick Select",
+        "before_restore": "Przed przywróceniem"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Aby przywrócić także te, wybierz najpierw wejście z kopii",
+        "other_preset": "Aby przywrócić także te, wybierz najpierw ustawienie głośników z kopii",
+        "not_now": "Amplituner teraz ich nie przyjmuje lub nie zgłasza",
+        "by_hand": "Ustaw je samodzielnie, w amplitunerze lub w jego konfiguracji internetowej"
       }
     }
   },

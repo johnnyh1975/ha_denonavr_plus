@@ -123,7 +123,8 @@
           "move_back": "Annuler le transfert",
           "quiet": "Mode silencieux",
           "sound_rules": "Son selon le signal",
-          "turn_off": "Fondu et extinction"
+          "turn_off": "Fondu et extinction",
+          "backup": "Sauvegarder et restaurer"
         },
         "menu_option_descriptions": {
           "volume": "Volume maximal de la zone principale : {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} groupes masqués sur {groups_all} affichés",
           "connection": "Connecté : Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
-          "move_back": "Rendre les entités à l'ancienne intégration"
+          "move_back": "Rendre les entités à l'ancienne intégration",
+          "backup": "Réglages de l'ampli, sauvegardes : {backups}"
         }
       },
       "volume": {
@@ -544,24 +546,151 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Sauvegarder et restaurer",
+        "menu_options": {
+          "backup_make": "Créer une sauvegarde",
+          "backup_restore": "Restaurer une sauvegarde",
+          "backup_delete": "Supprimer des sauvegardes"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Son, enceintes, égaliseur graphique et noms",
+          "backup_restore": "Montre d'abord ce qui changerait"
+        }
+      },
+      "backup_make": {
+        "title": "Créer une sauvegarde",
+        "description": "Lit les réglages du son, des enceintes et de l'égaliseur graphique, ainsi que les noms des entrées et des Quick Select. Rien ne change sur l'ampli.\n\nLe contenu des Quick Select ne peut pas être lu, il n'est donc pas dans la sauvegarde.",
+        "data": {
+          "name": "Nom"
+        },
+        "submit": "Sauvegarder"
+      },
+      "backup_making": {
+        "title": "Créer une sauvegarde"
+      },
+      "backup_compare": {
+        "title": "Restaurer une sauvegarde"
+      },
+      "backup_writing": {
+        "title": "Restaurer une sauvegarde"
+      },
+      "backup_made": {
+        "title": "Sauvegarde créée",
+        "description": "Réglages dans **{name}** : {count}."
+      },
+      "backup_restore": {
+        "title": "Restaurer une sauvegarde",
+        "description": "Rien ne change encore. La page suivante montre ce qui est différent maintenant.",
+        "data": {
+          "backup": "Sauvegarde"
+        },
+        "submit": "Comparer"
+      },
+      "backup_preview": {
+        "title": "Vérifier les changements ({count})",
+        "description": "Sauvegarde **{name}** du {when}. Ouvrez une partie pour voir chaque réglage, avant et après, et décochez ce qui doit rester.\n\nLes réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
+        "sections": {
+          "sound": {
+            "name": "Son ({sound_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          },
+          "speakers": {
+            "name": "Enceintes ({speakers_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          },
+          "eq": {
+            "name": "Égaliseur graphique ({eq_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          }
+        },
+        "submit": "Restaurer"
+      },
+      "backup_preview_left": {
+        "title": "Vérifier les changements ({count})",
+        "description": "Sauvegarde **{name}** du {when}.\n\n**Reste comme c'est ({left_count}) :**\n\n{left}\n\n---\n\n**Change ({count}) :** ouvrez une partie pour voir chaque réglage, avant et après, et décochez ce qui doit rester. Les réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
+        "data": {
+          "accept_left": "Restaurer le reste malgré tout"
+        },
+        "sections": {
+          "sound": {
+            "name": "Son ({sound_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          },
+          "speakers": {
+            "name": "Enceintes ({speakers_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          },
+          "eq": {
+            "name": "Égaliseur graphique ({eq_count})",
+            "data": {
+              "changes": "Restaurer"
+            }
+          }
+        },
+        "submit": "Restaurer"
+      },
+      "backup_by_hand": {
+        "title": "Rien ne peut être restauré maintenant",
+        "description": "Différent de la sauvegarde, mais impossible à écrire maintenant ({left_count}) :\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Sauvegarde restaurée",
+        "description": "Écrits et confirmés par l'ampli : {count}.\n\nPour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
+      },
+      "backup_left": {
+        "title": "Vérifiez l'ampli",
+        "description": "Différent de la sauvegarde ({left_count}). Réglez-le sur l'ampli, ou restaurez la sauvegarde encore une fois pendant un film ou une musique avec le son adapté :\n\n{left}\n\nRestaurés : {count}. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
+      },
+      "backup_delete": {
+        "title": "Supprimer des sauvegardes",
+        "description": "Les sauvegardes supprimées ne peuvent pas être récupérées.",
+        "data": {
+          "backups": "Sauvegardes"
+        },
+        "submit": "Supprimer"
       }
     },
     "error": {
       "turn_on_above_max": "Le volume à l'allumage dépasse le volume maximal.",
       "duplicate_name": "Deux entrées auraient le même nom.",
-      "activity_incomplete": "Une activité a besoin d'un nom, d'une zone et d'une entrée."
+      "activity_incomplete": "Une activité a besoin d'un nom, d'une zone et d'une entrée.",
+      "backup_accept_left": "Activez ceci pour continuer, ou fermez la fenêtre : rien n'a encore changé.",
+      "backup_nothing_chosen": "Cochez au moins un réglage."
     },
     "abort": {
       "not_connected": "L'ampli-tuner n'est pas connecté. Ses sources et modes son sont lus depuis l'appareil ; réessayez lorsqu'il est allumé.",
       "no_sound_modes": "L'ampli-tuner n'a encore signalé aucun mode son.",
       "test_not_connected": "Le récepteur n'est pas connecté. Le test des commandes a besoin de sa connexion telnet ; réessayez quand il est allumé.",
       "no_hidden_entities": "Ce récepteur n'a pas d'entités masquées.",
-      "moved_back": "Le transfert est en cours d'annulation : Denon AVR Plus est désactivé et l'ancienne entrée réactivée."
+      "moved_back": "Le transfert est en cours d'annulation : Denon AVR Plus est désactivé et l'ancienne entrée réactivée.",
+      "backup_not_connected": "Réessayez quand l'ampli est connecté. Ses réglages sont lus et écrits par la connexion de contrôle.",
+      "backup_main_zone_off": "Allumez la zone principale, puis réessaie. En veille, l'ampli n'accepte aucun réglage.",
+      "backup_same": "Rien à faire : l'ampli est réglé comme dans cette sauvegarde.",
+      "backup_none": "Créez d'abord une sauvegarde. Il n'y en a pas encore.",
+      "backup_failed": "Réessayez. La sauvegarde ou la comparaison ne s'est pas terminée ; la raison est dans le journal.",
+      "backup_place_changed": "Recommencez la restauration : l'entrée, le préréglage d'enceintes ou l'unité des distances a changé depuis la comparaison. Rien n'a été écrit.",
+      "backup_no_answer": "Réessayez dans un instant. L'ampli est connecté mais ne répond pas ; rien n'a été écrit.",
+      "backup_broken": "Vérifiez l'ampli : l'écriture s'est terminée par une erreur et certains réglages ont pu changer. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*. La raison est dans le journal."
     },
     "progress": {
       "test_part_1": "**Lire les fonctions**\n\nEn cours : {current}\n\n→ Lire les fonctions  \n○ Tester discrètement  \n○ Tester ce qui s'entend et se voit\n\nLecture seule ; rien ne change.",
       "test_part_2": "**Tester discrètement**\n\nEn cours : {current}\n\n✓ Lire les fonctions  \n→ Tester discrètement  \n○ Tester ce qui s'entend et se voit\n\nTonalité, image, minuteries et afficheur changent un instant puis sont rétablis. Fermer la fenêtre arrête le test et rétablit tout.",
-      "test_part_3": "**Tester ce qui s'entend et se voit**\n\nEn cours : {current}\n\n✓ Lire les fonctions  \n✓ Tester discrètement  \n→ Tester ce qui s'entend et se voit\n\nSourdine, enceintes, sortie HDMI, tuner, Zone 2 et le menu de configuration sur le téléviseur changent un instant puis sont rétablis. Fermer la fenêtre arrête le test et rétablit tout."
+      "test_part_3": "**Tester ce qui s'entend et se voit**\n\nEn cours : {current}\n\n✓ Lire les fonctions  \n✓ Tester discrètement  \n→ Tester ce qui s'entend et se voit\n\nSourdine, enceintes, sortie HDMI, tuner, Zone 2 et le menu de configuration sur le téléviseur changent un instant puis sont rétablis. Fermer la fenêtre arrête le test et rétablit tout.",
+      "backup_making": "**Lecture des réglages**\n\nRien ne change.",
+      "backup_compare": "**Comparaison**\n\nLecture seule ; rien ne change.",
+      "backup_writing": "**Restauration**\n\nLes réglages actuels sont sauvegardés, puis les changements sont écrits. Cela continue même si vous fermez la fenêtre."
     }
   },
   "entity": {
@@ -2131,6 +2260,23 @@
         "no": "Non",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Niveau mesuré",
+        "input": "Nom de l'entrée",
+        "input_hidden": "Entrée masquée",
+        "quick_select": "Nom du Quick Select",
+        "before_restore": "Avant la restauration"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Pour restaurer aussi ceux-ci, choisissez d'abord l'entrée de la sauvegarde",
+        "other_preset": "Pour restaurer aussi ceux-ci, choisissez d'abord le préréglage d'enceintes de la sauvegarde",
+        "not_now": "L'ampli n'accepte pas ou ne signale pas ceux-ci maintenant",
+        "by_hand": "Réglez ceux-ci vous-même, sur l'ampli ou dans sa configuration web"
       }
     }
   },

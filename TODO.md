@@ -41,8 +41,6 @@ first says so; the last items move on when a version gets too large.
 - **Recover the sound by itself**, once, when the linked player plays and no
   signal arrives.
 - **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
-- **Back up and restore the settings** (sound, speakers, graphic EQ, input
-  names, quick selects), with a preview of what changes.
 - **Guest mode**: a switch per zone with a lower volume limit and fewer inputs.
 - **Telnet for other programs**: pass the receiver's one session on to them.
 - **Energy estimate, hours per input and format, a picture of the speaker

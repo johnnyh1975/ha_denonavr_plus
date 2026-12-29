@@ -28,6 +28,7 @@ from .avr import AvrState, DenonAvrDevice
 from .avr.models import KnownAnswers
 from .receiver_test.capability_results import CapabilityResults
 from . import zone_rooms
+from .backup import Backups
 from .changes import ChangeWatch
 from .markers import MOVE_PENDING, Markers
 from .receiver_test.command_results import CommandTestResults
@@ -200,6 +201,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         self.capabilities = CapabilityResults(hass, entry.entry_id)
         # The last command test (see receiver_test/command_results.py); one at a time with the check.
         self.command_test = CommandTestResults(hass, entry.entry_id, self.capabilities.lock)
+        # The backups of the receiver's settings (backup.py), never during a test.
+        self.backups = Backups(hass, entry.entry_id, self.capabilities.lock)
 
     async def async_setup(self) -> None:
         """Discover the receiver and start the telnet transport.
@@ -211,6 +214,7 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         await self.markers.async_load()
         await self.capabilities.async_load()
         await self.command_test.async_load()
+        await self.backups.async_load()
         snapshot = await self._snapshot.async_load()
         # What the receiver answered before: the capability check asks one
         # query at a time, so it comes first; otherwise the last probe.

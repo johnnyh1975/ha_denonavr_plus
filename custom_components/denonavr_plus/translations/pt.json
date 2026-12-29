@@ -123,7 +123,8 @@
           "move_back": "Anular a mudança",
           "quiet": "Modo silencioso",
           "sound_rules": "Som conforme o sinal",
-          "turn_off": "Desvanecer e desligar"
+          "turn_off": "Desvanecer e desligar",
+          "backup": "Guardar e restaurar"
         },
         "menu_option_descriptions": {
           "volume": "Volume máximo da zona principal: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} de {groups_all} grupos ocultos visíveis",
           "connection": "Ligado: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Três passos, cerca de seis minutos; tudo é reposto.",
-          "move_back": "Devolver as entidades à integração antiga"
+          "move_back": "Devolver as entidades à integração antiga",
+          "backup": "Definições do recetor, cópias: {backups}"
         }
       },
       "volume": {
@@ -544,24 +546,151 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Guardar e restaurar",
+        "menu_options": {
+          "backup_make": "Criar uma cópia",
+          "backup_restore": "Restaurar uma cópia",
+          "backup_delete": "Eliminar cópias"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Som, colunas, equalizador gráfico e nomes",
+          "backup_restore": "Mostra primeiro o que mudaria"
+        }
+      },
+      "backup_make": {
+        "title": "Criar uma cópia",
+        "description": "Lê as definições de som, colunas e equalizador gráfico, e os nomes das entradas e dos Quick Select. Nada muda no recetor.\n\nO conteúdo dos Quick Select não pode ser lido, por isso não está na cópia.",
+        "data": {
+          "name": "Nome"
+        },
+        "submit": "Guardar"
+      },
+      "backup_making": {
+        "title": "Criar uma cópia"
+      },
+      "backup_compare": {
+        "title": "Restaurar uma cópia"
+      },
+      "backup_writing": {
+        "title": "Restaurar uma cópia"
+      },
+      "backup_made": {
+        "title": "Cópia criada",
+        "description": "Definições em **{name}**: {count}."
+      },
+      "backup_restore": {
+        "title": "Restaurar uma cópia",
+        "description": "Ainda nada muda. A página seguinte mostra o que está diferente agora.",
+        "data": {
+          "backup": "Cópia"
+        },
+        "submit": "Comparar"
+      },
+      "backup_preview": {
+        "title": "Rever as alterações ({count})",
+        "description": "Cópia **{name}** de {when}. Abra uma parte para ver cada definição, antes e depois, e desmarque o que deve ficar.\n\nAs definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
+        "sections": {
+          "sound": {
+            "name": "Som ({sound_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "speakers": {
+            "name": "Colunas ({speakers_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "eq": {
+            "name": "Equalizador gráfico ({eq_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          }
+        },
+        "submit": "Restaurar"
+      },
+      "backup_preview_left": {
+        "title": "Rever as alterações ({count})",
+        "description": "Cópia **{name}** de {when}.\n\n**Fica como está ({left_count}):**\n\n{left}\n\n---\n\n**Muda ({count}):** abra uma parte para ver cada definição, antes e depois, e desmarque o que deve ficar. As definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
+        "data": {
+          "accept_left": "Restaurar o resto mesmo assim"
+        },
+        "sections": {
+          "sound": {
+            "name": "Som ({sound_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "speakers": {
+            "name": "Colunas ({speakers_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "eq": {
+            "name": "Equalizador gráfico ({eq_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          }
+        },
+        "submit": "Restaurar"
+      },
+      "backup_by_hand": {
+        "title": "Agora não é possível restaurar nada",
+        "description": "Diferente da cópia, mas não é possível escrever agora ({left_count}):\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Cópia restaurada",
+        "description": "Escritas e confirmadas pelo recetor: {count}.\n\nPara voltar atrás, restaure a cópia *Antes de restaurar*."
+      },
+      "backup_left": {
+        "title": "Verifique o recetor",
+        "description": "Diferente da cópia ({left_count}). Ajuste isto no recetor, ou restaure a cópia outra vez enquanto toca um filme ou música com o som adequado:\n\n{left}\n\nRestauradas: {count}. Para voltar atrás, restaure a cópia *Antes de restaurar*."
+      },
+      "backup_delete": {
+        "title": "Eliminar cópias",
+        "description": "As cópias eliminadas não podem ser recuperadas.",
+        "data": {
+          "backups": "Cópias"
+        },
+        "submit": "Eliminar"
       }
     },
     "error": {
       "turn_on_above_max": "O volume ao ligar está acima do volume máximo.",
       "duplicate_name": "Duas entradas ficariam com o mesmo nome.",
-      "activity_incomplete": "Uma atividade precisa de um nome, uma zona e uma entrada."
+      "activity_incomplete": "Uma atividade precisa de um nome, uma zona e uma entrada.",
+      "backup_accept_left": "Ative isto para continuar, ou feche a janela: ainda nada mudou.",
+      "backup_nothing_chosen": "Marque pelo menos uma definição."
     },
     "abort": {
       "not_connected": "O recetor não está ligado à rede. As fontes e os modos de som são lidos do aparelho; tente novamente quando estiver ligado.",
       "no_sound_modes": "O recetor ainda não indicou nenhum modo de som.",
       "test_not_connected": "O recetor não está ligado. O teste de comandos precisa da sua ligação telnet; tente novamente quando estiver ligado.",
       "no_hidden_entities": "Este recetor não tem entidades ocultas.",
-      "moved_back": "A mudança está a ser anulada: o Denon AVR Plus é desativado e a entrada antiga ativada de novo."
+      "moved_back": "A mudança está a ser anulada: o Denon AVR Plus é desativado e a entrada antiga ativada de novo.",
+      "backup_not_connected": "Tente de novo quando o recetor estiver ligado à rede. As definições são lidas e escritas pela ligação de controlo.",
+      "backup_main_zone_off": "Ligue a zona principal e tente de novo. Em espera, o recetor não aceita definições.",
+      "backup_same": "Nada a fazer: o recetor está definido como nesta cópia.",
+      "backup_none": "Crie primeiro uma cópia. Ainda não existe nenhuma.",
+      "backup_failed": "Tente de novo. A cópia ou a comparação não terminou; o motivo está no registo.",
+      "backup_place_changed": "Inicie o restauro de novo: a entrada, a predefinição de colunas ou a unidade das distâncias mudou desde a comparação. Nada foi escrito.",
+      "backup_no_answer": "Tente de novo daqui a pouco. O recetor está ligado, mas não responde; nada foi escrito.",
+      "backup_broken": "Verifique o recetor: a escrita terminou com um erro e algumas definições podem ter mudado. Para voltar atrás, restaure a cópia *Antes de restaurar*. O motivo está no registo."
     },
     "progress": {
       "test_part_1": "**Ler funções**\n\nAgora: {current}\n\n→ Ler funções  \n○ Testar em silêncio  \n○ Testar o que se ouve e vê\n\nSó lê; nada muda.",
       "test_part_2": "**Testar em silêncio**\n\nAgora: {current}\n\n✓ Ler funções  \n→ Testar em silêncio  \n○ Testar o que se ouve e vê\n\nTom, imagem, temporizadores e visor mudam por um momento e são repostos. Fechar a janela interrompe o teste e repõe tudo.",
-      "test_part_3": "**Testar o que se ouve e vê**\n\nAgora: {current}\n\n✓ Ler funções  \n✓ Testar em silêncio  \n→ Testar o que se ouve e vê\n\nSilêncio, altifalantes, saída HDMI, sintonizador, Zona 2 e o menu de configuração na televisão mudam por um momento e são repostos. Fechar a janela interrompe o teste e repõe tudo."
+      "test_part_3": "**Testar o que se ouve e vê**\n\nAgora: {current}\n\n✓ Ler funções  \n✓ Testar em silêncio  \n→ Testar o que se ouve e vê\n\nSilêncio, altifalantes, saída HDMI, sintonizador, Zona 2 e o menu de configuração na televisão mudam por um momento e são repostos. Fechar a janela interrompe o teste e repõe tudo.",
+      "backup_making": "**A ler as definições**\n\nNada muda.",
+      "backup_compare": "**A comparar**\n\nApenas leitura; nada muda.",
+      "backup_writing": "**A restaurar**\n\nAs definições atuais são guardadas e depois as alterações são escritas. Continua mesmo que feche a janela."
     }
   },
   "entity": {
@@ -2131,6 +2260,23 @@
         "no": "Não",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Nível medido",
+        "input": "Nome da entrada",
+        "input_hidden": "Entrada oculta",
+        "quick_select": "Nome do Quick Select",
+        "before_restore": "Antes de restaurar"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Para restaurar também estas, escolha primeiro a entrada da cópia",
+        "other_preset": "Para restaurar também estas, escolha primeiro a predefinição de colunas da cópia",
+        "not_now": "O recetor não aceita ou não comunica estas agora",
+        "by_hand": "Ajuste estas manualmente, no recetor ou na sua configuração web"
       }
     }
   },

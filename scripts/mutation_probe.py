@@ -219,9 +219,9 @@ MUTATIONS: tuple[Mutation, ...] = (
     ),
     Mutation(
         "D3", "the setup report lists channels without a speaker",
-        "setup_report.py",
-        "if not configured or code in configured or",
-        "if True or code in configured or",
+        "avr/models.py",
+        "            not configured\n",
+        "            True\n",
         ("tests/test_setup_report.py",),
     ),
     Mutation(
@@ -1316,6 +1316,63 @@ MUTATIONS: tuple[Mutation, ...] = (
         'return f"setup_changed_{entry_id}"',
         'return "setup_changed"',
         ("tests/test_setup_report.py",),
+    ),
+    # ── Review of 2.3.0b5: back up and restore ──
+    Mutation(
+        "BK1", 'a backup is written into another input or preset chosen since the comparison',
+        'backup.py',
+        '            if receiver_backup.context(device) != compared_in:\n                raise PlaceChanged\n            before =',
+        '            compared_in = receiver_backup.context(device)\n            before =',
+        ("tests/test_options_backup.py",),
+    ),
+    Mutation(
+        "BK2", 'a backup goes on writing after the input or preset changed',
+        'avr/backup.py',
+        '        and _place(device) == place\n    )',
+        '    )',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK3", 'a setting is overwritten that the way back does not hold',
+        'avr/backup.py',
+        'if item.key in writable]',
+        'if writable is not None]',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK4", 'a receiver that does not answer gives a backup of old values',
+        'avr/backup.py',
+        '        raise CommandNotSent("no_answer")',
+        '        return',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK5", 'the power query ends the wait before the questions are sent',
+        'avr/backup.py',
+        'await device.async_all_sent(SEND_WAIT)',
+        'True',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK6", 'a setting that changed along with a restored one goes unmentioned',
+        'avr/backup.py',
+        '                item.old is not None\n',
+        '                False\n',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "BK7", 'an error while writing says that the backup did not finish',
+        'backup.py',
+        '                raise RestoreBroken from err',
+        '                raise',
+        ("tests/test_options_backup.py",),
+    ),
+    Mutation(
+        "BK8", 'a part sent without its ticks counts as ticked',
+        'options_backup.py',
+        '.get(FIELD_CHANGES, [])',
+        '.get(FIELD_CHANGES, [item.key])',
+        ("tests/test_options_backup.py",),
     ),
 )
 

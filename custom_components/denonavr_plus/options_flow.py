@@ -2,7 +2,7 @@
 
 The menu and the steps for volume, zones, connection, entities, sources and
 sound modes are here; playback and activities have modules of their own,
-the receiver test is in receiver_test/flow.py.
+like backups (options_backup.py), the receiver test is in receiver_test/flow.py.
 """
 
 from __future__ import annotations
@@ -83,6 +83,7 @@ from .volume import (
 )
 
 from .options_activities import ActivitySteps
+from .options_backup import BackupSteps
 from .options_playback import PlaybackSteps
 
 from .options_base import (
@@ -98,7 +99,9 @@ from .options_base import (
 )
 
 
-class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, OptionsFlowBase):
+class DenonAvrOptionsFlow(
+    ReceiverTestSteps, PlaybackSteps, ActivitySteps, BackupSteps, OptionsFlowBase
+):
     """Options: volume, zones, and which sources and sound modes appear, and how."""
 
     # Menu ------------------------------------------------------------------
@@ -125,6 +128,8 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         if self._entity_groups_offered():
             options.append("entities")
         options.append("connection")
+        if connected or self._kept():
+            options.append("backup")
         if connected:
             options.append("tests_start")
         if await move.async_moved(self.hass, self.config_entry.entry_id):
@@ -143,6 +148,7 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
                     zones_of(self.hass, self.config_entry),
                     modes,
                     self._hidden_counts(),
+                    self._kept(),
                 ),
             },
         )

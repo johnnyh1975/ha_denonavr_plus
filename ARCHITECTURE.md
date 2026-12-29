@@ -115,7 +115,7 @@ sequenceDiagram
 | Every other setting | `AvrState.values`, by the control's id in the profile |
 | Graphic EQ, video setup, speakers | their own controllers, read over the setup interface |
 | What the user chose | the options of the config entry |
-| What the integration remembers for itself | stores next to the entry: `markers.py`, the last discovery, test results |
+| What the integration remembers for itself | stores next to the entry: `markers.py`, the last discovery, test results, backups of the receiver's settings (`backup.py`) |
 
 `values` has text keys on purpose: the profile decides which controls exist, so a field per control would be a second list to keep in step. The ids come
 from the profile and nowhere else.

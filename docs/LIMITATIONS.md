@@ -51,6 +51,8 @@ These come from protocol documents, the `denonavr` library, or recordings. If yo
 
 - **Music and radio**: playing a URL over HEOS, announcements through Music Assistant, adding a station to
   the favorites, choosing a tuner preset or frequency, and **Music plays in** with Music Assistant
+- **Back up and restore**: tried with recorded answers of an AVC-X4700H only. The graphic EQ's curves are the
+  least certain part
 - **Settings**: writing **Power On Level**, the 12 V triggers, the Bluetooth Transmitter, IMAX mode and
   subwoofer, Auro-3D Mode, Effect Speakers, and zone 2's bass, treble, high-pass filter, and channels
 - **Receivers with Web Control**: writing the settings per input and the speaker layout

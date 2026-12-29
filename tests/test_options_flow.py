@@ -84,7 +84,7 @@ async def test_steps_that_need_the_receiver_are_offered_only_with_it(
     result = await hass.config_entries.options.async_init(loaded_entry.entry_id)
     assert result["menu_options"] == [
         "volume", "sources", "playback", "activities", "quiet", "turn_off", "zones", "entities", "connection",
-        "tests_start",
+        "backup", "tests_start",
     ]
     assert result["description_placeholders"]["hint"] == ""
     hass.config_entries.options.async_abort(result["flow_id"])

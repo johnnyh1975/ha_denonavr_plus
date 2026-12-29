@@ -123,7 +123,8 @@
           "move_back": "Deshacer el traslado",
           "quiet": "Modo silencioso",
           "sound_rules": "Sonido según la señal",
-          "turn_off": "Atenuar y apagar"
+          "turn_off": "Atenuar y apagar",
+          "backup": "Guardar y restaurar"
         },
         "menu_option_descriptions": {
           "volume": "Volumen máximo de la zona principal: {max_volume}",
@@ -138,7 +139,8 @@
           "entities": "{groups_shown} de {groups_all} grupos ocultos visibles",
           "connection": "Conectado: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Tres pasos, unos seis minutos; todo se restablece.",
-          "move_back": "Devolver las entidades a la integración antigua"
+          "move_back": "Devolver las entidades a la integración antigua",
+          "backup": "Ajustes del receptor, copias: {backups}"
         }
       },
       "volume": {
@@ -544,24 +546,151 @@
             }
           }
         }
+      },
+      "backup": {
+        "title": "Guardar y restaurar",
+        "menu_options": {
+          "backup_make": "Crear una copia",
+          "backup_restore": "Restaurar una copia",
+          "backup_delete": "Eliminar copias"
+        },
+        "menu_option_descriptions": {
+          "backup_make": "Sonido, altavoces, ecualizador gráfico y nombres",
+          "backup_restore": "Muestra primero lo que cambiaría"
+        }
+      },
+      "backup_make": {
+        "title": "Crear una copia",
+        "description": "Lee los ajustes de sonido, altavoces y ecualizador gráfico, y los nombres de las entradas y de Quick Select. El receptor no cambia.\n\nEl contenido de Quick Select no se puede leer, así que no está en la copia.",
+        "data": {
+          "name": "Nombre"
+        },
+        "submit": "Guardar"
+      },
+      "backup_making": {
+        "title": "Crear una copia"
+      },
+      "backup_compare": {
+        "title": "Restaurar una copia"
+      },
+      "backup_writing": {
+        "title": "Restaurar una copia"
+      },
+      "backup_made": {
+        "title": "Copia creada",
+        "description": "Ajustes en **{name}**: {count}."
+      },
+      "backup_restore": {
+        "title": "Restaurar una copia",
+        "description": "Todavía no cambia nada. La página siguiente muestra qué es distinto ahora.",
+        "data": {
+          "backup": "Copia"
+        },
+        "submit": "Comparar"
+      },
+      "backup_preview": {
+        "title": "Revisar los cambios ({count})",
+        "description": "Copia **{name}** del {when}. Abre una parte para ver cada ajuste, antes y después, y desmarca lo que deba quedarse.\n\nPrimero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
+        "sections": {
+          "sound": {
+            "name": "Sonido ({sound_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "speakers": {
+            "name": "Altavoces ({speakers_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "eq": {
+            "name": "Ecualizador gráfico ({eq_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          }
+        },
+        "submit": "Restaurar"
+      },
+      "backup_preview_left": {
+        "title": "Revisar los cambios ({count})",
+        "description": "Copia **{name}** del {when}.\n\n**Se queda como está ({left_count}):**\n\n{left}\n\n---\n\n**Cambia ({count}):** abre una parte para ver cada ajuste, antes y después, y desmarca lo que deba quedarse. Primero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
+        "data": {
+          "accept_left": "Restaurar el resto de todos modos"
+        },
+        "sections": {
+          "sound": {
+            "name": "Sonido ({sound_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "speakers": {
+            "name": "Altavoces ({speakers_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          },
+          "eq": {
+            "name": "Ecualizador gráfico ({eq_count})",
+            "data": {
+              "changes": "Restaurar"
+            }
+          }
+        },
+        "submit": "Restaurar"
+      },
+      "backup_by_hand": {
+        "title": "Ahora no se puede restaurar nada",
+        "description": "Distinto de la copia, pero ahora no se puede escribir ({left_count}):\n\n{left}"
+      },
+      "backup_done": {
+        "title": "Copia restaurada",
+        "description": "Escritos y confirmados por el receptor: {count}.\n\nPara volver atrás, restaura la copia *Antes de restaurar*."
+      },
+      "backup_left": {
+        "title": "Comprueba el receptor",
+        "description": "Distinto de la copia ({left_count}). Ajústalo en el receptor, o restaura la copia otra vez mientras suena una película o música con el sonido adecuado:\n\n{left}\n\nRestaurados: {count}. Para volver atrás, restaura la copia *Antes de restaurar*."
+      },
+      "backup_delete": {
+        "title": "Eliminar copias",
+        "description": "Las copias eliminadas no se pueden recuperar.",
+        "data": {
+          "backups": "Copias"
+        },
+        "submit": "Eliminar"
       }
     },
     "error": {
       "turn_on_above_max": "El volumen al encender supera el volumen máximo.",
       "duplicate_name": "Dos entradas tendrían el mismo nombre.",
-      "activity_incomplete": "Una actividad necesita un nombre, una zona y una entrada."
+      "activity_incomplete": "Una actividad necesita un nombre, una zona y una entrada.",
+      "backup_accept_left": "Activa esto para seguir, o cierra la ventana: todavía no ha cambiado nada.",
+      "backup_nothing_chosen": "Marca al menos un ajuste."
     },
     "abort": {
       "not_connected": "El receptor no está conectado. Sus fuentes y modos de sonido se leen del aparato; inténtalo de nuevo cuando esté encendido.",
       "no_sound_modes": "El receptor aún no ha informado de ningún modo de sonido.",
       "test_not_connected": "El receptor no está conectado. La prueba de comandos necesita su conexión telnet; inténtalo de nuevo cuando esté encendido.",
       "no_hidden_entities": "Este receptor no tiene entidades ocultas.",
-      "moved_back": "Se está deshaciendo el traslado: Denon AVR Plus se desactiva y la entrada antigua se activa de nuevo."
+      "moved_back": "Se está deshaciendo el traslado: Denon AVR Plus se desactiva y la entrada antigua se activa de nuevo.",
+      "backup_not_connected": "Inténtalo de nuevo cuando el receptor esté conectado. Sus ajustes se leen y se escriben por la conexión de control.",
+      "backup_main_zone_off": "Enciende la zona principal e inténtalo de nuevo. En espera, el receptor no acepta ajustes.",
+      "backup_same": "No hay nada que hacer: el receptor está ajustado como en esta copia.",
+      "backup_none": "Crea primero una copia. Todavía no hay ninguna.",
+      "backup_failed": "Inténtalo de nuevo. La copia o la comparación no terminó; el motivo está en el registro.",
+      "backup_place_changed": "Inicia la restauración de nuevo: la entrada, el preajuste de altavoces o la unidad de las distancias han cambiado desde la comparación. No se ha escrito nada.",
+      "backup_no_answer": "Inténtalo de nuevo en un momento. El receptor está conectado, pero no responde; no se ha escrito nada.",
+      "backup_broken": "Comprueba el receptor: la escritura terminó con un error y algunos ajustes pueden haber cambiado. Para volver atrás, restaura la copia *Antes de restaurar*. El motivo está en el registro."
     },
     "progress": {
       "test_part_1": "**Leer funciones**\n\nAhora: {current}\n\n→ Leer funciones  \n○ Probar en silencio  \n○ Probar lo que se oye y se ve\n\nSolo lee; nada cambia.",
       "test_part_2": "**Probar en silencio**\n\nAhora: {current}\n\n✓ Leer funciones  \n→ Probar en silencio  \n○ Probar lo que se oye y se ve\n\nTono, imagen, temporizadores y pantalla cambian un momento y se restablecen. Cerrar la ventana detiene la prueba y restablece todo.",
-      "test_part_3": "**Probar lo que se oye y se ve**\n\nAhora: {current}\n\n✓ Leer funciones  \n✓ Probar en silencio  \n→ Probar lo que se oye y se ve\n\nSilencio, altavoces, salida HDMI, sintonizador, Zona 2 y el menú de configuración en el televisor cambian un momento y se restablecen. Cerrar la ventana detiene la prueba y restablece todo."
+      "test_part_3": "**Probar lo que se oye y se ve**\n\nAhora: {current}\n\n✓ Leer funciones  \n✓ Probar en silencio  \n→ Probar lo que se oye y se ve\n\nSilencio, altavoces, salida HDMI, sintonizador, Zona 2 y el menú de configuración en el televisor cambian un momento y se restablecen. Cerrar la ventana detiene la prueba y restablece todo.",
+      "backup_making": "**Leyendo los ajustes**\n\nNo cambia nada.",
+      "backup_compare": "**Comparando**\n\nSolo lee; no cambia nada.",
+      "backup_writing": "**Restaurando**\n\nSe guardan los ajustes actuales y después se escriben los cambios. Continúa aunque cierres la ventana."
     }
   },
   "entity": {
@@ -2131,6 +2260,23 @@
         "no": "No",
         "1sp": "1",
         "2sp": "2"
+      }
+    },
+    "backup_item": {
+      "options": {
+        "level": "Nivel medido",
+        "input": "Nombre de la entrada",
+        "input_hidden": "Entrada oculta",
+        "quick_select": "Nombre de Quick Select",
+        "before_restore": "Antes de restaurar"
+      }
+    },
+    "backup_reason": {
+      "options": {
+        "other_input": "Para restaurar también estos, elige primero la entrada de la copia",
+        "other_preset": "Para restaurar también estos, elige primero el preajuste de altavoces de la copia",
+        "not_now": "El receptor no acepta o no comunica estos ahora",
+        "by_hand": "Pon estos tú mismo, en el receptor o en su configuración web"
       }
     }
   },

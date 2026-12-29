@@ -251,6 +251,19 @@ class Discovery:
             return control_id in self.answered
         return self.supports(feature or "") or control_id in self.answered
 
+    def is_set_up(self, code: str) -> bool:
+        """Whether a channel's speaker is set up; the receiver reports every channel it has.
+
+        The AVR-X2000 names the surround distances SLA and SRA (speaker set A).
+        """
+
+        configured = self.configured_channels
+        return (
+            not configured
+            or code in configured
+            or (code.endswith("A") and code[:-1] in configured)
+        )
+
     def visible_sources(self) -> list[SourceDescriptor]:
         """Return the sources that are not hidden by the user."""
 

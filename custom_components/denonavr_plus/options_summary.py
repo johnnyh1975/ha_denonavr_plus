@@ -50,6 +50,7 @@ def summary(
     zones: list[str],
     sound_modes: list[str],
     hidden: dict[str, int],
+    backups: list[dict[str, Any]],
 ) -> dict[str, str]:
     """The values of every entry's text; also of those not offered now."""
 
@@ -86,6 +87,7 @@ def summary(
         "activities": names([item.name for item in activities.activities(options)]),
         "groups_shown": str(sum(group in groups for group in offered)),
         "groups_all": str(len(offered)),
+        "backups": str(len(backups)),
         "telnet": YES if device is not None and device.telnet_connected else NO,
         "heos": _heos(device),
     }

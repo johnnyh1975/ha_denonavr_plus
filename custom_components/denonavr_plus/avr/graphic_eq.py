@@ -251,6 +251,43 @@ class GraphicEqController:
         await self._apply_payload(adjust_payload(self._grammar, self._channel, bands))
         self._pending.clear()
 
+    async def async_read_curves(
+        self, on_progress: Callable[[float], None] | None = None
+    ) -> dict[int, dict[str, float]]:
+        """Every channel's curve in the current speaker selection.
+
+        Neither the channel being edited nor its staged edits change. A curve
+        that is not complete is left out: it could not be written back.
+        """
+
+        if not self.supported or self.state.speaker_selection is None:
+            return {}
+        curves: dict[int, dict[str, float]] = {}
+        param = self._grammar.get("channel_read_param", "opt1")
+        channels = channel_options(
+            self._grammar, self.state.speaker_selection, self.state.selectable
+        )
+        for done, (channel, _label) in enumerate(channels, 1):
+            xml = await self._webconfig.async_get(
+                self._section(), self._type(), {param: str(channel), "opt2": "0"}
+            )
+            found = parse(xml or "", self._grammar)
+            if found.channel_index == channel and len(found.bands) == len(
+                band_tags(self._grammar)
+            ):
+                curves[channel] = found.bands
+            if on_progress is not None:
+                on_progress(done / len(channels))
+        return curves
+
+    async def async_write_curve(self, channel: int, bands: dict[str, float]) -> None:
+        """Write one channel's whole curve; the channel being edited stays chosen."""
+
+        if set(bands) != set(band_tags(self._grammar)):
+            # The missing ones would become 0 dB.
+            raise SetupWriteError("graphic EQ")
+        await self._apply_payload(adjust_payload(self._grammar, channel, bands))
+
     def _forget_curve(self) -> None:
         """Another channel is edited: its curve is unknown until it is read."""
 

@@ -717,6 +717,16 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             self._reply_listeners.remove(listen)
         return replies
 
+    async def async_all_sent(self, wait: float) -> bool:
+        """Wait until nothing is queued any more; False when it takes longer than `wait`."""
+
+        until = asyncio.get_running_loop().time() + wait
+        while self._telnet.queued:
+            if asyncio.get_running_loop().time() >= until:
+                return False
+            await asyncio.sleep(0.05)
+        return True
+
     async def async_check_capabilities(
         self,
         on_progress: Callable[[float], None] | None = None,
