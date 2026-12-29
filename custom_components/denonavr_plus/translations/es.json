@@ -142,7 +142,7 @@
           "official_volume_scale": "Escala de volumen de la integración oficial"
         },
         "data_description": {
-          "official_volume_scale": "Activado: 100 % equivale a +20 dB y 0 % a −80 dB, como en la integración oficial Denon AVR, para que los volúmenes de las automatizaciones suenen igual tras el cambio. Desactivado: de 0 a 100 % abarca todo el rango del receptor hasta su máximo."
+          "official_volume_scale": "0 % es −80 dB y 100 % es +20 dB. Los volúmenes de tus automatizaciones suenan como antes."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
-              "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
+              "max_volume": "En dB. Home Assistant no sube más; los botones del receptor sí pueden. Vacío: sin límite.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
-              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "announce_volume": "Volumen de los avisos (texto a voz con announce), en dB. Vacío: el volumen actual. Tras el aviso se restauran el volumen, la entrada y el encendido.",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "announce_chime": "Primero suena un breve aviso y el anuncio cuando termina. A través de Music Assistant es el aviso propio de Music Assistant.",
-              "chime_url": "Un sonido propio en lugar del aviso de la integración. Vacío: el aviso de la integración, servido por Home Assistant; el receptor debe alcanzar la URL local de Home Assistant.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "volume_step": "En dB, para subir y bajar el volumen. Vacío: el paso del receptor (0,5 dB).",
+              "announce_volume": "En dB. Vacío: el volumen actual.",
+              "volume_per_input": "Cada entrada recupera el volumen con el que sonó por última vez.",
+              "announce_chime": "Primero suena un breve aviso. Music Assistant usa el suyo.",
+              "chime_url": "Tu propio sonido, en una dirección que el receptor alcance. Vacío: el aviso de la integración.",
+              "largest_jump": "En dB. Un salto mayor sube despacio, 5 dB por segundo. Vacío: sin límite."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
-              "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
+              "max_volume": "En dB. Home Assistant no sube más; los botones del receptor sí pueden. Vacío: sin límite.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
-              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "volume_step": "En dB, para subir y bajar el volumen. Vacío: el paso del receptor (0,5 dB).",
+              "volume_per_input": "Cada entrada recupera el volumen con el que sonó por última vez.",
+              "largest_jump": "En dB. Un salto mayor sube despacio, 5 dB por segundo. Vacío: sin límite."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Mayor subida de golpe"
             },
             "data_description": {
-              "max_volume": "Home Assistant nunca sube el volumen de esta zona por encima, en dB tal como lo muestra el receptor (0 dB es la referencia). Los botones del receptor no se limitan.",
+              "max_volume": "En dB. Home Assistant no sube más; los botones del receptor sí pueden. Vacío: sin límite.",
               "turn_on_volume": "Se aplica cuando Home Assistant enciende esta zona, en dB.",
-              "volume_step": "dB por cada subida o bajada de volumen desde Home Assistant. Vacío: el paso propio del receptor (0,5 dB).",
-              "volume_per_input": "Cuando la zona, encendida, cambia a otra entrada, vuelve el volumen con el que reprodujo esa entrada por última vez. Al encender la zona se mantiene el volumen de encendido; el volumen propio de una actividad tiene prioridad.",
-              "largest_jump": "Si una orden de volumen fuera a subir esta zona más dB de una vez (un control deslizante, una automatización, un asistente de voz, un agente de IA, Music Assistant), sube en su lugar a 5 dB por segundo. Bajar es inmediato. Vacío: sin límite."
+              "volume_step": "En dB, para subir y bajar el volumen. Vacío: el paso del receptor (0,5 dB).",
+              "volume_per_input": "Cada entrada recupera el volumen con el que sonó por última vez.",
+              "largest_jump": "En dB. Un salto mayor sube despacio, 5 dB por segundo. Vacío: sin límite."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Entrada para el televisor"
         },
         "data_description": {
-          "zones": "Una zona no seleccionada no tiene reproductor multimedia, volumen ni sensor de fuente; sus entidades se eliminan.",
-          "main_off_standby": "Al apagar la zona principal desde Home Assistant, todo el receptor pasa a espera y ninguna otra zona sigue sonando. Sin esta opción solo se apaga la zona principal.",
-          "settings_turn_on": "Un ajuste de la zona principal cambiado desde Home Assistant con el receptor en espera enciende primero la zona principal, porque el receptor no acepta ajustes en espera. Sin esta opción, el ajuste indica que el receptor está en espera.",
-          "source_in_standby": "Al elegir desde Home Assistant una entrada para la zona principal apagada, el receptor sigue en reposo, como con el mando; después se enciende con esa entrada. Un AVR-X2700H acepta una entrada en reposo; en otros modelos aún no está confirmado. Sin esta opción, elegir una entrada enciende la zona principal.",
-          "television": "El televisor en la salida HDMI de la zona principal. En TV Audio, «¿Por qué no hay sonido?» indica entonces cuándo suena por sus propios altavoces y, con un televisor LG webOS, pasa su sonido al receptor (ARC).",
-          "tv_input": "Con un televisor elegido: al encenderse, la zona principal se enciende y cambia a esta entrada; al apagarse mientras la zona principal reproduce esta entrada, la zona principal se apaga. Las demás zonas siguen sonando, salvo con «Apagar la zona principal pone el receptor en espera» activado. Vacío: la zona principal no sigue al televisor."
+          "zones": "Una zona no seleccionada pierde su dispositivo y sus entidades.",
+          "main_off_standby": "Al apagar la zona principal desde Home Assistant se apagan también las demás zonas.",
+          "settings_turn_on": "Cambiar un ajuste en reposo enciende primero la zona principal.",
+          "source_in_standby": "Elegir una entrada deja el receptor en reposo. Confirmado solo en un AVR-X2700H.",
+          "television": "El televisor en la salida HDMI de la zona principal. «¿Por qué no hay sonido?» lo comprueba entonces también.",
+          "tv_input": "La zona principal se enciende con el televisor en esta entrada y se apaga con él. Vacío: no lo hace."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Selects y favoritos en el menú de fuentes"
         },
         "data_description": {
-          "source_shortcuts": "Los Quick Selects, las emisoras favoritas (receptores de 2012 a 2014) y los favoritos HEOS de la zona principal siguen a las entradas en su menú de fuentes."
+          "source_shortcuts": "Siguen a las entradas en el menú de fuentes de la zona principal."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Selecciona todos para mostrar también los modos que se ofrezcan después.",
-          "readable_sound_modes": "Nombres cortos como Dolby Surround en lugar de Dolby Audio - DD + DSur del receptor. Los nombres del receptor siguen eligiendo un modo, en el reproductor y en el selector de modo de sonido."
+          "readable_sound_modes": "Dolby Surround en lugar de Dolby Audio - DD + DSur del receptor."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Reproductor vinculado",
-        "description": "**{input}**: el reproductor del dispositivo conectado a esta entrada. Déjalo vacío para desvincular la entrada; los interruptores no tienen efecto entonces. Enviar guarda el vínculo.",
+        "description": "Vincula el dispositivo de **{input}** con el receptor. Vacío quita el vínculo.",
         "data": {
           "player": "Reproductor multimedia",
           "follow": "La zona principal cambia a esta entrada cuando el reproductor empieza",
@@ -305,11 +305,11 @@
           "off_after": "Apagar tras estos minutos sin reproducir"
         },
         "data_description": {
-          "player": "Su título, carátula, posición y estado aparecen en cada zona que reproduce esta entrada; reproducir, pausar, saltar y buscar se envían a él.",
-          "follow": "Cuando el reproductor empieza, la zona principal se enciende si hace falta y cambia aquí. Los reproductores vinculados que ninguna zona reproduce se pausan entonces, también cuando la zona principal cambia a mano o con el mando a otra entrada con reproductor vinculado. Un reproductor que empieza en los 5 segundos siguientes a un cambio se pausa en su lugar. Un inicio solo cuenta tras 3 segundos de reproducción, para que un timbre o un aviso breve no cambie la entrada.",
-          "full_volume": "El volumen se ajusta en el receptor: mientras una zona encendida reproduce esta entrada, el reproductor se pone al volumen máximo y sin silencio, y de nuevo cada vez que cambia su volumen. No para un dispositivo con altavoces propios, como un televisor: sonaría allí al volumen máximo.",
-          "power": "Cuando una zona cambia a esta entrada, el reproductor se enciende si está apagado; cuando se apagan todas las zonas que lo reproducían, el reproductor también se apaga. Si una zona solo cambia de entrada, sigue encendido.",
-          "off_after": "Si el reproductor se ha detenido (en pausa, inactivo, apagado o en espera; un televisor que solo indica encendido cuenta como en uso) y una zona sigue en esta entrada, esa zona se apaga tras estos minutos. Cambiar el volumen reinicia la espera y otra entrada la termina; tras reiniciar Home Assistant la espera empieza de nuevo. Vacío o 0: nunca."
+          "player": "El título, la carátula y los controles vienen de este dispositivo.",
+          "follow": "La enciende si hace falta y pausa los demás reproductores vinculados.",
+          "full_volume": "El volumen se ajusta en el receptor. No para un televisor: sonaría al volumen máximo.",
+          "power": "Se enciende con la entrada y se apaga con la última zona que la reproduce.",
+          "off_after": "Apaga la zona. Vacío: nunca."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Leer los ajustes de configuración cada"
         },
         "data_description": {
-          "poll_interval": "Cada cuánto se comprueba el receptor por HTTP mientras telnet está conectado, en segundos. Los cambios llegan de todos modos al instante por telnet; si telnet está cortado, se comprueba cada 10 segundos.",
-          "heos": "Muestra título, artista y carátula de las fuentes de red y ofrece reproducir, pausar y saltar. Desactívalo si otro programa necesita la conexión HEOS o no usas fuentes de red.",
-          "http_only": "Nunca abre la conexión telnet, para un receptor cuya única sesión telnet ocupa otro programa. Encendido, volumen, silencio, fuente y los ajustes leídos por HTTP siguen disponibles y siguen los cambios en el receptor en 10 segundos; todo lo demás no está disponible. La información de la señal y los ajustes de configuración no se vuelven a leer por sí solos.",
-          "setup_refresh": "El ecualizador gráfico, la configuración de vídeo y la asignación de amplificadores se leen al establecer la conexión y después de cada cambio desde Home Assistant. Esto además los lee cada tantos minutos, para notar los cambios hechos en el menú del receptor; 0 los lee solo entonces."
+          "poll_interval": "En segundos. Los cambios llegan de todos modos al instante por telnet.",
+          "heos": "Título, carátula y controles de las fuentes de red. Desactívalo si otro programa necesita HEOS.",
+          "http_only": "Deja la conexión telnet a otro programa. Funcionan menos ajustes.",
+          "setup_refresh": "En minutos. Nota los cambios de ecualizador, vídeo y amplificadores en el menú del receptor."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Vincular un reproductor a una entrada",
-        "description": "Mientras suena la entrada, su zona muestra el título, la carátula, la posición y el estado del reproductor vinculado, y reproducir, pausar, saltar y buscar se envían a él. El encendido, el volumen y la entrada siguen en el receptor. Una entrada con reproductor lo muestra tras la flecha. La entrada de red admite el reproductor de Music Assistant: su cola y su biblioteca vienen entonces con él. Una búsqueda por voz en el receptor también busca en los reproductores vinculados que pueden hacerlo, como Music Assistant.",
+        "description": "La zona muestra entonces el título y la carátula del dispositivo. Para la entrada de red, elige el reproductor de Music Assistant.",
         "data": {
           "input": "Entrada"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Reproduciendo o inactivo según la señal de entrada"
         },
         "data_description": {
-          "pause_on_off": "Al apagar una zona en Home Assistant se pausa el reproductor vinculado de la entrada que reproducía, para que no siga sonando sin que nadie lo oiga. No mientras otra zona siga reproduciendo esa entrada.",
-          "signal_state": "Una zona en una entrada sin reproductor vinculado muestra «Reproduciendo» mientras la entrada lleva señal e «Inactivo» sin ella, en lugar de «Encendido». Las fuentes de red y el sintonizador mantienen su propio estado. Experimental: puede que no todos los receptores avisen cuando termina una señal. Una fuente HDMI que muestra su menú suele enviar también una señal."
+          "pause_on_off": "Salvo que otra zona siga reproduciendo esa entrada.",
+          "signal_state": "Para entradas sin reproductor vinculado. Experimental: puede que no todos los receptores avisen cuando termina una señal."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Vacío: el modo de sonido queda como está.",
-          "volume_db": "En dB en la escala del receptor. Vacío: el volumen de encendido o el volumen tal como está. Se mantiene por debajo del volumen máximo de la zona.",
+          "volume_db": "En dB. Vacío: el volumen de encendido o el volumen actual.",
           "hdmi_output": "Vacío: la salida queda como está.",
-          "audio_delay": "Para sincronizar el sonido con la imagen de esta actividad. Vacío: el retardo queda como está. Auto Lip Sync del receptor puede anularlo.",
+          "audio_delay": "Para sincronizar con la imagen; Auto Lip Sync puede anularlo. Vacío: queda como está.",
           "clarity": "Encender o apagar el interruptor de claridad de voz, o dejarlo.",
-          "wake_player": "Enciende el reproductor multimedia vinculado a la entrada (Configurar → Reproducción), como un reproductor de streaming.",
-          "wake_entity": "Otro dispositivo que encender, como el televisor cuando el reproductor vinculado a la entrada es un reproductor de streaming.",
-          "max_volume_db": "Mientras dura la actividad (hasta que su zona se apaga, deja su entrada o empieza otra actividad), Home Assistant no pone un volumen mayor y baja la zona si el mando del receptor la sube. En dB como lo muestra el receptor. Vacío: sin límite propio."
+          "wake_player": "Por ejemplo una caja de streaming, vinculada en Configurar → Reproducción.",
+          "wake_entity": "Otro dispositivo, por ejemplo el televisor.",
+          "max_volume_db": "En dB, también para el mando del receptor. Vacío: sin límite propio."
         }
       },
       "quiet": {
         "title": "Modo silencioso",
-        "description": "Mientras el modo silencioso está activo, Home Assistant mantiene las zonas elegidas en el límite o por debajo y las baja si suenan más fuerte, también cuando se sube el volumen en el receptor. Está activo mientras alguna de las entidades elegidas esté encendida, o al encenderlo con el interruptor Modo silencioso.",
+        "description": "Mantiene más bajas las zonas elegidas, también cuando alguien sube el volumen en el receptor.",
         "data": {
           "quiet_zones": "Zonas",
           "quiet_when": "Activo mientras alguna de estas esté encendida",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "Las zonas a las que se aplica; sin ninguna no hay interruptor Modo silencioso.",
-          "quiet_when": "Sensores binarios, ayudantes, interruptores o programaciones, como la habitación de un niño ocupada o alguien al teléfono. Vacío: solo lo enciende el interruptor.",
-          "quiet_max_volume": "El volumen máximo en estas zonas mientras está activo, en dB como lo muestra el receptor. Después no se vuelve a subir.",
-          "quiet_clarity": "Enciende la claridad de voz con el modo silencioso y la apaga después, si la encendió él."
+          "quiet_when": "Por ejemplo un sensor en el cuarto de un niño, una llamada o un horario. Vacío: solo el interruptor.",
+          "quiet_max_volume": "En dB. Una zona más alta se baja y después se queda así.",
+          "quiet_clarity": "Se apaga después, si la encendió el modo silencioso."
         }
       },
       "sound_rules": {
         "title": "Sonido según la señal",
-        "description": "Cuando cambia el tipo de señal de la zona principal, el receptor pasa al modo de sonido elegido para ella. Un modo elegido a mano se mantiene hasta el siguiente cambio de señal. Vacío: ese tipo no cambia nada.",
+        "description": "La zona principal cambia cuando cambia el tipo de señal. Hasta entonces vale el modo elegido a mano.",
         "data": {
           "sound_for_stereo": "Estéreo",
           "sound_for_multichannel": "Multicanal",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minutos con la sala vacía"
             },
             "data_description": {
-              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
-              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
-              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
-              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+              "fade_out": "En segundos. Cambiar el volumen mientras tanto deja la zona encendida. Vacío: sin atenuar.",
+              "sleep_fade": "En segundos. Después el receptor se apaga solo. Vacío: sin atenuar.",
+              "empty_room": "Los sensores de ocupación, movimiento o presencia de la sala. Uno no disponible cuenta como alguien presente.",
+              "empty_minutes": "Un cambio de volumen o de entrada reinicia la espera."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minutos con la sala vacía"
             },
             "data_description": {
-              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
-              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
-              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
-              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+              "fade_out": "En segundos. Cambiar el volumen mientras tanto deja la zona encendida. Vacío: sin atenuar.",
+              "sleep_fade": "En segundos. Después el receptor se apaga solo. Vacío: sin atenuar.",
+              "empty_room": "Los sensores de ocupación, movimiento o presencia de la sala. Uno no disponible cuenta como alguien presente.",
+              "empty_minutes": "Un cambio de volumen o de entrada reinicia la espera."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minutos con la sala vacía"
             },
             "data_description": {
-              "fade_out": "Segundos durante los que, al apagar la zona desde Home Assistant, primero se baja 40 dB. Cambiar el volumen o encender la zona mientras tanto la deja encendida. Cuando la zona vuelve a encenderse con el volumen atenuado, vuelve el volumen de antes.",
-              "sleep_fade": "Segundos antes del fin del temporizador de apagado del receptor durante los que la zona baja 40 dB; después el receptor se apaga solo.",
-              "empty_room": "Sensores de ocupación, movimiento o presencia que están activos mientras hay alguien en la sala. Cuando todos llevan inactivos los minutos de abajo, la zona se apaga, con su atenuación. No disponible cuenta como que hay alguien.",
-              "empty_minutes": "Minutos que todos los sensores deben estar inactivos. Un cambio de volumen o de entrada entretanto reinicia la espera."
+              "fade_out": "En segundos. Cambiar el volumen mientras tanto deja la zona encendida. Vacío: sin atenuar.",
+              "sleep_fade": "En segundos. Después el receptor se apaga solo. Vacío: sin atenuar.",
+              "empty_room": "Los sensores de ocupación, movimiento o presencia de la sala. Uno no disponible cuenta como alguien presente.",
+              "empty_minutes": "Un cambio de volumen o de entrada reinicia la espera."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "La zona principal"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant no tiene conexión con el receptor en este momento y no puede comprobarlo."
+      "message": "Revisa la red del receptor, otros programas que lo controlan y que «Solo HTTP» esté desactivado: sin la conexión de control no se puede comprobar nada."
     },
     "no_sound_zone_off": {
       "message": "{zone} está apagada."
@@ -1733,10 +1733,10 @@
       "message": "{zone} estaba silenciada; el sonido vuelve a estar activo."
     },
     "no_sound_volume_low": {
-      "message": "El volumen es muy bajo ({volume})."
+      "message": "Sube el volumen: está muy bajo ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} reproduce lo mismo que la zona principal, y la zona principal está apagada."
+      "message": "Enciende la zona principal o elige otra entrada para {zone}: reproduce lo mismo que la zona principal, que está apagada."
     },
     "no_sound_refused_input": {
       "message": "{zone} no puede reproducir {input}; el receptor ya lo rechazó. Elige otra entrada."
@@ -1748,10 +1748,10 @@
       "message": "El audio HDMI iba al televisor; ahora vuelve al receptor."
     },
     "no_sound_speakers_b": {
-      "message": "Están seleccionados los altavoces B; si no hay nada conectado, los altavoces A quedan en silencio."
+      "message": "Selecciona los altavoces A, si no hay nada conectado en B: solo están activos los B y los A quedan en silencio."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} en {input} no está reproduciendo."
+      "message": "Inicia la reproducción en {player}: no está reproduciendo en {input}."
     },
     "no_sound_no_signal": {
       "message": "El receptor no recibe audio de {input}: ¿está el dispositivo encendido y reproduciendo?"
@@ -1802,7 +1802,7 @@
       "message": "El receptor no llega a ningún router: las fuentes de red no pueden sonar. Revisa su cable de red o su Wi-Fi."
     },
     "no_sound_no_internet": {
-      "message": "El receptor llega a su router pero no a internet: los servicios de streaming y la radio por internet no pueden sonar."
+      "message": "Revisa el router y su acceso a internet: el receptor llega al router pero no a internet, así que los servicios de streaming y la radio por internet no pueden sonar."
     },
     "picture_check_title": {
       "message": "Comprobación de imagen"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "El {model} no acepta una conexión de control",
-      "description": "El {model} responde en la red, pero desde hace varios minutos no acepta una conexión telnet en el puerto 23. Mientras tanto, los reproductores multimedia solo funcionan a través de la interfaz web: encendido, volumen, silencio y fuente, con hasta 10 segundos de retraso. Desde 2013 también se leen allí el modo de sonido y el control de tono, desde 2014 MultEQ, Dynamic EQ y Dynamic Volume y, si el receptor responde a ellos, otros ajustes como el nivel del subwoofer, el límite de volumen, el modo Eco y el brillo de la pantalla. Los demás ajustes no están disponibles.\n\nEl receptor solo permite una conexión telnet a la vez. Causas habituales:\n\n- Otra integración u otro programa ocupa esa conexión, por ejemplo la integración oficial Denon AVR u otro sistema de domótica. Elimínala o desactívala para este receptor.\n- La app Denon o Marantz AVR Remote mientras su pantalla del sintonizador está abierta. Cierra esa pantalla o la app.\n- Una regla del cortafuegos o de la VLAN bloquea el puerto 23 entre Home Assistant y el receptor, mientras que los puertos web están abiertos.\n\nEl mensaje desaparece por sí solo en cuanto la conexión vuelve a funcionar."
+      "description": "Desactiva la otra integración o app que controla el receptor: solo admite una conexión. Si no hay ninguna, permite el puerto 23 desde Home Assistant.\n\nHasta entonces solo funciona lo básico del {model}, con hasta 10 segundos de retraso. El mensaje desaparece por sí solo."
     },
     "telnet_unstable": {
       "title": "La conexión de control con el {model} se corta una y otra vez",
-      "description": "La conexión telnet con el {model} se ha cortado varias veces en {minutes} minutos. Vuelve cada vez, pero los cambios hechos en el receptor o en otras aplicaciones llegan tarde a Home Assistant, y los comandos enviados en ese momento pueden perderse.\n\nEl receptor solo admite una conexión telnet a la vez. Causas habituales:\n\n- Otra integración u otro programa se conecta de vez en cuando al puerto telnet del receptor, por ejemplo la integración oficial Denon AVR con telnet activado, o un complemento que lee los ajustes del receptor. Elimínalo, desactiva su uso de telnet o usa solo uno de ellos para este receptor.\n- La aplicación Denon o Marantz AVR Remote mientras su pantalla del sintonizador está abierta. Cierra esa pantalla o la aplicación.\n- Una conexión de red inestable con el receptor, por ejemplo un Wi-Fi débil. Un cable o un Wi-Fi mejor ayuda.\n\nLos diagnósticos de esta integración indican cuándo se cortó la conexión. El mensaje desaparece por sí solo en cuanto la conexión se mantiene {minutes} minutos."
+      "description": "Deja que solo una integración o app controle el receptor. Si solo hay una, usa un cable o un Wi-Fi mejor.\n\nLa conexión con el {model} se ha cortado varias veces en {minutes} minutos, por lo que los cambios llegan tarde y se pueden perder comandos. El mensaje desaparece cuando la conexión se mantiene {minutes} minutos."
     },
     "capability_check": {
       "title": "{model}: tipo de receptor aún no descrito",

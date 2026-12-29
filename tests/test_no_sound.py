@@ -48,7 +48,7 @@ async def test_a_silent_zone_is_explained_and_fixed_where_safe(
         "speakers_b",
     ]
     assert found[0]["message"] == "The main zone is off."
-    assert found[2]["message"] == "The volume is very low (-65 dB)."
+    assert found[2]["message"] == "Turn the volume up: it is very low (-65 dB)."
     assert not any(item["fixed"] for item in found)
 
     telnet = FakeTelnet.instances[-1]
@@ -65,7 +65,7 @@ async def test_a_volume_of_zero_is_named(hass: HomeAssistant, loaded_entry: Mock
     """0 on the receiver's scale is its lowest volume, not an unknown one."""
     await _push(hass, "PWON", "ZMON", "MUOFF", "MV00", "SIBD")
     found = await _why(hass, loaded_entry)
-    assert found[0]["message"] == "The volume is very low (-80 dB)."
+    assert found[0]["message"] == "Turn the volume up: it is very low (-80 dB)."
 
 
 async def test_no_signal_and_the_linked_player(
@@ -84,7 +84,7 @@ async def test_no_signal_and_the_linked_player(
     )
     found = await _why(hass, loaded_entry)
     assert [item["check"] for item in found] == ["player_not_playing", "no_signal"]
-    assert found[0]["message"] == f"Shield on {source} is not playing."
+    assert found[0]["message"] == f"Start playback on Shield: it is not playing on {source}."
 
     hass.states.async_set("media_player.shield", "playing", {"friendly_name": "Shield"})
     found = await _why(hass, loaded_entry)

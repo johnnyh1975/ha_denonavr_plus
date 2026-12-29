@@ -142,7 +142,7 @@
           "official_volume_scale": "Scala del volume dell'integrazione ufficiale"
         },
         "data_description": {
-          "official_volume_scale": "Attivo: 100 % corrisponde a +20 dB e 0 % a −80 dB, come nell'integrazione ufficiale Denon AVR, così i volumi nelle automazioni restano uguali dopo il passaggio. Disattivo: da 0 a 100 % copre l'intera gamma del sintoamplificatore fino al suo massimo."
+          "official_volume_scale": "0 % è −80 dB e 100 % è +20 dB. I volumi delle tue automazioni restano come prima."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
-              "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
+              "max_volume": "In dB. Home Assistant non va oltre; i tasti del sintoamplificatore sì. Vuoto: nessun limite.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
-              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "announce_volume": "Volume degli annunci (sintesi vocale con announce), in dB. Vuoto: il volume attuale. Dopo l'annuncio vengono ripristinati volume, ingresso e accensione.",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
-              "announce_chime": "Prima suona un breve segnale e l'annuncio quando è finito. Tramite Music Assistant è il segnale di Music Assistant.",
-              "chime_url": "Un suono tuo al posto del segnale dell'integrazione. Vuoto: il segnale dell'integrazione, fornito da Home Assistant; il ricevitore deve raggiungere l'URL locale di Home Assistant.",
-              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un cursore, un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
+              "volume_step": "In dB, per alzare e abbassare il volume. Vuoto: il passo del sintoamplificatore (0,5 dB).",
+              "announce_volume": "In dB. Vuoto: il volume attuale.",
+              "volume_per_input": "Ogni ingresso ritrova il volume con cui ha suonato l'ultima volta.",
+              "announce_chime": "Prima suona un breve segnale. Music Assistant usa il proprio.",
+              "chime_url": "Un tuo suono, a un indirizzo raggiungibile dal sintoamplificatore. Vuoto: il segnale dell'integrazione.",
+              "largest_jump": "In dB. Un salto maggiore sale lentamente, 5 dB al secondo. Vuoto: nessun limite."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
-              "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
+              "max_volume": "In dB. Home Assistant non va oltre; i tasti del sintoamplificatore sì. Vuoto: nessun limite.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
-              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
-              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un cursore, un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
+              "volume_step": "In dB, per alzare e abbassare il volume. Vuoto: il passo del sintoamplificatore (0,5 dB).",
+              "volume_per_input": "Ogni ingresso ritrova il volume con cui ha suonato l'ultima volta.",
+              "largest_jump": "In dB. Un salto maggiore sale lentamente, 5 dB al secondo. Vuoto: nessun limite."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Salto massimo verso l'alto"
             },
             "data_description": {
-              "max_volume": "Home Assistant non imposta mai il volume di questa zona più in alto, in dB come lo mostra il sintoamplificatore (0 dB è il riferimento). I tasti del sintoamplificatore non sono limitati.",
+              "max_volume": "In dB. Home Assistant non va oltre; i tasti del sintoamplificatore sì. Vuoto: nessun limite.",
               "turn_on_volume": "Impostato quando Home Assistant accende questa zona, in dB.",
-              "volume_step": "dB per ogni aumento o riduzione del volume da Home Assistant. Vuoto: il passo del sintoamplificatore (0,5 dB).",
-              "volume_per_input": "Quando la zona, accesa, passa a un altro ingresso, torna il volume con cui ha riprodotto quell'ingresso l'ultima volta. All'accensione resta il volume di accensione; il volume di un'attività ha la precedenza.",
-              "largest_jump": "Se un comando di volume alzasse questa zona di più dB in una volta (un cursore, un'automazione, un assistente vocale, un agente IA, Music Assistant), sale invece a 5 dB al secondo. Abbassare è immediato. Vuoto: nessun limite."
+              "volume_step": "In dB, per alzare e abbassare il volume. Vuoto: il passo del sintoamplificatore (0,5 dB).",
+              "volume_per_input": "Ogni ingresso ritrova il volume con cui ha suonato l'ultima volta.",
+              "largest_jump": "In dB. Un salto maggiore sale lentamente, 5 dB al secondo. Vuoto: nessun limite."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Ingresso per il televisore"
         },
         "data_description": {
-          "zones": "Una zona non selezionata non ha lettore multimediale, volume né sensore della sorgente; le sue entità vengono rimosse.",
-          "main_off_standby": "Spegnendo la zona principale da Home Assistant, tutto il sintoamplificatore va in standby e nessun'altra zona continua a suonare. Senza questa opzione si spegne solo la zona principale.",
-          "settings_turn_on": "Un'impostazione della zona principale cambiata da Home Assistant con il sintoamplificatore in standby accende prima la zona principale, perché in standby il sintoamplificatore non accetta impostazioni. Senza questa opzione, l'impostazione segnala che il sintoamplificatore è in standby.",
-          "source_in_standby": "Scegliere da Home Assistant un ingresso per la zona principale spenta lascia il ricevitore in standby, come con il telecomando; poi si accende con quell'ingresso. Un AVR-X2700H accetta un ingresso in standby; per gli altri modelli non è ancora confermato. Senza questa opzione, scegliere un ingresso accende la zona principale.",
-          "television": "Il televisore sull'uscita HDMI della zona principale. Su TV Audio, «Perché non c'è audio?» indica allora quando suona dai propri altoparlanti e, con un televisore LG webOS, passa il suo audio al ricevitore (ARC).",
-          "tv_input": "Con un televisore scelto: quando si accende, la zona principale si accende e passa a questo ingresso; quando si spegne mentre la zona principale riproduce questo ingresso, la zona principale si spegne. Le altre zone continuano, a meno che «Spegnere la zona principale mette il sintoamplificatore in standby» sia attivo. Vuoto: la zona principale non segue il televisore."
+          "zones": "Una zona non selezionata perde il suo dispositivo e le sue entità.",
+          "main_off_standby": "Spegnendo la zona principale da Home Assistant si spengono anche le altre zone.",
+          "settings_turn_on": "Cambiare un'impostazione in standby accende prima la zona principale.",
+          "source_in_standby": "Scegliere un ingresso lascia il ricevitore in standby. Confermato solo su un AVR-X2700H.",
+          "television": "Il televisore sull'uscita HDMI della zona principale. «Perché non c'è audio?» controlla allora anche lui.",
+          "tv_input": "La zona principale si accende con il televisore su questo ingresso e si spegne con lui. Vuoto: no."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Select e preferiti nel menu delle sorgenti"
         },
         "data_description": {
-          "source_shortcuts": "I Quick Select, le stazioni preferite (ricevitori dal 2012 al 2014) e i preferiti HEOS della zona principale seguono gli ingressi nel suo menu delle sorgenti."
+          "source_shortcuts": "Seguono gli ingressi nel menu delle sorgenti della zona principale."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Seleziona tutto per mostrare anche le modalità offerte in seguito.",
-          "readable_sound_modes": "Nomi brevi come Dolby Surround invece di Dolby Audio - DD + DSur del ricevitore. I nomi del ricevitore scelgono ancora una modalità, nel lettore multimediale e nella selezione della modalità audio."
+          "readable_sound_modes": "Dolby Surround invece di Dolby Audio - DD + DSur del ricevitore."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Lettore collegato",
-        "description": "**{input}**: il lettore multimediale del dispositivo collegato a questo ingresso. Lascialo vuoto per scollegare l'ingresso; gli interruttori allora non hanno effetto. Invia salva il collegamento.",
+        "description": "Collega il dispositivo su **{input}** al ricevitore. Vuoto rimuove il collegamento.",
         "data": {
           "player": "Lettore multimediale",
           "follow": "La zona principale passa a questo ingresso quando il lettore parte",
@@ -305,11 +305,11 @@
           "off_after": "Spegni dopo questi minuti senza riproduzione"
         },
         "data_description": {
-          "player": "Titolo, copertina, posizione e stato compaiono su ogni zona che riproduce questo ingresso; riproduci, pausa, salta e avanzamento vanno a esso.",
-          "follow": "Quando il lettore parte, la zona principale si accende se serve e passa qui. I lettori collegati che nessuna zona riproduce vengono allora messi in pausa, anche quando la zona principale passa a mano o con il telecomando a un altro ingresso con lettore collegato. Un lettore che parte entro 5 secondi da un cambio viene invece messo in pausa. Un avvio conta solo dopo 3 secondi di riproduzione, così un campanello o un breve annuncio non cambia l'ingresso.",
-          "full_volume": "Il volume si regola sul ricevitore: finché una zona accesa riproduce questo ingresso, il lettore viene portato al volume massimo e riattivato, e di nuovo ogni volta che il suo volume cambia. Non per un dispositivo con altoparlanti propri, come un televisore: lì suonerebbe al volume massimo.",
-          "power": "Quando una zona passa a questo ingresso, il lettore viene acceso se è spento; quando tutte le zone che lo riproducevano vengono spente, viene spento anche il lettore. Se una zona cambia solo ingresso, resta acceso.",
-          "off_after": "Se il lettore si è fermato (in pausa, inattivo, spento o in standby; un televisore che indica solo acceso conta come in uso) e una zona riproduce ancora questo ingresso, quella zona si spegne dopo questi minuti. Cambiare il volume fa ripartire l'attesa, un altro ingresso la termina; dopo un riavvio di Home Assistant l'attesa riparte. Vuoto o 0: mai."
+          "player": "Titolo, copertina e comandi vengono da questo dispositivo.",
+          "follow": "La accende se serve e mette in pausa gli altri lettori collegati.",
+          "full_volume": "Il volume si regola sul ricevitore. Non per un televisore: suonerebbe al volume massimo.",
+          "power": "Si accende con l'ingresso e si spegne con l'ultima zona che lo riproduce.",
+          "off_after": "Spegne la zona. Vuoto: mai."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Leggi le impostazioni di setup ogni"
         },
         "data_description": {
-          "poll_interval": "Ogni quanto il sintoamplificatore viene controllato via HTTP mentre telnet è connesso, in secondi. Le modifiche arrivano comunque subito tramite telnet; se telnet è interrotto, il controllo avviene ogni 10 secondi.",
-          "heos": "Mostra titolo, artista e copertina delle sorgenti di rete e offre riproduzione, pausa e salto. Disattivalo se un altro programma ha bisogno della connessione HEOS o se non usi sorgenti di rete.",
-          "http_only": "Non apre mai la connessione telnet, per un ricevitore la cui unica sessione telnet è occupata da un altro programma. Accensione, volume, muto, sorgente e le impostazioni lette via HTTP restano utilizzabili e seguono le modifiche sul ricevitore entro 10 secondi; tutto il resto non è disponibile. Le informazioni sul segnale e le impostazioni di configurazione non vengono rilette da sole.",
-          "setup_refresh": "L'equalizzatore grafico, il setup video e l'assegnazione degli amplificatori vengono letti all'avvio della connessione e dopo ogni modifica da Home Assistant. Questo li legge anche ogni tot minuti, per notare le modifiche fatte nel menu del sintoamplificatore; 0 li legge solo in quei momenti."
+          "poll_interval": "In secondi. Le modifiche arrivano comunque subito via telnet.",
+          "heos": "Titolo, copertina e comandi delle sorgenti di rete. Disattivalo se un altro programma ha bisogno di HEOS.",
+          "http_only": "Lascia la connessione telnet a un altro programma. Funzionano meno impostazioni.",
+          "setup_refresh": "In minuti. Nota le modifiche a equalizzatore, video e amplificatori nel menu del sintoamplificatore."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Collega un lettore a un ingresso",
-        "description": "Mentre l'ingresso suona, la sua zona mostra titolo, copertina, posizione e stato del lettore collegato, e riproduci, pausa, salta e avanzamento vanno a esso. Accensione, volume e ingresso restano al ricevitore. Un ingresso con lettore lo mostra dopo la freccia. L'ingresso di rete accetta il lettore di Music Assistant: la sua coda e la sua libreria vengono allora con esso. Una ricerca vocale sul ricevitore cerca anche nei lettori collegati che possono farlo, come Music Assistant.",
+        "description": "La zona mostra allora titolo e copertina del dispositivo. Per l'ingresso di rete scegli il lettore di Music Assistant.",
         "data": {
           "input": "Ingresso"
         }
@@ -419,8 +419,8 @@
           "signal_state": "In esecuzione o inattivo in base al segnale d'ingresso"
         },
         "data_description": {
-          "pause_on_off": "Spegnere una zona in Home Assistant mette in pausa il lettore collegato dell'ingresso che riproduceva, così non continua senza che nessuno lo senta. Non mentre un'altra zona riproduce ancora quell'ingresso.",
-          "signal_state": "Una zona su un ingresso senza lettore collegato mostra «In esecuzione» finché l'ingresso porta un segnale e «Inattivo» senza, invece di «Acceso». Le sorgenti di rete e il sintonizzatore mantengono il proprio stato. Sperimentale: non tutti i ricevitori potrebbero segnalare la fine di un segnale. Una sorgente HDMI che mostra il suo menu spesso invia anch'essa un segnale."
+          "pause_on_off": "A meno che un'altra zona riproduca ancora quell'ingresso.",
+          "signal_state": "Per ingressi senza lettore collegato. Sperimentale: forse non tutti i ricevitori segnalano la fine di un segnale."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Vuoto: la modalità audio resta com'è.",
-          "volume_db": "In dB sulla scala del ricevitore. Vuoto: il volume all'accensione o il volume com'è. Resta sotto il volume massimo della zona.",
+          "volume_db": "In dB. Vuoto: il volume all'accensione o il volume attuale.",
           "hdmi_output": "Vuoto: l'uscita resta com'è.",
-          "audio_delay": "Per sincronizzare l'audio con l'immagine di questa attività. Vuoto: il ritardo resta com'è. L'Auto Lip Sync del ricevitore può prevalere.",
+          "audio_delay": "Per sincronizzare l'audio; Auto Lip Sync può prevalere. Vuoto: resta com'è.",
           "clarity": "Accendere o spegnere l'interruttore della chiarezza dei dialoghi, o lasciarlo.",
-          "wake_player": "Accende il lettore multimediale collegato all'ingresso (Configura → Riproduzione), come un box di streaming.",
-          "wake_entity": "Un altro dispositivo da accendere, come il televisore quando il lettore collegato all'ingresso è un box di streaming.",
-          "max_volume_db": "Durante l'attività (finché la sua zona si spegne, lascia il suo ingresso o parte un'altra attività), Home Assistant non imposta un volume più alto e abbassa la zona se la manopola del ricevitore la alza. In dB come lo mostra il ricevitore. Vuoto: nessun limite proprio."
+          "wake_player": "Ad esempio un box di streaming, collegato in Configura → Riproduzione.",
+          "wake_entity": "Un altro dispositivo, ad esempio il televisore.",
+          "max_volume_db": "In dB, anche per la manopola del ricevitore. Vuoto: nessun limite proprio."
         }
       },
       "quiet": {
         "title": "Modalità silenziosa",
-        "description": "Finché la modalità silenziosa è attiva, Home Assistant tiene le zone scelte al limite o sotto e le abbassa se sono più forti, anche quando il volume viene alzato sul ricevitore. È attiva finché una delle entità scelte è accesa, o se accesa con l'interruttore Modalità silenziosa.",
+        "description": "Tiene più basse le zone scelte, anche quando qualcuno alza il volume sul ricevitore.",
         "data": {
           "quiet_zones": "Zone",
           "quiet_when": "Attiva finché una di queste è accesa",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "Le zone interessate; senza zone non c'è l'interruttore Modalità silenziosa.",
-          "quiet_when": "Sensori binari, aiutanti, interruttori o programmazioni, come la cameretta occupata o qualcuno al telefono. Vuoto: la accende solo l'interruttore.",
-          "quiet_max_volume": "Il volume massimo in queste zone durante la modalità, in dB come lo mostra il ricevitore. Dopo non viene rialzato.",
-          "quiet_clarity": "Accende la chiarezza del parlato con la modalità silenziosa e la spegne dopo, se l'aveva accesa lei."
+          "quiet_when": "Ad esempio un sensore nella camera di un bambino, una chiamata o un orario. Vuoto: solo l'interruttore.",
+          "quiet_max_volume": "In dB. Una zona più forte viene abbassata e poi resta così.",
+          "quiet_clarity": "Si spegne dopo, se l'ha accesa la modalità silenziosa."
         }
       },
       "sound_rules": {
         "title": "Suono secondo il segnale",
-        "description": "Quando cambia il tipo di segnale sulla zona principale, il ricevitore passa alla modalità audio scelta per esso. Una modalità scelta a mano resta fino al prossimo cambio di segnale. Vuoto: quel tipo non cambia nulla.",
+        "description": "La zona principale cambia quando cambia il tipo di segnale. Fino ad allora vale la modalità scelta a mano.",
         "data": {
           "sound_for_stereo": "Stereo",
           "sound_for_multichannel": "Multicanale",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minuti di stanza vuota"
             },
             "data_description": {
-              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
-              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
-              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
-              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+              "fade_out": "In secondi. Toccare il volume nel frattempo lascia la zona accesa. Vuoto: nessuna dissolvenza.",
+              "sleep_fade": "In secondi. Poi il sintoamplificatore si spegne da solo. Vuoto: nessuna dissolvenza.",
+              "empty_room": "I sensori di occupazione, movimento o presenza della stanza. Uno non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Un cambio di volume o di ingresso fa ripartire l'attesa."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minuti di stanza vuota"
             },
             "data_description": {
-              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
-              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
-              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
-              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+              "fade_out": "In secondi. Toccare il volume nel frattempo lascia la zona accesa. Vuoto: nessuna dissolvenza.",
+              "sleep_fade": "In secondi. Poi il sintoamplificatore si spegne da solo. Vuoto: nessuna dissolvenza.",
+              "empty_room": "I sensori di occupazione, movimento o presenza della stanza. Uno non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Un cambio di volume o di ingresso fa ripartire l'attesa."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minuti di stanza vuota"
             },
             "data_description": {
-              "fade_out": "Secondi in cui lo spegnimento della zona da Home Assistant la abbassa prima di 40 dB. Toccare il volume o riaccendere la zona nel frattempo la lascia accesa. Quando la zona si riaccende al volume della dissolvenza, torna il volume di prima.",
-              "sleep_fade": "Secondi prima della fine del timer di spegnimento del ricevitore in cui la zona si abbassa di 40 dB; poi il ricevitore si spegne da solo.",
-              "empty_room": "Sensori di occupazione, movimento o presenza attivi finché qualcuno è nella stanza. Quando sono tutti spenti da almeno i minuti qui sotto, la zona si spegne, con la sua dissolvenza. Non disponibile conta come qualcuno presente.",
-              "empty_minutes": "Minuti in cui tutti i sensori devono essere spenti. Un cambio di volume o di ingresso nel frattempo fa ripartire l'attesa."
+              "fade_out": "In secondi. Toccare il volume nel frattempo lascia la zona accesa. Vuoto: nessuna dissolvenza.",
+              "sleep_fade": "In secondi. Poi il sintoamplificatore si spegne da solo. Vuoto: nessuna dissolvenza.",
+              "empty_room": "I sensori di occupazione, movimento o presenza della stanza. Uno non disponibile conta come qualcuno presente.",
+              "empty_minutes": "Un cambio di volume o di ingresso fa ripartire l'attesa."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "La zona principale"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant non è collegato al ricevitore in questo momento e non può controllarlo."
+      "message": "Controlla la rete del ricevitore, gli altri programmi che lo controllano e che «Solo HTTP» sia disattivato: senza la connessione di controllo non si può verificare nulla."
     },
     "no_sound_zone_off": {
       "message": "{zone} è spenta."
@@ -1733,10 +1733,10 @@
       "message": "{zone} era in muto; l'audio è di nuovo attivo."
     },
     "no_sound_volume_low": {
-      "message": "Il volume è molto basso ({volume})."
+      "message": "Alza il volume: è molto basso ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} riproduce ciò che riproduce la zona principale, e la zona principale è spenta."
+      "message": "Accendi la zona principale o scegli un altro ingresso per {zone}: riproduce ciò che riproduce la zona principale, che è spenta."
     },
     "no_sound_refused_input": {
       "message": "{zone} non può riprodurre {input}; il ricevitore l'ha già rifiutato. Scegli un altro ingresso."
@@ -1748,10 +1748,10 @@
       "message": "L'audio HDMI andava al televisore; ora torna al ricevitore."
     },
     "no_sound_speakers_b": {
-      "message": "Sono selezionati i diffusori B; se non c'è nulla collegato, i diffusori A restano muti."
+      "message": "Seleziona i diffusori A, se a B non è collegato nulla: sono attivi solo i B e gli A restano muti."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} su {input} non sta riproducendo."
+      "message": "Avvia la riproduzione su {player}: non sta riproducendo su {input}."
     },
     "no_sound_no_signal": {
       "message": "Il ricevitore non riceve audio da {input}: il dispositivo è acceso e in riproduzione?"
@@ -1802,7 +1802,7 @@
       "message": "Il ricevitore non raggiunge alcun router: le sorgenti di rete non possono suonare. Controlla il cavo di rete o il Wi-Fi."
     },
     "no_sound_no_internet": {
-      "message": "Il ricevitore raggiunge il router ma non internet: i servizi di streaming e la radio internet non possono suonare."
+      "message": "Controlla il router e il suo accesso a internet: il ricevitore raggiunge il router ma non internet, quindi i servizi di streaming e la radio internet non possono suonare."
     },
     "picture_check_title": {
       "message": "Controllo immagine"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "Il {model} non accetta una connessione di controllo",
-      "description": "Il {model} risponde in rete, ma da alcuni minuti non accetta una connessione telnet sulla porta 23. Fino ad allora i lettori multimediali funzionano solo tramite l'interfaccia web: accensione, volume, silenziamento e sorgente, con un ritardo fino a 10 secondi. Dal 2013 vi si leggono anche la modalità audio e il controllo toni, dal 2014 MultEQ, Dynamic EQ e Dynamic Volume e, se il ricevitore vi risponde, altre impostazioni come il livello del subwoofer, il limite del volume, la modalità Eco e la luminosità del display. Tutte le altre impostazioni non sono disponibili.\n\nIl sintoamplificatore consente una sola connessione telnet alla volta. Cause comuni:\n\n- Un'altra integrazione o un altro programma occupa questa connessione, ad esempio l'integrazione ufficiale Denon AVR o un altro sistema di domotica. Rimuovila o disattivala per questo sintoamplificatore.\n- L'app Denon o Marantz AVR Remote mentre la sua schermata del sintonizzatore è aperta. Chiudi quella schermata o l'app.\n- Una regola del firewall o della VLAN blocca la porta 23 tra Home Assistant e il sintoamplificatore, mentre le porte web sono aperte.\n\nIl messaggio scompare da solo non appena la connessione funziona di nuovo."
+      "description": "Disattiva l'altra integrazione o app che controlla il sintoamplificatore: accetta una sola connessione. Se non ce n'è, consenti la porta 23 da Home Assistant.\n\nFino ad allora del {model} funzionano solo le funzioni di base, con un ritardo fino a 10 secondi. Il messaggio scompare da solo."
     },
     "telnet_unstable": {
       "title": "La connessione di controllo al {model} si interrompe di continuo",
-      "description": "La connessione telnet al {model} si è interrotta più volte in {minutes} minuti. Torna ogni volta, ma le modifiche fatte sul sintoamplificatore o in altre app arrivano in ritardo in Home Assistant, e i comandi inviati in quel momento possono andare persi.\n\nIl sintoamplificatore accetta una sola connessione telnet alla volta. Cause frequenti:\n\n- Un'altra integrazione o un altro programma si collega di tanto in tanto alla porta telnet del sintoamplificatore, per esempio l'integrazione ufficiale Denon AVR con telnet attivo, o un componente aggiuntivo che legge le impostazioni del sintoamplificatore. Rimuovilo, disattiva il suo uso di telnet o usa solo uno dei due per questo sintoamplificatore.\n- L'app Denon o Marantz AVR Remote finché la sua schermata del sintonizzatore è aperta. Chiudi quella schermata o l'app.\n- Una connessione di rete instabile verso il sintoamplificatore, per esempio un Wi-Fi debole. Un cavo o un Wi-Fi migliore aiuta.\n\nLa diagnostica di questa integrazione indica quando la connessione si è interrotta. Il messaggio scompare da solo appena la connessione resta attiva per {minutes} minuti."
+      "description": "Lascia che una sola integrazione o app controlli il sintoamplificatore. Se ce n'è solo una, usa un cavo o un Wi-Fi migliore.\n\nLa connessione al {model} si è interrotta più volte in {minutes} minuti: le modifiche arrivano in ritardo e i comandi possono andare persi. Il messaggio scompare quando la connessione regge per {minutes} minuti."
     },
     "capability_check": {
       "title": "{model}: tipo di sintoamplificatore non ancora descritto",

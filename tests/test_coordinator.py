@@ -23,6 +23,7 @@ from custom_components.denonavr_plus.avr import DenonAvrDevice
 from custom_components.denonavr_plus.avr.transport import GoformClient
 from custom_components.denonavr_plus.coordinator import SNAPSHOT_SAVE_DELAY, StartPath
 from custom_components.denonavr_plus.const import (
+    CONNECTION_HELP_URL,
     CONFIG_MINOR_VERSION,
     DOMAIN,
     HTTP_FALLBACK_INTERVAL,
@@ -69,6 +70,7 @@ async def test_telnet_down_while_http_answers_raises_a_repair(
         issue = _issue(hass, loaded_entry)
         assert issue is not None
         assert issue.translation_key == "telnet_unavailable"
+        assert issue.learn_more_url == CONNECTION_HELP_URL
         assert issue.translation_placeholders == {"model": "AVC-X3700H"}
         assert issue.severity is ir.IssueSeverity.WARNING
         assert "telnet" in caplog.text.lower()
@@ -111,6 +113,7 @@ async def test_a_link_that_keeps_breaking_raises_a_repair(
         issue = _unstable_issue(hass, loaded_entry)
         assert issue is not None
         assert issue.translation_key == "telnet_unstable"
+        assert issue.learn_more_url == CONNECTION_HELP_URL
         assert issue.translation_placeholders == {"model": "AVC-X3700H", "minutes": "10"}
         assert issue.severity is ir.IssueSeverity.WARNING
         # The outage repair is for a link that stays down; this one came back.

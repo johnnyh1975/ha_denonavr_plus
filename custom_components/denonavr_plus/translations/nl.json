@@ -142,7 +142,7 @@
           "official_volume_scale": "Volumeschaal van de officiële integratie"
         },
         "data_description": {
-          "official_volume_scale": "Aan: 100 % is +20 dB en 0 % is −80 dB, zoals in de officiële Denon AVR-integratie, zodat volumes in automatiseringen na de overstap hetzelfde klinken. Uit: 0 tot 100 % beslaat het hele bereik van de receiver tot zijn maximum."
+          "official_volume_scale": "0 % is −80 dB en 100 % is +20 dB. Volumes in je automatiseringen blijven zoals ze waren."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
-              "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
+              "max_volume": "In dB. Home Assistant gaat niet harder; de knoppen van de receiver wel. Leeg: geen grens.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
-              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "announce_volume": "Volume van meldingen (tekst-naar-spraak met announce), in dB. Leeg: het volume zoals het is. Na de melding worden volume, ingang en aan/uit teruggezet.",
-              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
-              "announce_chime": "Eerst klinkt een korte gong en de aankondiging zodra die klaar is. Via Music Assistant is het de gong van Music Assistant.",
-              "chime_url": "Een eigen geluid in plaats van de gong van de integratie. Leeg: de gong van de integratie, aangeboden door Home Assistant; de receiver moet de lokale URL van Home Assistant bereiken.",
-              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een schuifregelaar, een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
+              "volume_step": "In dB, voor harder en zachter. Leeg: de stap van de receiver (0,5 dB).",
+              "announce_volume": "In dB. Leeg: het volume zoals het is.",
+              "volume_per_input": "Elke ingang krijgt het volume terug waarmee hij het laatst speelde.",
+              "announce_chime": "Eerst klinkt een korte gong. Music Assistant gebruikt zijn eigen gong.",
+              "chime_url": "Je eigen geluid, op een adres dat de receiver kan bereiken. Leeg: de gong van de integratie.",
+              "largest_jump": "In dB. Een grotere sprong stijgt langzaam, 5 dB per seconde. Leeg: geen grens."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
-              "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
+              "max_volume": "In dB. Home Assistant gaat niet harder; de knoppen van de receiver wel. Leeg: geen grens.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
-              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
-              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een schuifregelaar, een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
+              "volume_step": "In dB, voor harder en zachter. Leeg: de stap van de receiver (0,5 dB).",
+              "volume_per_input": "Elke ingang krijgt het volume terug waarmee hij het laatst speelde.",
+              "largest_jump": "In dB. Een grotere sprong stijgt langzaam, 5 dB per seconde. Leeg: geen grens."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Grootste sprong omhoog"
             },
             "data_description": {
-              "max_volume": "Home Assistant zet het volume van deze zone nooit hoger, in dB zoals de receiver het toont (0 dB is de referentie). De knoppen van de receiver worden niet begrensd.",
+              "max_volume": "In dB. Home Assistant gaat niet harder; de knoppen van de receiver wel. Leeg: geen grens.",
               "turn_on_volume": "Ingesteld wanneer Home Assistant deze zone inschakelt, in dB.",
-              "volume_step": "dB per keer harder of zachter vanuit Home Assistant. Leeg: de eigen stap van de receiver (0,5 dB).",
-              "volume_per_input": "Schakelt de ingeschakelde zone naar een andere ingang, dan komt het volume terug waarmee ze die ingang het laatst speelde. Bij inschakelen blijft het inschakelvolume gelden; het eigen volume van een activiteit gaat voor.",
-              "largest_jump": "Zou een volumeopdracht deze zone in één keer meer dB omhoog zetten (een schuifregelaar, een automatisering, een spraakassistent, een AI-agent, Music Assistant), dan stijgt hij in plaats daarvan met 5 dB per seconde. Omlaag gaat meteen. Leeg: geen grens."
+              "volume_step": "In dB, voor harder en zachter. Leeg: de stap van de receiver (0,5 dB).",
+              "volume_per_input": "Elke ingang krijgt het volume terug waarmee hij het laatst speelde.",
+              "largest_jump": "In dB. Een grotere sprong stijgt langzaam, 5 dB per seconde. Leeg: geen grens."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Ingang voor de tv"
         },
         "data_description": {
-          "zones": "Een niet gekozen zone heeft geen mediaspeler, volume of bronsensor; de entiteiten ervan worden verwijderd.",
-          "main_off_standby": "Zet Home Assistant de hoofdzone uit, dan gaat de hele receiver op stand-by en speelt geen andere zone door. Zonder deze optie gaat alleen de hoofdzone uit.",
-          "settings_turn_on": "Een instelling van de hoofdzone die Home Assistant in stand-by wijzigt, schakelt eerst de hoofdzone in, omdat de receiver in stand-by geen instelling overneemt. Zonder deze optie meldt de instelling dat de receiver in stand-by staat.",
-          "source_in_standby": "Een ingang die je in Home Assistant kiest voor de uitgeschakelde hoofdzone laat de receiver in stand-by, zoals met de afstandsbediening; hij gaat daarna aan met die ingang. Een AVR-X2700H neemt een ingang aan in stand-by; voor andere modellen is dat nog niet bevestigd. Zonder deze optie zet het kiezen van een ingang de hoofdzone aan.",
-          "television": "De tv aan de HDMI-uitgang van de hoofdzone. Op TV Audio zegt 'Waarom geen geluid?' dan wanneer hij via zijn eigen luidsprekers speelt, en bij een LG webOS-tv zet het zijn geluid naar de receiver (ARC).",
-          "tv_input": "Met een gekozen tv: gaat hij aan, dan gaat de hoofdzone aan en schakelt naar deze ingang; gaat hij uit terwijl de hoofdzone deze ingang speelt, dan gaat de hoofdzone uit. Andere zones blijven spelen, tenzij 'Hoofdzone uit zet de receiver op stand-by' aan staat. Leeg: de hoofdzone volgt de tv niet."
+          "zones": "Een niet gekozen zone verliest haar apparaat en entiteiten.",
+          "main_off_standby": "Zet Home Assistant de hoofdzone uit, dan gaan de andere zones ook uit.",
+          "settings_turn_on": "Een instelling wijzigen in stand-by zet eerst de hoofdzone aan.",
+          "source_in_standby": "Een ingang kiezen laat de receiver in stand-by. Alleen bevestigd op een AVR-X2700H.",
+          "television": "De tv aan de HDMI-uitgang van de hoofdzone. 'Waarom geen geluid?' controleert hem dan ook.",
+          "tv_input": "De hoofdzone gaat met de tv aan op deze ingang en ook met hem uit. Leeg: niet."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Selects en favorieten in het bronnenmenu"
         },
         "data_description": {
-          "source_shortcuts": "De Quick Selects, favoriete zenders (receivers van 2012 tot 2014) en HEOS-favorieten van de hoofdzone volgen de ingangen in het bronnenmenu."
+          "source_shortcuts": "Ze volgen op de ingangen in het bronnenmenu van de hoofdzone."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Kies alles om ook modi te tonen die de receiver later aanbiedt.",
-          "readable_sound_modes": "Korte namen zoals Dolby Surround in plaats van Dolby Audio - DD + DSur van de receiver. De namen van de receiver kiezen nog steeds een modus, in de mediaspeler en in de geluidsmodus-keuze."
+          "readable_sound_modes": "Dolby Surround in plaats van Dolby Audio - DD + DSur van de receiver."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Gekoppelde speler",
-        "description": "**{input}**: de mediaspeler van het apparaat op deze ingang. Laat leeg om de koppeling op te heffen; de schakelaars doen dan niets. Verzenden slaat de koppeling op.",
+        "description": "Koppel het apparaat op **{input}** aan de receiver. Leeg heft de koppeling op.",
         "data": {
           "player": "Mediaspeler",
           "follow": "Hoofdzone schakelt naar deze ingang als de speler start",
@@ -305,11 +305,11 @@
           "off_after": "Uitschakelen na zoveel minuten zonder afspelen"
         },
         "data_description": {
-          "player": "Titel, albumhoes, positie en status verschijnen op elke zone die deze ingang speelt; afspelen, pauzeren, overslaan en zoeken gaan naar die speler.",
-          "follow": "Start de speler, dan gaat de hoofdzone zo nodig aan en schakelt hierheen. Gekoppelde spelers die geen zone speelt, worden dan gepauzeerd, ook als de hoofdzone met de hand of met de afstandsbediening naar een andere ingang met gekoppelde speler wisselt. Een speler die binnen 5 seconden na een wissel start, wordt in plaats daarvan gepauzeerd. Een start telt pas na 3 seconden afspelen, zodat een gong of een korte aankondiging niet omschakelt.",
-          "full_volume": "Het volume wordt op de receiver ingesteld: zolang een ingeschakelde zone deze ingang speelt, wordt de speler op vol volume gezet en het dempen opgeheven, en opnieuw zodra zijn volume verandert. Niet voor een apparaat met eigen luidsprekers, zoals een televisie: die zou daar op vol volume spelen.",
-          "power": "Schakelt een zone naar deze ingang, dan gaat de speler aan als hij uit staat; worden alle zones die hem speelden uitgezet, dan gaat ook de speler uit. Wisselt een zone alleen van ingang, dan blijft hij aan.",
-          "off_after": "Is de speler gestopt (gepauzeerd, inactief, uit of stand-by; een tv die alleen aan meldt, telt als in gebruik) en speelt een zone deze ingang nog, dan gaat die zone na zoveel minuten uit. Een ander volume start het wachten opnieuw, een andere ingang beëindigt het; na een herstart van Home Assistant begint het wachten opnieuw. Leeg of 0: nooit."
+          "player": "Titel, hoes en bediening komen van dit apparaat.",
+          "follow": "Zet haar zo nodig aan en pauzeert andere gekoppelde spelers.",
+          "full_volume": "Je regelt het volume op de receiver. Niet voor een tv: die zou op vol volume spelen.",
+          "power": "Aan met de ingang, uit met de laatste zone die hem speelt.",
+          "off_after": "Zet de zone uit. Leeg: nooit."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Setup-instellingen lezen elke"
         },
         "data_description": {
-          "poll_interval": "Hoe vaak de receiver via HTTP wordt gecontroleerd terwijl telnet verbonden is, in seconden. Wijzigingen komen hoe dan ook direct via telnet binnen; is telnet verbroken, dan wordt elke 10 seconden gecontroleerd.",
-          "heos": "Toont titel, artiest en hoes van netwerkbronnen en biedt afspelen, pauzeren en overslaan. Zet het uit als een ander programma de HEOS-verbinding nodig heeft of als je geen netwerkbronnen gebruikt.",
-          "http_only": "Opent nooit de telnetverbinding, voor een receiver waarvan een ander programma de enige telnetsessie bezet houdt. Aan/uit, volume, dempen, bron en de via HTTP gelezen instellingen blijven bruikbaar en volgen wijzigingen op de receiver binnen 10 seconden; al het andere is niet beschikbaar. De signaalinformatie en de setupinstellingen worden niet vanzelf opnieuw gelezen.",
-          "setup_refresh": "De grafische EQ, de video-instellingen en de versterkertoewijzing worden gelezen wanneer de verbinding tot stand komt en na elke wijziging vanuit Home Assistant. Dit leest ze daarnaast elke zoveel minuten, om wijzigingen in het menu van de receiver op te merken; 0 leest ze alleen dan."
+          "poll_interval": "In seconden. Wijzigingen komen hoe dan ook direct via telnet binnen.",
+          "heos": "Titel, hoes en bediening van netwerkbronnen. Zet het uit als een ander programma HEOS nodig heeft.",
+          "http_only": "Laat de telnetverbinding aan een ander programma. Minder instellingen werken.",
+          "setup_refresh": "In minuten. Merkt wijzigingen van EQ, video en versterkertoewijzing in het menu van de receiver op."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Een speler aan een ingang koppelen",
-        "description": "Zolang de ingang speelt, toont zijn zone titel, albumhoes, positie en status van de gekoppelde speler, en afspelen, pauzeren, overslaan en zoeken gaan naar die speler. Aan/uit, volume en ingang blijven bij de receiver. Een ingang met speler toont die na de pijl. De netwerkingang neemt de speler van Music Assistant: zijn wachtrij en bibliotheek komen dan mee. Zoeken met spraak op de receiver zoekt ook in de gekoppelde spelers die dat kunnen, zoals Music Assistant.",
+        "description": "De zone toont dan titel en hoes van het apparaat. Kies voor de netwerkingang de speler van Music Assistant.",
         "data": {
           "input": "Ingang"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Speelt of inactief volgens het ingangssignaal"
         },
         "data_description": {
-          "pause_on_off": "Een zone in Home Assistant uitzetten pauzeert de gekoppelde speler van de ingang die ze speelde, zodat die niet ongehoord doorspeelt. Niet zolang een andere zone die ingang nog speelt.",
-          "signal_state": "Een zone op een ingang zonder gekoppelde speler toont \"Speelt\" zolang de ingang een signaal heeft en \"Inactief\" zonder signaal, in plaats van \"Aan\". Netwerkbronnen en de tuner houden hun eigen status. Experimenteel: misschien meldt niet elke receiver wanneer een signaal stopt. Een HDMI-bron die zijn menu toont, stuurt vaak ook een signaal."
+          "pause_on_off": "Tenzij een andere zone die ingang nog speelt.",
+          "signal_state": "Voor ingangen zonder gekoppelde speler. Experimenteel: misschien meldt niet elke receiver het einde van een signaal."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Leeg: de geluidsmodus blijft zoals hij is.",
-          "volume_db": "In dB op de schaal van de receiver. Leeg: het inschakelvolume of het volume zoals het is. Blijft onder het maximale volume van de zone.",
+          "volume_db": "In dB. Leeg: het inschakelvolume of het volume zoals het is.",
           "hdmi_output": "Leeg: de uitgang blijft zoals hij is.",
-          "audio_delay": "Voor lipsynchroon geluid bij het beeld van deze activiteit. Leeg: de vertraging blijft zoals hij is. Auto Lip Sync van de receiver kan hem overschrijven.",
+          "audio_delay": "Voor lipsynchroon geluid; Auto Lip Sync kan hem overschrijven. Leeg: zoals hij is.",
           "clarity": "De schakelaar spraakhelderheid aan- of uitzetten, of laten.",
-          "wake_player": "Zet de mediaspeler aan die aan de ingang gekoppeld is (Configureren → Afspelen), zoals een streamingbox.",
-          "wake_entity": "Nog een apparaat om in te schakelen, zoals de tv als de gekoppelde speler van de ingang een streamingbox is.",
-          "max_volume_db": "Zolang de activiteit loopt (tot haar zone uitgaat, haar ingang verlaat of een andere activiteit start), zet Home Assistant geen hoger volume en draait de zone terug als de knop van de receiver hem hoger zet. In dB zoals de receiver het toont. Leeg: geen eigen grens."
+          "wake_player": "Zoals een streamingbox, gekoppeld onder Configureren → Afspelen.",
+          "wake_entity": "Nog een apparaat, zoals de tv.",
+          "max_volume_db": "In dB, ook voor de knop op de receiver. Leeg: geen eigen grens."
         }
       },
       "quiet": {
         "title": "Stille modus",
-        "description": "Zolang de stille modus aan is, houdt Home Assistant de gekozen zones op of onder de grens en zet ze zachter als ze luider zijn, ook als het volume op de receiver omhoog gaat. Hij is aan zolang een van de gekozen entiteiten aan is, of als hij met de schakelaar Stille modus is aangezet.",
+        "description": "Houdt de gekozen zones zachter, ook als iemand de receiver harder zet.",
         "data": {
           "quiet_zones": "Zones",
           "quiet_when": "Aan zolang een hiervan aan is",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "De zones waarvoor hij geldt; zonder zone is er geen schakelaar Stille modus.",
-          "quiet_when": "Binaire sensoren, helpers, schakelaars of schema's, zoals een bezette kinderkamer of iemand aan de telefoon. Leeg: alleen de schakelaar zet hem aan.",
-          "quiet_max_volume": "Het hoogste volume in deze zones zolang hij aan is, in dB zoals de receiver het toont. Daarna wordt het niet weer verhoogd.",
-          "quiet_clarity": "Zet spraakhelderheid aan met de stille modus en daarna weer uit, als de stille modus hem aanzette."
+          "quiet_when": "Bijvoorbeeld een sensor in de kinderkamer, een telefoontje of een schema. Leeg: alleen de schakelaar.",
+          "quiet_max_volume": "In dB. Een luidere zone wordt zachter gezet en blijft daarna zo.",
+          "quiet_clarity": "Gaat daarna weer uit, als de stille modus hem aanzette."
         }
       },
       "sound_rules": {
         "title": "Geluid naar signaal",
-        "description": "Verandert het soort signaal op de hoofdzone, dan schakelt de receiver naar de daarvoor gekozen geluidsmodus. Een met de hand gekozen modus blijft tot het signaal weer verandert. Leeg: dat soort verandert niets.",
+        "description": "De hoofdzone schakelt om als het soort signaal verandert. Tot dan geldt een met de hand gekozen modus.",
         "data": {
           "sound_for_stereo": "Stereo",
           "sound_for_multichannel": "Meerkanaals",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minuten dat de kamer leeg is"
             },
             "data_description": {
-              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
-              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
-              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
-              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+              "fade_out": "In seconden. Wie intussen het volume verandert, laat de zone aan. Leeg: niet uitfaden.",
+              "sleep_fade": "In seconden. Daarna schakelt de receiver zichzelf uit. Leeg: niet uitfaden.",
+              "empty_room": "De aanwezigheids-, bewegings- of bezettingssensoren van de kamer. Een niet beschikbare telt als iemand aanwezig.",
+              "empty_minutes": "Een wijziging van volume of ingang start het wachten opnieuw."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minuten dat de kamer leeg is"
             },
             "data_description": {
-              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
-              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
-              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
-              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+              "fade_out": "In seconden. Wie intussen het volume verandert, laat de zone aan. Leeg: niet uitfaden.",
+              "sleep_fade": "In seconden. Daarna schakelt de receiver zichzelf uit. Leeg: niet uitfaden.",
+              "empty_room": "De aanwezigheids-, bewegings- of bezettingssensoren van de kamer. Een niet beschikbare telt als iemand aanwezig.",
+              "empty_minutes": "Een wijziging van volume of ingang start het wachten opnieuw."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minuten dat de kamer leeg is"
             },
             "data_description": {
-              "fade_out": "Seconden waarin het uitschakelen van de zone vanuit Home Assistant hem eerst 40 dB zachter zet. Wie intussen het volume verandert of de zone inschakelt, laat hem aan. Komt de zone de volgende keer aan op het uitgefade volume, dan komt het volume van daarvoor terug.",
-              "sleep_fade": "Seconden voor het einde van de slaaptimer van de receiver waarin de zone 40 dB zachter wordt; daarna schakelt de receiver zichzelf uit.",
-              "empty_room": "Aanwezigheids-, bewegings- of bezettingssensoren die aan zijn zolang er iemand in de kamer is. Zijn ze allemaal de minuten hieronder uit, dan schakelt de zone uit, met zijn uitfaden. Niet beschikbaar telt als iemand aanwezig.",
-              "empty_minutes": "Minuten dat alle sensoren uit moeten zijn. Een wijziging van volume of ingang tussendoor start het wachten opnieuw."
+              "fade_out": "In seconden. Wie intussen het volume verandert, laat de zone aan. Leeg: niet uitfaden.",
+              "sleep_fade": "In seconden. Daarna schakelt de receiver zichzelf uit. Leeg: niet uitfaden.",
+              "empty_room": "De aanwezigheids-, bewegings- of bezettingssensoren van de kamer. Een niet beschikbare telt als iemand aanwezig.",
+              "empty_minutes": "Een wijziging van volume of ingang start het wachten opnieuw."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "De hoofdzone"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant heeft nu geen verbinding met de receiver en kan hem niet controleren."
+      "message": "Controleer het netwerk van de receiver, andere programma's die hem bedienen en of 'Alleen HTTP' uit staat: zonder de besturingsverbinding valt er niets te controleren."
     },
     "no_sound_zone_off": {
       "message": "{zone} staat uit."
@@ -1733,10 +1733,10 @@
       "message": "{zone} was gedempt; het geluid is weer aan."
     },
     "no_sound_volume_low": {
-      "message": "Het volume is erg laag ({volume})."
+      "message": "Zet het volume hoger: het is erg laag ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} speelt wat de hoofdzone speelt, en de hoofdzone staat uit."
+      "message": "Zet de hoofdzone aan of kies een andere ingang voor {zone}: die speelt wat de hoofdzone speelt, en die staat uit."
     },
     "no_sound_refused_input": {
       "message": "{zone} kan {input} niet afspelen; de receiver weigerde die al. Kies een andere ingang."
@@ -1748,10 +1748,10 @@
       "message": "Het HDMI-geluid ging naar de tv; het gaat nu weer naar de receiver."
     },
     "no_sound_speakers_b": {
-      "message": "Luidsprekers B zijn gekozen; zit daar niets aan, dan blijven luidsprekers A stil."
+      "message": "Kies luidsprekers A, als er op B niets zit: alleen luidsprekers B staan aan, A blijven stil."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} op {input} speelt niet."
+      "message": "Start het afspelen op {player}: die speelt niet op {input}."
     },
     "no_sound_no_signal": {
       "message": "De receiver krijgt geen geluid van {input}: staat het apparaat aan en speelt het?"
@@ -1802,7 +1802,7 @@
       "message": "De receiver bereikt geen router: netwerkbronnen kunnen niet spelen. Controleer de netwerkkabel of wifi."
     },
     "no_sound_no_internet": {
-      "message": "De receiver bereikt de router maar niet het internet: streamingdiensten en internetradio kunnen niet spelen."
+      "message": "Controleer de router en zijn internettoegang: de receiver bereikt de router maar niet het internet, dus streamingdiensten en internetradio kunnen niet spelen."
     },
     "picture_check_title": {
       "message": "Beeldcontrole"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "{model} accepteert geen besturingsverbinding",
-      "description": "De {model} reageert op het netwerk, maar heeft al enkele minuten geen telnet-verbinding op poort 23 geaccepteerd. Tot die tijd werken de mediaspelers alleen via de webinterface: aan/uit, volume, dempen en bron, met tot 10 seconden vertraging. Vanaf 2013 worden daar ook de geluidsmodus en de toonregeling gelezen, vanaf 2014 MultEQ, Dynamic EQ en Dynamic Volume, en als de receiver erop antwoordt meer instellingen zoals subwooferniveau, volumelimiet, Eco-modus en dimmer. Alle andere instellingen zijn niet beschikbaar.\n\nDe receiver staat maar één telnet-verbinding tegelijk toe. Veelvoorkomende oorzaken:\n\n- Een andere integratie of een ander programma gebruikt die verbinding, bijvoorbeeld de officiële Denon AVR-integratie of een ander domoticasysteem. Verwijder of schakel die uit voor deze receiver.\n- De app Denon of Marantz AVR Remote zolang het tunerscherm open is. Sluit dat scherm of de app.\n- Een firewall- of VLAN-regel blokkeert poort 23 tussen Home Assistant en de receiver, terwijl de webpoorten open zijn.\n\nDeze melding verdwijnt vanzelf zodra de verbinding weer werkt."
+      "description": "Schakel de andere integratie of app uit die de receiver bedient: hij accepteert maar één verbinding. Is die er niet, sta dan poort 23 toe vanaf Home Assistant.\n\nTot die tijd werken alleen de basisfuncties van de {model}, tot 10 seconden later. De melding verdwijnt vanzelf."
     },
     "telnet_unstable": {
       "title": "Bedieningsverbinding met de {model} valt steeds weg",
-      "description": "De telnetverbinding met de {model} is binnen {minutes} minuten meerdere keren weggevallen. Ze komt telkens terug, maar wijzigingen op de receiver of in andere apps komen te laat in Home Assistant aan, en opdrachten die op dat moment worden verstuurd, kunnen verloren gaan.\n\nDe receiver staat maar één telnetverbinding tegelijk toe. Veelvoorkomende oorzaken:\n\n- Een andere integratie of een ander programma maakt af en toe verbinding met de telnetpoort van de receiver, bijvoorbeeld de officiële Denon AVR-integratie met telnet aan, of een add-on die instellingen van de receiver leest. Verwijder het, zet het telnetgebruik ervan uit of gebruik er maar één van voor deze receiver.\n- De Denon of Marantz AVR Remote-app zolang het tunerscherm open is. Sluit dat scherm of de app.\n- Een instabiele netwerkverbinding met de receiver, bijvoorbeeld zwakke wifi. Een kabel of betere wifi helpt.\n\nDe diagnostiek van deze integratie toont wanneer de verbinding wegviel. De melding verdwijnt vanzelf zodra de verbinding {minutes} minuten blijft staan."
+      "description": "Laat maar één integratie of app de receiver bedienen. Is er maar één, gebruik dan een kabel of betere wifi.\n\nDe verbinding met de {model} is binnen {minutes} minuten meerdere keren weggevallen, waardoor wijzigingen laat aankomen en opdrachten verloren kunnen gaan. De melding verdwijnt zodra de verbinding {minutes} minuten blijft staan."
     },
     "capability_check": {
       "title": "{model}: receivertype nog niet beschreven",

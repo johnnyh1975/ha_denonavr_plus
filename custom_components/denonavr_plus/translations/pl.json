@@ -142,7 +142,7 @@
           "official_volume_scale": "Skala głośności oficjalnej integracji"
         },
         "data_description": {
-          "official_volume_scale": "Włączone: 100 % to +20 dB, a 0 % to −80 dB, jak w oficjalnej integracji Denon AVR, dzięki czemu głośności w automatyzacjach brzmią tak samo po przejściu. Wyłączone: od 0 do 100 % obejmuje cały zakres amplitunera aż do jego maksimum."
+          "official_volume_scale": "0 % to −80 dB, a 100 % to +20 dB. Głośności w automatyzacjach pozostają takie jak wcześniej."
         },
         "sections": {
           "main": {
@@ -159,14 +159,14 @@
               "largest_jump": "Największy skok w górę"
             },
             "data_description": {
-              "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
+              "max_volume": "W dB. Home Assistant nie ustawi głośniej, ale przyciski amplitunera mogą. Puste: bez limitu.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
-              "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
-              "announce_volume": "Głośność komunikatów (zamiana tekstu na mowę z announce), w dB. Puste: bieżąca głośność. Po komunikacie głośność, wejście i zasilanie są przywracane.",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
-              "announce_chime": "Najpierw rozlega się krótki gong, a po nim komunikat. Przez Music Assistant jest to gong Music Assistant.",
-              "chime_url": "Własny dźwięk zamiast gongu integracji. Puste: gong integracji udostępniany przez Home Assistant; amplituner musi mieć dostęp do lokalnego adresu Home Assistant.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "volume_step": "W dB, dla głośniej i ciszej. Puste: krok amplitunera (0,5 dB).",
+              "announce_volume": "W dB. Puste: bieżąca głośność.",
+              "volume_per_input": "Każde wejście odzyskuje głośność, z jaką grało ostatnio.",
+              "announce_chime": "Najpierw rozlega się krótki gong. Music Assistant używa własnego.",
+              "chime_url": "Własny dźwięk pod adresem dostępnym dla amplitunera. Puste: gong integracji.",
+              "largest_jump": "W dB. Większy skok narasta powoli, 5 dB na sekundę. Puste: bez limitu."
             }
           },
           "zone2": {
@@ -180,11 +180,11 @@
               "largest_jump": "Największy skok w górę"
             },
             "data_description": {
-              "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
+              "max_volume": "W dB. Home Assistant nie ustawi głośniej, ale przyciski amplitunera mogą. Puste: bez limitu.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
-              "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "volume_step": "W dB, dla głośniej i ciszej. Puste: krok amplitunera (0,5 dB).",
+              "volume_per_input": "Każde wejście odzyskuje głośność, z jaką grało ostatnio.",
+              "largest_jump": "W dB. Większy skok narasta powoli, 5 dB na sekundę. Puste: bez limitu."
             }
           },
           "zone3": {
@@ -198,11 +198,11 @@
               "largest_jump": "Największy skok w górę"
             },
             "data_description": {
-              "max_volume": "Home Assistant nigdy nie ustawi głośności tej strefy wyżej, w dB tak, jak pokazuje amplituner (0 dB to poziom odniesienia). Przyciski amplitunera nie są ograniczane.",
+              "max_volume": "W dB. Home Assistant nie ustawi głośniej, ale przyciski amplitunera mogą. Puste: bez limitu.",
               "turn_on_volume": "Ustawiana, gdy Home Assistant włącza tę strefę, w dB.",
-              "volume_step": "dB na każde zwiększenie lub zmniejszenie głośności z Home Assistant. Puste: własny krok amplitunera (0,5 dB).",
-              "volume_per_input": "Gdy włączona strefa przełącza się na inne wejście, wraca głośność, z jaką ostatnio grała to wejście. Przy włączaniu obowiązuje głośność włączenia; własna głośność aktywności ma pierwszeństwo.",
-              "largest_jump": "Gdyby polecenie głośności podniosło tę strefę o więcej dB naraz (suwak, automatyzacja, asystent głosowy, agent AI, Music Assistant), głośność narasta tam zamiast tego o 5 dB na sekundę. Ściszanie działa od razu. Puste: bez limitu."
+              "volume_step": "W dB, dla głośniej i ciszej. Puste: krok amplitunera (0,5 dB).",
+              "volume_per_input": "Każde wejście odzyskuje głośność, z jaką grało ostatnio.",
+              "largest_jump": "W dB. Większy skok narasta powoli, 5 dB na sekundę. Puste: bez limitu."
             }
           }
         }
@@ -219,12 +219,12 @@
           "tv_input": "Wejście dla telewizora"
         },
         "data_description": {
-          "zones": "Strefa, która nie jest wybrana, nie ma odtwarzacza, głośności ani czujnika źródła; jej encje są usuwane.",
-          "main_off_standby": "Wyłączenie strefy głównej z Home Assistant przełącza cały amplituner w tryb czuwania, więc żadna inna strefa nie gra dalej. Bez tej opcji wyłącza się tylko strefa główna.",
-          "settings_turn_on": "Ustawienie strefy głównej zmienione z Home Assistant w trybie czuwania najpierw włącza strefę główną, bo w trybie czuwania amplituner nie przyjmuje ustawień. Bez tej opcji ustawienie zgłasza, że amplituner jest w trybie czuwania.",
-          "source_in_standby": "Wybranie w Home Assistant wejścia dla wyłączonej strefy głównej pozostawia amplituner w trybie czuwania, jak pilot; włączy się potem z tym wejściem. AVR-X2700H przyjmuje wejście w trybie czuwania; dla innych modeli nie jest to jeszcze potwierdzone. Bez tej opcji wybór wejścia włącza strefę główną.",
-          "television": "Telewizor podłączony do wyjścia HDMI strefy głównej. Na wejściu TV Audio „Dlaczego nie ma dźwięku?” powie wtedy, gdy gra on przez własne głośniki, a w telewizorze LG z webOS przełączy jego dźwięk na amplituner (ARC).",
-          "tv_input": "Przy wybranym telewizorze: gdy się włącza, strefa główna włącza się i przełącza na to wejście; gdy się wyłącza, a strefa główna gra to wejście, strefa główna się wyłącza. Inne strefy grają dalej, chyba że włączone jest „Wyłączenie strefy głównej przełącza amplituner w czuwanie”. Puste: strefa główna nie podąża za telewizorem."
+          "zones": "Niewybrana strefa traci swoje urządzenie i encje.",
+          "main_off_standby": "Wyłączenie strefy głównej z Home Assistant wyłącza też pozostałe strefy.",
+          "settings_turn_on": "Zmiana ustawienia w trybie czuwania najpierw włącza strefę główną.",
+          "source_in_standby": "Wybór wejścia pozostawia amplituner w trybie czuwania. Potwierdzone tylko na AVR-X2700H.",
+          "television": "Telewizor podłączony do wyjścia HDMI strefy głównej. „Dlaczego nie ma dźwięku?” sprawdza wtedy także jego.",
+          "tv_input": "Strefa główna włącza się z telewizorem na tym wejściu i z nim się wyłącza. Puste: nie."
         }
       },
       "sources": {
@@ -263,7 +263,7 @@
           "source_shortcuts": "Quick Select i ulubione w menu źródeł"
         },
         "data_description": {
-          "source_shortcuts": "Quick Select, ulubione stacje (amplitunery z lat 2012–2014) i ulubione HEOS strefy głównej pojawiają się w jej menu źródeł po wejściach."
+          "source_shortcuts": "Pojawiają się po wejściach w menu źródeł strefy głównej."
         }
       },
       "source_names": {
@@ -279,7 +279,7 @@
         },
         "data_description": {
           "sound_modes": "Wybierz wszystkie, aby pokazywać także tryby oferowane później.",
-          "readable_sound_modes": "Krótkie nazwy, np. Dolby Surround zamiast Dolby Audio - DD + DSur amplitunera. Nazwy amplitunera nadal wybierają tryb, w odtwarzaczu i w wyborze trybu dźwięku."
+          "readable_sound_modes": "Dolby Surround zamiast Dolby Audio - DD + DSur z amplitunera."
         }
       },
       "sound_mode_names": {
@@ -296,7 +296,7 @@
       },
       "linked_input": {
         "title": "Powiązany odtwarzacz",
-        "description": "**{input}**: odtwarzacz multimedialny urządzenia podłączonego do tego wejścia. Zostaw puste, aby usunąć powiązanie; przełączniki nie mają wtedy znaczenia. Prześlij zapisuje powiązanie.",
+        "description": "Powiąż urządzenie na **{input}** z amplitunerem. Puste usuwa powiązanie.",
         "data": {
           "player": "Odtwarzacz multimedialny",
           "follow": "Strefa główna przełącza na to wejście, gdy odtwarzacz zacznie grać",
@@ -305,11 +305,11 @@
           "off_after": "Wyłącz po tylu minutach bez odtwarzania"
         },
         "data_description": {
-          "player": "Jego tytuł, okładka, pozycja i stan pojawiają się w każdej strefie grającej to wejście; odtwarzanie, pauza, przeskok i przewijanie trafiają do niego.",
-          "follow": "Gdy odtwarzacz rusza, strefa główna w razie potrzeby się włącza i przełącza tutaj. Powiązane odtwarzacze, których nie gra żadna strefa, zostają wtedy wstrzymane, także gdy strefa główna zostanie przełączona ręcznie lub pilotem na inne wejście z powiązanym odtwarzaczem. Odtwarzacz, który ruszy w ciągu 5 sekund od zmiany, zostaje wstrzymany zamiast tego. Start liczy się dopiero po 3 sekundach odtwarzania, aby dzwonek lub krótki komunikat nie przełączał wejścia.",
-          "full_volume": "Głośność ustawia się na amplitunerze: dopóki włączona strefa gra to wejście, odtwarzacz jest ustawiany na pełną głośność i odciszany, a potem ponownie, gdy tylko zmieni się jego głośność. Nie dla urządzenia z własnymi głośnikami, np. telewizora: grałoby tam z pełną głośnością.",
-          "power": "Gdy strefa przełączy się na to wejście, odtwarzacz zostanie włączony, jeśli jest wyłączony; gdy wszystkie strefy, które go odtwarzały, zostaną wyłączone, odtwarzacz też zostanie wyłączony. Gdy strefa tylko zmienia wejście, pozostaje włączony.",
-          "off_after": "Gdy odtwarzacz przestał grać (pauza, bezczynny, wyłączony lub w czuwaniu; telewizor zgłaszający tylko włączenie liczy się jako używany), a strefa nadal gra to wejście, strefa wyłącza się po tylu minutach. Zmiana głośności rozpoczyna odliczanie od nowa, inne wejście je kończy; po ponownym uruchomieniu Home Assistant odliczanie zaczyna się od nowa. Puste lub 0: nigdy."
+          "player": "Tytuł, okładka i sterowanie pochodzą z tego urządzenia.",
+          "follow": "Włącza ją w razie potrzeby i wstrzymuje inne powiązane odtwarzacze.",
+          "full_volume": "Głośność ustawiasz na amplitunerze. Nie dla telewizora: grałby z pełną głośnością.",
+          "power": "Włącza się z wejściem, wyłącza z ostatnią strefą, która je gra.",
+          "off_after": "Wyłącza strefę. Puste: nigdy."
         }
       },
       "connection": {
@@ -322,10 +322,10 @@
           "setup_refresh": "Odczytuj ustawienia konfiguracji co"
         },
         "data_description": {
-          "poll_interval": "Jak często amplituner jest sprawdzany przez HTTP, gdy telnet jest połączony, w sekundach. Zmiany i tak przychodzą natychmiast przez telnet; gdy telnet jest rozłączony, sprawdzanie odbywa się co 10 sekund.",
-          "heos": "Pokazuje tytuł, wykonawcę i okładkę źródeł sieciowych oraz oferuje odtwarzanie, pauzę i przeskakiwanie. Wyłącz, jeśli inny program potrzebuje połączenia HEOS lub nie używasz źródeł sieciowych.",
-          "http_only": "Nigdy nie otwiera połączenia telnet, dla amplitunera, którego jedyną sesję telnet zajmuje inny program. Zasilanie, głośność, wyciszenie, źródło i ustawienia odczytane przez HTTP pozostają dostępne i nadążają za zmianami na amplitunerze w ciągu 10 sekund; wszystko inne jest niedostępne. Informacje o sygnale i ustawienia konfiguracji nie są same odczytywane ponownie.",
-          "setup_refresh": "Korektor graficzny, ustawienia wideo i przypisanie wzmacniaczy są odczytywane po nawiązaniu połączenia i po każdej zmianie z Home Assistant. Dodatkowo odczytuje je co tyle minut, aby zauważyć zmiany w menu amplitunera; 0 odczytuje je tylko wtedy."
+          "poll_interval": "W sekundach. Zmiany i tak przychodzą natychmiast przez telnet.",
+          "heos": "Tytuł, okładka i sterowanie źródłami sieciowymi. Wyłącz, jeśli inny program potrzebuje HEOS.",
+          "http_only": "Zostawia połączenie telnet innemu programowi. Działa mniej ustawień.",
+          "setup_refresh": "W minutach. Zauważa zmiany korektora, wideo i przypisania wzmacniaczy w menu amplitunera."
         }
       },
       "entities": {
@@ -407,7 +407,7 @@
       },
       "playback_link": {
         "title": "Powiąż odtwarzacz z wejściem",
-        "description": "Gdy wejście gra, jego strefa pokazuje tytuł, okładkę, pozycję i stan powiązanego odtwarzacza, a odtwarzanie, pauza, przeskok i przewijanie trafiają do niego. Zasilanie, głośność i wejście pozostają przy amplitunerze. Wejście z odtwarzaczem pokazuje go za strzałką. Wejście sieciowe przyjmuje odtwarzacz Music Assistant: jego kolejka i biblioteka przychodzą wtedy razem z nim. Wyszukiwanie głosowe na amplitunerze przeszukuje też połączone odtwarzacze, które to potrafią, np. Music Assistant.",
+        "description": "Strefa pokazuje wtedy tytuł i okładkę z urządzenia. Dla wejścia sieciowego wybierz odtwarzacz Music Assistant.",
         "data": {
           "input": "Wejście"
         }
@@ -419,8 +419,8 @@
           "signal_state": "Odtwarzanie lub brak aktywności według sygnału wejściowego"
         },
         "data_description": {
-          "pause_on_off": "Wyłączenie strefy w Home Assistant wstrzymuje połączony odtwarzacz wejścia, które grała, aby nie grał dalej bez słuchacza. Nie, gdy inna strefa nadal gra to wejście.",
-          "signal_state": "Strefa na wejściu bez powiązanego odtwarzacza pokazuje „odtwarzanie”, gdy wejście ma sygnał, i „brak aktywności” bez sygnału, zamiast „włączono”. Źródła sieciowe i tuner zachowują własny stan. Eksperymentalne: nie każdy amplituner może zgłaszać koniec sygnału. Źródło HDMI pokazujące swoje menu często też wysyła sygnał."
+          "pause_on_off": "Chyba że inna strefa nadal gra to wejście.",
+          "signal_state": "Dla wejść bez powiązanego odtwarzacza. Eksperymentalne: nie każdy amplituner może zgłaszać koniec sygnału."
         }
       },
       "activity_change": {
@@ -445,18 +445,18 @@
         },
         "data_description": {
           "sound_mode": "Puste: tryb dźwięku zostaje bez zmian.",
-          "volume_db": "W dB na skali amplitunera. Puste: głośność włączenia lub głośność bez zmian. Pozostaje poniżej maksymalnej głośności strefy.",
+          "volume_db": "W dB. Puste: głośność włączenia lub głośność bez zmian.",
           "hdmi_output": "Puste: wyjście zostaje bez zmian.",
-          "audio_delay": "Do synchronizacji dźwięku z obrazem tej aktywności. Puste: opóźnienie zostaje bez zmian. Auto Lip Sync amplitunera może je nadpisać.",
+          "audio_delay": "Do synchronizacji z obrazem; Auto Lip Sync może je zastąpić. Puste: bez zmian.",
           "clarity": "Włącz lub wyłącz przełącznik wyrazistości dialogów albo zostaw go.",
-          "wake_player": "Włącza odtwarzacz multimedialny powiązany z wejściem (Konfiguruj → Odtwarzanie), np. przystawkę do streamingu.",
-          "wake_entity": "Kolejne urządzenie do włączenia, np. telewizor, gdy odtwarzaczem powiązanym z wejściem jest przystawka do streamingu.",
-          "max_volume_db": "Podczas trwania aktywności (aż jej strefa się wyłączy, opuści wejście lub zacznie się inna aktywność) Home Assistant nie ustawia wyższej głośności i przycisza strefę, gdy pokrętło amplitunera ją podgłośni. W dB jak na amplitunerze. Puste: bez własnego limitu."
+          "wake_player": "Na przykład przystawka do streamingu, powiązana w Konfiguruj → Odtwarzanie.",
+          "wake_entity": "Kolejne urządzenie, na przykład telewizor.",
+          "max_volume_db": "W dB, także dla pokrętła amplitunera. Puste: bez własnego limitu."
         }
       },
       "quiet": {
         "title": "Tryb cichy",
-        "description": "Gdy tryb cichy jest włączony, Home Assistant utrzymuje wybrane strefy na limicie lub poniżej i przycisza je, gdy są głośniej, także gdy głośność zostanie zwiększona na amplitunerze. Jest włączony, dopóki któraś z wybranych encji jest włączona, lub po włączeniu przełącznikiem Tryb cichy.",
+        "description": "Utrzymuje wybrane strefy ciszej, także gdy ktoś podgłośni amplituner.",
         "data": {
           "quiet_zones": "Strefy",
           "quiet_when": "Włączony, gdy któraś z nich jest włączona",
@@ -465,14 +465,14 @@
         },
         "data_description": {
           "quiet_zones": "Strefy, których dotyczy; bez stref nie ma przełącznika Tryb cichy.",
-          "quiet_when": "Czujniki binarne, pomocniki, przełączniki lub harmonogramy, np. zajęty pokój dziecka lub ktoś przy telefonie. Puste: włącza go tylko przełącznik.",
-          "quiet_max_volume": "Najwyższa głośność w tych strefach w trybie cichym, w dB jak na amplitunerze. Potem nie jest podnoszona z powrotem.",
-          "quiet_clarity": "Włącza wyrazistość mowy razem z trybem cichym i wyłącza ją potem, jeśli to on ją włączył."
+          "quiet_when": "Na przykład czujnik w pokoju dziecka, rozmowa lub harmonogram. Puste: tylko przełącznik.",
+          "quiet_max_volume": "W dB. Głośniejsza strefa jest ściszana i potem tak pozostaje.",
+          "quiet_clarity": "Potem znów się wyłącza, jeśli włączył ją tryb cichy."
         }
       },
       "sound_rules": {
         "title": "Dźwięk według sygnału",
-        "description": "Gdy zmienia się rodzaj sygnału w strefie głównej, amplituner przełącza się na tryb dźwięku wybrany dla niego. Tryb wybrany ręcznie obowiązuje do następnej zmiany sygnału. Puste: ten rodzaj niczego nie zmienia.",
+        "description": "Strefa główna przełącza się, gdy zmienia się rodzaj sygnału. Do tego czasu obowiązuje tryb wybrany ręcznie.",
         "data": {
           "sound_for_stereo": "Stereo",
           "sound_for_multichannel": "Wielokanałowy",
@@ -501,10 +501,10 @@
               "empty_minutes": "Minuty pustego pokoju"
             },
             "data_description": {
-              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
-              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
-              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
-              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+              "fade_out": "W sekundach. Zmiana głośności w tym czasie zostawia strefę włączoną. Puste: bez wyciszania.",
+              "sleep_fade": "W sekundach. Potem amplituner wyłącza się sam. Puste: bez wyciszania.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności w pokoju. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Zmiana głośności lub wejścia zaczyna odliczanie od nowa."
             }
           },
           "zone2": {
@@ -516,10 +516,10 @@
               "empty_minutes": "Minuty pustego pokoju"
             },
             "data_description": {
-              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
-              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
-              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
-              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+              "fade_out": "W sekundach. Zmiana głośności w tym czasie zostawia strefę włączoną. Puste: bez wyciszania.",
+              "sleep_fade": "W sekundach. Potem amplituner wyłącza się sam. Puste: bez wyciszania.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności w pokoju. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Zmiana głośności lub wejścia zaczyna odliczanie od nowa."
             }
           },
           "zone3": {
@@ -531,10 +531,10 @@
               "empty_minutes": "Minuty pustego pokoju"
             },
             "data_description": {
-              "fade_out": "Sekundy, przez które wyłączanie strefy z Home Assistant najpierw ścisza ją o 40 dB. Zmiana głośności lub włączenie strefy w tym czasie zostawia ją włączoną. Gdy strefa następnym razem włączy się z wyciszoną głośnością, wraca głośność sprzed wyciszenia.",
-              "sleep_fade": "Sekundy przed końcem wyłącznika czasowego amplitunera, przez które strefa ścisza się o 40 dB; potem amplituner wyłącza się sam.",
-              "empty_room": "Czujniki zajętości, ruchu lub obecności, które są włączone, gdy ktoś jest w pokoju. Gdy wszystkie są wyłączone przez podaną niżej liczbę minut, strefa się wyłącza, z wyciszeniem. Niedostępny liczy się jako ktoś obecny.",
-              "empty_minutes": "Minuty, przez które wszystkie czujniki muszą być wyłączone. Zmiana głośności lub wejścia w międzyczasie zaczyna odliczanie od nowa."
+              "fade_out": "W sekundach. Zmiana głośności w tym czasie zostawia strefę włączoną. Puste: bez wyciszania.",
+              "sleep_fade": "W sekundach. Potem amplituner wyłącza się sam. Puste: bez wyciszania.",
+              "empty_room": "Czujniki zajętości, ruchu lub obecności w pokoju. Niedostępny liczy się jako ktoś obecny.",
+              "empty_minutes": "Zmiana głośności lub wejścia zaczyna odliczanie od nowa."
             }
           }
         }
@@ -1718,7 +1718,7 @@
       "message": "Strefa główna"
     },
     "no_sound_not_connected": {
-      "message": "Home Assistant nie ma teraz połączenia z amplitunerem i nie może go sprawdzić."
+      "message": "Sprawdź sieć amplitunera, inne programy, które nim sterują, i czy „Tylko HTTP” jest wyłączone: bez połączenia sterującego nic nie da się sprawdzić."
     },
     "no_sound_zone_off": {
       "message": "{zone} jest wyłączona."
@@ -1733,10 +1733,10 @@
       "message": "{zone} była wyciszona; dźwięk jest znowu włączony."
     },
     "no_sound_volume_low": {
-      "message": "Głośność jest bardzo niska ({volume})."
+      "message": "Zwiększ głośność: jest bardzo niska ({volume})."
     },
     "no_sound_follows_main_off": {
-      "message": "{zone} odtwarza to, co strefa główna, a strefa główna jest wyłączona."
+      "message": "Włącz strefę główną lub wybierz inne wejście dla {zone}: odtwarza to, co strefa główna, a ta jest wyłączona."
     },
     "no_sound_refused_input": {
       "message": "{zone} nie może odtwarzać {input}; amplituner już to odrzucił. Wybierz inne wejście."
@@ -1748,10 +1748,10 @@
       "message": "Dźwięk HDMI trafiał do telewizora; teraz znowu trafia do amplitunera."
     },
     "no_sound_speakers_b": {
-      "message": "Wybrane są głośniki B; jeśli nic do nich nie podłączono, głośniki A milczą."
+      "message": "Wybierz głośniki A, jeśli do B nic nie podłączono: włączone są tylko głośniki B, a A milczą."
     },
     "no_sound_player_not_playing": {
-      "message": "{player} na {input} nic nie odtwarza."
+      "message": "Uruchom odtwarzanie na {player}: na {input} nic nie gra."
     },
     "no_sound_no_signal": {
       "message": "Amplituner nie dostaje dźwięku z {input}: czy urządzenie jest włączone i odtwarza?"
@@ -1802,7 +1802,7 @@
       "message": "Amplituner nie łączy się z routerem: źródła sieciowe nie mogą grać. Sprawdź kabel sieciowy lub Wi-Fi."
     },
     "no_sound_no_internet": {
-      "message": "Amplituner łączy się z routerem, ale nie z internetem: serwisy streamingowe i radio internetowe nie mogą grać."
+      "message": "Sprawdź router i jego dostęp do internetu: amplituner łączy się z routerem, ale nie z internetem, więc serwisy streamingowe i radio internetowe nie mogą grać."
     },
     "picture_check_title": {
       "message": "Kontrola obrazu"
@@ -1883,11 +1883,11 @@
   "issues": {
     "telnet_unavailable": {
       "title": "{model} nie przyjmuje połączenia sterującego",
-      "description": "{model} odpowiada w sieci, ale od kilku minut nie przyjmuje połączenia telnet na porcie 23. Do tego czasu odtwarzacze multimedialne działają tylko przez interfejs WWW: zasilanie, głośność, wyciszenie i źródło, z opóźnieniem do 10 sekund. Od 2013 roku odczytywane są tam też tryb dźwięku i regulacja barwy, od 2014 roku MultEQ, Dynamic EQ i Dynamic Volume, a jeśli amplituner na nie odpowiada, także inne ustawienia, takie jak poziom subwoofera, limit głośności, tryb Eco i jasność wyświetlacza. Wszystkie pozostałe ustawienia są niedostępne.\n\nAmplituner pozwala tylko na jedno połączenie telnet naraz. Częste przyczyny:\n\n- Inna integracja lub inny program zajmuje to połączenie, na przykład oficjalna integracja Denon AVR lub inny system automatyki domowej. Usuń ją lub wyłącz dla tego amplitunera.\n- Aplikacja Denon lub Marantz AVR Remote, gdy jej ekran tunera jest otwarty. Zamknij ten ekran lub aplikację.\n- Reguła zapory sieciowej lub VLAN blokuje port 23 między Home Assistant a amplitunerem, podczas gdy porty WWW są otwarte.\n\nKomunikat zniknie sam, gdy połączenie znów zacznie działać."
+      "description": "Wyłącz inną integrację lub aplikację, która steruje amplitunerem: przyjmuje on tylko jedno połączenie. Jeśli takiej nie ma, zezwól na port 23 z Home Assistant.\n\nDo tego czasu działają tylko podstawowe funkcje {model}, z opóźnieniem do 10 sekund. Komunikat zniknie sam."
     },
     "telnet_unstable": {
       "title": "Połączenie sterujące z {model} ciągle się zrywa",
-      "description": "Połączenie telnet z {model} zerwało się kilka razy w ciągu {minutes} minut. Za każdym razem wraca, ale zmiany wprowadzone na amplitunerze lub w innych aplikacjach docierają do Home Assistant z opóźnieniem, a polecenia wysłane w tym momencie mogą przepaść.\n\nAmplituner pozwala tylko na jedno połączenie telnet naraz. Częste przyczyny:\n\n- Inna integracja lub inny program od czasu do czasu łączy się z portem telnet amplitunera, na przykład oficjalna integracja Denon AVR z włączonym telnetem albo dodatek, który odczytuje ustawienia amplitunera. Usuń go, wyłącz w nim telnet albo używaj dla tego amplitunera tylko jednego z nich.\n- Aplikacja Denon lub Marantz AVR Remote, dopóki jej ekran tunera jest otwarty. Zamknij ten ekran lub aplikację.\n- Niestabilne połączenie sieciowe z amplitunerem, na przykład słabe Wi-Fi. Pomoże kabel lub lepsze Wi-Fi.\n\nDiagnostyka tej integracji pokazuje, kiedy połączenie się zerwało. Komunikat zniknie sam, gdy połączenie utrzyma się przez {minutes} minut."
+      "description": "Pozwól sterować amplitunerem tylko jednej integracji lub aplikacji. Jeśli jest tylko jedna, użyj kabla lub lepszego Wi-Fi.\n\nPołączenie z {model} zerwało się kilka razy w ciągu {minutes} minut, więc zmiany docierają z opóźnieniem, a polecenia mogą przepaść. Komunikat zniknie, gdy połączenie utrzyma się przez {minutes} minut."
     },
     "capability_check": {
       "title": "{model}: typ amplitunera jeszcze nieopisany",

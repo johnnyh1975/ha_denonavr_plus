@@ -44,7 +44,7 @@ the receiver is off.
 - **Remember the volume per input** (default: off): each input gets back the
   volume it last played at.
 - **Announcement volume** (main zone, default: empty, as it is): the volume
-  announcements play at.
+  announcements play at. Volume, input, and power are put back afterwards.
 - **Chime before announcements** (main zone, default: off): two tones before
   the announcement, over HEOS.
 - **Own chime (URL)** (default: empty): your own sound instead.
@@ -92,7 +92,7 @@ the receiver is off.
 - **Choose the input in standby** is confirmed on an AVR-X2700H only.
 - **An LG webOS TV** can be switched back to the receiver's sound (ARC) by *Why no sound?*. Other TVs do not say where their sound
   goes. If TV Audio comes over an optical cable, use the TV's menu instead: the button would choose ARC.
-- **Input for the TV** reacts only when the TV is switched, not when it appears at a start, comes back from *unavailable*, or
+- **Input for the TV** leaves other zones playing, unless **Main zone off puts the receiver in standby** is on. It reacts only when the TV is switched, not when it appears at a start, comes back from *unavailable*, or
   during an announcement.
 - A receiver with one zone has no **Zones shown**.
 
@@ -290,7 +290,8 @@ activity**: first the name and zone, then the rest. What you leave empty stays a
 - **Name**, **Zone**, and **Input** (needed): the name is what you choose, say, or use in
   an automation.
 - **Sound mode** (main zone, default: empty)
-- **Volume** (default: empty): in dB, kept below the zone's maximum volume.
+- **Volume** (default: empty, the turn-on volume or as it is): in dB, kept below the
+  zone's maximum volume.
 - **Highest volume while it runs** (default: empty): a limit until the zone turns off,
   leaves the input, or starts another activity.
 - **HDMI output** (main zone, default: empty): Auto, Monitor 1, or Monitor 2.
