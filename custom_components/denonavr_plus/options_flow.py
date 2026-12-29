@@ -41,7 +41,17 @@ from .const import (
 from .receiver_test.flow import ReceiverTestSteps
 from .entity_groups import OPT_ENTITY_GROUPS
 from .coordinator import connection_options
-from . import chime, choices, clarity, entity_groups, move, quiet, sound_rules, zone_sources
+from . import (
+    chime,
+    choices,
+    clarity,
+    entity_groups,
+    move,
+    options_summary,
+    quiet,
+    sound_rules,
+    zone_sources,
+)
 from .activities import zone_entity_id
 from .choices import (
     OPT_MAIN_OFF_STANDBY,
@@ -58,6 +68,7 @@ from .choices import (
 )
 from . import empty_room
 from .media_player_fade import SLEEP_TIMER_ZONES
+from .no_sound import async_texts
 from .volume import (
     OPT_ANNOUNCE_VOLUME,
     OPT_FADE_OUT,
@@ -96,25 +107,45 @@ class DenonAvrOptionsFlow(ReceiverTestSteps, PlaybackSteps, ActivitySteps, Optio
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         # Only what can be done now: steps that need the receiver appear while
-        # it is connected, entities only with a group to show or hide.
+        # it is connected, entities only with a group to show or hide. What is
+        # changed most often comes first.
         discovery = self._discovery()
-        options = ["volume", "turn_off", "zones", "quiet"]
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        device = getattr(coordinator, "device", None)
+        connected = device is not None and device.telnet_connected
+        modes = self._known_sound_modes(discovery) if discovery is not None else []
+        options = ["volume"]
         if discovery is not None:
-            options.append("sources")
-            if self._known_sound_modes(discovery):
+            options += ["sources", "playback", "activities"]
+            if modes:
                 options.append("sound_modes")
                 if self._reports_decoder():
                     options.append("sound_rules")
-            options += ["playback", "activities"]
-        options.append("connection")
+        options += ["quiet", "turn_off", "zones"]
         if self._entity_groups_offered():
             options.append("entities")
-        coordinator = getattr(self.config_entry, "runtime_data", None)
-        if coordinator is not None and coordinator.device.telnet_connected:
+        options.append("connection")
+        if connected:
             options.append("tests_start")
         if await move.async_moved(self.hass, self.config_entry.entry_id):
             options.append("move_back")
-        return self.async_show_menu(step_id="init", menu_options=options)
+        # Why entries are missing, only when they are.
+        texts = {} if connected else await async_texts(self.hass)
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=options,
+            description_placeholders={
+                "hint": texts.get("options_not_connected", ""),
+                **options_summary.summary(
+                    self.hass,
+                    dict(self.config_entry.options),
+                    device,
+                    zones_of(self.hass, self.config_entry),
+                    modes,
+                    self._hidden_counts(),
+                ),
+            },
+        )
 
     async def async_step_move_back(
         self, user_input: dict[str, Any] | None = None

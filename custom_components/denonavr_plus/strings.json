@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Options",
-        "description": "Sources, sound modes, playback, activities and the receiver test appear while the receiver is connected.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Volume",
           "zones": "Zones and power",
@@ -126,13 +126,19 @@
           "turn_off": "Fade and turn off"
         },
         "menu_option_descriptions": {
+          "volume": "Highest volume in the main zone: {max_volume}",
+          "sources": "{sources_shown} of {sources_all} inputs shown in the main zone",
+          "playback": "Linked players: {linked}",
+          "activities": "Input, sound, and volume in one choice: {activities}",
+          "sound_modes": "{sound_modes_shown} of {sound_modes_all} shown",
+          "sound_rules": "{sound_rules} of {sound_rules_all} kinds of signal have a sound mode",
+          "quiet": "Limit while someone sleeps: {quiet_limit}",
+          "turn_off": "Fade out: {fade_out}, empty room: {empty_room}",
+          "zones": "{zones_shown} of {zones_all} zones shown. TV: {television}",
+          "entities": "{groups_shown} of {groups_all} hidden groups shown",
+          "connection": "Connected: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Three steps, about six minutes; everything is put back.",
-          "move_back": "Give the entities back to the old integration",
-          "playback": "Linked players on inputs, playing by input signal",
-          "activities": "One choice that sets input, sound mode, volume and more",
-          "quiet": "A lower limit and clearer speech while someone sleeps or is on the phone",
-          "sound_rules": "A sound mode for stereo, multichannel, Atmos and DTS:X",
-          "turn_off": "Fade out before off and before the sleep timer, off when the room is empty"
+          "move_back": "Give the entities back to the old integration"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant is set up but not linked to the network input. Link it under Configure → Playback, then use these player controls in Music Assistant: power {power}, volume {volume}, mute {mute}."
+    },
+    "options_not_connected": {
+      "message": "Entries that are missing here need a connection to the receiver."
     }
   },
   "issues": {

@@ -9,20 +9,22 @@ integration entry opens them. For pictures and what we recommend, see the
 | I want to | Menu entry |
 |---|---|
 | limit the volume, or set one for turning on | [Volume](#volume) |
-| show zone 2, or have the receiver follow the TV | [Zones and power](#zones-and-power) |
-| fade out, or turn off an empty room | [Fade and turn off](#fade-and-turn-off) |
-| keep it quiet at night or during a call | [Quiet mode](#quiet-mode) |
 | hide or rename inputs | [Sources](#sources) |
-| hide or rename sound modes | [Sound modes](#sound-modes) |
-| have the sound mode follow the signal | [Sound by signal](#sound-by-signal) |
 | link an Apple TV or Music Assistant | [Playback](#playback) |
 | start a film with one choice | [Activities](#activities) |
+| hide or rename sound modes | [Sound modes](#sound-modes) |
+| have the sound mode follow the signal | [Sound by signal](#sound-by-signal) |
+| keep it quiet at night or during a call | [Quiet mode](#quiet-mode) |
+| fade out, or turn off an empty room | [Fade and turn off](#fade-and-turn-off) |
+| show zone 2, or have the receiver follow the TV | [Zones and power](#zones-and-power) |
 | show speaker, video, or EQ settings | [Entities](#entities) |
 | free the control connection for another program | [Connection](#connection) |
 
 - The options change what Home Assistant shows and does, not the receiver.
   Only **Test the receiver** changes settings there, and puts them back.
 - Each step saves when you submit it.
+- Under each menu entry you see how it is set now. *–* means that nothing is set, or not
+  known.
 - The menu offers only what works right now. **Sources**, **Sound modes**,
   **Sound by signal**, **Playback**, and **Activities** need what the receiver
   reported, now or at the last start.

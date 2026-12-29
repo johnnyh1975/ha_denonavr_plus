@@ -109,7 +109,7 @@
     "step": {
       "init": {
         "title": "Options",
-        "description": "Les sources, modes sonores, la lecture, les activités et le test de l'ampli apparaissent tant que l'ampli est connecté.",
+        "description": "{hint}",
         "menu_options": {
           "volume": "Volume",
           "zones": "Zones et mise en marche",
@@ -126,13 +126,19 @@
           "turn_off": "Fondu et extinction"
         },
         "menu_option_descriptions": {
+          "volume": "Volume maximal de la zone principale : {max_volume}",
+          "sources": "{sources_shown} entrées sur {sources_all} affichées dans la zone principale",
+          "playback": "Lecteurs liés : {linked}",
+          "activities": "Entrée, son et volume en un choix : {activities}",
+          "sound_modes": "{sound_modes_shown} sur {sound_modes_all} affichés",
+          "sound_rules": "{sound_rules} types de signal sur {sound_rules_all} ont un mode son",
+          "quiet": "Limite pendant que quelqu'un dort : {quiet_limit}",
+          "turn_off": "Fondu : {fade_out}, pièce vide : {empty_room}",
+          "zones": "{zones_shown} zones sur {zones_all} affichées. Téléviseur : {television}",
+          "entities": "{groups_shown} groupes masqués sur {groups_all} affichés",
+          "connection": "Connecté : Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
-          "move_back": "Rendre les entités à l'ancienne intégration",
-          "playback": "Lecteurs liés aux entrées, lecture selon le signal d'entrée",
-          "activities": "Un choix qui règle entrée, mode son, volume et plus",
-          "quiet": "Une limite plus basse et des voix plus claires pendant que quelqu'un dort ou téléphone",
-          "sound_rules": "Un mode sonore pour stéréo, multicanal, Atmos et DTS:X",
-          "turn_off": "Fondu avant l'extinction et avant la mise en veille programmée, extinction quand la pièce est vide"
+          "move_back": "Rendre les entités à l'ancienne intégration"
         }
       },
       "volume": {
@@ -1878,6 +1884,9 @@
     },
     "no_sound_ma_not_linked": {
       "message": "Music Assistant est configuré mais pas lié à l'entrée réseau. Liez-le sous Configurer → Lecture, puis utilisez ces commandes dans Music Assistant : alimentation {power}, volume {volume}, sourdine {mute}."
+    },
+    "options_not_connected": {
+      "message": "Ce qui manque ici nécessite une connexion à l'ampli."
     }
   },
   "issues": {
