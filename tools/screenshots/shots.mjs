@@ -182,9 +182,9 @@ export async function dashboards(b, api, root, python) {
   await b.part('one-player', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
   await api.call('media_player', 'select_source', `${PLAYER}_zone_2`, {source: 'Network'});
   await sleep(3000);
-  await b.open('/example-receiver/receiver', 1280, 720);
+  await b.open('/example-receiver/receiver', 1280, 790);
   // Without the sidebar: the picture opens the README.
-  await b.part('dashboard', {x: 256, y: 0, width: 1024, height: 712});
+  await b.part('dashboard', {x: 256, y: 0, width: 1024, height: 780});
   await api.call('media_player', 'turn_off', `${PLAYER}_zone_2`);
 }
 
