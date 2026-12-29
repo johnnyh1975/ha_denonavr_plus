@@ -81,3 +81,21 @@ def test_decode_volume_reads_two_dashes_as_the_minimum() -> None:
     from custom_components.denonavr_plus.avr.codec import decode_volume
 
     assert decode_volume("--") == 0.0
+
+
+@pytest.mark.assumed(
+    "-- as the minimum over HTTP follows MV-- of ol-iver/denonavr (#429), where "
+    "the library reads it so; no page of a receiver fully down is recorded"
+)
+def test_the_minimum_over_http_is_the_minimum_over_telnet() -> None:
+    from custom_components.denonavr_plus.avr.codec import decode_volume_db
+
+    assert decode_volume_db("--") == -80.0
+
+
+@pytest.mark.parametrize(("text", "db"), [("-37.0", -37.0), ("  0", 0.0), ("-40", -40.0), ("", None), ("x", None)])
+def test_a_volume_over_http_is_in_db(text: str, db: float | None) -> None:
+    """As an AVC-X3900H and an AVR-X3600H answer StatusLite (fixtures/recordings)."""
+    from custom_components.denonavr_plus.avr.codec import decode_volume_db
+
+    assert decode_volume_db(text) == db

@@ -241,7 +241,15 @@ async def test_a_report_kept_by_an_earlier_version_is_replaced_quietly(
     """2.0.0 kept the surround back's count (2SP); its presence (NON) is no change."""
     coordinator = loaded_entry.runtime_data
     await asyncio.wait_for(coordinator.start_settled.wait(), 10)
+    # Compared only after a time not watched: telnet drops and comes back.
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = False
+    telnet.set_available(False)
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
     coordinator.markers.set(setup_report.MARKER, {"speaker_sizes": {"SBK": "2SP"}, "settings": {}})
+    telnet.connected = True
+    telnet.set_available(True)
     await _push(hass, "SSSPCSBK NON", "SSSPCSBK 2SP")
     await later.run(hass)
     await hass.async_block_till_done()

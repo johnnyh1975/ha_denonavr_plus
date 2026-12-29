@@ -66,7 +66,7 @@ This is the target. Today's exceptions, not to be added to:
 - **HEOS** is used directly by the media browser and its helper, the media player, the favorite button, and a sensor. The setup flow asks telnet
   directly whether it answers.
 - **Wire values** are built or compared in a few entities: the power on level (`number.py`, `select.py`), and the setup page's switches (`switch.py`).
-- **`goform.py`** decodes power, mute, source, and volume of the status page itself.
+- **`goform.py`** reads power, mute, source, and volume of the status page itself, the volume with `avr/codec.py`.
 
 New code goes through `DenonAvrDevice`.
 

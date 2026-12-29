@@ -14,6 +14,11 @@ caller.
 
 from __future__ import annotations
 
+#: The bottom of the volume scale (raw 0) in dB, as the receiver gives it over HTTP.
+MINIMUM_DB = -80.0
+#: What newer receivers report as the volume at the minimum (ol-iver/denonavr#429).
+_MINIMUM = "--"
+
 
 def decode_half_step(token: str) -> float | None:
     """Decode a Denon half step number such as '50' or '455'.
@@ -36,15 +41,30 @@ def decode_volume(token: str) -> float | None:
     The 2011 document (AVR-1912/2112CI) gives MV99 as the minimum and MV995
     as -80.5 dB, below MV00 (-80 dB). From 2012 the scale ends at 98, so 99
     is never a loud volume: it is read as the bottom of the scale (0).
-    Newer receivers report the minimum as '--' (MV--, ol-iver/denonavr#429).
+    Newer receivers report the minimum as '--' (MV--).
     """
 
     token = token.strip()
-    if token == "--":  # noqa: S105 -- "--" is the volume token for the minimum, not a password
+    if token == _MINIMUM:
         return 0.0
     if token.startswith("99"):
         return 0.0 if token.isdigit() else None
     return decode_half_step(token)
+
+
+def decode_volume_db(text: str) -> float | None:
+    """Decode a volume in dB, as the HTTP pages give it; '--' is the minimum.
+
+    Returns None for anything that is no volume.
+    """
+
+    text = text.strip()
+    if text == _MINIMUM:
+        return MINIMUM_DB
+    try:
+        return float(text)
+    except ValueError:
+        return None
 
 
 def encode_half_step(value: float) -> str:

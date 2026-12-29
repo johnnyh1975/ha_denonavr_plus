@@ -91,8 +91,7 @@ def findings(
         found.append(Finding("muted", {"zone": zone_name}, FIX_UNMUTE))
     zero = device.volume_reference
     if zone.volume_raw is not None and zone.volume_raw - zero <= QUIET_DB:
-        volume = f"{zone.volume_raw - zero:.0f} dB" if zone.volume_raw else "—"
-        found.append(Finding("volume_low", {"volume": volume}))
+        found.append(Finding("volume_low", {"volume": f"{zone.volume_raw - zero:.0f} dB"}))
     is_main = descriptor is None or descriptor.is_main
     main = data.zone("main")
     if not is_main and source == "SOURCE" and main.power is False:

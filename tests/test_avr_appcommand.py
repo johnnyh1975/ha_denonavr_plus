@@ -263,7 +263,7 @@ def test_a_zone_value_the_receiver_leaves_out_stays_out() -> None:
     text = (
         "<rx><cmd/><cmd/>"
         "<cmd><zone1>ON</zone1><zone2></zone2></cmd>"
-        "<cmd><zone1><volume>--</volume></zone1><zone2><volume>-30.5</volume></zone2></cmd>"
+        "<cmd><zone1><volume></volume></zone1><zone2><volume>-30.5</volume></zone2></cmd>"
         "<cmd><zone1><source></source></zone1><other/></cmd>"
         f"<cmd><zone1>on</zone1></cmd>{TAIL}</rx>"
     )

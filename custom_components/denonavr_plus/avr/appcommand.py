@@ -24,6 +24,8 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
+from .codec import decode_volume_db
+
 STATUS_PATH = "/goform/AppCommand.xml"
 SETUP_PATH = "/goform/AppCommand0300.xml"
 #: The CommApiVers level from which a receiver answers each page.
@@ -334,10 +336,9 @@ def _zones(elements: Sequence[ET.Element]) -> dict[int, dict[str, object]]:
             zone(node.tag)["power"] = (node.text or "").strip().upper() == "ON"
     for node in volume:
         if _ZONE_TAG.match(node.tag):
-            try:
-                zone(node.tag)["volume_db"] = float(_text(node, "volume") or "")
-            except ValueError:
-                pass
+            level = decode_volume_db(_text(node, "volume") or "")
+            if level is not None:
+                zone(node.tag)["volume_db"] = level
     for node in source:
         found = _text(node, "source") if _ZONE_TAG.match(node.tag) else None
         if found is not None:
