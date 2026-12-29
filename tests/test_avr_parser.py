@@ -1079,21 +1079,17 @@ def test_the_level_of_a_second_subwoofer() -> None:
     assert state.values["subwoofer_2_level"] == 9.0
 
 
-@pytest.mark.assumed(
-    "SSAUDSTS and the SSHOS item lines follow LaserGuruGuy/denon_avr (AVR-X3600H, "
-    "AVC-X3900H, after his recordings were made); an answer to SSAUDSTS ? and SSHOS ? "
-    "from one of them would settle it"
-)
 def test_the_audio_menu_status_and_the_stored_hdmi_setup() -> None:
+    """As a Marantz AV 20 answers them; an AVR-X2500H also answers SSHOSIPM."""
     parser, state = TelnetParser(load_profile(), Discovery()), AvrState()
-    assert parser.feed("SSAUDSTS 222121222122000", state)
-    assert state.values["audio_menu_status"] == "222121222122000"
+    assert parser.feed("SSAUDSTS 0212202012220000", state)
+    assert state.values["audio_menu_status"] == "0212202012220000"
     assert not parser.feed("SSAUDSTS ???", state)
     assert parser.feed("SSHOSPAS OFF", state)
     assert state.values["hdmi_setup_PAS"] == "OFF"
     assert parser.feed("SSHOS END", state)
     # An item this profile does not know is not claimed.
-    assert not parser.feed("SSHOSIPM 1", state)
+    assert not parser.feed("SSHOSIPM AUT", state)
 
 
 def test_the_dts_version_comes_over_telnet(

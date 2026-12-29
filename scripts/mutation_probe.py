@@ -1309,6 +1309,27 @@ MUTATIONS: tuple[Mutation, ...] = (
         'f"{zone.volume_raw - zero:.0f} dB" if zone.volume_raw else "—"}',
         ("tests/test_no_sound.py",),
     ),
+    Mutation(
+        "D157", "a setting the Audio menu hides is refused though the receiver takes it",
+        "avr/device.py",
+        '            self.menu_status(control_id) == "grayed"\n',
+        '            self.menu_status(control_id) in ("hidden", "grayed")\n',
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D158", "the subwoofer level is refused while grayed though some receivers take it",
+        "avr/device.py",
+        '            and control_id not in refusals.TAKEN_WHILE_GRAYED\n',
+        '',
+        ("tests/test_avr_device.py",),
+    ),
+    Mutation(
+        "D159", "the receiver test calls a grayed setting 'no effect'",
+        "avr/command_test.py",
+        'if entry["result"] == "no_effect" and not settable:',
+        'if False:',
+        ("tests/test_avr_command_test.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

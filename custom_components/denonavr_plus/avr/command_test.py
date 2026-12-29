@@ -34,7 +34,7 @@ from typing import TYPE_CHECKING, Any
 
 from .capability_check import reply_prefix
 from .errors import CommandNotSent
-from .refusals import MAIN_ZONE_GROUPS
+from .refusals import MAIN_ZONE_GROUPS, MENU_GRAYED
 from .waiting import async_wait_for
 
 if TYPE_CHECKING:
@@ -881,6 +881,7 @@ async def _test(
         if target is None:
             return entry | {"result": "skipped", "reason": "no_alternative", "before": before}
         entry |= {"before": before, "written": target}
+        settable = device.writability(probe.key).settable
         written = True
         echo = await device.async_collect(probe.wanted, lambda: probe.write(target), CONFIRM_WAIT)
         log += echo
@@ -890,6 +891,11 @@ async def _test(
         after = probe.read(answer)
         entry["after"] = after
         entry["result"] = _classify(echoed, same(after, target), echo + answer)
+        if entry["result"] == "no_effect" and not settable:
+            # Tried all the same: whether a grayed item keeps its value is to be
+            # seen per receiver. On a speaker preset with Dirac Live a Marantz
+            # AV 20 grays Audyssey, on one with Audyssey the Dirac filter.
+            entry |= {"result": "precondition", "reason": MENU_GRAYED}
         if _heavy(probe):
             # Not straight back: the receiver may still be switching.
             await async_settled(device)

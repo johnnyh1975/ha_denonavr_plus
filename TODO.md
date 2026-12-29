@@ -27,12 +27,6 @@ first says so; the last items move on when a version gets too large.
   be confirmed on a receiver.
 - **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
   confirm on an AVR-X2600H.
-- **Receiver test with Dirac Live**: on a speaker preset with Dirac Live a Marantz
-  AV 20 takes no change of Dynamic EQ, Dynamic Volume, reference level or LFC,
-  also with the filter off, and on one with Audyssey no Dirac filter. The test
-  calls that "no effect"; it should name the preset as the missing precondition.
-  Open: which answer tells the two kinds of preset apart.
-
 ### 2.4.0 — Signal and settings
 
 - **Does the receiver report the end of a signal?** To see on an AVR-X2600H; the
@@ -49,6 +43,9 @@ first says so; the last items move on when a version gets too large.
 
 ### With a tester
 
+- Bass, treble, and the graphic EQ on a speaker preset with Dirac Live: whether they
+  need Dynamic EQ and MultEQ off there too. A Marantz AV 20 shows the graphic EQ as
+  settable there with the Dirac filter off.
 - 12 V triggers: whether a receiver takes a new value. A Marantz AV 20 answers
   them; the receiver test does not try them.
 - Zone 3 levels, sleep timer and auto standby: a Marantz AV 20 answers them

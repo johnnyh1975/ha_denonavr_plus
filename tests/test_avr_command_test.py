@@ -1052,6 +1052,31 @@ async def test_the_graphic_eq_needs_audyssey_off(
     assert result == {"group": QUIET, "result": "precondition", "reason": "audyssey_on"}
 
 
+@pytest.mark.parametrize(
+    ("status", "outcome"),
+    [
+        # A Marantz AV 20 on a speaker preset with Dirac Live, and on one with Audyssey.
+        ("0212202012220000", ("precondition", "menu_grayed")),
+        ("0212202021120000", ("no_effect", None)),
+    ],
+)
+async def test_a_grayed_menu_item_is_named_as_the_reason(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, fast: None, status: str, outcome: tuple[str, str | None]
+) -> None:
+    receiver = Receiver(
+        hass,
+        {"PSMULTEQ:": "FLAT", "PSDYNEQ ": "ON"},
+        {"PSDYNEQ ?": ["PSDYNEQ "]},
+        ignored=("PSDYNEQ ",),
+    )
+    receiver.telnet.push("ZMON", "PSMULTEQ:FLAT", f"SSAUDSTS {status}")
+    results = await _run(hass, loaded_entry, receiver, "dynamic_eq")
+    entry = results["tests"]["dynamic_eq"]
+    assert (entry["result"], entry.get("reason")) == outcome
+    # Tried all the same, so that a receiver that takes it shows.
+    assert "PSDYNEQ OFF" in receiver.telnet.sent
+
+
 # What receivers confirmed --------------------------------------------------
 
 RECORDED = Path(__file__).parent / "fixtures" / "command_test"
@@ -1059,7 +1084,7 @@ RECORDED = Path(__file__).parent / "fixtures" / "command_test"
 
 @pytest.mark.parametrize(
     "model",
-    ["AV20", "AVR-X2500H", "AVR-X2600H", "AVR-X2700H", "AVR-X2800H", "AVR-X2000", "AVR-X4000"],
+    ["AV20", "AV20-dirac-preset", "AV20-audyssey-preset", "AVR-X2500H", "AVR-X2600H", "AVR-X2700H", "AVR-X2800H", "AVR-X2000", "AVR-X4000"],
 )
 async def test_what_receivers_confirmed_is_what_the_integration_sends(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, model: str
@@ -1086,7 +1111,7 @@ async def test_what_receivers_confirmed_is_what_the_integration_sends(
         # What the receiver answered: the integration writes in its spelling
         # (the AVR-X2700H gives the volume limit in two digits).
         telnet.push(*item["lines"])
-        sent = f"{spec.prefix}{device._encode_control_value(spec, item['written'])}"
+        sent = f"{device.write_prefix(spec)}{device._encode_control_value(spec, item['written'])}"
         assert sent in item["lines"], key
         parser.feed(sent, state)
         assert same(state.values[key], item["written"]), key

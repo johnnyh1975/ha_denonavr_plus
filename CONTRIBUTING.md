@@ -47,7 +47,7 @@ Many read them on a phone, and only once. [AGENTS.md](AGENTS.md) has the rules (
 | Denon AVR-X2700H | 3.139.175 | Works | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X2700H.json), reports [3](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/3) and [6](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/6)) |
 | Denon AVR-X2800H | 3.139.175 | Works | Capability check and receiver test with stereo AAC, reported by a tester on 2.2.1: 31 commands confirmed, and the crossover selects with *Full range* ([recording](tests/fixtures/command_test/AVR-X2800H.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/44)) |
 | Denon AVR-X1700H | D400-9173-9071-9031 | Works | Volume, zone 2, sound modes and the settings read over HTTP tried by a tester, without HEOS and Music Assistant ([report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/23)); the receiver test has not been reported |
-| Marantz AV 20 | 3.139.175 | Works | Receiver test with Auro-3D and Dirac Live, reported by a tester: 37 commands confirmed on 2.2.0 ([recording](tests/fixtures/command_test/AV20.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/16)), 54 on 2.3.0b5 on a speaker preset with Audyssey, with zone 2 and Back up and restore ([report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/41)) |
+| Marantz AV 20 | 3.139.175 | Works | Receiver test with Auro-3D and Dirac Live, reported by a tester: 37 commands confirmed on 2.2.0 ([recording](tests/fixtures/command_test/AV20.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/issues/16)), 54 on 2.3.0b5 on a speaker preset with Audyssey ([recording](tests/fixtures/command_test/AV20-audyssey-preset.json)), 47 on one with Dirac Live ([recording](tests/fixtures/command_test/AV20-dirac-preset.json)), both with zone 2, and Back up and restore ([report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/41)) |
 | Denon AVR-X2000 | | Works, with limits | Capability check ([recording](tests/fixtures/capability_check/AVR-X2000.json)). Most settings stay hidden, as on receivers before 2016 in general |
 | Denon AVR-X4000 | | Works, with limits | Capability check and receiver tests, reported by a tester ([recording](tests/fixtures/command_test/AVR-X4000.json), [report](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/5)); favorite stations in the source menu since 2.0.9 |
 
@@ -133,6 +133,7 @@ Each command test takes these steps:
 | *query_only* | No echo, but the receiver reports the new value |
 | *echo_only* | An echo, but no answer that confirms it |
 | *no_effect*, *rejected* | The receiver kept the old value, or refused |
+| *precondition* | Something it needs is missing, named as the reason; *menu_grayed*: the receiver kept the value and its menu grays the setting out |
 | *no_value* | The receiver did not report the setting |
 | *skipped*, *interrupted* | Not tested, or stopped |
 
