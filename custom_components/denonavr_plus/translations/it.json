@@ -140,7 +140,7 @@
           "connection": "Connesso: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Tre passi, circa sei minuti; tutto viene ripristinato.",
           "move_back": "Restituire le entità alla vecchia integrazione",
-          "backup": "Impostazioni del ricevitore, {backups} backup"
+          "backup": "Impostazioni del ricevitore, backup: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Backup creato",
-        "description": "**{name}** contiene {count} impostazioni."
+        "description": "Impostazioni in **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Ripristina un backup",
@@ -589,59 +589,53 @@
         "submit": "Confronta"
       },
       "backup_preview": {
-        "title": "Cambieranno {count} impostazioni",
-        "description": "Backup **{name}** del {when}. Apri una parte per vedere ogni impostazione, prima e dopo.\n\nLe impostazioni attuali vengono salvate prima, quindi puoi tornare indietro. Il suono può interrompersi per un momento.",
+        "title": "Controlla le modifiche ({count})",
+        "description": "Backup **{name}** del {when}. Apri una parte per vedere ogni impostazione, prima e dopo, e togli la spunta a ciò che deve restare.\n\nLe impostazioni attuali vengono salvate prima, quindi puoi tornare indietro. Il suono può interrompersi per un momento.",
         "sections": {
           "sound": {
             "name": "Suono ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           },
           "speakers": {
             "name": "Diffusori ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           },
           "eq": {
             "name": "Equalizzatore grafico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           }
         },
         "submit": "Ripristina"
       },
       "backup_preview_left": {
-        "title": "Cambieranno {count} impostazioni",
-        "description": "Backup **{name}** del {when}.\n\n**{left_count} impostazioni restano come sono:**\n\n{left}\n\n---\n\n**Cambieranno {count} impostazioni.** Apri una parte per vederle una per una, prima e dopo. Le impostazioni attuali vengono salvate prima, quindi puoi tornare indietro. Il suono può interrompersi per un momento.",
+        "title": "Controlla le modifiche ({count})",
+        "description": "Backup **{name}** del {when}.\n\n**Resta com'è ({left_count}):**\n\n{left}\n\n---\n\n**Cambia ({count}):** apri una parte per vedere ogni impostazione, prima e dopo, e togli la spunta a ciò che deve restare. Le impostazioni attuali vengono salvate prima, quindi puoi tornare indietro. Il suono può interrompersi per un momento.",
         "data": {
-          "accept_left": "Ripristina senza queste {left_count} impostazioni"
+          "accept_left": "Ripristina senza ciò che resta ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Suono ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           },
           "speakers": {
             "name": "Diffusori ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           },
           "eq": {
             "name": "Equalizzatore grafico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Ripristina questa parte"
+              "changes": "Ripristina"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Ora non si può ripristinare nulla",
-        "description": "{left_count} impostazioni sono diverse, ma nessuna si può scrivere ora:\n\n{left}"
+        "description": "Diverso dal backup, ma ora non si può scrivere ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Backup ripristinato",
-        "description": "{count} impostazioni sono state scritte e il ricevitore le ha confermate.\n\nPer tornare indietro, ripristina il backup *Prima del ripristino*."
+        "description": "Scritte e confermate dal ricevitore: {count}.\n\nPer tornare indietro, ripristina il backup *Prima del ripristino*."
       },
       "backup_left": {
         "title": "Controlla il ricevitore",
-        "description": "Il ricevitore non ha accettato {left_count} impostazioni. Impostale lì, oppure ripristina di nuovo il backup mentre è in riproduzione un film o musica con il suono adatto:\n\n{left}\n\n{count} impostazioni sono state ripristinate. Per tornare indietro, ripristina il backup *Prima del ripristino*."
+        "description": "Non accettato dal ricevitore ({left_count}). Impostalo lì, oppure ripristina di nuovo il backup mentre è in riproduzione un film o musica con il suono adatto:\n\n{left}\n\nRipristinate: {count}. Per tornare indietro, ripristina il backup *Prima del ripristino*."
       },
       "backup_delete": {
         "title": "Elimina backup",
@@ -673,7 +667,7 @@
       "duplicate_name": "Due voci avrebbero lo stesso nome.",
       "activity_incomplete": "Un'attività ha bisogno di un nome, una zona e un ingresso.",
       "backup_accept_left": "Metti la spunta per continuare, oppure chiudi la finestra: non è ancora cambiato nulla.",
-      "backup_nothing_chosen": "Attiva almeno una parte."
+      "backup_nothing_chosen": "Metti almeno una spunta."
     },
     "abort": {
       "not_connected": "Il sintoamplificatore non è connesso. Sorgenti e modalità audio vengono lette dal dispositivo; riprova quando è acceso.",

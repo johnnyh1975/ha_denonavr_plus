@@ -140,7 +140,7 @@
           "connection": "Verbunden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drei Schritte, rund sechs Minuten; alles wird zurückgestellt.",
           "move_back": "Die Entitäten an die alte Integration zurückgeben",
-          "backup": "Einstellungen des Receivers, {backups} Sicherungen"
+          "backup": "Einstellungen des Receivers, Sicherungen: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Sicherung angelegt",
-        "description": "**{name}** enthält {count} Einstellungen."
+        "description": "Einstellungen in **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Sicherung wiederherstellen",
@@ -589,59 +589,53 @@
         "submit": "Vergleichen"
       },
       "backup_preview": {
-        "title": "{count} Einstellungen ändern sich",
-        "description": "Sicherung **{name}** vom {when}. Klappe einen Bereich auf, um jede Einstellung vorher und nachher zu sehen.\n\nDer jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
+        "title": "Änderungen prüfen ({count})",
+        "description": "Sicherung **{name}** vom {when}. Klappe einen Bereich auf, um jede Einstellung vorher und nachher zu sehen, und nimm den Haken weg, wo nichts geändert werden soll.\n\nDer jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
         "sections": {
           "sound": {
             "name": "Klang ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           },
           "speakers": {
             "name": "Lautsprecher ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           },
           "eq": {
             "name": "Grafik-EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           }
         },
         "submit": "Wiederherstellen"
       },
       "backup_preview_left": {
-        "title": "{count} Einstellungen ändern sich",
-        "description": "Sicherung **{name}** vom {when}.\n\n**{left_count} Einstellungen bleiben, wie sie sind:**\n\n{left}\n\n---\n\n**{count} Einstellungen ändern sich.** Klappe einen Bereich auf, um jede vorher und nachher zu sehen. Der jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
+        "title": "Änderungen prüfen ({count})",
+        "description": "Sicherung **{name}** vom {when}.\n\n**Bleibt, wie es ist ({left_count}):**\n\n{left}\n\n---\n\n**Ändert sich ({count}):** Klappe einen Bereich auf, um jede Einstellung vorher und nachher zu sehen, und nimm den Haken weg, wo nichts geändert werden soll. Der jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
         "data": {
-          "accept_left": "Ohne diese {left_count} Einstellungen wiederherstellen"
+          "accept_left": "Ohne das wiederherstellen, was bleibt ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Klang ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           },
           "speakers": {
             "name": "Lautsprecher ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           },
           "eq": {
             "name": "Grafik-EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Diesen Bereich wiederherstellen"
+              "changes": "Wiederherstellen"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Jetzt lässt sich nichts wiederherstellen",
-        "description": "{left_count} Einstellungen sind anders, aber keine davon lässt sich jetzt schreiben:\n\n{left}"
+        "description": "Anders als in der Sicherung, aber jetzt nicht zu schreiben ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Sicherung wiederhergestellt",
-        "description": "{count} Einstellungen wurden geschrieben, und der Receiver hat sie bestätigt.\n\nUm zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
+        "description": "Geschrieben und vom Receiver bestätigt: {count}.\n\nUm zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
       },
       "backup_left": {
         "title": "Prüfe den Receiver",
-        "description": "{left_count} Einstellungen hat der Receiver nicht angenommen. Stelle sie dort ein, oder stelle die Sicherung noch einmal wieder her, während ein Film oder Musik mit passendem Ton läuft:\n\n{left}\n\n{count} Einstellungen wurden wiederhergestellt. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
+        "description": "Vom Receiver nicht angenommen ({left_count}). Stelle das dort ein, oder stelle die Sicherung noch einmal wieder her, während ein Film oder Musik mit passendem Ton läuft:\n\n{left}\n\nWiederhergestellt: {count}. Um zurückzugehen, stelle die Sicherung *Vor dem Wiederherstellen* wieder her."
       },
       "backup_delete": {
         "title": "Sicherungen löschen",
@@ -673,7 +667,7 @@
       "duplicate_name": "Zwei Einträge hätten denselben Namen.",
       "activity_incomplete": "Eine Aktivität braucht einen Namen, eine Zone und einen Eingang.",
       "backup_accept_left": "Setze den Haken, um weiterzumachen, oder schließe das Fenster: Noch hat sich nichts geändert.",
-      "backup_nothing_chosen": "Schalte mindestens einen Bereich ein."
+      "backup_nothing_chosen": "Setze mindestens einen Haken."
     },
     "abort": {
       "not_connected": "Der Receiver ist nicht verbunden. Seine Quellen und Klangmodi werden von ihm gelesen; versuche es erneut, wenn er eingeschaltet ist.",

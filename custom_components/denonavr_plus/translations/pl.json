@@ -140,7 +140,7 @@
           "connection": "Połączono: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trzy kroki, około sześciu minut; wszystko jest przywracane.",
           "move_back": "Oddaj encje starej integracji",
-          "backup": "Ustawienia amplitunera, liczba kopii: {backups}"
+          "backup": "Ustawienia amplitunera, kopie: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Kopia utworzona",
-        "description": "Liczba ustawień w kopii **{name}**: {count}."
+        "description": "Ustawienia w kopii **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Przywróć kopię",
@@ -589,59 +589,53 @@
         "submit": "Porównaj"
       },
       "backup_preview": {
-        "title": "Zmienione ustawienia: {count}",
-        "description": "Kopia **{name}** z {when}. Otwórz część, aby zobaczyć każde ustawienie przed i po.\n\nNajpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
+        "title": "Sprawdź zmiany ({count})",
+        "description": "Kopia **{name}** z {when}. Otwórz część, aby zobaczyć każde ustawienie przed i po, i odznacz to, co ma pozostać.\n\nNajpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
         "sections": {
           "sound": {
             "name": "Dźwięk ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           },
           "speakers": {
             "name": "Głośniki ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           },
           "eq": {
             "name": "Korektor graficzny ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           }
         },
         "submit": "Przywróć"
       },
       "backup_preview_left": {
-        "title": "Zmienione ustawienia: {count}",
-        "description": "Kopia **{name}** z {when}.\n\n**Ustawienia, które pozostaną bez zmian: {left_count}**\n\n{left}\n\n---\n\n**Ustawienia, które się zmienią: {count}.** Otwórz część, aby zobaczyć każde z nich przed i po. Najpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
+        "title": "Sprawdź zmiany ({count})",
+        "description": "Kopia **{name}** z {when}.\n\n**Pozostaje bez zmian ({left_count}):**\n\n{left}\n\n---\n\n**Zmieni się ({count}):** otwórz część, aby zobaczyć każde ustawienie przed i po, i odznacz to, co ma pozostać. Najpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
         "data": {
-          "accept_left": "Przywróć bez tych ustawień ({left_count})"
+          "accept_left": "Przywróć bez tego, co pozostaje ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Dźwięk ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           },
           "speakers": {
             "name": "Głośniki ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           },
           "eq": {
             "name": "Korektor graficzny ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Przywróć tę część"
+              "changes": "Przywróć"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Teraz nie można nic przywrócić",
-        "description": "Różniące się ustawienia: {left_count}. Żadnego z nich nie można teraz zapisać:\n\n{left}"
+        "description": "Inne niż w kopii, ale teraz nie można tego zapisać ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Kopia przywrócona",
-        "description": "Ustawienia zapisane i potwierdzone przez amplituner: {count}.\n\nAby wrócić, przywróć kopię *Przed przywróceniem*."
+        "description": "Zapisane i potwierdzone przez amplituner: {count}.\n\nAby wrócić, przywróć kopię *Przed przywróceniem*."
       },
       "backup_left": {
         "title": "Sprawdź amplituner",
-        "description": "Ustawienia, których amplituner nie przyjął: {left_count}. Ustaw je w amplitunerze albo przywróć kopię jeszcze raz podczas odtwarzania filmu lub muzyki z odpowiednim dźwiękiem:\n\n{left}\n\nPrzywrócone ustawienia: {count}. Aby wrócić, przywróć kopię *Przed przywróceniem*."
+        "description": "Nieprzyjęte przez amplituner ({left_count}). Ustaw to w amplitunerze albo przywróć kopię jeszcze raz podczas odtwarzania filmu lub muzyki z odpowiednim dźwiękiem:\n\n{left}\n\nPrzywrócone: {count}. Aby wrócić, przywróć kopię *Przed przywróceniem*."
       },
       "backup_delete": {
         "title": "Usuń kopie",
@@ -673,7 +667,7 @@
       "duplicate_name": "Dwa wpisy miałyby tę samą nazwę.",
       "activity_incomplete": "Aktywność potrzebuje nazwy, strefy i wejścia.",
       "backup_accept_left": "Zaznacz to pole, aby kontynuować, albo zamknij okno: nic się jeszcze nie zmieniło.",
-      "backup_nothing_chosen": "Włącz co najmniej jedną część."
+      "backup_nothing_chosen": "Zaznacz co najmniej jedno ustawienie."
     },
     "abort": {
       "not_connected": "Amplituner nie jest połączony. Jego źródła i tryby dźwięku są odczytywane z urządzenia; spróbuj ponownie, gdy będzie włączony.",

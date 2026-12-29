@@ -140,7 +140,7 @@
           "connection": "Conectado: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Tres pasos, unos seis minutos; todo se restablece.",
           "move_back": "Devolver las entidades a la integración antigua",
-          "backup": "Ajustes del receptor, {backups} copias"
+          "backup": "Ajustes del receptor, copias: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Copia creada",
-        "description": "**{name}** contiene {count} ajustes."
+        "description": "Ajustes en **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Restaurar una copia",
@@ -589,59 +589,53 @@
         "submit": "Comparar"
       },
       "backup_preview": {
-        "title": "Cambiarán {count} ajustes",
-        "description": "Copia **{name}** del {when}. Abre una parte para ver cada ajuste, antes y después.\n\nPrimero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
+        "title": "Revisar los cambios ({count})",
+        "description": "Copia **{name}** del {when}. Abre una parte para ver cada ajuste, antes y después, y desmarca lo que deba quedarse.\n\nPrimero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
         "sections": {
           "sound": {
             "name": "Sonido ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "speakers": {
             "name": "Altavoces ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "eq": {
             "name": "Ecualizador gráfico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           }
         },
         "submit": "Restaurar"
       },
       "backup_preview_left": {
-        "title": "Cambiarán {count} ajustes",
-        "description": "Copia **{name}** del {when}.\n\n**{left_count} ajustes se quedan como están:**\n\n{left}\n\n---\n\n**Cambiarán {count} ajustes.** Abre una parte para ver cada uno, antes y después. Primero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
+        "title": "Revisar los cambios ({count})",
+        "description": "Copia **{name}** del {when}.\n\n**Se queda como está ({left_count}):**\n\n{left}\n\n---\n\n**Cambia ({count}):** abre una parte para ver cada ajuste, antes y después, y desmarca lo que deba quedarse. Primero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
         "data": {
-          "accept_left": "Restaurar sin estos {left_count} ajustes"
+          "accept_left": "Restaurar sin lo que se queda ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Sonido ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "speakers": {
             "name": "Altavoces ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "eq": {
             "name": "Ecualizador gráfico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Ahora no se puede restaurar nada",
-        "description": "{left_count} ajustes son distintos, pero ninguno se puede escribir ahora:\n\n{left}"
+        "description": "Distinto de la copia, pero ahora no se puede escribir ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Copia restaurada",
-        "description": "Se escribieron {count} ajustes y el receptor los confirmó.\n\nPara volver atrás, restaura la copia *Antes de restaurar*."
+        "description": "Escritos y confirmados por el receptor: {count}.\n\nPara volver atrás, restaura la copia *Antes de restaurar*."
       },
       "backup_left": {
         "title": "Comprueba el receptor",
-        "description": "El receptor no aceptó {left_count} ajustes. Ponlos allí, o restaura la copia otra vez mientras suena una película o música con el sonido adecuado:\n\n{left}\n\nSe restauraron {count} ajustes. Para volver atrás, restaura la copia *Antes de restaurar*."
+        "description": "No aceptado por el receptor ({left_count}). Ajústalo allí, o restaura la copia otra vez mientras suena una película o música con el sonido adecuado:\n\n{left}\n\nRestaurados: {count}. Para volver atrás, restaura la copia *Antes de restaurar*."
       },
       "backup_delete": {
         "title": "Eliminar copias",
@@ -673,7 +667,7 @@
       "duplicate_name": "Dos entradas tendrían el mismo nombre.",
       "activity_incomplete": "Una actividad necesita un nombre, una zona y una entrada.",
       "backup_accept_left": "Marca la casilla para seguir, o cierra la ventana: todavía no ha cambiado nada.",
-      "backup_nothing_chosen": "Activa al menos una parte."
+      "backup_nothing_chosen": "Marca al menos un ajuste."
     },
     "abort": {
       "not_connected": "El receptor no está conectado. Sus fuentes y modos de sonido se leen del aparato; inténtalo de nuevo cuando esté encendido.",

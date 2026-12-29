@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Backup made",
-        "description": "**{name}** holds {count} settings."
+        "description": "Settings in **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Restore a backup",
@@ -589,59 +589,53 @@
         "submit": "Compare"
       },
       "backup_preview": {
-        "title": "{count} settings will change",
-        "description": "Backup **{name}** from {when}. Open a part to see each setting, old and new.\n\nThe settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
+        "title": "Check the changes ({count})",
+        "description": "Backup **{name}** from {when}. Open a part to see each setting, old and new, and untick what should stay.\n\nThe settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
         "sections": {
           "sound": {
             "name": "Sound ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           },
           "speakers": {
             "name": "Speakers ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           },
           "eq": {
             "name": "Graphic EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           }
         },
         "submit": "Restore"
       },
       "backup_preview_left": {
-        "title": "{count} settings will change",
-        "description": "Backup **{name}** from {when}.\n\n**{left_count} settings stay as they are:**\n\n{left}\n\n---\n\n**{count} settings will change.** Open a part to see each one, old and new. The settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
+        "title": "Check the changes ({count})",
+        "description": "Backup **{name}** from {when}.\n\n**Stays as it is ({left_count}):**\n\n{left}\n\n---\n\n**Changes ({count}):** open a part to see each setting, old and new, and untick what should stay. The settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
         "data": {
-          "accept_left": "Restore without these {left_count} settings"
+          "accept_left": "Restore without what stays ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Sound ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           },
           "speakers": {
             "name": "Speakers ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           },
           "eq": {
             "name": "Graphic EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restore this part"
+              "changes": "Restore"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Nothing can be restored now",
-        "description": "{left_count} settings are different, but none of them can be written now:\n\n{left}"
+        "description": "Different from the backup, but not possible to write now ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Backup restored",
-        "description": "{count} settings were written, and the receiver confirmed them.\n\nTo go back, restore the backup *Before restoring*."
+        "description": "Written and confirmed by the receiver: {count}.\n\nTo go back, restore the backup *Before restoring*."
       },
       "backup_left": {
         "title": "Check the receiver",
-        "description": "The receiver did not take {left_count} settings. Set them there, or restore the backup again while a film or music with the matching sound plays:\n\n{left}\n\n{count} settings were restored. To go back, restore the backup *Before restoring*."
+        "description": "Not taken by the receiver ({left_count}). Set this there, or restore the backup again while a film or music with the matching sound plays:\n\n{left}\n\nRestored: {count}. To go back, restore the backup *Before restoring*."
       },
       "backup_delete": {
         "title": "Delete backups",
@@ -673,7 +667,7 @@
       "duplicate_name": "Two entries would get the same name.",
       "activity_incomplete": "An activity needs a name, a zone and an input.",
       "backup_accept_left": "Tick this to go on, or close the window: nothing has changed yet.",
-      "backup_nothing_chosen": "Switch on at least one part."
+      "backup_nothing_chosen": "Tick at least one setting."
     },
     "abort": {
       "not_connected": "The receiver is not connected. Its sources and sound modes are read from it; try again when it is on.",

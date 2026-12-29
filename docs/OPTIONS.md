@@ -358,8 +358,8 @@ something out or after a reset. Needs the control connection and the main zone o
 - **Make a backup** reads the settings and keeps them under a name. The receiver does
   not change.
 - **Restore a backup** first compares, then shows how many settings change, each with its
-  old and new value. You can leave out sound, speakers, or the graphic EQ. What stays
-  as it is comes first, with the reason, and wants a check mark.
+  old and new value. Untick what should stay. What cannot be restored comes first, with
+  the reason, and wants a confirmation of its own.
 - Before anything is written, the settings of now are backed up as *Before restoring*. To
   go back, restore that one. The last three are kept; your own stay until you delete them.
 - The sound can drop out for a moment. Closing the window does not stop the writing.

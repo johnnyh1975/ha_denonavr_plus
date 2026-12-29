@@ -46,9 +46,9 @@ _LOGGER = logging.getLogger(__name__)
 FIELD_NAME = "name"
 FIELD_BACKUP = "backup"
 FIELD_BACKUPS = "backups"
-#: The check mark for what stays different, and the switch of each part.
+#: The switch for what stays different, and the changes of each part.
 FIELD_ACCEPT = "accept_left"
-FIELD_INCLUDE = "include"
+FIELD_CHANGES = "changes"
 
 type _Run = Callable[
     [DenonAvrCoordinator, Callable[[float], None]], Coroutine[Any, Any, Any]
@@ -267,8 +267,8 @@ class BackupSteps(OptionsFlowBase):
             self._to_write = [
                 item
                 for area, found in parts.items()
-                if user_input.get(area, {}).get(FIELD_INCLUDE, True)
                 for item in found
+                if item.key in user_input[area][FIELD_CHANGES]
             ]
             if left and not user_input.get(FIELD_ACCEPT):
                 errors[FIELD_ACCEPT] = "backup_accept_left"
@@ -288,12 +288,19 @@ class BackupSteps(OptionsFlowBase):
             fields[
                 vol.Required(FIELD_ACCEPT, default=bool(given.get(FIELD_ACCEPT)))
             ] = BooleanSelector()
-        for area in parts:
-            include = given.get(area, {}).get(FIELD_INCLUDE, True)
+        for area, found in parts.items():
+            ticked = given.get(area, {}).get(FIELD_CHANGES, [item.key for item in found])
+            # A list to tick, one change per line: Home Assistant shows the
+            # description of a section as one paragraph.
+            selector = SelectSelector(
+                SelectSelectorConfig(
+                    options=[SelectOptionDict(value=item.key, label=texts.line(item)) for item in found],
+                    multiple=True,
+                    mode=SelectSelectorMode.LIST,
+                )
+            )
             fields[vol.Required(area)] = section(
-                vol.Schema(
-                    {vol.Required(FIELD_INCLUDE, default=include): BooleanSelector()}
-                ),
+                vol.Schema({vol.Optional(FIELD_CHANGES, default=ticked): selector}),
                 {"collapsed": True},
             )
         return self.async_show_form(
@@ -307,10 +314,6 @@ class BackupSteps(OptionsFlowBase):
                 "left_count": str(len(left)),
                 "left": texts.left(left, self._backup["context"]),
                 **{f"{area}_count": str(len(found)) for area, found in parts.items()},
-                **{
-                    f"{area}_changes": texts.lines(found)
-                    for area, found in parts.items()
-                },
             },
         )
 

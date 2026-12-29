@@ -31,6 +31,24 @@ async def _open(hass: HomeAssistant, receiver: Any, step: str) -> Any:
     return await hass.config_entries.options.async_configure(menu["flow_id"], {"next_step_id": step})
 
 
+def _changes(page: Any) -> dict[str, dict[str, str]]:
+    """The lines of each part, by the value that ticks them."""
+
+    return {
+        str(part): {
+            item["value"]: item["label"] for item in inner.schema.schema["changes"].config["options"]
+        }
+        for part, inner in page["data_schema"].schema.items()
+        if str(part) != "accept_left"
+    }
+
+
+def _all(page: Any) -> dict[str, Any]:
+    """Every change ticked, as the page starts."""
+
+    return {part: {"changes": list(lines)} for part, lines in _changes(page).items()}
+
+
 async def _backed_up(hass: HomeAssistant, receiver: Any, name: str = "Film night") -> None:
     result = await _next(hass, await _open(hass, receiver, "backup_make"), {"name": name})
     assert result["step_id"] == "backup_made"
@@ -74,15 +92,20 @@ async def test_the_page_before_shows_every_change_with_old_and_new(
     shown = page["description_placeholders"]
     assert (shown["name"], shown["count"]) == ("Film night", "3")
     assert (shown["sound_count"], shown["speakers_count"]) == ("1", "2")
-    assert shown["sound_changes"] == "- Center Level: 6 dB → 0 dB"
-    assert "Small → Large" in shown["speakers_changes"]
-    assert "4.00 m → 3.60 m" in shown["speakers_changes"]
+    assert _changes(page) == {
+        "sound": {"control:dialog_level": "Center Level: 6 dB → 0 dB"},
+        "speakers": {
+            "size:FRO": "Front Speaker Size: Small → Large",
+            "distance:FL": "Front L Distance: 4.00 m → 3.60 m",
+        },
+    }
     # Each part collapsed, and nothing to accept.
     assert [str(key) for key in page["data_schema"].schema] == ["sound", "speakers"]
     assert all(part.options["collapsed"] for part in page["data_schema"].schema.values())
     assert settings_receiver.written() == []
 
-    done = await _next(hass, page, {"sound": {"include": True}, "speakers": {"include": True}})
+    # Every change is ticked to begin with.
+    done = await _next(hass, page, {"sound": {}, "speakers": {}})
     assert done["step_id"] == "backup_done"
     assert done["description_placeholders"]["count"] == "3"
     assert set(settings_receiver.written()) == {"PSCLV 50", "SSSPCFRO LAR", "SSSDEFL 0360"}
@@ -94,13 +117,14 @@ async def test_the_page_before_shows_every_change_with_old_and_new(
     assert labels[1].endswith("· Film night")
 
 
-async def test_a_part_left_out_is_not_written(hass: HomeAssistant, settings_receiver: Any) -> None:
+async def test_only_the_ticked_changes_are_written(hass: HomeAssistant, settings_receiver: Any) -> None:
     await _backed_up(hass, settings_receiver)
-    settings_receiver.turn("PSCLV 56", "SSSDEFL 0400")
+    settings_receiver.turn("PSCLV 56", "SSSDEFL 0400", "SSSDEFR 0400")
     page = await _preview(hass, settings_receiver)
-    page = await _next(hass, page, {"sound": {"include": False}, "speakers": {"include": False}})
+    page = await _next(hass, page, {"sound": {"changes": []}, "speakers": {"changes": []}})
     assert page["errors"] == {"base": "backup_nothing_chosen"}
-    done = await _next(hass, page, {"sound": {"include": False}, "speakers": {"include": True}})
+    given = {"sound": {"changes": []}, "speakers": {"changes": ["distance:FL"]}}
+    done = await _next(hass, page, given)
     assert done["step_id"] == "backup_done"
     assert settings_receiver.written() == ["SSSDEFL 0360"]
 
@@ -118,7 +142,7 @@ async def test_what_stays_comes_first_and_wants_a_check_mark(
     # Why, and what to do about it, with the input by its own name.
     assert "choose the input the backup was made on: Cable box" in shown["left"]
     assert "Set these yourself" in shown["left"]
-    given = {"accept_left": False, "speakers": {"include": True}}
+    given = {"accept_left": False} | _all(page)
     page = await _next(hass, page, given)
     assert page["errors"] == {"accept_left": "backup_accept_left"}
     assert settings_receiver.written() == []
@@ -148,7 +172,7 @@ async def test_a_setting_not_taken_is_named_at_the_end(hass: HomeAssistant, sett
     settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400")
     settings_receiver.refused = ("SSSDEFL",)
     page = await _preview(hass, settings_receiver)
-    result = await _next(hass, page, {"speakers": {"include": True}})
+    result = await _next(hass, page, _all(page))
     assert result["step_id"] == "backup_left"
     shown = result["description_placeholders"]
     assert (shown["count"], shown["left_count"]) == ("1", "1")
@@ -163,7 +187,7 @@ async def test_closing_the_window_does_not_stop_the_writing(
     settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400")
     page = await _preview(hass, settings_receiver)
     result = await hass.config_entries.options.async_configure(
-        page["flow_id"], {"speakers": {"include": True}}
+        page["flow_id"], _all(page)
     )
     assert result["type"] is FlowResultType.SHOW_PROGRESS
     hass.config_entries.options.async_abort(result["flow_id"])
@@ -186,7 +210,7 @@ async def test_a_receiver_that_is_off_or_away_says_what_to_do(
     settings_receiver.telnet.push(*lines)
     settings_receiver.telnet.set_available(available)
     # Also on the page that was open already.
-    result = await _next(hass, page, {"speakers": {"include": True}})
+    result = await _next(hass, page, _all(page))
     assert (result["type"], result["reason"]) == (FlowResultType.ABORT, reason)
     for step in ("backup_make", "backup_restore"):
         assert (await _open(hass, settings_receiver, step))["reason"] == reason

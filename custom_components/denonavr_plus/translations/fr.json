@@ -140,7 +140,7 @@
           "connection": "Connecté : Telnet {telnet}, HEOS {heos}",
           "tests_start": "Trois étapes, environ six minutes ; tout est rétabli.",
           "move_back": "Rendre les entités à l'ancienne intégration",
-          "backup": "Réglages de l'ampli, {backups} sauvegardes"
+          "backup": "Réglages de l'ampli, sauvegardes : {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Sauvegarde créée",
-        "description": "**{name}** contient {count} réglages."
+        "description": "Réglages dans **{name}** : {count}."
       },
       "backup_restore": {
         "title": "Restaurer une sauvegarde",
@@ -589,59 +589,53 @@
         "submit": "Comparer"
       },
       "backup_preview": {
-        "title": "{count} réglages vont changer",
-        "description": "Sauvegarde **{name}** du {when}. Ouvrez une partie pour voir chaque réglage, avant et après.\n\nLes réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
+        "title": "Vérifier les changements ({count})",
+        "description": "Sauvegarde **{name}** du {when}. Ouvrez une partie pour voir chaque réglage, avant et après, et décochez ce qui doit rester.\n\nLes réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
         "sections": {
           "sound": {
             "name": "Son ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           },
           "speakers": {
             "name": "Enceintes ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           },
           "eq": {
             "name": "Égaliseur graphique ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           }
         },
         "submit": "Restaurer"
       },
       "backup_preview_left": {
-        "title": "{count} réglages vont changer",
-        "description": "Sauvegarde **{name}** du {when}.\n\n**{left_count} réglages restent comme ils sont :**\n\n{left}\n\n---\n\n**{count} réglages vont changer.** Ouvrez une partie pour voir chacun, avant et après. Les réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
+        "title": "Vérifier les changements ({count})",
+        "description": "Sauvegarde **{name}** du {when}.\n\n**Reste comme c'est ({left_count}) :**\n\n{left}\n\n---\n\n**Change ({count}) :** ouvrez une partie pour voir chaque réglage, avant et après, et décochez ce qui doit rester. Les réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
         "data": {
-          "accept_left": "Restaurer sans ces {left_count} réglages"
+          "accept_left": "Restaurer sans ce qui reste ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Son ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           },
           "speakers": {
             "name": "Enceintes ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           },
           "eq": {
             "name": "Égaliseur graphique ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurer cette partie"
+              "changes": "Restaurer"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Rien ne peut être restauré maintenant",
-        "description": "{left_count} réglages sont différents, mais aucun ne peut être écrit maintenant :\n\n{left}"
+        "description": "Différent de la sauvegarde, mais impossible à écrire maintenant ({left_count}) :\n\n{left}"
       },
       "backup_done": {
         "title": "Sauvegarde restaurée",
-        "description": "{count} réglages ont été écrits et l'ampli les a confirmés.\n\nPour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
+        "description": "Écrits et confirmés par l'ampli : {count}.\n\nPour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
       },
       "backup_left": {
         "title": "Vérifiez l'ampli",
-        "description": "L'ampli n'a pas accepté {left_count} réglages. Réglez-les sur l'ampli, ou restaurez la sauvegarde encore une fois pendant un film ou une musique avec le son adapté :\n\n{left}\n\n{count} réglages ont été restaurés. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
+        "description": "Non accepté par l'ampli ({left_count}). Réglez-le sur l'ampli, ou restaurez la sauvegarde encore une fois pendant un film ou une musique avec le son adapté :\n\n{left}\n\nRestaurés : {count}. Pour revenir en arrière, restaurez la sauvegarde *Avant la restauration*."
       },
       "backup_delete": {
         "title": "Supprimer des sauvegardes",
@@ -673,7 +667,7 @@
       "duplicate_name": "Deux entrées auraient le même nom.",
       "activity_incomplete": "Une activité a besoin d'un nom, d'une zone et d'une entrée.",
       "backup_accept_left": "Cochez la case pour continuer, ou fermez la fenêtre : rien n'a encore changé.",
-      "backup_nothing_chosen": "Activez au moins une partie."
+      "backup_nothing_chosen": "Cochez au moins un réglage."
     },
     "abort": {
       "not_connected": "L'ampli-tuner n'est pas connecté. Ses sources et modes son sont lus depuis l'appareil ; réessayez lorsqu'il est allumé.",

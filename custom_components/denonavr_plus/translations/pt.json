@@ -140,7 +140,7 @@
           "connection": "Ligado: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Três passos, cerca de seis minutos; tudo é reposto.",
           "move_back": "Devolver as entidades à integração antiga",
-          "backup": "Definições do recetor, {backups} cópias"
+          "backup": "Definições do recetor, cópias: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Cópia criada",
-        "description": "**{name}** contém {count} definições."
+        "description": "Definições em **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Restaurar uma cópia",
@@ -589,59 +589,53 @@
         "submit": "Comparar"
       },
       "backup_preview": {
-        "title": "{count} definições vão mudar",
-        "description": "Cópia **{name}** de {when}. Abra uma parte para ver cada definição, antes e depois.\n\nAs definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
+        "title": "Rever as alterações ({count})",
+        "description": "Cópia **{name}** de {when}. Abra uma parte para ver cada definição, antes e depois, e desmarque o que deve ficar.\n\nAs definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
         "sections": {
           "sound": {
             "name": "Som ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "speakers": {
             "name": "Colunas ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "eq": {
             "name": "Equalizador gráfico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           }
         },
         "submit": "Restaurar"
       },
       "backup_preview_left": {
-        "title": "{count} definições vão mudar",
-        "description": "Cópia **{name}** de {when}.\n\n**{left_count} definições ficam como estão:**\n\n{left}\n\n---\n\n**{count} definições vão mudar.** Abra uma parte para ver cada uma, antes e depois. As definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
+        "title": "Rever as alterações ({count})",
+        "description": "Cópia **{name}** de {when}.\n\n**Fica como está ({left_count}):**\n\n{left}\n\n---\n\n**Muda ({count}):** abra uma parte para ver cada definição, antes e depois, e desmarque o que deve ficar. As definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
         "data": {
-          "accept_left": "Restaurar sem estas {left_count} definições"
+          "accept_left": "Restaurar sem o que fica ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Som ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "speakers": {
             "name": "Colunas ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           },
           "eq": {
             "name": "Equalizador gráfico ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Restaurar esta parte"
+              "changes": "Restaurar"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Agora não é possível restaurar nada",
-        "description": "{left_count} definições estão diferentes, mas nenhuma pode ser escrita agora:\n\n{left}"
+        "description": "Diferente da cópia, mas não é possível escrever agora ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Cópia restaurada",
-        "description": "{count} definições foram escritas e o recetor confirmou-as.\n\nPara voltar atrás, restaure a cópia *Antes de restaurar*."
+        "description": "Escritas e confirmadas pelo recetor: {count}.\n\nPara voltar atrás, restaure a cópia *Antes de restaurar*."
       },
       "backup_left": {
         "title": "Verifique o recetor",
-        "description": "O recetor não aceitou {left_count} definições. Ajuste-as no recetor, ou restaure a cópia outra vez enquanto toca um filme ou música com o som adequado:\n\n{left}\n\n{count} definições foram restauradas. Para voltar atrás, restaure a cópia *Antes de restaurar*."
+        "description": "Não aceite pelo recetor ({left_count}). Ajuste isto no recetor, ou restaure a cópia outra vez enquanto toca um filme ou música com o som adequado:\n\n{left}\n\nRestauradas: {count}. Para voltar atrás, restaure a cópia *Antes de restaurar*."
       },
       "backup_delete": {
         "title": "Eliminar cópias",
@@ -673,7 +667,7 @@
       "duplicate_name": "Duas entradas ficariam com o mesmo nome.",
       "activity_incomplete": "Uma atividade precisa de um nome, uma zona e uma entrada.",
       "backup_accept_left": "Marque a caixa para continuar, ou feche a janela: ainda nada mudou.",
-      "backup_nothing_chosen": "Ative pelo menos uma parte."
+      "backup_nothing_chosen": "Marque pelo menos uma definição."
     },
     "abort": {
       "not_connected": "O recetor não está ligado à rede. As fontes e os modos de som são lidos do aparelho; tente novamente quando estiver ligado.",

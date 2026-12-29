@@ -140,7 +140,7 @@
           "connection": "Verbonden: Telnet {telnet}, HEOS {heos}",
           "tests_start": "Drie stappen, ongeveer zes minuten; alles wordt teruggezet.",
           "move_back": "De entiteiten teruggeven aan de oude integratie",
-          "backup": "Instellingen van de receiver, {backups} back-ups"
+          "backup": "Instellingen van de receiver, back-ups: {backups}"
         }
       },
       "volume": {
@@ -578,7 +578,7 @@
       },
       "backup_made": {
         "title": "Back-up gemaakt",
-        "description": "**{name}** bevat {count} instellingen."
+        "description": "Instellingen in **{name}**: {count}."
       },
       "backup_restore": {
         "title": "Back-up terugzetten",
@@ -589,59 +589,53 @@
         "submit": "Vergelijken"
       },
       "backup_preview": {
-        "title": "{count} instellingen veranderen",
-        "description": "Back-up **{name}** van {when}. Open een onderdeel om elke instelling voor en na te zien.\n\nDe huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
+        "title": "Wijzigingen bekijken ({count})",
+        "description": "Back-up **{name}** van {when}. Open een onderdeel om elke instelling voor en na te zien, en haal het vinkje weg bij wat zo moet blijven.\n\nDe huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
         "sections": {
           "sound": {
             "name": "Geluid ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           },
           "speakers": {
             "name": "Luidsprekers ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           },
           "eq": {
             "name": "Grafische EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           }
         },
         "submit": "Terugzetten"
       },
       "backup_preview_left": {
-        "title": "{count} instellingen veranderen",
-        "description": "Back-up **{name}** van {when}.\n\n**{left_count} instellingen blijven zoals ze zijn:**\n\n{left}\n\n---\n\n**{count} instellingen veranderen.** Open een onderdeel om elke instelling voor en na te zien. De huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
+        "title": "Wijzigingen bekijken ({count})",
+        "description": "Back-up **{name}** van {when}.\n\n**Blijft zoals het is ({left_count}):**\n\n{left}\n\n---\n\n**Verandert ({count}):** open een onderdeel om elke instelling voor en na te zien, en haal het vinkje weg bij wat zo moet blijven. De huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
         "data": {
-          "accept_left": "Terugzetten zonder deze {left_count} instellingen"
+          "accept_left": "Terugzetten zonder wat blijft ({left_count})"
         },
         "sections": {
           "sound": {
             "name": "Geluid ({sound_count})",
-            "description": "{sound_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           },
           "speakers": {
             "name": "Luidsprekers ({speakers_count})",
-            "description": "{speakers_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           },
           "eq": {
             "name": "Grafische EQ ({eq_count})",
-            "description": "{eq_changes}",
             "data": {
-              "include": "Dit onderdeel terugzetten"
+              "changes": "Terugzetten"
             }
           }
         },
@@ -649,15 +643,15 @@
       },
       "backup_by_hand": {
         "title": "Er kan nu niets worden teruggezet",
-        "description": "{left_count} instellingen zijn anders, maar geen ervan kan nu worden geschreven:\n\n{left}"
+        "description": "Anders dan in de back-up, maar nu niet te schrijven ({left_count}):\n\n{left}"
       },
       "backup_done": {
         "title": "Back-up teruggezet",
-        "description": "{count} instellingen zijn geschreven en de receiver heeft ze bevestigd.\n\nOm terug te gaan, zet je de back-up *Voor het terugzetten* terug."
+        "description": "Geschreven en door de receiver bevestigd: {count}.\n\nOm terug te gaan, zet je de back-up *Voor het terugzetten* terug."
       },
       "backup_left": {
         "title": "Controleer de receiver",
-        "description": "De receiver heeft {left_count} instellingen niet overgenomen. Stel ze daar in, of zet de back-up nog eens terug terwijl een film of muziek met passend geluid speelt:\n\n{left}\n\n{count} instellingen zijn teruggezet. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug."
+        "description": "Niet overgenomen door de receiver ({left_count}). Stel dit daar in, of zet de back-up nog eens terug terwijl een film of muziek met passend geluid speelt:\n\n{left}\n\nTeruggezet: {count}. Om terug te gaan, zet je de back-up *Voor het terugzetten* terug."
       },
       "backup_delete": {
         "title": "Back-ups verwijderen",
@@ -673,7 +667,7 @@
       "duplicate_name": "Twee items zouden dezelfde naam krijgen.",
       "activity_incomplete": "Een activiteit heeft een naam, een zone en een ingang nodig.",
       "backup_accept_left": "Zet het vinkje om door te gaan, of sluit het venster: er is nog niets veranderd.",
-      "backup_nothing_chosen": "Schakel minstens één onderdeel in."
+      "backup_nothing_chosen": "Zet minstens één vinkje."
     },
     "abort": {
       "not_connected": "De receiver is niet verbonden. De bronnen en geluidsmodi worden van de receiver gelezen; probeer het opnieuw als hij aan staat.",
