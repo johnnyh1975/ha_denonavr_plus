@@ -167,7 +167,7 @@ jobs:
         run: |
           mkdir -p /tmp/full-package
           cp -r custom_components tests docs scripts .github /tmp/full-package/
-          cp hacs.json README.md pyproject.toml mypy.ini AGENTS.md SECURITY.md /tmp/full-package/
+          cp hacs.json README.md pyproject.toml mypy.ini AGENTS.md ARCHITECTURE.md CONTRIBUTING.md SECURITY.md /tmp/full-package/
           cp "${NOTES}" "/tmp/full-package/RELEASE_NOTES_${TAG}.md"
           cd /tmp/full-package
           zip -r "${GITHUB_WORKSPACE}/ha_denonavr_plus-${TAG}-full.zip" . \

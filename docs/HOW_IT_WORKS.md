@@ -86,4 +86,5 @@ Reconfigure** on the integration entry. It has to be the same receiver.
 
 ## The protocol
 
-How the receivers talk, by generation, with a model comparison and test procedures: [docs/protocol](protocol/README.md).
+How the receivers talk, by generation, with a model comparison and test procedures: [docs/protocol](protocol/README.md). How the integration itself is built:
+[ARCHITECTURE.md](../ARCHITECTURE.md).

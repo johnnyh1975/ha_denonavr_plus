@@ -10,8 +10,23 @@ Bug reports, receiver tests, and pull requests are welcome.
 |---|---|
 | report a problem | Look into [troubleshooting](docs/TROUBLESHOOTING.md) first, then [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues) with the [diagnostics file](docs/TROUBLESHOOTING.md#get-help) |
 | confirm my receiver | [Test the receiver](#test-the-receiver), and share the result |
-| change the code | Read [AGENTS.md](AGENTS.md): the checks (`bash scripts/check_all.sh`), and the rules for tests, private data, and protocol facts |
+| change the code | Follow [Change the code](#change-the-code) |
 | improve the docs | Edit the page under [docs](docs). Changed a dialog? Take its picture anew with [tools/screenshots/take.mjs](tools/screenshots/take.mjs); its first lines say what it needs |
+
+## Change the code
+
+| Page | What it settles |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How it is built, with a diagram, and where a change belongs |
+| [AGENTS.md](AGENTS.md) | The rules for code, tests, texts, and docs, for people and coding agents alike |
+
+1. **Talk about it first** if it is larger than a fix: open an issue. A new function needs a documented command, or a test on a receiver.
+2. **Work on a branch**, one topic per pull request. Never restructure and fix in the same one.
+3. **Write the test** that fails without your change. Start from what a receiver really sent.
+4. **Run the checks:** `bash scripts/check_all.sh`. The CI runs the same ones.
+5. **Open the pull request** and fill in the template: your receiver, its firmware, and whether a coding assistant helped. Both answers are fine.
+
+The maintainer reviews and squash-merges it, and writes the release notes.
 
 ## Working models
 
