@@ -142,6 +142,19 @@ modules start at 95 %.
     (`ARCHITECTURE.md`, "Size"). Do not split one only because it is long.
 18. **Nothing goes to `main` directly**, no release commit, notes or docs
     either: a branch, a pull request, a squash merge.
+19. **Short in the dialog, complete in the docs.** The description of a field
+    says what it does in one sentence, up to about 15 words in English. What
+    would surprise the user stays, such as "pauses other linked players".
+    The details go on the field's page in `docs/`. Longer descriptions from
+    before are shortened when they are changed anyway.
+20. **A message says first what to do, then why.** A repair, an error, or a
+    finding of *Why no sound?* and *Picture check* names the next step, unless
+    it has fixed the cause itself.
+21. **What overwrites settings asks first and can be undone.** A function that
+    changes several settings of the receiver, or moves entities, says before it
+    starts what changes. It offers a way back, or says that there is none.
+22. **Show a new or changed dialog before it is merged**: pictures in the pull
+    request at phone width, light and dark, with example data.
 
 ## Pull requests
 
