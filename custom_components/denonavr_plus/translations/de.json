@@ -617,7 +617,7 @@
         "title": "Änderungen prüfen ({count})",
         "description": "Sicherung **{name}** vom {when}.\n\n**Bleibt, wie es ist ({left_count}):**\n\n{left}\n\n---\n\n**Ändert sich ({count}):** Klappe einen Bereich auf, um jede Einstellung vorher und nachher zu sehen, und nimm den Haken weg, wo nichts geändert werden soll. Der jetzige Stand wird zuerst gesichert, du kannst also zurück. Der Ton kann kurz aussetzen.",
         "data": {
-          "accept_left": "Ohne das wiederherstellen, was bleibt ({left_count})"
+          "accept_left": "Den Rest trotzdem wiederherstellen"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "Die Einschaltlautstärke liegt über der maximalen Lautstärke.",
       "duplicate_name": "Zwei Einträge hätten denselben Namen.",
       "activity_incomplete": "Eine Aktivität braucht einen Namen, eine Zone und einen Eingang.",
-      "backup_accept_left": "Setze den Haken, um weiterzumachen, oder schließe das Fenster: Noch hat sich nichts geändert.",
+      "backup_accept_left": "Schalte das ein, um weiterzumachen, oder schließe das Fenster: Noch hat sich nichts geändert.",
       "backup_nothing_chosen": "Setze mindestens einen Haken."
     },
     "abort": {

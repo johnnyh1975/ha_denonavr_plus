@@ -617,7 +617,7 @@
         "title": "Check the changes ({count})",
         "description": "Backup **{name}** from {when}.\n\n**Stays as it is ({left_count}):**\n\n{left}\n\n---\n\n**Changes ({count}):** open a part to see each setting, old and new, and untick what should stay. The settings of now are backed up first, so you can go back. The sound can drop out for a moment.",
         "data": {
-          "accept_left": "Restore without what stays ({left_count})"
+          "accept_left": "Restore the rest anyway"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "The turn-on volume is above the maximum volume.",
       "duplicate_name": "Two entries would get the same name.",
       "activity_incomplete": "An activity needs a name, a zone and an input.",
-      "backup_accept_left": "Tick this to go on, or close the window: nothing has changed yet.",
+      "backup_accept_left": "Switch this on to go on, or close the window: nothing has changed yet.",
       "backup_nothing_chosen": "Tick at least one setting."
     },
     "abort": {

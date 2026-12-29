@@ -617,7 +617,7 @@
         "title": "Rever as alterações ({count})",
         "description": "Cópia **{name}** de {when}.\n\n**Fica como está ({left_count}):**\n\n{left}\n\n---\n\n**Muda ({count}):** abra uma parte para ver cada definição, antes e depois, e desmarque o que deve ficar. As definições atuais são guardadas primeiro, por isso pode voltar atrás. O som pode falhar por um momento.",
         "data": {
-          "accept_left": "Restaurar sem o que fica ({left_count})"
+          "accept_left": "Restaurar o resto mesmo assim"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "O volume ao ligar está acima do volume máximo.",
       "duplicate_name": "Duas entradas ficariam com o mesmo nome.",
       "activity_incomplete": "Uma atividade precisa de um nome, uma zona e uma entrada.",
-      "backup_accept_left": "Marque a caixa para continuar, ou feche a janela: ainda nada mudou.",
+      "backup_accept_left": "Ative isto para continuar, ou feche a janela: ainda nada mudou.",
       "backup_nothing_chosen": "Marque pelo menos uma definição."
     },
     "abort": {

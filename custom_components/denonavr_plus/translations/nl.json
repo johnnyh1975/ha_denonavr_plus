@@ -617,7 +617,7 @@
         "title": "Wijzigingen bekijken ({count})",
         "description": "Back-up **{name}** van {when}.\n\n**Blijft zoals het is ({left_count}):**\n\n{left}\n\n---\n\n**Verandert ({count}):** open een onderdeel om elke instelling voor en na te zien, en haal het vinkje weg bij wat zo moet blijven. De huidige instellingen worden eerst opgeslagen, dus je kunt terug. Het geluid kan even wegvallen.",
         "data": {
-          "accept_left": "Terugzetten zonder wat blijft ({left_count})"
+          "accept_left": "De rest toch terugzetten"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "Het volume bij inschakelen ligt boven het maximale volume.",
       "duplicate_name": "Twee items zouden dezelfde naam krijgen.",
       "activity_incomplete": "Een activiteit heeft een naam, een zone en een ingang nodig.",
-      "backup_accept_left": "Zet het vinkje om door te gaan, of sluit het venster: er is nog niets veranderd.",
+      "backup_accept_left": "Zet dit aan om door te gaan, of sluit het venster: er is nog niets veranderd.",
       "backup_nothing_chosen": "Zet minstens één vinkje."
     },
     "abort": {

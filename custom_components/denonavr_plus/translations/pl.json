@@ -617,7 +617,7 @@
         "title": "Sprawdź zmiany ({count})",
         "description": "Kopia **{name}** z {when}.\n\n**Pozostaje bez zmian ({left_count}):**\n\n{left}\n\n---\n\n**Zmieni się ({count}):** otwórz część, aby zobaczyć każde ustawienie przed i po, i odznacz to, co ma pozostać. Najpierw zapisywane są obecne ustawienia, więc możesz do nich wrócić. Dźwięk może na chwilę zaniknąć.",
         "data": {
-          "accept_left": "Przywróć bez tego, co pozostaje ({left_count})"
+          "accept_left": "Mimo to przywróć pozostałe"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "Głośność po włączeniu jest wyższa niż maksymalna głośność.",
       "duplicate_name": "Dwa wpisy miałyby tę samą nazwę.",
       "activity_incomplete": "Aktywność potrzebuje nazwy, strefy i wejścia.",
-      "backup_accept_left": "Zaznacz to pole, aby kontynuować, albo zamknij okno: nic się jeszcze nie zmieniło.",
+      "backup_accept_left": "Włącz to, aby kontynuować, albo zamknij okno: nic się jeszcze nie zmieniło.",
       "backup_nothing_chosen": "Zaznacz co najmniej jedno ustawienie."
     },
     "abort": {

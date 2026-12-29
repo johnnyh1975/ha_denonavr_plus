@@ -617,7 +617,7 @@
         "title": "Revisar los cambios ({count})",
         "description": "Copia **{name}** del {when}.\n\n**Se queda como está ({left_count}):**\n\n{left}\n\n---\n\n**Cambia ({count}):** abre una parte para ver cada ajuste, antes y después, y desmarca lo que deba quedarse. Primero se guardan los ajustes actuales, así que puedes volver atrás. El sonido puede cortarse un momento.",
         "data": {
-          "accept_left": "Restaurar sin lo que se queda ({left_count})"
+          "accept_left": "Restaurar el resto de todos modos"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "El volumen al encender supera el volumen máximo.",
       "duplicate_name": "Dos entradas tendrían el mismo nombre.",
       "activity_incomplete": "Una actividad necesita un nombre, una zona y una entrada.",
-      "backup_accept_left": "Marca la casilla para seguir, o cierra la ventana: todavía no ha cambiado nada.",
+      "backup_accept_left": "Activa esto para seguir, o cierra la ventana: todavía no ha cambiado nada.",
       "backup_nothing_chosen": "Marca al menos un ajuste."
     },
     "abort": {

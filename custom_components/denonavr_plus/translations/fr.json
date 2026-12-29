@@ -617,7 +617,7 @@
         "title": "Vérifier les changements ({count})",
         "description": "Sauvegarde **{name}** du {when}.\n\n**Reste comme c'est ({left_count}) :**\n\n{left}\n\n---\n\n**Change ({count}) :** ouvrez une partie pour voir chaque réglage, avant et après, et décochez ce qui doit rester. Les réglages actuels sont d'abord sauvegardés, vous pouvez donc revenir en arrière. Le son peut s'interrompre un instant.",
         "data": {
-          "accept_left": "Restaurer sans ce qui reste ({left_count})"
+          "accept_left": "Restaurer le reste malgré tout"
         },
         "sections": {
           "sound": {
@@ -666,7 +666,7 @@
       "turn_on_above_max": "Le volume à l'allumage dépasse le volume maximal.",
       "duplicate_name": "Deux entrées auraient le même nom.",
       "activity_incomplete": "Une activité a besoin d'un nom, d'une zone et d'une entrée.",
-      "backup_accept_left": "Cochez la case pour continuer, ou fermez la fenêtre : rien n'a encore changé.",
+      "backup_accept_left": "Activez ceci pour continuer, ou fermez la fenêtre : rien n'a encore changé.",
       "backup_nothing_chosen": "Cochez au moins un réglage."
     },
     "abort": {
