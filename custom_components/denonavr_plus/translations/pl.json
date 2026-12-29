@@ -703,6 +703,20 @@
       },
       "firmware_update": {
         "name": "Aktualizacja oprogramowania"
+      },
+      "problem": {
+        "name": "Problem",
+        "state_attributes": {
+          "problems": {
+            "name": "Problemy",
+            "state": {
+              "telnet_unavailable": "Brak połączenia sterującego",
+              "telnet_unstable": "Połączenie sterujące ciągle się zrywa",
+              "setup_changed": "Konfiguracja zmieniona",
+              "speaker_layout_changed": "Układ głośników zmienił inne ustawienia"
+            }
+          }
+        }
       }
     },
     "sensor": {

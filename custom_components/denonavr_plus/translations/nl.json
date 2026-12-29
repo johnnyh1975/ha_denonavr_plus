@@ -703,6 +703,20 @@
       },
       "firmware_update": {
         "name": "Firmware-update"
+      },
+      "problem": {
+        "name": "Probleem",
+        "state_attributes": {
+          "problems": {
+            "name": "Problemen",
+            "state": {
+              "telnet_unavailable": "Geen besturingsverbinding",
+              "telnet_unstable": "Besturingsverbinding valt steeds weg",
+              "setup_changed": "Instelling veranderd",
+              "speaker_layout_changed": "Luidsprekerindeling heeft andere instellingen gewijzigd"
+            }
+          }
+        }
       }
     },
     "sensor": {

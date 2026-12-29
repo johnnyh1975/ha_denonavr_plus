@@ -703,6 +703,20 @@
       },
       "firmware_update": {
         "name": "Atualização de firmware"
+      },
+      "problem": {
+        "name": "Problema",
+        "state_attributes": {
+          "problems": {
+            "name": "Problemas",
+            "state": {
+              "telnet_unavailable": "Sem ligação de controlo",
+              "telnet_unstable": "A ligação de controlo cai repetidamente",
+              "setup_changed": "Configuração alterada",
+              "speaker_layout_changed": "A disposição das colunas alterou outras definições"
+            }
+          }
+        }
       }
     },
     "sensor": {

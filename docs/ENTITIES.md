@@ -42,7 +42,7 @@ starts enabled:
 - tone, Dynamic EQ, Dynamic Volume, Dynamic Compression, MultEQ, and Cinema EQ
 - center level, dialog control, subwoofer on/off, and subwoofer level
 - All Zone Stereo, sleep timer, and dimmer
-- decoder, connectivity, input resolution, and HDR
+- decoder, connectivity, problem, input resolution, and HDR
 
 Everything else starts disabled, such as speaker and video setup, the graphic EQ, and the
 sensors that change with every track and would fill the history.
@@ -283,6 +283,8 @@ There is a [card with faders](AUTOMATIONS.md#graphic-equalizer-card) to copy.
 - **Input channels** and **Active speakers** (Audio), with the attributes `channels` and `layout`
   (`5.1.4`) for cards
 - **Connectivity**: whether telnet is connected
+- **Problem**: on while the control connection does not work or keeps breaking, or after settings were reset. For
+  [a message to your phone](AUTOMATIONS.md#a-message-when-something-is-wrong)
 - **Connection** (starts disabled): response time, and how often telnet dropped in the last day
 - **Firmware**: shows under Settings > Updates when HEOS reports a new version. Install it on the
   receiver or in the HEOS app.
@@ -296,6 +298,13 @@ There is a [card with faders](AUTOMATIONS.md#graphic-equalizer-card) to copy.
   seconds after a change.
 - **Connection** has the attributes `telnet`, `drops_24h`, `heos`, `web_interface`, `setup_port`, and `generation`. The same is in
   Settings > System > Repairs > ⋮ > System information, without address, MAC, or serial number.
+- **Problem** is on while one of four [repairs](TROUBLESHOOTING.md) is open. Its attribute `problems` lists them:
+  - `telnet_unavailable`: the receiver does not accept a control connection, for 5 minutes or more
+  - `telnet_unstable`: the control connection keeps breaking
+  - `setup_changed`: the setup changed while Home Assistant was not watching
+  - `speaker_layout_changed`: a new speaker layout reset other settings
+- **Problem** goes off when the repair is solved or ignored. *Setup changed* also goes away when Home Assistant restarts.
+  A receiver that does not answer at all is no problem here, because it may just be off: use **Connectivity** for that.
 - **Firmware** is asked for twice a day. HEOS names no version, so the latest one reads "Newer version".
 
 </details>

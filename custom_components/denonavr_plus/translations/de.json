@@ -703,6 +703,20 @@
       },
       "firmware_update": {
         "name": "Firmware-Update"
+      },
+      "problem": {
+        "name": "Problem",
+        "state_attributes": {
+          "problems": {
+            "name": "Probleme",
+            "state": {
+              "telnet_unavailable": "Keine Steuerverbindung",
+              "telnet_unstable": "Steuerverbindung bricht immer wieder ab",
+              "setup_changed": "Einrichtung geändert",
+              "speaker_layout_changed": "Lautsprecher-Layout hat weitere Einstellungen geändert"
+            }
+          }
+        }
       }
     },
     "sensor": {

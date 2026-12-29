@@ -703,6 +703,20 @@
       },
       "firmware_update": {
         "name": "Actualización de firmware"
+      },
+      "problem": {
+        "name": "Problema",
+        "state_attributes": {
+          "problems": {
+            "name": "Problemas",
+            "state": {
+              "telnet_unavailable": "Sin conexión de control",
+              "telnet_unstable": "La conexión de control se corta una y otra vez",
+              "setup_changed": "Configuración cambiada",
+              "speaker_layout_changed": "La distribución de altavoces cambió otros ajustes"
+            }
+          }
+        }
       }
     },
     "sensor": {
