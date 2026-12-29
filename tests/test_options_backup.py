@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from unittest.mock import patch
 
@@ -230,6 +231,29 @@ async def test_an_error_while_writing_says_how_to_go_back(
     assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "backup_broken")
     way_back = settings_receiver.entry.runtime_data.backups.backups[0]
     assert way_back["kind"] == backups.BEFORE_RESTORE
+
+
+async def test_a_reload_while_writing_says_how_to_go_back(
+    hass: HomeAssistant, settings_receiver: Any
+) -> None:
+    await _backed_up(hass, settings_receiver)
+    settings_receiver.turn("SSSDEFL 0400", "SSSDEFR 0400")
+    page = await _preview(hass, settings_receiver)
+    writing = asyncio.Event()
+
+    async def hangs(_device: Any, _change: Any) -> None:
+        writing.set()
+        await asyncio.Event().wait()
+
+    configure = hass.config_entries.options.async_configure
+    with patch.object(receiver_backup, "_write", hangs):
+        await configure(page["flow_id"], _all(page))
+        async with asyncio.timeout(5):
+            await writing.wait()
+        assert await hass.config_entries.async_reload(settings_receiver.entry.entry_id)
+        await hass.async_block_till_done()
+    result = await configure(page["flow_id"])
+    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "backup_broken")
 
 
 async def test_closing_the_window_does_not_stop_the_writing(

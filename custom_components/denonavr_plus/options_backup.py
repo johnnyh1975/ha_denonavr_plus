@@ -435,7 +435,11 @@ class BackupSteps(OptionsFlowBase):
             return self.async_show_progress_done(next_step_id="backup_failed")
         if task.cancelled() or error is not None:
             self._failure = (
-                "backup_broken" if isinstance(error, backups.RestoreBroken) else "backup_failed"
+                "backup_broken"
+                # Cancelled: the entry was unloaded, and something may be written.
+                if isinstance(error, backups.RestoreBroken)
+                or (error is None and step_id == "backup_writing")
+                else "backup_failed"
             )
             _LOGGER.error(
                 "Backup of the receiver's settings: %s failed",
