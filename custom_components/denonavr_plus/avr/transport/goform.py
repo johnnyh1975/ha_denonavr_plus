@@ -28,6 +28,7 @@ from urllib.parse import quote
 
 import aiohttp
 
+from ..codec import decode_volume_db
 from ..const import HTTP_TIMEOUT
 
 _LOGGER = logging.getLogger(__name__)
@@ -210,11 +211,8 @@ class GoformClient:
         mute = value_of("Mute")
         if mute is not None:
             result["muted"] = mute.lower() == "on"
-        volume = value_of("MasterVolume")
+        # StatusLite reports the volume relative to the 0 dB reference.
+        volume = decode_volume_db(value_of("MasterVolume") or "")
         if volume is not None:
-            try:
-                # StatusLite reports the volume relative to the 0 dB reference.
-                result["volume_db"] = float(volume)
-            except ValueError:
-                pass
+            result["volume_db"] = volume
         return result

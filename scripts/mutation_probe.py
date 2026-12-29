@@ -1295,6 +1295,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         '            if opened is not None:\n',
         ("tests/test_avr_heos.py",),
     ),
+    Mutation(
+        "D155", "a volume at the minimum ('--') over HTTP leaves the old one standing",
+        "avr/codec.py",
+        "    text = text.strip()\n    if text == _MINIMUM:\n        return MINIMUM_DB\n",
+        "    text = text.strip()\n",
+        ("tests/test_avr_codec.py", "tests/test_avr_http_fallback.py"),
+    ),
+    Mutation(
+        "D156", "'why is there no sound' does not name a volume of 0",
+        "no_sound.py",
+        'f"{zone.volume_raw - zero:.0f} dB"}',
+        'f"{zone.volume_raw - zero:.0f} dB" if zone.volume_raw else "—"}',
+        ("tests/test_no_sound.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -19,7 +20,12 @@ from pytest_homeassistant_custom_component.common import (
 from custom_components.denonavr_plus.avr import appcommand
 from custom_components.denonavr_plus.avr.transport import GoformClient
 
+from .common import entity_id
 from .fakes import FakeTelnet
+
+_FIXTURES = Path(__file__).parent / "fixtures"
+#: The real method: the loaded_entry fixture replaces it.
+_GET_STATUS = GoformClient.async_get_status
 
 _ZONES = (
     "<cmd><zone1>ON</zone1><zone2>ON</zone2></cmd>"
@@ -395,3 +401,37 @@ async def test_an_empty_answer_keeps_the_full_requests(
         await device.async_poll()
     assert device.state.values["sound_mode_display"] == "Multi Ch Stereo"
     assert device.state.values["dynamic_volume"] == "MED"
+
+
+@pytest.mark.assumed(
+    "-- as the minimum over HTTP follows MV-- of ol-iver/denonavr (#429); the pages "
+    "are recorded, with the volume put in. A receiver fully down would settle it"
+)
+async def test_a_zone_turned_fully_down_without_telnet_shows_the_minimum(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    """The main zone from StatusLite (AVC-X3900H), Zone 2 from AppCommand.xml (AVR-X1700H)."""
+    lite = (_FIXTURES / "recordings/AVC-X3900H/goform_formMainZone_MainZoneXmlStatusLite.xml").read_text()
+    zones = (_FIXTURES / "AVR-X1700H/AppCommand-standby.xml").read_text()
+    telnet = FakeTelnet.instances[-1]
+    telnet.connected = False
+    telnet.set_available(False)
+    shown = []
+    for main, zone2 in (("-37.0", "-40"), ("--", "--")):
+        page = lite.replace("<value>-37.0<", f"<value>{main}<")
+        answer = zones.replace("<volume>-40<", f"<volume>{zone2}<")
+        assert main in page
+        assert f"<volume>{zone2}<" in answer
+        with (
+            patch.object(GoformClient, "async_get_status", _GET_STATUS),
+            patch.object(GoformClient, "_get", AsyncMock(return_value=page)),
+            patch.object(GoformClient, "async_post", AsyncMock(return_value=answer)),
+        ):
+            await _after(hass, freezer, 11)
+        shown.append(
+            [
+                hass.states.get(entity_id(hass, loaded_entry, f"number_volume_{zone}")).state  # type: ignore[union-attr]
+                for zone in ("main", "zone2")
+            ]
+        )
+    assert shown == [["-37.0", "-40.0"], ["-80.0", "-80.0"]]

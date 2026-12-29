@@ -155,7 +155,7 @@ async def test_status_lite_tolerates_gaps_and_junk(
 ) -> None:
     aioclient_mock.get(
         f"http://{HOST}:8080{STATUS}",
-        text="<item><MasterVolume><value>--</value></MasterVolume><Mute><value/></Mute></item>",
+        text="<item><MasterVolume><value>junk</value></MasterVolume><Mute><value/></Mute></item>",
     )
     client = GoformClient(async_get_clientsession(hass), HOST, 8080)
     assert await client.async_get_status(STATUS) == {}

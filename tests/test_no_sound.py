@@ -61,6 +61,13 @@ async def test_a_silent_zone_is_explained_and_fixed_where_safe(
     assert not any(line.startswith(("MV", "PSFRONT")) for line in telnet.sent)
 
 
+async def test_a_volume_of_zero_is_named(hass: HomeAssistant, loaded_entry: MockConfigEntry) -> None:
+    """0 on the receiver's scale is its lowest volume, not an unknown one."""
+    await _push(hass, "PWON", "ZMON", "MUOFF", "MV00", "SIBD")
+    found = await _why(hass, loaded_entry)
+    assert found[0]["message"] == "The volume is very low (-80 dB)."
+
+
 async def test_no_signal_and_the_linked_player(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
