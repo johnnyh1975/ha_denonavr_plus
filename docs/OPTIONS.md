@@ -355,6 +355,8 @@ A change restarts the integration. Works while the receiver is off.
 Keeps the receiver's settings in Home Assistant, to go back to them after trying
 something out or after a reset. Needs the control connection and the main zone on.
 
+<p><img src="images/guide/options-backup.png" alt="What a backup would change, on a phone, light and dark (example data)" width="560"></p>
+
 - **Make a backup** reads the settings and keeps them under a name. The receiver does
   not change.
 - **Restore a backup** first compares, then shows how many settings change, each with its
