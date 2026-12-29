@@ -57,12 +57,18 @@ flowchart TB
 
 | Layer | Knows | Does not know |
 |---|---|---|
-| **Home Assistant layer** | entities, options, repairs, actions | how a command is written. It names settings by their id, such as `front_speaker` |
+| **Home Assistant layer** | entities, options, repairs, actions | how a command is written: it names a setting by its id, such as `front_speaker` |
 | **Receiver client**, `avr/` | what the receiver can do, its state, the protocol | Home Assistant: nothing in `avr/` imports it |
-| **Transports**, `avr/transport/` | one connection each: its port, framing, and pace | the grammar, and the other transports |
+| **Transports**, `avr/transport/` | one connection each: its port, framing, and pace | the settings and their meaning, and the other transports |
 
-There are a few direct uses of a transport from the Home Assistant layer: the media browser and its helpers use the HEOS client, and the setup flow asks
-whether telnet answers. New code goes through `DenonAvrDevice`.
+This is the target. Today's exceptions, not to be added to:
+
+- **HEOS** is used directly by the media browser and its helper, the media player, the favorite button, and a sensor. The setup flow asks telnet
+  directly whether it answers.
+- **Wire values** are built or compared in a few entities: the power on level (`number.py`, `select.py`), and the setup page's switches (`switch.py`).
+- **`goform.py`** decodes power, mute, source, and volume of the status page itself.
+
+New code goes through `DenonAvrDevice`.
 
 ## The way of a value
 
@@ -95,9 +101,10 @@ sequenceDiagram
 ```
 
 - **Telnet pushes.** HTTP is polled as a safety net. While telnet is down, it also stands in for reading and writing (`avr/http_fallback.py`).
-- **The receiver has the last word.** What an entity shows is what the receiver reported, not what was sent.
+- **The receiver has the last word.** An entity shows what the receiver reported, not what was sent. Two settings are collected first and sent with a
+  button, and show the collected value until then: the Graphic EQ and the speaker layout.
 - **Lines and pages are decoded once**, on the way in. Past that point there are numbers, booleans, and for a choice the value as the profile lists
-  it, such as `AUDYSSEY` for MultEQ. The entities add the readable name.
+  it, such as `AUDYSSEY` for MultEQ. The entities add the readable name. Values of the setup pages stay as the page gives them up to the entity.
 
 ### Where a value lives
 
@@ -113,7 +120,7 @@ sequenceDiagram
 `values` has text keys on purpose: the profile decides which controls exist, so a field per control would be a second list to keep in step. The ids come
 from the profile and nowhere else.
 
-**None means that the receiver has not reported it.** It is not zero, and not off.
+**None means that the receiver has not reported it.** It is not zero, and not off ([AGENTS.md](AGENTS.md), rule 12, with today's exception).
 
 ## Decisions, and why
 
