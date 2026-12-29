@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -1122,38 +1124,96 @@ async def test_a_setting_in_standby_can_turn_the_main_zone_on_first(
     assert err.value.reason == "standby"
 
 
-@pytest.mark.assumed(
-    "the order of the SSAUDSTS digits follows LaserGuruGuy/denon_avr, which settings each "
-    "item covers and that the receiver refuses a grayed one are ours; an AVR-X3600H answer "
-    "with a grayed item (the graphic EQ with MultEQ on) and the write refused would settle it"
-)
 async def test_a_setting_its_menu_shows_grayed_is_refused_before_it_is_sent(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     device = loaded_entry.runtime_data.device
     telnet = FakeTelnet.instances[-1]
-    # CenterLevelAdjust settable, SubwooferLevelAdjust grayed, ... Audyssey hidden.
-    telnet.push("PWON", "ZMON", "SSAUDSTS 212222200")
+    # An AVR-X2500H; it kept the restorer in its receiver test. Cut off before GraphicEQ.
+    telnet.push("PWON", "ZMON", "SSAUDSTS 210212202")
     await asyncio.sleep(0.15)
     assert device.menu_status("dialog_level") == "settable"
-    assert device.menu_status("subwoofer_level") == "grayed"
-    assert device.menu_status("multeq") == "hidden"
+    assert device.menu_status("restorer") == "grayed"
     assert device.menu_status("bass") is None
-    # GraphicEQ is the tenth item, past the digits sent: unknown.
     assert device.menu_status("graphic_eq") is None
     # The same answer for every entity: settable or not, and why.
     assert device.writability("dialog_level").settable
-    grayed = device.writability("subwoofer_level")
+    grayed = device.writability("restorer")
     assert grayed.present and not grayed.settable and grayed.reason == "menu_grayed"
     assert device.writability("bass").settable
     telnet.sent.clear()
     with pytest.raises(SettingNotTaken) as err:
-        await device.async_set_control_confirmed("subwoofer_level", 3.0)
+        await device.async_set_control_confirmed("restorer", "LOW")
     assert err.value.reason == "menu_grayed" and telnet.sent == []
-    # Hidden counts too; asked for and answered again, it is settable.
-    with pytest.raises(SettingNotTaken):
-        await device.async_set_control_confirmed("multeq", "AUDYSSEY")
     assert "SSAUDSTS ?" in device._resync_queries() and "SSHOS ?" in device._resync_queries()
+
+
+@pytest.mark.parametrize(
+    ("recording", "status", "refused"),
+    [
+        # What each receiver reported while its receiver test ran.
+        (
+            "AV20-dirac-preset",
+            "0212202012220000",
+            {"multeq", "dynamic_eq", "dynamic_volume", "reference_level_offset",
+             "low_frequency_containment", "containment_amount"},
+        ),
+        ("AV20-audyssey-preset", "0212202021120000", {"graphic_eq", "dirac_filter"}),
+        ("AVR-X2800H", "0102202021000000", {"graphic_eq"}),
+        ("AVR-X2500H", "2102122022000000", {"restorer", "mdax"}),
+    ],
+)
+async def test_what_a_receiver_took_is_not_refused_for_its_menu(
+    hass: HomeAssistant,
+    loaded_entry: MockConfigEntry,
+    recording: str,
+    status: str,
+    refused: set[str],
+) -> None:
+    device = loaded_entry.runtime_data.device
+    FakeTelnet.instances[-1].push(f"SSAUDSTS {status}")
+    path = Path(__file__).parent / "fixtures" / "command_test" / f"{recording}.json"
+    tests = json.loads(path.read_text(encoding="utf-8"))["tests"]
+    covered = {
+        control
+        for controls in device._profile.grammar["audio_menu_status"]["controls"].values()
+        for control in controls
+    }
+    assert {key for key in covered if not device.writability(key).settable} == refused
+    for key in refused & set(tests):
+        assert tests[key]["result"] in ("no_effect", "precondition"), key
+
+
+@pytest.mark.parametrize(
+    ("status", "control", "value", "command"),
+    [
+        # Both taken by an AVR-X2800H that hid the one item and grayed the other.
+        ("0102202021000000", "audio_delay", 1, "PSDELAY 001"),
+        ("0102202021000000", "subwoofer_level", 8.0, "PSSWL 58"),
+    ],
+)
+async def test_a_menu_that_may_be_wrong_is_tried_and_the_answer_decides(
+    hass: HomeAssistant,
+    loaded_entry: MockConfigEntry,
+    status: str,
+    control: str,
+    value: float,
+    command: str,
+) -> None:
+    device = loaded_entry.runtime_data.device
+    telnet = FakeTelnet.instances[-1]
+    telnet.push("PWON", "ZMON", f"SSAUDSTS {status}", "PSDELAY 000", "PSSWL 585")
+    await asyncio.sleep(0.15)
+    telnet.sent.clear()
+    with patch("custom_components.denonavr_plus.avr.device.CONFIRM_WAIT", 0.05):
+        # Kept, as an AVR-X2500H kept its subwoofer level: said with the menu as the reason.
+        with pytest.raises(SettingNotTaken) as err:
+            await device.async_set_control_confirmed(control, value)
+        assert err.value.reason == "menu_grayed" and command in telnet.sent
+        # Taken: no error.
+        asyncio.get_running_loop().call_later(0.01, telnet.push, command)
+        await device.async_set_control_confirmed(control, value)
+    assert device.state.values[control] == value
 
 
 async def test_the_stored_hdmi_setup_is_the_own_setting(

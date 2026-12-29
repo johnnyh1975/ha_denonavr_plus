@@ -18,8 +18,14 @@ from dataclasses import dataclass
 
 #: The main zone is in standby: an AVR-X2000 took no setting then.
 STANDBY = "standby"
-#: The receiver's Audio menu shows the item grayed or hidden now (SSAUDSTS).
+#: The receiver's menu shows the item grayed now.
 MENU_GRAYED = "menu_grayed"
+#: Taken by some receivers while their Audio menu shows the item grayed: an
+#: AVR-X2800H took PSSWL 58 then, an AVR-X2500H kept PSSWL 50. So these are
+#: sent, and the answer decides.
+TAKEN_WHILE_GRAYED = frozenset(
+    {"subwoofer_level", "subwoofer_2_level", "subwoofer_3_level", "subwoofer_4_level"}
+)
 
 #: Control groups that act on the main zone's sound or picture.
 MAIN_ZONE_GROUPS = frozenset(

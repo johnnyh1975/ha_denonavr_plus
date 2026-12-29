@@ -1529,12 +1529,17 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
     def writability(self, control_id: str) -> refusals.Writability:
         """Whether the receiver takes a change of a telnet control now, as far as it says.
 
-        It says so for the settings of its Audio menu (SSAUDSTS): a grayed or
-        hidden item keeps its value. Standby and the contexts of
-        refusals.REASONS show only on the write (async_set_control_confirmed).
+        It says so for the settings of its Audio menu (SSAUDSTS): a grayed
+        item keeps its value, but for refusals.TAKEN_WHILE_GRAYED. A hidden one
+        says nothing: a Marantz AV 20 and an AVR-X2800H hide AudioDelay and
+        take PSDELAY 001. Standby and the contexts of refusals.REASONS show
+        only on the write (async_set_control_confirmed).
         """
 
-        if self.menu_status(control_id) in ("hidden", "grayed"):
+        if (
+            self.menu_status(control_id) == "grayed"
+            and control_id not in refusals.TAKEN_WHILE_GRAYED
+        ):
             return refusals.Writability(settable=False, reason=refusals.MENU_GRAYED)
         return refusals.Writability()
 
@@ -1606,8 +1611,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """Set a control; raise SettingNotTaken when the receiver keeps the old value.
 
         Confirmed only where the receiver may refuse (avr/refusals.py): a
-        main-zone setting in standby and the settings it takes only in a
-        context. The echo is awaited for CONFIRM_WAIT, then the value is asked
+        main-zone setting in standby, the settings it takes only in a context
+        and those its Audio menu grays or hides. The echo is awaited for CONFIRM_WAIT, then the value is asked
         for once. Over HTTP (telnet down) nothing comes back to confirm by,
         and a value the receiver already has is only sent.
         """
@@ -1632,6 +1637,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
                 reason = refusals.refusal_reason(
                     control_id, spec.group, self._state.zone("main").power, value
                 )
+        if reason is None and self.menu_status(control_id) in ("hidden", "grayed"):
+            reason = refusals.MENU_GRAYED
         if (
             spec is None
             or reason is None
