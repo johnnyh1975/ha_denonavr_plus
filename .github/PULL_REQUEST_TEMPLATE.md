@@ -15,6 +15,8 @@ Coding assistant used (fine either way): yes / no
 
 - [ ] `bash scripts/check_all.sh` passes. If a test also fails on an unchanged `main`, name it here instead of ticking:
 - [ ] The new test fails without the change (`AGENTS.md`, rule 1)
+- [ ] Expected values come from a receiver or its documentation, not from a run of the code (rules 1 and 14)
+- [ ] A fix or a restructuring, not both (rule 15)
 - [ ] No private data; placeholders as in `AGENTS.md`, rule 5
 - [ ] Unconfirmed protocol facts are marked `assumed` (rule 8)
 - [ ] If texts changed: in `strings.json` and every translation (rule 7)

@@ -6,10 +6,16 @@ receiver locally: telnet (port 23) for state and control with push updates,
 HTTP (port 8080) for discovery, the setup API (HTTPS 10443) for settings
 without a telnet command, and HEOS (port 1255) for now playing.
 
+This page has the rules. How the parts fit together, with a diagram, and
+where a change belongs is in `ARCHITECTURE.md`; how to contribute and test a
+receiver is in `CONTRIBUTING.md`. A standard is written in one of the three
+and linked from the others.
+
 ## Layout
 
 | What | Where |
 |---|---|
+| The architecture: layers, the way of a value, decisions | `ARCHITECTURE.md` |
 | The integration | `custom_components/denonavr_plus/` |
 | The receiver client, without Home Assistant | `custom_components/denonavr_plus/avr/` |
 | The protocol grammar (command tokens, values) | `custom_components/denonavr_plus/avr/protocol_profile.json`, its schema in `avr/profile_schema.py` |
@@ -54,7 +60,9 @@ modules start at 95 %.
 
 1. **Every fix comes with a test that fails without it.** Run the test
    with the fix reverted and say in the pull request that it failed.
-   Keep tests to the core of the change. A fix of a defect found in a
+   Keep tests to the core of the change. The expected value comes from the
+   receiver (a recording, a report) or its documentation, never from a run
+   of the code: that only proves that the code does what it does. A fix of a defect found in a
    review also adds the defect to `scripts/mutation_probe.py`, which puts
    each one back and runs the tests near it; run it before a minor
    version (it is not part of the CI: a survivor is a question, not a red
@@ -104,6 +112,28 @@ modules start at 95 %.
     pull request what changed for users. Names that dashboard cards of
     others use (`docs/CARDS.md`) are pinned in `tests/fixtures/card_api.json`:
     adding is fine, removing or renaming needs an announcement first.
+12. **Zero, missing and unknown are three things.** `None` means that the
+    receiver has not reported it. Ask `is None`, not `if value:` or
+    `value or 0`, where 0, False or an empty text can be a real value.
+    Unknown is shown as unknown. The exception today are the switches:
+    they show off until the receiver reports (`switch.py`, pinned in
+    `tests/test_switch.py`).
+13. **One rule, one place.** What a value from the receiver means is decoded
+    in one function, used by telnet and HTTP alike. If the second place
+    needs the rule, it calls the first.
+14. **Tests start at the receiver and end at the entity.** Feed the recorded
+    line or page (`tests/fixtures/`) and assert on the entity's state, not on
+    a dict the test made up in between. Where no recording exists, say so
+    (rule 8). A test that searches the source text guards a rule of the
+    repository; it never proves that a feature works.
+15. **Never restructure and fix in the same pull request.** A move of code
+    changes no behaviour, and a fix is small enough to read.
+16. **Comments say why the code is as it is today.** No numbers of internal
+    plans and no files that are not in this repository. What is known about
+    receivers goes in `docs/protocol/`, history in Git. Older comments are
+    put right when their code is changed anyway.
+17. **Large modules do not grow.** A new topic gets a module of its own
+    (`ARCHITECTURE.md`, "Size"). Do not split one only because it is long.
 
 ## Pull requests
 
