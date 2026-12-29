@@ -9,8 +9,8 @@
 # - tile cards with the media player features (source, sound mode, volume,
 #   playback) and select options as buttons for the quick selects;
 # - the tuner, shown only while it plays (its preset is unknown otherwise);
-# - the activities as buttons, once the zone has activities (Configure →
-#   Activities), and the speech clarity switch.
+# - the activities as buttons on top, once the zone has activities (Configure →
+#   Activities), the speech clarity switch, and the Why no sound? button.
 #
 # With a linked player (Configure → Playback, for example an Apple TV on its
 # input), the same cards show what that player plays, and their play, pause
@@ -28,6 +28,14 @@ sections:
         heading: Living room
       - type: media-control
         entity: media_player.avr_x2600h
+      # Only once the main zone has activities; remove it otherwise.
+      - type: tile
+        entity: select.avr_x2600h_activity
+        name: Activity
+        features_position: bottom
+        features:
+          - type: select-options
+            style: buttons
       - type: tile
         entity: media_player.avr_x2600h
         name: Receiver
@@ -45,14 +53,6 @@ sections:
         features:
           - type: select-options
             style: buttons
-      # Only once the main zone has activities; remove it otherwise.
-      - type: tile
-        entity: select.avr_x2600h_activity
-        name: Activity
-        features_position: bottom
-        features:
-          - type: select-options
-            style: buttons
       - type: tile
         entity: switch.avr_x2600h_speech_clarity
         name: Speech clarity
@@ -62,6 +62,16 @@ sections:
       - type: tile
         entity: switch.avr_x2600h_network_music
         name: Network music
+      # A tap finds what keeps the zone silent; the answer is a notification.
+      - type: tile
+        entity: button.avr_x2600h_why_no_sound
+        name: Why no sound?
+        hide_state: true
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.avr_x2600h_why_no_sound
   # The tuner entities start disabled: enable "Tuner preset" and "Tuner
   # frequency" on the device page to use this section.
   - type: grid

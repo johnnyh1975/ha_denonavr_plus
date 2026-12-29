@@ -49,9 +49,11 @@ configuration editor, and replace `avr_x2600h` with your receiver's entity IDs.
 ![The example dashboard (example data)](images/guide/dashboard.png)
 
 - **The media control card** shows what plays, or the input's picture.
+- **Activities** are buttons on top, once you [set some up](OPTIONS.md#activities).
 - **One tile** has volume, source, and sound mode.
 - **Quick selects** are buttons. Name them on the receiver: four short names fit.
 - **Volume in dB** is the number on the receiver's display.
+- **Why no sound?** is a button. Its answer is a notification.
 - **The tuner** shows only while it plays.
 - **Zone 2** has its own section.
 
