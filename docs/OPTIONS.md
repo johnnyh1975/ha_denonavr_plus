@@ -391,8 +391,8 @@ something out or after a reset. Needs the control connection and the main zone o
 - If the input or the speaker preset changes before the writing starts, nothing is written. If it
   changes while it writes, or the receiver turns off, the writing stops there, and the rest is listed.
 - The order follows what the receiver needs: bass, for example, is written before Dynamic EQ is
-  switched on. At the end everything is read again, and what is not as in the backup is listed,
-  also a setting that changed along with another.
+  switched on. At the end everything is read again. What did not arrive is written once more, and
+  what is still not as in the backup is listed, also a setting that changed along with another.
 - The Audyssey or Dirac measurement itself cannot be read, so it is not in the backup.
 - The backups are part of Home Assistant's own backup, and are deleted with the integration entry.
 

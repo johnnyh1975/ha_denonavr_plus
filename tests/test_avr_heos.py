@@ -540,13 +540,11 @@ async def test_browse_asks_and_waits_for_the_answer() -> None:
 
 
 @pytest.mark.usefixtures("socket_enabled")
-@pytest.mark.assumed(
-    "set_service_option with option 19 and the player alone adds the station that "
-    "plays now, as the HEOS CLI specification says; pressing the button on an "
-    "AVR-X2600H while a radio station plays settles it"
-)
 async def test_the_playing_station_goes_to_the_favorites() -> None:
-    """The favorites are read again afterwards, so the new one shows."""
+    """The favorites are read again afterwards, so the new one shows.
+
+    A Marantz AV 20 added a TuneIn station this way (discussion 41).
+    """
     names = ["Bayern 3"]
 
     def replies(name: str, command: str) -> list[dict] | None:

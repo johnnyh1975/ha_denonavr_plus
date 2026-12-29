@@ -98,6 +98,14 @@ SEND_WAIT = 30.0
 READ_BACK_WAIT = 3.0
 
 _GRAPHIC_EQ = "graphic_eq"
+#: The measured level that follows a control: a Marantz AV 20 answers PSSWL 49
+#: with SSLEVSW 49 too. Both changing alike is one change, not two.
+_FOLLOWS = {
+    "level:SW": "control:subwoofer_level",
+    "level:SW2": "control:subwoofer_2_level",
+    "level:SW3": "control:subwoofer_3_level",
+    "level:SW4": "control:subwoofer_4_level",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -381,6 +389,12 @@ def compare(
         found.append(
             Difference(key, area(device, key), old, new, reason(key, old, new))
         )
+    changed = {item.key: (item.old, item.new) for item in found}
+    found = [
+        item
+        for item in found
+        if changed.get(_FOLLOWS.get(item.key, "")) != (item.old, item.new)
+    ]
     found.sort(key=lambda item: AREAS.index(item.area))
     return _without_unmet(device, found)
 
@@ -459,6 +473,25 @@ async def _stays(device: DenonAvrDevice, place: tuple[Any, Any], change: Differe
     )
 
 
+async def _write_here(device: DenonAvrDevice, place: tuple[Any, Any], change: Difference) -> bool:
+    """Write one change; False when it would land somewhere else now."""
+
+    if not await _stays(device, place, change):
+        return False
+    try:
+        await _write(device, change)
+    except (SettingNotTaken, SetupWriteError):
+        pass  # Found afterwards: the receiver still reports the old value.
+    if _split(change.key)[1] in _HEAVY:
+        await command_test.async_settled(device)
+    return True
+
+
+def _arrived(change: Difference, now: dict[str, Any]) -> bool:
+    value = now.get(change.key)
+    return bool(value == change.new) or command_test.same(value, change.new)
+
+
 async def async_write(
     device: DenonAvrDevice,
     saved: dict[str, Any],
@@ -470,7 +503,9 @@ async def async_write(
 
     `before` holds the values just read, the way back: what is not in it is
     not written. A setting the receiver refuses does not stop the others. A
-    lost connection, standby, another input or speaker preset does.
+    lost connection, standby, another input or speaker preset does. What did not
+    arrive is written once more, each after a pause: a Marantz AV 20 dropped
+    PSSWL 48 sent 81 ms after another setting and took it on its own.
 
     Returned are the changes the receiver does not report, and settings that
     were right and changed along with others.
@@ -485,17 +520,17 @@ async def async_write(
     now: dict[str, Any] | None = None
     try:
         for index, change in enumerate(todo):
-            if not await _stays(device, place, change):
+            if not await _write_here(device, place, change):
                 break
-            try:
-                await _write(device, change)
-            except (SettingNotTaken, SetupWriteError):
-                pass  # Found below: the receiver still reports the old value.
-            if _split(change.key)[1] in _HEAVY:
-                await command_test.async_settled(device)
             if on_progress is not None:
                 on_progress((index + 1) / (len(todo) + 1))
         now = await async_read(device)
+        if lost := [change for change in todo if not _arrived(change, now)]:
+            for change in lost:
+                await command_test.async_settled(device)
+                if not await _write_here(device, place, change):
+                    break
+            now = await async_read(device)
     except CommandNotSent:
         pass  # The connection is gone; the values tell how far it came.
     chosen = {item.key for item in changes}
@@ -515,9 +550,4 @@ async def async_write(
                 and not command_test.same(before[item.key], item.old)
             )
         ]
-    return [
-        change
-        for change in changes
-        if now.get(change.key) != change.new
-        and not command_test.same(now.get(change.key), change.new)
-    ]
+    return [change for change in changes if not _arrived(change, now)]
