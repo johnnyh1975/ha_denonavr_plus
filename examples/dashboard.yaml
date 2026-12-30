@@ -10,7 +10,8 @@
 #   playback) and select options as buttons for the quick selects;
 # - the tuner, shown only while it plays (its preset is unknown otherwise);
 # - the activities as buttons on top, once the zone has activities (Configure →
-#   Activities), the speech clarity switch, and the Why no sound? button.
+#   Activities), the speech clarity switch, the subwoofer level, and the
+#   Why no sound? button.
 #
 # With a linked player (Configure → Playback, for example an Apple TV on its
 # input), the same cards show what that player plays, and their play, pause
@@ -59,6 +60,14 @@ sections:
       - type: tile
         entity: number.avr_x2600h_volume
         name: Volume (dB)
+      # Only on receivers with a subwoofer level; remove it otherwise.
+      - type: tile
+        entity: number.avr_x2600h_audio_subwoofer_level
+        name: Subwoofer
+        features_position: bottom
+        features:
+          - type: numeric-input
+            style: slider
       - type: tile
         entity: switch.avr_x2600h_network_music
         name: Network music

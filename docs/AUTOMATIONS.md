@@ -6,6 +6,7 @@ Blueprints, triggers, and cards to copy. For the actions they use, see [Actions]
 |---|---|
 | use a ready automation | [Blueprints](#blueprints) |
 | copy a dashboard | [Example dashboard](#example-dashboard) |
+| turn the bass up or down during a film | [Volume and subwoofer](#volume-and-subwoofer) |
 | use a card made for receivers | [Cards by others](#cards-by-others) |
 | react when input, sound, or picture changes | [Triggers for changes](#device-triggers-changes) |
 | get a message when something is wrong | [Problem sensor](#a-message-when-something-is-wrong) |
@@ -54,6 +55,7 @@ configuration editor, and replace `avr_x2600h` with your receiver's entity IDs.
 - **One tile** has volume, source, and sound mode.
 - **Quick selects** are buttons. Name them on the receiver: four short names fit.
 - **Volume in dB** is the number on the receiver's display.
+- **Subwoofer** is a slider for the bass, see [below](#volume-and-subwoofer).
 - **Why no sound?** is a button. Its answer is a notification.
 - **The tuner** shows only while it plays.
 - **Zone 2** has its own section.
@@ -72,6 +74,35 @@ features:
     style: buttons
 ```
 
+### Volume and subwoofer
+
+Two sliders for the film night, as one card:
+
+<p><img src="images/guide/volume-subwoofer.png" alt="A card with a slider for the volume and one for the subwoofer level (example data)" width="440"></p>
+
+```yaml
+type: vertical-stack
+cards:
+  - type: tile
+    entity: media_player.avr_x2600h
+    name: Volume
+    state_content: volume_level
+    features_position: bottom
+    features:
+      - type: media-player-volume-slider
+  - type: tile
+    entity: number.avr_x2600h_audio_subwoofer_level
+    name: Subwoofer
+    features_position: bottom
+    features:
+      - type: numeric-input
+        style: slider
+```
+
+- The subwoofer slider is there only if your receiver has a subwoofer level.
+- It is unavailable while the subwoofer switch is off in Stereo or Direct.
+- For **voices**, add `number.avr_x2600h_audio_center_level` the same way.
+
 ## Cards by others
 
 These worked with Denon AVR Plus in a test with a simulated receiver in December 2026, not with a real one. They come from their
@@ -79,7 +110,7 @@ own authors, and we have no part in them.
 
 | Card | What it is | Good to know |
 |---|---|---|
-| [denon-avr-dashboard](https://github.com/mksp1996/denon-avr-dashboard) | A page in the sidebar, like a remote | In German. Shows the settings on the receiver's own device, not those on Audio, Speakers, and Zone 2 |
+| [denon-avr-dashboard](https://github.com/mksp1996/denon-avr-dashboard) | A page in the sidebar, like a remote | In German. Shows the settings you have enabled, too, including those on Audio, Speakers, and Zone 2 |
 | [ampli-panel-card](https://github.com/madmicio/ampli-panel-card) | The front of an amplifier, with zone 2 | Set it up in YAML, because its editor does not list Denon AVR Plus. Shows *MAIN OFF* while a linked player is idle |
 | [Denon Combo Card](https://github.com/tobivankenobi97/ha-denon-combo-card) | What plays, volume, source, and sound mode | Looks up missing covers on the internet; can be turned off |
 | [Home Theater Card](https://github.com/mvheimburg/lovelace-home-theater) | Sources, volume, and power for a TV and a receiver | Tried without a TV. The dB need the option below |

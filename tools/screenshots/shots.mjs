@@ -146,7 +146,8 @@ const buttons = (entity, name) => ({
   features: [{type: 'select-options', style: 'buttons'}],
 });
 
-/** Dashboards: examples/dashboard.yaml, the card of docs/CARDS.md, and the two single cards. */
+/** Dashboards: examples/dashboard.yaml, the cards to copy in docs/CARDS.md and
+ * docs/AUTOMATIONS.md, and the two single cards. */
 export async function dashboards(b, api, root, python) {
   const example = fs.readFileSync(path.join(root, 'examples/dashboard.yaml'), 'utf8').replaceAll('avr_x2600h', 'avc_x3700h');
   const heading = {type: 'heading', heading: 'Living room'};
@@ -154,11 +155,17 @@ export async function dashboards(b, api, root, python) {
   const one = [heading, {type: 'media-control', entity: PLAYER}, player(PLAYER, ['volume-slider', 'source', 'sound-mode'])];
   const section = (cards) => ({title: 'Receiver', type: 'sections', max_columns: 1, sections: [{type: 'grid', cards}]});
   // From the page itself, so that the picture shows what is to be copied.
-  const [, copied] = fs.readFileSync(path.join(root, 'docs/CARDS.md'), 'utf8').match(/```yaml\n(.*?)```/s);
-  const card = {...fromYaml(copied.replaceAll('avr_x2600h', 'avc_x3700h'), python), grid_options: {columns: 'full'}};
+  const copied = (page, start) => {
+    const blocks = fs.readFileSync(path.join(root, page), 'utf8').matchAll(/```yaml\n(.*?)```/gs);
+    const [, text] = blocks.find(([, block]) => block.startsWith(start));
+    return {...fromYaml(text.replaceAll('avr_x2600h', 'avc_x3700h'), python), grid_options: {columns: 'full'}};
+  };
+  const card = copied('docs/CARDS.md', '');
+  const bass = copied('docs/AUTOMATIONS.md', 'type: vertical-stack');
   const views = [
     {...section(activities), path: 'activities'}, {...section(one), path: 'one'}, {...section([heading, card]), path: 'card'},
     {...section([heading, {type: 'custom:denonavr-example-card', entity: PLAYER, grid_options: {columns: 'full'}}]), path: 'custom'},
+    {...section([bass]), path: 'bass'},
   ];
   await api.ws('lovelace/resources/create', {res_type: 'module', url: '/local/denonavr-example-card.js'});
   await api.ws('lovelace/dashboards/create', {url_path: 'example-cards', title: 'Cards', mode: 'storage', show_in_sidebar: false});
@@ -169,7 +176,10 @@ export async function dashboards(b, api, root, python) {
   await api.ws('lovelace/config/save', {url_path: 'example-receiver', config: {views: [fromYaml(example, python)]}});
 
   await api.call('select', 'select_option', 'select.avc_x3700h_activity', {option: 'Film'});
+  await api.call('number', 'set_value', 'number.avc_x3700h_audio_subwoofer_level', {value: 3});
   await sleep(2500);
+  await b.open('/example-cards/bass', 520, 600);
+  await b.part('volume-subwoofer', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
   await b.open('/example-cards/activities', 520, 700);
   await b.part('activity-buttons', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
 
@@ -182,9 +192,9 @@ export async function dashboards(b, api, root, python) {
   await b.part('one-player', b.page.locator('hui-sections-view hui-grid-section').first(), 12);
   await api.call('media_player', 'select_source', `${PLAYER}_zone_2`, {source: 'Network'});
   await sleep(3000);
-  await b.open('/example-receiver/receiver', 1280, 790);
+  await b.open('/example-receiver/receiver', 1280, 850);
   // Without the sidebar: the picture opens the README.
-  await b.part('dashboard', {x: 256, y: 0, width: 1024, height: 780});
+  await b.part('dashboard', {x: 256, y: 0, width: 1024, height: 840});
   await api.call('media_player', 'turn_off', `${PLAYER}_zone_2`);
 }
 
