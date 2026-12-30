@@ -25,6 +25,7 @@ from custom_components.denonavr_plus.helpers import FULL_RANGE, enum_options, op
 from .common import async_enable, entity_id, power_on_entry, registry_entry
 from .fakes import HOST, FakeTelnet, deviceinfo
 from .setup_api import FakeSetupApi, answering_receiver
+from .x4100w_receiver import x4100w_entry
 
 
 async def _push(hass: HomeAssistant, *lines: str) -> None:
@@ -921,24 +922,6 @@ async def test_the_power_on_level_is_offered_only_where_answered(
     registry = er.async_get(hass)
     keys = [item.unique_id for item in er.async_entries_for_config_entry(registry, loaded_entry.entry_id)]
     assert not any(key.endswith("_power_on_volume") for key in keys)
-
-
-async def x4100w_entry(hass: HomeAssistant) -> MockConfigEntry:
-    """An AVR-X4100W: its recorded device description, on port 80."""
-    with patch.object(
-        GoformClient,
-        "async_get_device_info",
-        AsyncMock(return_value=deviceinfo("AVR-X4100W-Deviceinfo.xml")),
-    ):
-        entry = MockConfigEntry(
-            domain=DOMAIN,
-            data={CONF_HOST: HOST, CONF_PORT: 80},
-            minor_version=CONFIG_MINOR_VERSION,
-        )
-        entry.add_to_hass(hass)
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-    return entry
 
 
 async def test_the_sound_mode_select_follows_a_receiver_without_the_full_list(

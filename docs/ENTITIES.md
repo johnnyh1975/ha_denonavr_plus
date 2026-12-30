@@ -232,6 +232,9 @@ Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 comma
 - **Effect Level** is 0–15. **Auro-Matic 3D Strength** takes the receiver's range, or 0–15.
 - **Distances** are in the receiver's unit. They are unavailable while a Dirac Live filter is active. An AVR-X2000 shows them only
   in the [setup report](ACTIONS.md#setup-report-denonavr_plussetup_report).
+- **Center Level Adjust** (receivers up to 2015) and **Subwoofer Level Adjust** switch the levels on and off, on receivers that
+  report them. They start disabled. While one is off, the receiver keeps showing the stored level but does not apply it. Setting
+  a level switches it on.
 - **Subwoofer Level** is unavailable while the subwoofer switch is off in Stereo or Direct.
 - **Power On Level** is Last, Mute, or Level, with the level in dB beside it.
 - **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say why. The attribute `settable`

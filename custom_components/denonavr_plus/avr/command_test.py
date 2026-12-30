@@ -360,9 +360,13 @@ def _control_probe(device: DenonAvrDevice, spec: ControlSpec) -> Probe:
     condition: Callable[[], str | None] = lambda: None
     if spec.group in MAIN_ZONE_GROUPS:
         condition = _main_zone_on(device)
+    needed = REQUIRES.get(spec.id, ())
+    if spec.adjust:
+        # Set here, not by the write of the level, so it is put back afterwards.
+        needed = (*needed, (spec.adjust, True))
     requires = tuple(
         (control_id, value)
-        for control_id, value in REQUIRES.get(spec.id, ())
+        for control_id, value in needed
         if _applies(device, control_id)
     )
     return Probe(

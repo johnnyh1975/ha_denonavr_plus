@@ -73,6 +73,7 @@ _PER_INPUT_GROUPS = frozenset({"tone", "audio", "audyssey", "surround"})
 _PER_INPUT = frozenset(
     {
         "subwoofer_switch",
+        "subwoofer_level_adjust",
         "subwoofer_level",
         "subwoofer_2_level",
         "subwoofer_3_level",
@@ -433,10 +434,26 @@ def _plan(
     return order, left
 
 
+async def _write_control(device: DenonAvrDevice, control_id: str, value: Any) -> None:
+    """Write a control; a level's adjustment, switched on for it, goes off again.
+
+    Whether the adjustment is on is a setting of its own in the backup.
+    """
+
+    spec = device.profile.control(control_id)
+    adjust = spec.adjust if spec else None
+    was_off = adjust is not None and device.state.values.get(adjust) is False
+    try:
+        await device.async_set_control_confirmed(control_id, value)
+    finally:
+        if adjust is not None and was_off:
+            await device.async_set_control(adjust, False)
+
+
 async def _write(device: DenonAvrDevice, change: Difference) -> None:
     kind, item = _split(change.key)
     if kind == "control":
-        await device.async_set_control_confirmed(item, change.new)
+        await _write_control(device, item, change.new)
     elif kind == "size":
         await device.async_set_speaker_size(item, str(change.new))
     elif kind == "crossover":

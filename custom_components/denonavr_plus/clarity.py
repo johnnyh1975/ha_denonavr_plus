@@ -17,6 +17,8 @@ if TYPE_CHECKING:
 
 DIALOG_ENHANCER = "dialog_enhancer"
 CENTER_LEVEL = "dialog_level"
+#: Receivers up to 2015 apply the center level only while this is on.
+CENTER_ADJUST = "center_level_adjust"
 DYNAMIC_VOLUME = "dynamic_volume"
 #: What speech clarity sets.
 ENHANCER_ON = "MED"
@@ -46,13 +48,18 @@ def targets(device: DenonAvrDevice, before: dict[str, Any] | None = None) -> dic
     """
 
     values = device.state.values
+    was = before or {}
     available = controls(device)
     wanted: dict[str, Any] = {}
     if DIALOG_ENHANCER in available:
         wanted[DIALOG_ENHANCER] = ENHANCER_ON
     elif CENTER_LEVEL in available and isinstance(
-        center := (before or {}).get(CENTER_LEVEL, values.get(CENTER_LEVEL)), (int, float)
+        center := was.get(CENTER_LEVEL, values.get(CENTER_LEVEL)), (int, float)
     ):
+        if was.get(CENTER_ADJUST, values.get(CENTER_ADJUST)) is False:
+            # The stored level was not applied: the center played at 0 dB.
+            center = 0.0
+            wanted[CENTER_ADJUST] = True
         wanted[CENTER_LEVEL] = min(float(center) + CENTER_RAISE_DB, CENTER_MAX_DB)
     if DYNAMIC_VOLUME in available and values.get(DYNAMIC_VOLUME) == "OFF":
         wanted[DYNAMIC_VOLUME] = DYNAMIC_VOLUME_ON
@@ -78,7 +85,8 @@ async def async_turn_off(device: DenonAvrDevice, before: dict[str, Any]) -> None
     What could not be put back (a refusal) stays in before, for another try.
     """
 
-    for control_id, value in list(before.items()):
+    # The adjustment last: writing the center level would switch it on again.
+    for control_id, value in sorted(before.items(), key=lambda item: item[0] == CENTER_ADJUST):
         if value is not None:
             await device.async_set_control(control_id, value)
         del before[control_id]

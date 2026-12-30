@@ -18,6 +18,8 @@ from custom_components.denonavr_plus.avr.backup import (
 )
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 
+from .x4100w_receiver import x4100w
+
 
 async def _saved(receiver: Any) -> dict[str, Any]:
     device = receiver.device
@@ -359,3 +361,21 @@ async def test_progress_ends_below_all_while_the_last_look_is_missing(settings_r
     before = (await _saved(settings_receiver))["values"]
     await backup.async_write(settings_receiver.device, saved, before, found, shown.append)
     assert shown == [pytest.approx(1 / 3), pytest.approx(2 / 3)]
+
+
+@pytest.mark.parametrize("now", ["OFF", "ON"])
+async def test_a_level_comes_back_with_its_adjustment_off(
+    hass: HomeAssistant, receiver_network: None, now: str
+) -> None:
+    """AVR-X4100W: a level is taken only with the adjustment on; the backup has it off."""
+    async with x4100w(hass) as receiver:
+        saved = await _saved(receiver)
+        assert saved["values"]["control:subwoofer_level_adjust"] is False
+        device = receiver.device
+        await device.async_set_control("subwoofer_level", 4.0)
+        await device.async_set_control("subwoofer_level_adjust", now == "ON")
+        assert receiver.levels["PSSWL"] == [now, "54"]
+        before = (await _saved(receiver))["values"]
+        changes = [item for item in backup.compare(device, saved, before) if item.reason is None]
+        assert await backup.async_write(device, saved, before, changes) == []
+        assert receiver.levels["PSSWL"] == ["OFF", "50"]

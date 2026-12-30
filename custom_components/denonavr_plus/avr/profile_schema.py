@@ -143,6 +143,7 @@ _CONTROL_KEYS: dict[str, Spec] = {
     "count_from": STR,
     "names_from": STR,
     "exact_onoff": BOOL,
+    "adjust": STR,
     "exact_enum": BOOL,
     "range_from": OneOf((STR, STRINGS)),
     "listed_only": STRINGS,

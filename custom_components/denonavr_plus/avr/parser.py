@@ -540,6 +540,15 @@ def _set_pushed_video(line: str, state: AvrState, pushed: dict[str, str | None])
     return False
 
 
+def _feature_order(item: tuple[str, ControlSpec]) -> tuple[int, bool]:
+    """Sorted in reverse: the longest prefix first, so that specific tokens win.
+
+    Of one prefix, the control first that takes only its own two values.
+    """
+
+    return len(item[0]), item[1].exact_onoff
+
+
 class TelnetParser:
     """Stateful parser that applies telnet lines to a Discovery and AvrState."""
 
@@ -591,7 +600,7 @@ class TelnetParser:
                     )
                 )
             ),
-            key=lambda item: len(item[0]),
+            key=_feature_order,
             reverse=True,
         )
         # Another spelling some receivers answer instead (AVC-X3900H: OPALSSET
@@ -604,7 +613,7 @@ class TelnetParser:
             if prefix
         ]
         self._feature_matchers = sorted(
-            self._feature_matchers + variants, key=lambda item: len(item[0]), reverse=True
+            self._feature_matchers + variants, key=_feature_order, reverse=True
         )
         self._readonly_matchers = sorted(
             profile.readonly.items(),
@@ -767,6 +776,9 @@ class TelnetParser:
                 # into exact matching: it only claims the line when the value is
                 # one of its known enum tokens, so it never swallows a sibling.
                 if control.exact_enum and remainder.strip() not in control.values:
+                    continue
+                # The switch of a level shares its prefix (PSSWL ON, PSSWL 505).
+                if control.exact_onoff and remainder.strip() not in (control.on, control.off):
                     continue
                 if prefix != control.prefix:
                     self.variant_prefixes[control.id] = prefix

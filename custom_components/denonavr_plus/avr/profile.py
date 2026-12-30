@@ -229,6 +229,13 @@ class ControlSpec:
         return bool(self._data.get("exact_onoff"))
 
     @property
+    def adjust(self) -> str | None:
+        """The switch of a level: while it is off, the receiver keeps the old level."""
+
+        value = self._data.get("adjust")
+        return str(value) if value else None
+
+    @property
     def exact_enum(self) -> bool:
         """Only the listed values count (no prefix match)."""
 

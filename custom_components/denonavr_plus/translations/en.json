@@ -1500,6 +1500,12 @@
       "cinema_eq": {
         "name": "Cinema EQ"
       },
+      "center_level_adjust": {
+        "name": "Center Level Adjust"
+      },
+      "subwoofer_level_adjust": {
+        "name": "Subwoofer Level Adjust"
+      },
       "subwoofer_switch": {
         "name": "Subwoofer Switch"
       },

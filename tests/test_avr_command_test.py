@@ -33,6 +33,7 @@ from custom_components.denonavr_plus.avr.profile import (
 )
 
 from .fakes import FakeTelnet
+from .x4100w_receiver import x4100w
 
 
 class Receiver:
@@ -1119,3 +1120,20 @@ async def test_what_receivers_confirmed_is_what_the_integration_sends(
         assert same(state.values[key], item["written"]), key
         checked.append(key)
     assert len(checked) >= 10
+
+
+async def test_a_level_is_tested_with_its_adjustment_on(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """AVR-X4100W: "no effect" with the adjustment off; it is put back afterwards."""
+    async with x4100w(hass) as receiver:
+        with _only("dialog_level", "subwoofer_level"):
+            result = await receiver.device.async_command_test([QUIET])
+        for key, adjust in (
+            ("dialog_level", "center_level_adjust"),
+            ("subwoofer_level", "subwoofer_level_adjust"),
+        ):
+            assert result["tests"][key]["result"] == "confirmed"
+            assert result["tests"][key]["restored"] is True
+            assert result["tests"][key]["requires"] == {adjust: True}
+        assert receiver.levels == {"PSDIL": ["OFF", "525"], "PSSWL": ["OFF", "50"]}

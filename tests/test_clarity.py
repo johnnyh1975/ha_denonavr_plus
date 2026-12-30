@@ -12,6 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.denonavr_plus import clarity
 
 from .fakes import FakeTelnet
+from .x4100w_receiver import x4100w
 
 
 async def _push(hass: HomeAssistant, *lines: str) -> None:
@@ -100,3 +101,19 @@ async def test_what_was_changed_before_a_refusal_is_noted(
     ):
         await clarity.async_turn_on(device, before)
     assert before[clarity.CENTER_LEVEL] == 0.0
+
+
+async def test_a_center_level_that_was_off_goes_off_again(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """AVR-X4100W: 2.5 dB stored, but not applied. Raised from 0 dB, and off again after."""
+    async with x4100w(hass) as receiver:
+        before: dict[str, object] = {}
+        await clarity.async_turn_on(receiver.device, before)
+        assert receiver.levels["PSDIL"] == ["ON", "53"]
+        # Again while on: not raised twice.
+        await clarity.async_turn_on(receiver.device, before)
+        assert receiver.levels["PSDIL"] == ["ON", "53"]
+        await clarity.async_turn_off(receiver.device, before)
+        assert receiver.levels["PSDIL"] == ["OFF", "525"]
+        assert before == {}
