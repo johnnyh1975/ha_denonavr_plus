@@ -46,18 +46,19 @@ async def test_the_sound_mode_sensor_shows_the_mode(
 async def test_the_source_sensor_shows_the_name_home_assistant_uses(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
+    """It follows an input chosen on the receiver without being enabled first (issue #100)."""
+
     import asyncio
 
     from custom_components.denonavr_plus import choices
 
-    from .common import async_enable, entity_id
+    from .common import entity_id
     from .fakes import FakeTelnet
 
-    assert registry_entry(hass, loaded_entry, "sensor_source_main").disabled_by is not None
     hass.config_entries.async_update_entry(
         loaded_entry, options={choices.OPT_SOURCE_NAMES: {"TUNER": "Radio"}}
     )
-    await async_enable(hass, loaded_entry, "sensor_source_main")
+    await hass.async_block_till_done()
     FakeTelnet.instances[-1].push("SITUNER")
     await asyncio.sleep(0.15)
     await hass.async_block_till_done()

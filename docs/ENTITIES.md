@@ -42,7 +42,7 @@ starts enabled:
 - tone, Dynamic EQ, Dynamic Volume, Dynamic Compression, MultEQ, and Cinema EQ
 - center level, dialog control, subwoofer on/off, and subwoofer level
 - All Zone Stereo, sleep timer, and dimmer
-- decoder, connectivity, problem, input resolution, and HDR
+- source of each zone, decoder, connectivity, problem, input resolution, and HDR
 
 Everything else starts disabled, such as speaker and video setup, the graphic EQ, and the
 sensors that change with every track and would fill the history.

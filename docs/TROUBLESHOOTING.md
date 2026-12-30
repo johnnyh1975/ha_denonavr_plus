@@ -122,6 +122,14 @@ The repair goes away after 10 minutes without a drop. The diagnostics file lists
 
 **Resolution:** Select *+N disabled entities* on the device page, or show a whole group under **Configure > Entities**.
 
+### An input chosen with the remote does not show in the activity
+
+**Description:** The media player shows the new input, but its state stays *on*, so Home Assistant logs nothing. The **Source** sensor logs it.
+On receivers added before 2.3.0 it is disabled.
+
+**Resolution:** Enable the **Source** sensor on the device page. For an automation, use it, or the device trigger
+[Input changed](AUTOMATIONS.md#device-triggers-changes).
+
 ### A setting jumps back, or an error says that the receiver kept it
 
 **Description:** The receiver takes some settings only with a certain signal or sound mode, and none in standby.
