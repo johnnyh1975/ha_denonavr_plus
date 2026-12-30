@@ -239,10 +239,10 @@ class DenonAvrSoundModeSensor(DenonAvrEntity, SensorEntity):
 class DenonAvrSourceSensor(DenonAvrEntity, SensorEntity):
     """The selected source of a zone, as a sensor for history and automations.
 
-    Starts disabled: the media player shows the same as its source.
+    Starts enabled, although the media player shows the same: the input is only
+    an attribute there, so a change by the remote or HDMI-CEC does not show in
+    the activity log or the history, and is hard to find as a trigger.
     """
-
-    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: DenonAvrCoordinator, zone: ZoneDescriptor) -> None:
         super().__init__(coordinator, f"sensor_source_{zone.id}", sub_device=zone_device(zone))

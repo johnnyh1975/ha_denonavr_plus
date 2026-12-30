@@ -631,12 +631,12 @@
   },
   "sensor_source_main": {
     "entity_id": "sensor.avc_x3700h_source",
-    "enabled": false,
+    "enabled": true,
     "category": null
   },
   "sensor_source_zone2": {
     "entity_id": "sensor.avc_x3700h_zone_2_source",
-    "enabled": false,
+    "enabled": true,
     "category": null
   },
   "switch_all_zone_stereo": {
