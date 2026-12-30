@@ -582,6 +582,9 @@ def test_every_model_dependent_control_has_a_reply_test() -> None:
         "headphone_eq",
         # And by the AVR-X2700H recording (test_replies_recorded_on_an_avr_x2700h).
         "power_on_volume",
+        # And by an AVR-X4100W (test_the_level_adjustments_of_an_x4100w_are_switches).
+        "center_level_adjust",
+        "subwoofer_level_adjust",
     }
     assert answered == {control_id for _, control_id, _ in ANSWERED_REPLIES} | recorded
 

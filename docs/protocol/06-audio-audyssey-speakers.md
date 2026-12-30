@@ -74,8 +74,11 @@ its table pairs the labels one row off. Use the token names, not the labels.
 | `PSBSC`, `PSDEH` | Bass sync, dialogue enhancer | | — | none of the four models | `PSBSC` X4700H and up, `PSDEH` X6700H |
 
 `PSDIL` and `PSSWL` answer in two lines, the level adjust and the level: an
-AVR-X4100W sent `PSDIL OFF` and `PSDIL 525`, and kept both levels when new ones
-were sent. That `ON` opens them is not confirmed.
+AVR-X4100W sent `PSDIL OFF` and `PSDIL 525`. While the adjust is `OFF`, it still
+reports the stored level and keeps it when a new one is sent. After `PSDIL ON`
+and `PSSWL ON` it took `PSDIL 52` and `PSSWL 505`, on HDMI with Dolby Surround
+([discussion 91](https://github.com/johnnyh1975/ha_denonavr_plus/discussions/91)).
+Whether `PSSWL ON` also opens `PSSWL2` to `PSSWL4` is not confirmed.
 
 Mode gating: many `PS…` parameters only answer in a sound mode where they
 apply (for example `PSEFF` in DSP modes, `PSCEN` in Neo:6). Silence to a

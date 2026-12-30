@@ -536,6 +536,12 @@
       "speaker_virtualizer": {
         "default": "mdi:surround-sound"
       },
+      "center_level_adjust": {
+        "default": "mdi:tune-vertical"
+      },
+      "subwoofer_level_adjust": {
+        "default": "mdi:tune-vertical"
+      },
       "subwoofer_switch": {
         "default": "mdi:speaker"
       },

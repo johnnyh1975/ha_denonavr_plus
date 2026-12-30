@@ -15,6 +15,7 @@ from custom_components.denonavr_plus.avr.profile import load_profile
 
 from .common import async_enable, entity_id, power_on_entry, registry_entry
 from .fakes import FakeTelnet
+from .x4100w_receiver import x4100w
 
 
 async def test_distances_and_eq_bands_start_disabled(
@@ -316,3 +317,29 @@ async def test_quiet_modes_limit_leaves_the_power_on_level_alone(
     assert telnet.sent == ["SSVCTZMAPON 60"]
     volume.set_temporary_ceiling(device, "main", None)
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "sent"),
+    [
+        ("dialog_level", 2.0, ["PSDIL ON", "PSDIL 52"]),
+        ("subwoofer_level", 0.5, ["PSSWL ON", "PSSWL 505"]),
+    ],
+)
+async def test_a_level_whose_adjustment_is_off_is_switched_on_first(
+    hass: HomeAssistant, receiver_network: None, key: str, value: float, sent: list[str]
+) -> None:
+    """AVR-X4100W (discussion 91): with the adjustment off it kept the old level."""
+    async with x4100w(hass) as receiver:
+        number = entity_id(hass, receiver.entry, f"number_{key}")
+        for level in (value, value + 1):
+            await hass.services.async_call(
+                "number", "set_value", {"entity_id": number, "value": level}, blocking=True
+            )
+            await asyncio.sleep(0.15)
+            await hass.async_block_till_done()
+            state = hass.states.get(number)
+            assert state is not None and float(state.state) == level
+        # Once: with the adjustment on, only the level is sent.
+        assert receiver.sent[:2] == sent
+        assert len(receiver.sent) == 3

@@ -652,11 +652,22 @@
       "labels": ["Small", "Medium Small", "Medium", "Medium Large", "Large"],
       "doc": "Room size. The 2012-2015 documents list it among the surround parameters (with panorama, dimension and center width), not with Audyssey; an AVR-X2000 and an AVR-X4000 (in Dolby PL2 Music) answered PSRSZ N and ignored PSRSZ S, so the sound mode decides whether it applies. Wire tokens from the Denon protocol document; labels from Deviceinfo when published. Candidate: silent on the X3600H '?' probe (a no-op/inapplicable state also yields silence), gated on the advertised RoomSize capability."
     },
+    "center_level_adjust": {
+      "group": "audio",
+      "scope": "answered",
+      "kind": "onoff",
+      "on": "ON",
+      "off": "OFF",
+      "exact_onoff": true,
+      "doc": "Whether the center level is applied. Up to 2015 only: PSDIL ? answers it next to the level (2015 X-series document). An AVR-X4100W keeps PSDIL <nn> while it is OFF and takes it after PSDIL ON (dmutsaers, discussion 91).",
+      "older": {"query": "PSDIL ?", "prefix": "PSDIL "}
+    },
     "dialog_level": {
       "group": "audio",
       "scope": "feature",
       "feature": "DialogLevel",
       "kind": "level",
+      "adjust": "center_level_adjust",
       "query": "PSCLV ?",
       "prefix": "PSCLV ",
       "doc": "Center level adjust (the receiver's DialogLevel function, named Center Level Adjust in its Deviceinfo). PSCLV <nn>, 38 to 62 with half steps, 50 = 0 dB (level kind), per Denon's FY21 AVR protocol table (v02, 2020) for the AVR-X2700H to X4700H and S960H. Range derives from the device's DialogLevel block. An AVR-X2600H and an AVR-X3600H left PSDIL ? unanswered. The CY2022 table (v02) marks PSCLV for none of its models.",
@@ -765,12 +776,25 @@
       "off": "OFF",
       "doc": "Subwoofer output on or off, settable in Direct and Stereo only (docs/protocol/06). It also opens the subwoofer level: with it off, or without a signal, an AVR-X1700H drops PSSWL nn silently and echoes the old level (TheEvilCoder42/denonavr, Branch all-changes)."
     },
+    "subwoofer_level_adjust": {
+      "group": "speaker",
+      "subdevice": "audio",
+      "scope": "answered",
+      "kind": "onoff",
+      "query": "PSSWL ?",
+      "prefix": "PSSWL ",
+      "on": "ON",
+      "off": "OFF",
+      "exact_onoff": true,
+      "doc": "Whether the subwoofer levels are applied. PSSWL ? answers it next to the level on an AVR-X4100W and an AVR-X3400H. The AVR-X4100W keeps PSSWL <nn> while it is OFF and takes it after PSSWL ON (dmutsaers, discussion 91). That it holds for PSSWL2 to PSSWL4 too is not confirmed."
+    },
     "subwoofer_level": {
       "group": "speaker",
       "subdevice": "audio",
       "scope": "feature",
       "feature": "SubwooferLevel",
       "kind": "level",
+      "adjust": "subwoofer_level_adjust",
       "query": "PSSWL ?",
       "prefix": "PSSWL ",
       "doc": "Subwoofer level, half step, 50 == 0 dB. The dB range is discovered from the receiver's SubwooferLevel block."
@@ -780,6 +804,7 @@
       "subdevice": "audio",
       "scope": "answered",
       "kind": "level",
+      "adjust": "subwoofer_level_adjust",
       "query": "PSSWL ?",
       "prefix": "PSSWL2 ",
       "doc": "Level of subwoofer 2, as subwoofer 1. PSSWL ? answers it next to PSSWL when the subwoofer is set up (LaserGuruGuy/denon_avr saw 'PSSWL2 59'; the recorded AVC-X3900H reports SSLEVSW2 to SSLEVSW4). Not yet tried on a receiver by this integration."
@@ -789,6 +814,7 @@
       "subdevice": "audio",
       "scope": "answered",
       "kind": "level",
+      "adjust": "subwoofer_level_adjust",
       "query": "PSSWL ?",
       "prefix": "PSSWL3 ",
       "doc": "Level of subwoofer 3, as subwoofer 1. PSSWL ? answers it next to PSSWL when the subwoofer is set up (LaserGuruGuy/denon_avr saw 'PSSWL2 59'; the recorded AVC-X3900H reports SSLEVSW2 to SSLEVSW4). Not yet tried on a receiver by this integration."
@@ -798,6 +824,7 @@
       "subdevice": "audio",
       "scope": "answered",
       "kind": "level",
+      "adjust": "subwoofer_level_adjust",
       "query": "PSSWL ?",
       "prefix": "PSSWL4 ",
       "doc": "Level of subwoofer 4, as subwoofer 1. PSSWL ? answers it next to PSSWL when the subwoofer is set up (LaserGuruGuy/denon_avr saw 'PSSWL2 59'; the recorded AVC-X3900H reports SSLEVSW2 to SSLEVSW4). Not yet tried on a receiver by this integration."

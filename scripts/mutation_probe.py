@@ -1448,6 +1448,34 @@ MUTATIONS: tuple[Mutation, ...] = (
 ''',
         ("tests/test_media_player.py",),
     ),
+    Mutation(
+        "X41-4", 'an AVR-X4100W keeps its center and subwoofer level: the adjustment is off',
+        'avr/device.py',
+        'if adjust is None or self._state.values.get(adjust.id) is not False:',
+        'if True:',
+        ("tests/test_number.py",),
+    ),
+    Mutation(
+        "X41-5", 'a restored level leaves its adjustment on',
+        'avr/backup.py',
+        'if adjust is not None and was_off:',
+        'if False:',
+        ("tests/test_avr_backup.py",),
+    ),
+    Mutation(
+        "X41-6", 'switching speech clarity off leaves the center level adjustment on',
+        'clarity.py',
+        'sorted(before.items(), key=lambda item: item[0] == CENTER_ADJUST)',
+        'sorted(before.items(), key=lambda item: item[0] != CENTER_ADJUST)',
+        ("tests/test_clarity.py",),
+    ),
+    Mutation(
+        "X41-7", 'the receiver test finds no effect of a level whose adjustment is off',
+        'avr/command_test.py',
+        '    if spec.adjust:',
+        '    if False:',
+        ("tests/test_avr_command_test.py",),
+    ),
 )
 
 

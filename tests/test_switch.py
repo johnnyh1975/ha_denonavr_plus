@@ -18,6 +18,7 @@ from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 from .common import async_enable, entity_id, registry_entry
 from .setup_api import FakeSetupApi, answering_receiver
 from .fakes import HOST, FakeTelnet
+from .x4100w_receiver import x4100w
 
 
 async def test_switches_that_repeat_the_media_player_start_disabled(
@@ -447,3 +448,22 @@ async def test_without_zones_there_is_no_switch(
     hass: HomeAssistant, loaded_entry: MockConfigEntry
 ) -> None:
     assert hass.states.get(QUIET_SWITCH) is None
+
+
+async def test_the_level_adjustments_of_an_x4100w_are_switches(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """PSDIL ? and PSSWL ? answer ON or OFF next to the level (recorded)."""
+    async with x4100w(hass) as receiver:
+        for key, name in (("center_level_adjust", "PSDIL"), ("subwoofer_level_adjust", "PSSWL")):
+            await async_enable(hass, receiver.entry, f"switch_{key}")
+            switch = entity_id(hass, receiver.entry, f"switch_{key}")
+            state = hass.states.get(switch)
+            assert state is not None and state.state == "off"
+            receiver.sent.clear()
+            await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+            await asyncio.sleep(0.15)
+            await hass.async_block_till_done()
+            assert receiver.sent == [f"{name} ON"]
+            state = hass.states.get(switch)
+            assert state is not None and state.state == "on"

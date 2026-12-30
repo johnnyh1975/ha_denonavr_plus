@@ -1500,6 +1500,12 @@
       "cinema_eq": {
         "name": "Cinema EQ"
       },
+      "center_level_adjust": {
+        "name": "Réglage du niveau du centre"
+      },
+      "subwoofer_level_adjust": {
+        "name": "Réglage du niveau du caisson de basses"
+      },
       "subwoofer_switch": {
         "name": "Caisson de basses activé"
       },

@@ -1500,6 +1500,12 @@
       "cinema_eq": {
         "name": "Cinema-EQ"
       },
+      "center_level_adjust": {
+        "name": "Aanpassing centerniveau"
+      },
+      "subwoofer_level_adjust": {
+        "name": "Aanpassing subwooferniveau"
+      },
       "subwoofer_switch": {
         "name": "Subwooferschakelaar"
       },

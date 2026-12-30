@@ -1587,7 +1587,26 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         argument = self._encode_control_value(spec, value)
         if argument is None:
             return
+        await self._async_open_level(spec)
         await self._send(f"{self.write_prefix(spec)}{argument}")
+
+    async def _async_open_level(self, spec: ControlSpec) -> None:
+        """Switch a level's adjustment on where the receiver reports it off.
+
+        While it is off the receiver keeps the old level (an AVR-X4100W). Its
+        answer is awaited, so the level does not come before the switch.
+        """
+
+        adjust = self._profile.control(spec.adjust) if spec.adjust else None
+        if adjust is None or self._state.values.get(adjust.id) is not False:
+            return
+        command = f"{self.write_prefix(adjust)}{adjust.on}"
+        if not self._telnet.connected:
+            await self._send(command)
+            return
+        await self.async_collect(
+            _reply_or_error(command), lambda: self._send(command), CONFIRM_WAIT
+        )
 
     async def _async_write_in_either_spelling(self, spec: ControlSpec, value: str) -> None:
         """Write a number whose digit count the receiver has not shown yet.
@@ -1667,6 +1686,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         prefix = self.write_prefix(spec)
         wanted = _reply_or_error(prefix)
         command = f"{prefix}{argument}"
+        await self._async_open_level(spec)
         await self.async_collect(wanted, lambda: self._send(command), CONFIRM_WAIT)
         if command_test.same(self._state.values.get(control_id), value):
             return
