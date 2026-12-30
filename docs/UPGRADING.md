@@ -6,6 +6,12 @@ What you have to do when you update Denon AVR Plus. Versions that need nothing f
 
 ## From 2.2.x to 2.3
 
+- **Automations on *playing*:** what HEOS or the network plays now shows only on a network source or Bluetooth. On another input, such as HDMI, the
+  main zone is *on* even if HEOS plays on in the background. If an automation relied on *playing* there, use the change of the input instead.
+- **AVR-X2100W and AVR-X4100W:** the *Sound Mode Group* select offers Movie, Music, Game, and Pure. An automation that selects `Mus` has to use
+  `Music`.
+- **A control your receiver does not have**, such as a second 12 V trigger, is no longer provided. If its entity is left over, you can delete it.
+
 **Only if every device showed up twice**, because the receiver reported its MAC address as `00:00:00:00:00:00` for a while:
 
 - The set created later is removed at the first start, and the original entities work again.

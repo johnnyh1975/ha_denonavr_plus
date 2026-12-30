@@ -17,7 +17,7 @@ advertises the capability, so every item below is additive and self-gating.
 In order of priority within each version. What has to be seen on a receiver
 first says so; the last items move on when a version gets too large.
 
-### 2.3.0 — Music and announcements
+### 2.4.0 — Music, signal, and settings
 
 - **Playback and announcements over DLNA** on receivers without HEOS, such as
   the AVR-X2000 (a UPnP media renderer). First: whether an AVR-X2000 plays an
@@ -27,8 +27,6 @@ first says so; the last items move on when a version gets too large.
   be confirmed on a receiver.
 - **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
   confirm on an AVR-X2600H.
-### 2.4.0 — Signal and settings
-
 - **Does the receiver report the end of a signal?** To see on an AVR-X2600H; the
   next two depend on it.
 - **Turn a zone off after a while without a signal**, on inputs without a linked

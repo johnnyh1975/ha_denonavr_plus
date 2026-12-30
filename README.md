@@ -1,6 +1,6 @@
 # Denon AVR Plus
 
-[![Version](https://img.shields.io/badge/Version-2.3.0b7-brightgreen.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/releases)
+[![Version](https://img.shields.io/badge/Version-2.3.0-brightgreen.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/releases)
 [![HA Version](https://img.shields.io/badge/HA-2026.8%2B-blue.svg)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/johnnyh1975/ha_denonavr_plus/total?label=downloads)](https://github.com/johnnyh1975/ha_denonavr_plus/releases)
@@ -63,6 +63,7 @@ Only what your receiver has shows up. What you rarely need stays hidden until yo
 - **Voices you can follow**, with the **Speech clarity** switch.
 - **Quiet when it matters**: a maximum volume per zone, quiet mode, and a fade before off.
 - **Off by itself** when nobody is in the room.
+- **[Back up and restore](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/OPTIONS.md#back-up-and-restore)** the settings for sound, speakers, and EQ.
 - **Music Assistant** plays in [the zone you choose](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/MUSIC_ASSISTANT.md). There is also [a provider for Music Assistant](https://github.com/johnnyh1975/ma-denon-avr) itself.
 - **For automations**: [actions](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/ACTIONS.md), [blueprints and an example dashboard](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/AUTOMATIONS.md), and [voice assistants](https://github.com/johnnyh1975/ha_denonavr_plus/blob/main/docs/VOICE.md).
 - **Eight languages**, with entity IDs in English everywhere.

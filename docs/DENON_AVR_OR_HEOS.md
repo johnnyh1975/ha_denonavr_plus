@@ -96,7 +96,7 @@ chose the rows, and a row you do not need counts for nothing.
 
 - The two built-in integrations were read in the source code of Home Assistant 2026.12 (`denonavr` library 1.3.3,
   `pyheos` 1.0.6) on December 28, 2026, not tried side by side.
-- Denon AVR Plus is as of 2.3.0b2. [Not all of it](LIMITATIONS.md#not-tried-on-a-receiver-yet) is confirmed on a receiver.
+- Denon AVR Plus is as of 2.3.0. [Not all of it](LIMITATIONS.md#not-tried-on-a-receiver-yet) is confirmed on a receiver.
 - Is something wrong? Please [open an issue](https://github.com/johnnyh1975/ha_denonavr_plus/issues).
 
 ✓ yes · ◐ partly · – no
