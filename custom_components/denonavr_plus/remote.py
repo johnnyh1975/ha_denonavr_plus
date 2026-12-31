@@ -14,12 +14,7 @@ import asyncio
 from collections.abc import Iterable
 from typing import Any
 
-from homeassistant.components.remote import (
-    ATTR_DELAY_SECS,
-    ATTR_NUM_REPEATS,
-    DEFAULT_DELAY_SECS,
-    RemoteEntity,
-)
+from homeassistant.components.remote import DEFAULT_DELAY_SECS, RemoteEntity
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
@@ -31,6 +26,12 @@ from .entity import DenonAvrEntity, add_planned, receiver_action
 
 # Commands queue in the telnet client, which orders and paces them.
 PARALLEL_UPDATES = 0
+
+# The arguments of remote.send_command, by name: Home Assistant 2027.1 warns
+# about its constants for them, and the enum that replaces them does not exist
+# in 2026.8 to 2026.10.
+_NUM_REPEATS = "num_repeats"
+_DELAY_SECS = "delay_secs"
 
 
 def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[DenonAvrRemote]:
@@ -98,8 +99,8 @@ class DenonAvrRemote(DenonAvrEntity, RemoteEntity):
                     "commands": ", ".join(known),
                 },
             )
-        repeats = int(kwargs.get(ATTR_NUM_REPEATS, 1))
-        delay = float(kwargs.get(ATTR_DELAY_SECS, DEFAULT_DELAY_SECS))
+        repeats = int(kwargs.get(_NUM_REPEATS, 1))
+        delay = float(kwargs.get(_DELAY_SECS, DEFAULT_DELAY_SECS))
         for index in range(repeats):
             for position, name in enumerate(commands):
                 if index or position:
