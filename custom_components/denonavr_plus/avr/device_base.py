@@ -23,6 +23,7 @@ from .parser import TelnetParser
 from .profile import ProtocolProfile
 from .transport import GoformClient, HeosClient, TelnetClient, UpnpClient, WebConfigClient
 from .setup_page import SetupPageController
+from .source_level import SourceLevelController
 
 
 class DeviceBase:
@@ -48,6 +49,7 @@ class DeviceBase:
     _heos: HeosClient
     _video_config: SetupPageController
     _graphic_eq: GraphicEqController
+    _source_level: SourceLevelController
     _signal_supported: bool | None
     _signal_handle: asyncio.TimerHandle | None
     _speaker_config: SetupPageController

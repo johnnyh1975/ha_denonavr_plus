@@ -106,9 +106,9 @@ first says so; the last items move on when a version gets too large.
 - **could — What the quick selects hold** (`/ajax` general `type=21`). An AVR-X2600H does not have that
   menu (`QuickSelectOptions` 1 in general `type=1`); the receiver test
   reads it, so a report from a newer model shows the layout.
-- **could — Channels apart from video** (`/ajax` info `type=2`). An AVR-X2600H answers `type=3` and gave HTTP 500 for
-  `type=2`, whether with a signal is not confirmed. *Input channels* and *Active speakers* (both start off) are made
-  there all the same and stay empty.
+- **could — Channels apart from video** (`/ajax` info `type=2`). An AVR-X2600H answers `type=3` and gives HTTP 500 for
+  `type=2`, with a signal too. *Input channels* and *Active speakers* (both start off) are made there all the same and
+  stay empty, and the page is asked for every time. One failed read must not take them away from a receiver that has it.
 - **may — The MAC from the network page** (`/ajax/network` `type=2`, `MacAddress/Ethernet` and `/WiFi`; recorded on
   an AVR-X2600H). Deviceinfo of a Marantz AV8805A gives only zeros for a while (issue #63); this page could tell the
   MAC at the first setup. Whether it has the right one at that moment is not known.

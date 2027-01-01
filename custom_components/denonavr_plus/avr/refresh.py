@@ -159,6 +159,7 @@ class RefreshMixin(DeviceBase):
         await self._graphic_eq.refresh()
         await self._video_config.refresh()
         await self._speaker_config.refresh()
+        await self._source_level.refresh()
 
     def _handle_line(self, line: str) -> None:
         """Feed a received telnet line to the parser and notify on change."""
@@ -166,6 +167,7 @@ class RefreshMixin(DeviceBase):
         for listener in tuple(self._reply_listeners):
             listener(line)
         before = self._signal_context()
+        input_before = self._state.zone(self._main_zone_id()).source
         watched = self._watched_values()
         # The first report of a trigger after connecting answers the resync,
         # which asked for everything already.
@@ -179,6 +181,11 @@ class RefreshMixin(DeviceBase):
             changed = self._signal_context() != before and not first
             if changed and line.startswith(SIGNAL_TRIGGERS):
                 self._schedule_signal_refresh()
+            if (
+                self._source_level.supported
+                and self._state.zone(self._main_zone_id()).source != input_before
+            ):
+                self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))
         # The receiver pushes OPSMLALL (all groups) when the sound mode context
         # changes, e.g. after a genre group switch, but never pushes OPSML (the
         # current group's selectable modes). When an OPSMLALL push completes,

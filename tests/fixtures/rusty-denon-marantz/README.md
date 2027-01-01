@@ -13,3 +13,5 @@ its MIT licence (`LICENSE`). The input names are kinds of devices.
   Atmos, which has a name in place of the channel list.
 - `AVC-A10H-web-inputs-assign.xml`: `/ajax/inputs/get_config?type=2`, the input
   assignment.
+- `AVC-A10H-web-inputs-source-levels.xml`: `/ajax/inputs/get_config?type=5`, a
+  level each for the analog and digital sockets of the input played.

@@ -1672,6 +1672,9 @@
       },
       "music_volume": {
         "name": "Music volume"
+      },
+      "source_level": {
+        "name": "Source Level"
       }
     },
     "button": {

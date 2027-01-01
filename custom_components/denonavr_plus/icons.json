@@ -140,6 +140,9 @@
       },
       "music_volume": {
         "default": "mdi:volume-high"
+      },
+      "source_level": {
+        "default": "mdi:tune-vertical"
       }
     },
     "remote": {

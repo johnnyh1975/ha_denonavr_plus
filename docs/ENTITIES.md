@@ -192,7 +192,7 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 
 | Device | What is there |
 |---|---|
-| **Audio** | tone, Audyssey (MultEQ, Dynamic EQ, Dynamic Volume, LFC), Dynamic Compression, Dialog Control, center and subwoofer level, LFE, audio delay, restorer or M-DAX, Input Mode |
+| **Audio** | tone, Audyssey (MultEQ, Dynamic EQ, Dynamic Volume, LFC), Dynamic Compression, Dialog Control, center and subwoofer level, LFE, audio delay, restorer or M-DAX, Input Mode, Source Level |
 | **Speakers** | a level and distance per speaker, crossovers, sizes, subwoofers, Front Speaker, Amp Assign or speaker layout, Reset Channel Levels |
 | **Video** | HDMI output and audio, resolution, video mode, aspect ratio, HDMI setup (CEC, ARC, pass-through), on-screen display, 4K format |
 | **Picture** | picture mode, contrast, brightness, saturation, enhancer, noise reduction |
@@ -236,6 +236,8 @@ Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 comma
   report them. They start disabled. While one is off, the receiver keeps showing the stored level but does not apply it. Setting
   a level switches it on.
 - **Subwoofer Level** is unavailable while the subwoofer switch is off in Stereo or Direct.
+- **Source Level** (−12 to +12 dB) evens out an input that plays louder or quieter than the others. It belongs to the input the main zone
+  plays, so it changes with the input. Receivers with one level each for analog and digital do not get it.
 - **Power On Level** is Last, Mute, or Level, with the level in dB beside it.
 - **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say why. The attribute `settable`
   tells whether a change works now, `own_setting` what the receiver has stored.
