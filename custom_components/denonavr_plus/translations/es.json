@@ -123,6 +123,7 @@
           "move_back": "Deshacer el traslado",
           "quiet": "Modo silencioso",
           "sound_rules": "Sonido según la señal",
+          "delay_rules": "Retardo de audio según la imagen",
           "turn_off": "Atenuar y apagar",
           "backup": "Guardar y restaurar"
         },
@@ -134,6 +135,7 @@
           "sound_modes": "{sound_modes_shown} de {sound_modes_all} visibles",
           "sound_rules": "{sound_rules} de {sound_rules_all} tipos de señal tienen un modo de sonido",
           "quiet": "Límite mientras alguien duerme: {quiet_limit}",
+          "delay_rules": "{delay_rules} de {delay_rules_all} tipos de imagen tienen un retardo",
           "turn_off": "Atenuar: {fade_out}, sala vacía: {empty_room}",
           "zones": "{zones_shown} de {zones_all} zonas visibles. Televisor: {television}",
           "entities": "{groups_shown} de {groups_all} grupos ocultos visibles",
@@ -494,6 +496,22 @@
           "sound_for_atmos": "Una señal Dolby Atmos.",
           "sound_for_dts_x": "Una señal DTS:X.",
           "sound_rules_skip": "Entradas en las que el modo de sonido se queda como está, como un tocadiscos."
+        }
+      },
+      "delay_rules": {
+        "title": "Retardo de audio según la imagen",
+        "description": "La zona principal recibe este retardo cuando cambia el tipo de imagen o la entrada. Hasta entonces vale el retardo ajustado a mano.",
+        "data": {
+          "delay_for_sdr": "SDR",
+          "delay_for_hdr": "HDR",
+          "delay_for_dolby_vision": "Dolby Vision",
+          "delay_rules_skip": "No en estas entradas"
+        },
+        "data_description": {
+          "delay_for_sdr": "Una imagen sin HDR. Vacío: el retardo queda como está.",
+          "delay_for_hdr": "HDR10, HDR10+ o HLG. Vacío: el retardo queda como está.",
+          "delay_for_dolby_vision": "Vacío: el retardo queda como está.",
+          "delay_rules_skip": "Entradas en las que el retardo se queda como está, como una consola."
         }
       },
       "turn_off": {

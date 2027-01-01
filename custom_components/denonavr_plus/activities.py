@@ -214,6 +214,9 @@ async def async_start(
         # The new input's signal comes later: the sound by signal leaves the
         # activity's mode alone meanwhile (sound_rules.py).
         coordinator.sound_mode_held[activity.zone] = time.monotonic() + ACTIVITY_SOUND_MODE_HOLD
+    if activity.audio_delay is not None and activity.zone == "main":
+        # Likewise the audio delay by picture (delay_rules.py).
+        coordinator.audio_delay_held = time.monotonic() + ACTIVITY_SOUND_MODE_HOLD
     if not coordinator.data.zone(activity.zone).power:
         # With "Choose the input in standby" an input alone leaves the zone off.
         await hass.services.async_call(

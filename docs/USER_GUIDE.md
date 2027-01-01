@@ -184,7 +184,8 @@ Which inputs and sound modes you can choose, and their names. What you hid or re
 receiver reports so.
 
 [All source](OPTIONS.md#sources) and [sound mode options](OPTIONS.md#sound-modes). To switch the mode by the signal, such as Dolby Surround for
-Atmos, see [Sound by signal](OPTIONS.md#sound-by-signal).
+Atmos, see [Sound by signal](OPTIONS.md#sound-by-signal). For lips and sound that drift
+apart only with HDR, see [Audio delay by picture](OPTIONS.md#audio-delay-by-picture).
 
 ### Playback
 

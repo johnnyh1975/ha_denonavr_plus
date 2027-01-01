@@ -123,6 +123,7 @@
           "move_back": "Verhuizing ongedaan maken",
           "quiet": "Stille modus",
           "sound_rules": "Geluid naar signaal",
+          "delay_rules": "Audiovertraging naar beeld",
           "turn_off": "Uitfaden en uitschakelen",
           "backup": "Back-up en herstel"
         },
@@ -134,6 +135,7 @@
           "sound_modes": "{sound_modes_shown} van {sound_modes_all} getoond",
           "sound_rules": "{sound_rules} van {sound_rules_all} signaalsoorten hebben een geluidsmodus",
           "quiet": "Grens terwijl iemand slaapt: {quiet_limit}",
+          "delay_rules": "{delay_rules} van {delay_rules_all} beeldsoorten hebben een vertraging",
           "turn_off": "Uitfaden: {fade_out}, lege kamer: {empty_room}",
           "zones": "{zones_shown} van {zones_all} zones getoond. Tv: {television}",
           "entities": "{groups_shown} van {groups_all} verborgen groepen getoond",
@@ -494,6 +496,22 @@
           "sound_for_atmos": "Een Dolby Atmos-signaal.",
           "sound_for_dts_x": "Een DTS:X-signaal.",
           "sound_rules_skip": "Ingangen waar de geluidsmodus blijft zoals hij is, zoals een platenspeler."
+        }
+      },
+      "delay_rules": {
+        "title": "Audiovertraging naar beeld",
+        "description": "De hoofdzone krijgt deze vertraging als een andere beeldsoort of een andere ingang speelt. Een zelf ingestelde vertraging geldt tot dan.",
+        "data": {
+          "delay_for_sdr": "SDR",
+          "delay_for_hdr": "HDR",
+          "delay_for_dolby_vision": "Dolby Vision",
+          "delay_rules_skip": "Niet op deze ingangen"
+        },
+        "data_description": {
+          "delay_for_sdr": "Een beeld zonder HDR. Leeg: de vertraging blijft zoals die is.",
+          "delay_for_hdr": "HDR10, HDR10+ of HLG. Leeg: de vertraging blijft zoals die is.",
+          "delay_for_dolby_vision": "Leeg: de vertraging blijft zoals die is.",
+          "delay_rules_skip": "Ingangen waar de vertraging blijft zoals die is, zoals een spelcomputer."
         }
       },
       "turn_off": {
