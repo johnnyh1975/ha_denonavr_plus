@@ -244,6 +244,8 @@ the next change. The page shows on receivers that have an audio delay and report
 - While the main zone is off, and during an announcement, a restore, or the receiver test, the delay waits. The picture
   gets it afterwards.
 - An activity's own delay wins for 30 seconds after the activity starts. A later change of picture sets the picture's delay.
+- It needs the control connection. With **HTTP only**, the page does not show, and while the connection is down nothing
+  changes.
 - What plays while Home Assistant starts or the integration reloads is no change, so a delay set by hand stays.
 - With Auto Lip Sync on, the receiver may correct the audio delay itself.
 - How receivers name Dolby Vision is not confirmed yet; HDR10 is (`SSINFSIGHDR` and the setup interface).

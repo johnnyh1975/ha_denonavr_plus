@@ -1422,6 +1422,41 @@ MUTATIONS: tuple[Mutation, ...] = (
         '',
         ("tests/test_avr_access.py",),
     ),
+    Mutation(
+        "RV12", "an input refused long ago makes the next write fail",
+        "avr/played_input.py",
+        '        if time.monotonic() >= self._asked_at + CONFIRM_WAIT:\n',
+        '        if False:\n',
+        ("tests/test_avr_played_input.py",),
+    ),
+    Mutation(
+        "RV13", "the i/p scaler stays away after one refused page",
+        "avr/setup_page.py",
+        '        return sorted(self._per_input)\n',
+        '        return sorted(self._per_input & self._fields.keys())\n',
+        ("tests/test_avr_played_input.py",),
+    ),
+    Mutation(
+        "RV14", "a level set right after a quick select goes to the input before",
+        "avr/played_input.py",
+        '        if self._maybe and command.startswith(self._maybe):\n',
+        '        if False:\n',
+        ("tests/test_avr_played_input.py",),
+    ),
+    Mutation(
+        "RV15", "without telnet the delay follows a picture from before",
+        "avr/refresh.py",
+        '        return self._signal_due is None and self._telnet.connected\n',
+        '        return self._signal_due is None\n',
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV16", "a picture passed through in standby at the start never gets its delay",
+        "delay_rules.py",
+        '            self._last = self._now() if on else None\n',
+        '            self._last = self._now()\n',
+        ("tests/test_delay_rules.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

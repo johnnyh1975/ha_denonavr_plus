@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.denonavr_plus.avr import played_input, refresh, source_level
+from custom_components.denonavr_plus.avr import discovery, played_input, refresh, source_level
 from custom_components.denonavr_plus.avr.transport import WebConfigClient, webconfig
 
 from .common import async_enable, entity_id, x2600h_entry
@@ -24,6 +24,7 @@ def short_waits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(webconfig, "RETRY_DELAY", 0)
     monkeypatch.setattr(source_level, "WRITE_SETTLE", 0)
     monkeypatch.setattr(refresh, "SIGNAL_SETTLE", 0.1)
+    monkeypatch.setattr(discovery, "RESYNC_QUIET", 0.05)
 
 
 def _answer(change: Callable[[str, int, str], str]) -> None:
@@ -42,6 +43,7 @@ async def _playing(hass: HomeAssistant, *keys: str) -> tuple[MockConfigEntry, Fa
     entry = await x2600h_entry(hass)
     for key in keys:
         await async_enable(hass, entry, key)
+    await asyncio.wait_for(entry.runtime_data.start_settled.wait(), 10)
     telnet = FakeTelnet.instances[-1]
     telnet.push("PWON", "ZMON", "SIAUX2")
     await asyncio.sleep(0.3)
@@ -145,3 +147,133 @@ async def test_a_grayed_ip_scaler_of_the_new_input_is_not_written(
         telnet.push("SIGAME")
         await script
     assert not wrote.called
+
+
+async def _set_level(hass: HomeAssistant, entry: MockConfigEntry, value: int) -> None:
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": entity_id(hass, entry, "number_source_level"), "value": value},
+        blocking=True,
+    )
+
+
+async def _select(hass: HomeAssistant, entry: MockConfigEntry, source: str) -> None:
+    await hass.services.async_call(
+        "media_player",
+        "select_source",
+        {"entity_id": entity_id(hass, entry, "media_player_main"), "source": source},
+        blocking=True,
+    )
+
+
+async def test_an_input_refused_long_ago_is_no_reason_to_refuse_a_level(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry, _telnet = await _playing(hass, "number_source_level")
+    with (
+        patch.object(played_input, "CONFIRM_WAIT", 0.1),
+        patch.object(WebConfigClient, "async_set", AsyncMock(return_value=True)) as wrote,
+    ):
+        await _select(hass, entry, "GAME")
+        await asyncio.sleep(0.2)
+        # The recorded page tells 0 dB.
+        await _set_level(hass, entry, 0)
+    assert wrote.call_count == 1
+
+
+async def test_back_to_the_played_input_needs_no_confirmation(
+    hass: HomeAssistant, receiver_network: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(played_input, "MAYBE_WAIT", 0.1)
+    entry, _telnet = await _playing(hass, "number_source_level")
+    with patch.object(WebConfigClient, "async_set", AsyncMock(return_value=True)) as wrote:
+        await _select(hass, entry, "GAME")
+        await _select(hass, entry, "AUX2")
+        await _set_level(hass, entry, 0)
+    assert wrote.call_count == 1
+
+
+async def test_a_level_right_after_a_quick_select_goes_to_its_input(
+    hass: HomeAssistant, receiver_network: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(played_input, "MAYBE_WAIT", 0.3)
+    entry, telnet = await _playing(hass, "number_source_level")
+    device = entry.runtime_data.device
+    played: list[str | None] = []
+
+    async def write(*_args: Any) -> bool:
+        played.append(device.zone_source("main"))
+        return True
+
+    with patch.object(WebConfigClient, "async_set", AsyncMock(side_effect=write)):
+        await device.async_select_quick_select(1)
+        script = hass.async_create_task(_set_level(hass, entry, 0))
+        await asyncio.sleep(0.1)
+        telnet.push("SIGAME")
+        await script
+        # One that keeps the input holds the level up for a moment only.
+        await device.async_select_quick_select(1)
+        await _set_level(hass, entry, 0)
+    assert played == ["GAME", "GAME"]
+
+
+@pytest.mark.parametrize("once", ["refused", "not for this input"])
+async def test_an_ip_scaler_missed_once_comes_back_with_the_next_input(
+    hass: HomeAssistant, receiver_network: Any, once: str
+) -> None:
+    entry, telnet = await _playing(hass, "select_ip_scaler")
+    scaler = entity_id(hass, entry, "select_ip_scaler")
+    get = WebConfigClient.async_get
+    recorded = get.side_effect  # type: ignore[attr-defined]
+    asked: list[tuple[str, int]] = []
+    missed = True
+
+    async def other(section: str, type_id: int, extra: Any = None) -> str | None:
+        asked.append((section, type_id))
+        text = await recorded(section, type_id, extra)
+        if (section, type_id) == ("video", 4) and missed:
+            return None if once == "refused" else str(text).replace('group="4"', 'group="0"')
+        return text  # type: ignore[no-any-return]
+
+    get.side_effect = other  # type: ignore[attr-defined]
+    telnet.push("SITUNER")
+    await asyncio.sleep(0.4)
+    await hass.async_block_till_done()
+    state = "unknown" if once == "refused" else "unavailable"
+    assert hass.states.get(scaler).state == state  # type: ignore[union-attr]
+    missed = False
+    asked.clear()
+    telnet.push("SIAUX2")
+    await asyncio.sleep(0.4)
+    await hass.async_block_till_done()
+    assert hass.states.get(scaler).state == "off"  # type: ignore[union-attr]
+    # Of the video setup only the page with the scaler.
+    assert [page for page in asked if page[0] == "video"] == [("video", 4)]
+
+
+async def test_one_refused_page_does_not_refuse_the_scaler(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry, _telnet = await _playing(hass, "select_ip_scaler")
+    get = WebConfigClient.async_get
+    recorded = get.side_effect  # type: ignore[attr-defined]
+    answers = iter([None])
+
+    async def other(section: str, type_id: int, extra: Any = None) -> str | None:
+        if (section, type_id) == ("video", 4):
+            return next(answers, await recorded(section, type_id, extra))
+        return await recorded(section, type_id, extra)  # type: ignore[no-any-return]
+
+    get.side_effect = other  # type: ignore[attr-defined]
+    with (
+        patch.object(WebConfigClient, "port", 11080),
+        patch.object(WebConfigClient, "async_set", AsyncMock(return_value=True)) as wrote,
+    ):
+        await hass.services.async_call(
+            "select",
+            "select_option",
+            {"entity_id": entity_id(hass, entry, "select_ip_scaler"), "option": "on"},
+            blocking=True,
+        )
+    assert wrote.call_count == 1

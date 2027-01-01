@@ -31,6 +31,7 @@ from homeassistant.helpers.event import async_call_later
 from .activities import AUDIO_DELAY_CONTROL, zone_entity_id
 from .avr.errors import CommandNotSent
 from .changes import hdr_value
+from .const import OPT_HTTP_ONLY
 from .linked_players import wire_code
 
 if TYPE_CHECKING:
@@ -70,8 +71,11 @@ def rules(options: dict[str, Any]) -> dict[str, int]:
 def offered(hass: HomeAssistant, coordinator: DenonAvrCoordinator) -> bool:
     """Whether the receiver has an audio delay and reports the picture's HDR."""
 
-    return "video_input_hdr" in coordinator.device.state.signal and bool(
-        zone_entity_id(hass, coordinator, "number", f"number_{AUDIO_DELAY_CONTROL}")
+    # Over HTTP only, a new picture is never told.
+    return (
+        not coordinator.connection[OPT_HTTP_ONLY]
+        and "video_input_hdr" in coordinator.device.state.signal
+        and bool(zone_entity_id(hass, coordinator, "number", f"number_{AUDIO_DELAY_CONTROL}"))
     )
 
 
@@ -136,7 +140,10 @@ class DelayRules:
             self._started = True
             return False
         if "video_input_hdr" in device.state.signal:
-            self._last = self._now()
+            # A picture passed through in standby was not handled: it gets its
+            # delay when the zone is turned on.
+            on = coordinator.data.zone(MAIN_ZONE).power is not False
+            self._last = self._now() if on else None
             self._told = True
             self._started = settled
         return True
