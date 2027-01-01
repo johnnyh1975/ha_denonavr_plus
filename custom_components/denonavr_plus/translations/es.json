@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Control de red",
+        "state": {
+          "always_on": "Siempre activo",
+          "off_in_standby": "Desactivado en espera"
+        }
+      },
       "sound_mode": {
         "name": "Modo de sonido"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "No se pudo contactar con el {model}, así que el ajuste no se envió. Comprueba que está en la red y que el modo de espera de red está activado."
     },
+    "receiver_off_network": {
+      "message": "Enciende el {model} con su mando y pon el control de red en «Siempre activado» en su menú. Ahora se apaga en espera, así que Home Assistant no puede acceder al receptor en ese estado."
+    },
     "unknown_remote_command": {
       "message": "Orden del mando desconocida: {command}. Órdenes conocidas: {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} está apagado o no indica volumen: una rampa de volumen necesita la zona encendida."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Desactiva el bloqueo de menús en el {model} y vuelve a cambiar {setting}. Mientras sus menús estén bloqueados, el receptor mantiene el ajuste como está."
     },
     "setting_not_taken_standby": {
       "message": "{model} está en espera y no cambió {setting}. Enciende primero el receptor."

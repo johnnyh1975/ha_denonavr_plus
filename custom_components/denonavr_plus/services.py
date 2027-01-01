@@ -42,6 +42,7 @@ from homeassistant.util.json import JsonValueType
 
 from .avr.const import MAX_MESSAGE_LENGTH
 from .avr.errors import CommandNotSent
+from .entity import unreachable
 from .const import DOMAIN
 from .media_player_duck import DEFAULT_DUCK_DB, DEFAULT_UNDUCK_SECONDS
 
@@ -181,11 +182,7 @@ async def _async_store_tuner_preset(entity: DenonAvrEntity, call: ServiceCall) -
     try:
         await device.async_store_tuner_preset(codes[number - 1])
     except CommandNotSent as err:
-        raise HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="receiver_unreachable",
-            translation_placeholders={"model": model},
-        ) from err
+        raise unreachable(device) from err
 
 
 _QUEUE_IDS = vol.All(cv.ensure_list, [vol.All(vol.Coerce(int), vol.Range(min=1))])

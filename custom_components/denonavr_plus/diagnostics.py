@@ -99,6 +99,8 @@ async def async_get_config_entry_diagnostics(
             # input channels): without it, the signal values come from telnet.
             "signal_supported": device.signal_supported,
             "channels_supported": device.channels_supported,
+            "network_control": device.access.network_control,
+            "menu_locked": device.access.menu_locked,
             # The last sound mode requests over HTTP and the receiver's answers.
             "sound_mode_http": device.sound_mode_http,
             "hdmi_sink": state.hdmi_sink,

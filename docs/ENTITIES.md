@@ -296,6 +296,8 @@ There is a [card with faders](AUTOMATIONS.md#graphic-equalizer-card) to copy.
 - **Problem**: on while the control connection does not work or keeps breaking, or after settings were reset. For
   [a message to your phone](AUTOMATIONS.md#a-message-when-something-is-wrong)
 - **Connection** (starts disabled): response time, and how often telnet dropped in the last day
+- **Network Control** (starts disabled): whether the receiver stays on the network in standby. Set to *off in standby*, Home
+  Assistant cannot switch it on; change it in the receiver's menu
 - **Firmware**: shows under Settings > Updates when HEOS reports a new version. Install it on the
   receiver or in the HEOS app.
 

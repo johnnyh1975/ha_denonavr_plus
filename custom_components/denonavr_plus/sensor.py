@@ -23,6 +23,7 @@ from .activity import ACTIVITIES, zone_activity
 from .avr.models import ZoneDescriptor
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .avr import signal_info
+from .avr.access import NETWORK_CONTROL
 from .entity import DenonAvrEntity, add_planned, zone_device
 
 # The audio information fields that start enabled. The decoder ('Dolby Atmos',
@@ -57,6 +58,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
     if device.signal_supported:
         fields = signal_info.VIDEO_FIELDS if device.channels_supported is False else signal_info.FIELDS
         entities.extend(DenonAvrSignalSensor(coordinator, key) for key in fields)
+
+    if device.access.network_control is not None:
+        entities.append(DenonAvrNetworkControlSensor(coordinator))
 
     # How each speaker position is connected (Web Control generation).
     speakers = device.speaker_config
@@ -143,6 +147,28 @@ class DenonAvrSignalSensor(DenonAvrEntity, SensorEntity):
             return None
         channels = (self.native_value or "").split()
         return {"channels": channels, "layout": signal_info.layout(channels) if channels else None}
+
+
+class DenonAvrNetworkControlSensor(DenonAvrEntity, SensorEntity):
+    """Whether the receiver stays on the network in standby. Starts disabled."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = list(NETWORK_CONTROL.values())
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "sensor_network_control")
+        self._attr_translation_key = "network_control"
+
+    @property
+    def available(self) -> bool:
+        # It tells why the receiver cannot be reached, so it stays available then.
+        return True
+
+    @property
+    def native_value(self) -> str | None:
+        return self._device.access.network_control
 
 
 class DenonAvrFavoritesSensor(DenonAvrEntity, SensorEntity):

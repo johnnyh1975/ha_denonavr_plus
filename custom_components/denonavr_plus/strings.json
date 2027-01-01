@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Network Control",
+        "state": {
+          "always_on": "Always on",
+          "off_in_standby": "Off in standby"
+        }
+      },
       "sound_mode": {
         "name": "Sound Mode"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "The {model} could not be reached, so the setting was not sent. Check that it is on the network and that network standby is on."
     },
+    "receiver_off_network": {
+      "message": "Switch the {model} on with its remote, then set Network Control to Always On in its menu. It is off in standby now, so Home Assistant cannot reach the receiver then."
+    },
     "unknown_remote_command": {
       "message": "Unknown remote command: {command}. Known commands: {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} is off or reports no volume: a volume ramp needs the zone on."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Turn off the menu lock on the {model}, then change {setting} again. While its menus are locked, the receiver keeps the setting as it is."
     },
     "setting_not_taken_standby": {
       "message": "{model} is in standby and kept {setting} as it was. Switch the receiver on first."

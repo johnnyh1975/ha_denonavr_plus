@@ -20,6 +20,8 @@ from dataclasses import dataclass
 STANDBY = "standby"
 #: The receiver's menu shows the item grayed now.
 MENU_GRAYED = "menu_grayed"
+#: The same, because the menus are locked (access.py).
+MENU_LOCKED = "menu_locked"
 #: Taken by some receivers while their Audio menu shows the item grayed: an
 #: AVR-X2800H took PSSWL 58 then, an AVR-X2500H kept PSSWL 50. So these are
 #: sent, and the answer decides.
@@ -54,7 +56,7 @@ REASONS: dict[str, str] = {
 }
 
 #: Every reason, for the texts (translation keys setting_not_taken_<reason>).
-ALL_REASONS = frozenset({STANDBY, MENU_GRAYED, *REASONS.values()})
+ALL_REASONS = frozenset({STANDBY, MENU_GRAYED, MENU_LOCKED, *REASONS.values()})
 
 
 #: Settings whose condition holds for one value only: the subwoofer can be

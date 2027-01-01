@@ -59,7 +59,7 @@ from .const import DOMAIN
 from .avr.models import NowPlaying, ZoneDescriptor, ZoneSnapshot, ZoneState
 from .coordinator import DenonAvrConfigEntry, DenonAvrCoordinator
 from .device_trigger import turn_on_trigger
-from .entity import add_planned, receiver_action, zone_device
+from .entity import add_planned, receiver_action, unreachable, zone_device
 from .media_browser import _TUNER_PRESET, MediaBrowserMixin
 from .media_player_base import MediaPlayerBase
 from .media_player_const import (
@@ -1313,11 +1313,7 @@ class DenonAvrMediaPlayer(MediaBrowserMixin, LinkedPlayerMixin, FadeMixin, Media
         try:
             await self._device.async_restore(self._zone.id, self._snapshot)
         except CommandNotSent as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="receiver_unreachable",
-                translation_placeholders={"model": self._model},
-            ) from err
+            raise unreachable(self._device) from err
 
     # Announcements -----------------------------------------------------------
 

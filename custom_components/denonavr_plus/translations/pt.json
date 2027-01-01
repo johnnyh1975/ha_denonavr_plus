@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Controlo de rede",
+        "state": {
+          "always_on": "Sempre ligado",
+          "off_in_standby": "Desligado em espera"
+        }
+      },
       "sound_mode": {
         "name": "Modo de som"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "Não foi possível contactar o {model}, por isso a definição não foi enviada. Verifique se está na rede e se o modo de espera de rede está ativado."
     },
+    "receiver_off_network": {
+      "message": "Ligue o {model} com o comando dele e defina o controlo de rede como «Sempre ligado» no menu. Agora está desligado em espera, por isso o Home Assistant não consegue aceder ao recetor nesse estado."
+    },
     "unknown_remote_command": {
       "message": "Comando do comando desconhecido: {command}. Comandos conhecidos: {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} está desligado ou não indica volume: uma rampa de volume precisa da zona ligada."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Desative o bloqueio dos menus no {model} e altere {setting} novamente. Enquanto os menus estiverem bloqueados, o recetor mantém a definição como está."
     },
     "setting_not_taken_standby": {
       "message": "{model} está em espera e não alterou {setting}. Ligue primeiro o recetor."

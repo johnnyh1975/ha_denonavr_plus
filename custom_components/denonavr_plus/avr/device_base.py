@@ -23,6 +23,7 @@ from .parser import TelnetParser
 from .profile import ProtocolProfile
 from .transport import GoformClient, HeosClient, TelnetClient, UpnpClient, WebConfigClient
 from .setup_page import SetupPageController
+from .access import AccessController
 from .source_level import SourceLevelController
 
 
@@ -50,6 +51,7 @@ class DeviceBase:
     _video_config: SetupPageController
     _graphic_eq: GraphicEqController
     _source_level: SourceLevelController
+    _access: AccessController
     _signal_supported: bool | None
     _channels_supported: bool | None
     _channels_refused: int
