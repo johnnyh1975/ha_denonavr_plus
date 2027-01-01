@@ -1998,6 +1998,9 @@
     "picture_check_as_it_arrives": {
       "message": "The picture leaves the receiver as it arrives from {input}: {picture}."
     },
+    "picture_check_limited": {
+      "message": "Turn off Limit Mode in the receiver's HDMI diagnostics if {input} should play everything. Limited there: {limits}."
+    },
     "no_sound_tv_speakers": {
       "message": "{tv} plays through its own speakers, not through the receiver (ARC)."
     },

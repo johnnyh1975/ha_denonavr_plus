@@ -1998,6 +1998,9 @@
     "picture_check_as_it_arrives": {
       "message": "La imagen sale del receptor tal como llega de {input}: {picture}."
     },
+    "picture_check_limited": {
+      "message": "Desactiva Limit Mode en el diagnóstico HDMI del receptor si {input} debe reproducirlo todo. Limitado ahí: {limits}."
+    },
     "no_sound_tv_speakers": {
       "message": "{tv} suena por sus propios altavoces, no por el receptor (ARC)."
     },

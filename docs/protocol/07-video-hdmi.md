@@ -80,6 +80,32 @@ resolution and HDR from them for its video sensors (package 182). See the
 [command reference](03-command-reference.md#undocumented-tokens-on-current-receivers)
 and the [network page](02-network-and-protocols.md#setup-config-api-https-10443-http-11080).
 
+The 4K signal format *Standard* (`/ajax/video/get_config?type=8`, `Format` 1, as the
+receiver's menu shows it) does not rule out HDR or 10 bit: an AVR-X2600H set to it
+passed 4K 60 Hz HDR10 with 10 bit, by its own report (Tested).
+
+### Limits
+
+Some receivers can limit per input what they offer a player over HDMI (*Limit
+Mode* in the HDMI diagnostics, setup interface section `advanced`, `type=8`,
+recorded on an AVC-X3800H by Varitras/Denon-Control; an AVR-X2600H answers it
+with HTTP 500). The integration does not read that section, because it also
+starts hardware tests.
+
+The information page (`/ajax/general/get_config?type=12`, `Zone/MainZone`)
+tells the limits of the input played: `LimitHDCP`, `LimitHDR`,
+`LimitDeepColor`, `LimitDolbyVision`, `LimitDTSX`, `LimitAtmos`, and
+`LimitPCM2ch`, 1 limited, 2 not (Sourced, morphx666/Theater). An AVR-X2600H
+gave 2 for all of them (Tested), also without the menu.
+
+`LimitMaxRes` has values of its own (Sourced, morphx666/Theater: 1 no limit, 2 4K 3G, 3
+1080p, 4 720p, 5 480p, 6 4K 18G, 7 4K 9G). Without a limit the AVC-X3800H has 6, and 3 for
+TV Audio; the AVR-X2600H gave 2 with a 4K picture, and 3 on TV Audio (Tested).
+
+The HDMI diagnosis over telnet (`SYHDMIDIAG…`) has the same fields, and the
+AVR-X2600H gave `MAXRES 1080P` and `HDR NO` on TV Audio. So it most likely tells
+these limits, with `NO` for not limited, and not what the TV takes (To test).
+
 ## HDMI setup
 
 HDMI-CEC, ARC/eARC, pass-through in standby, power-off control, TV audio

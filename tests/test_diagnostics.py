@@ -271,6 +271,7 @@ async def test_diagnostics_say_what_is_plugged_in_where(
     }
     assert sockets["TV"]["hdmi"] is None
     assert [item["hdr"] for item in result["hdmi_monitors"]] == ["HDR10/HLG", None]
+    assert result["hdmi_limits"]["HDR"] is False
 
     # Refused once: asked again.
     recorded = WebConfigClient.async_get.side_effect  # type: ignore[attr-defined]
@@ -296,7 +297,7 @@ async def test_diagnostics_say_what_is_plugged_in_where(
         type(entry.runtime_data.device), "available", new=False
     ), patch.object(WebConfigClient, "async_get", AsyncMock(return_value=None)) as asked:
         result = await get_diagnostics_for_config_entry(hass, hass_client, entry)
-        assert result["input_sockets"] is None and result["hdmi_monitors"] is None
+        assert result["input_sockets"] is result["hdmi_monitors"] is result["hdmi_limits"] is None
         assert ("inputs", 2) not in [call.args for call in asked.call_args_list]
 
 
@@ -304,4 +305,4 @@ async def test_diagnostics_of_a_receiver_that_does_not_tell_the_sockets(
     hass: HomeAssistant, hass_client: ClientSessionGenerator, loaded_entry: MockConfigEntry
 ) -> None:
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded_entry)
-    assert result["input_sockets"] is None and result["hdmi_monitors"] is None
+    assert result["input_sockets"] is result["hdmi_monitors"] is result["hdmi_limits"] is None

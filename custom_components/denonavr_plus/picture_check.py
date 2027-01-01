@@ -4,7 +4,9 @@ Compares the main zone's video input and output (the video sensors: the
 setup interface, or the lines the receiver sends over telnet) and says in
 plain words when the output is worse: a lower resolution, HDR or Dolby
 Vision lost. Where it can tell why, it says so: the receiver's HDMI output
-resolution set lower. Otherwise it names what to check.
+resolution set lower. Otherwise it names what to check. What the receiver
+limits on HDMI for the input (Limit Mode) is named too: then the player does
+not send it in the first place, and nothing is lost on the way.
 
 The HDMI diagnosis the receiver sends by itself (SYHDMIDIAG..., kept as
 state.hdmi_sink and in the diagnostics) is not used: on an AVR-X2600H it
@@ -116,6 +118,21 @@ def findings(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[
     return [Finding("as_it_arrives", {"input": source_name, "picture": shown})]
 
 
+async def limit_findings(
+    coordinator: DenonAvrCoordinator, options: dict[str, Any]
+) -> list[Finding]:
+    """What the receiver limits for the input played; nothing where it limits nothing."""
+
+    device = coordinator.device
+    limits = await device.async_hdmi_limits() or {}
+    limited = [name for name, on in limits.items() if on]
+    if not limited:
+        return []
+    source = device.zone_source("main")
+    name = choices.source_display(device.discovery, options, source) if source else None
+    return [Finding("limited", {"input": name or "HDMI", "limits": ", ".join(limited)})]
+
+
 def message(texts: dict[str, str], finding: Finding) -> str:
     """The finding told with the given texts (no_sound.async_texts)."""
 
@@ -135,11 +152,11 @@ async def async_check(
 ) -> list[dict[str, Any]]:
     """Check the picture and return the findings as plain data."""
 
+    found = findings(coordinator, options)
+    if found[0].key not in ("not_connected", "zone_off"):
+        found += await limit_findings(coordinator, options)
     texts = await async_texts(hass, language)
-    return [
-        {"check": finding.key, "message": message(texts, finding)}
-        for finding in findings(coordinator, options)
-    ]
+    return [{"check": finding.key, "message": message(texts, finding)} for finding in found]
 
 
 async def async_notify(hass: HomeAssistant, entry_id: str, result: list[dict[str, Any]]) -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -12,9 +13,12 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import picture_check
+from custom_components.denonavr_plus.avr.transport import WebConfigClient
 
-from .common import entity_id
+from .common import entity_id, x2600h_entry
 from .common_media import _push
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.mark.parametrize(
@@ -158,3 +162,35 @@ async def test_the_button_and_the_action_tell_it(
     assert notice["title"] == "Picture check"
     assert "leaves as 1920x1080p" in notice["message"]
     await hass.config_entries.async_unload(loaded_entry.entry_id)
+
+
+@pytest.mark.assumed(
+    "1 means limited follows morphx666/Theater (docs/SETUP-API.md); every recording has 2. "
+    "The Limit Mode of a receiver with something limited settles it"
+)
+async def test_what_the_receiver_limits_on_hdmi_is_named(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """From the recorded information page of an AVR-X2600H to the action's answer."""
+    entry = await x2600h_entry(hass)
+    await _push(hass, "ZMON", "SIMPLAY")
+    player = entity_id(hass, entry, "media_player_main")
+
+    async def check() -> dict[str, str]:
+        answer = await hass.services.async_call(
+            "denonavr_plus", "picture_check", {"entity_id": player}, blocking=True, return_response=True
+        )
+        assert answer is not None
+        return {item["check"]: item["message"] for item in answer[player]["findings"]}  # type: ignore[index, union-attr, call-overload]
+
+    assert list(await check()) == ["as_it_arrives"]
+
+    page = (FIXTURES / "AVR-X2600H" / "ajax_general_12.xml").read_text("utf-8")
+    for tag in ("LimitHDR", "LimitAtmos"):
+        page = page.replace(f"<{tag}>2<", f"<{tag}>1<")
+    with patch.object(WebConfigClient, "async_get", AsyncMock(return_value=page)):
+        found = await check()
+        assert list(found) == ["as_it_arrives", "limited"]
+        assert found["limited"].endswith("Limited there: HDR, Dolby Atmos.")
+        await _push(hass, "ZMOFF")
+        assert list(await check()) == ["zone_off"]
