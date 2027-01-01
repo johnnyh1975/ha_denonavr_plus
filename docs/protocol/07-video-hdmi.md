@@ -66,7 +66,10 @@ telnet `SYSDVIN ?` / `SYSDVOUT ?`, and the setup interface's
 `/ajax/info/get_config?type=3` (resolution, HDR format, color space, pixel
 depth, FRL rate, ALLM, QFT for input and output). Both give the resolution
 in the same words: `1080p:50Hz` or `4K:60Hz` on an AVR-X2600H, `4K60` on an
-AVR-X2700H, `---` without a signal.
+AVR-X2700H, `---` without a signal. Which fields come differs: an AVR-X2600H
+sends resolution, HDR, color space (`BT.2020` with HDR10) and pixel depth only,
+an AVC-A10H also FRL rate, ALLM and QFT, and colorimetry with HDR10
+(`tests/fixtures`).
 
 The receiver also sends these lines by itself, an AVR-X2600H every minute
 and in standby too: `SYSDVIN`, `SYSDVOUT`, `SYSDV END`, `SSINFSIGHDR I…` and

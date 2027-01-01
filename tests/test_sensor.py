@@ -96,13 +96,13 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         resolution = entity_id(hass, entry, "sensor_video_input_resolution")
-        assert hass.states.get(resolution).state == "3840x2160p 60Hz"
+        assert hass.states.get(resolution).state == "4K50"
         assert registry_entry(hass, entry, "sensor_audio_active_speakers").disabled_by is not None
 
         telnet = FakeTelnet.instances[-1]
         # The answer to the resync, then a change of input.
         telnet.push("SIDVD")
-        answers[3] = VIDEO.replace("3840x2160p 60Hz", "1920x1080p 50Hz")
+        answers[3] = VIDEO.replace("4K50", "1920x1080p 50Hz")
         telnet.push("SICD")
         await asyncio.sleep(0.2)
         await hass.async_block_till_done()
@@ -113,7 +113,7 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
         # (The first line after connecting is taken as what the receiver had.)
         telnet.push("SYSDVIN 1920x1080p 50Hz")
         await asyncio.sleep(0.05)
-        answers[3] = VIDEO.replace("3840x2160p 60Hz", "4K:60Hz").replace("12bit", "10bit")
+        answers[3] = VIDEO.replace("4K50", "4K:60Hz").replace("12bits", "10bits")
         telnet.push("SYSDVIN 4K:60Hz")
         await asyncio.sleep(0.2)
         await hass.async_block_till_done()
@@ -121,15 +121,15 @@ async def test_signal_sensors_follow_the_receiver(hass: HomeAssistant, receiver_
         await hass.async_block_till_done()
         # The channel sensors too: the channels as a list and as a layout.
         speakers = DenonAvrSignalSensor(entry.runtime_data, "audio_active_speakers")
-        assert speakers.native_value == "FL FR SW TFL"
+        assert speakers.native_value == "FL FR C SW SL SR SBL SBR FHL FHR TML TMR"
         assert speakers.extra_state_attributes == {
-            "channels": ["FL", "FR", "SW", "TFL"],
-            "layout": "2.1.1",
+            "channels": speakers.native_value.split(),
+            "layout": "7.1.4",
         }
         depth = DenonAvrSignalSensor(entry.runtime_data, "video_input_pixel_depth")
         assert depth.extra_state_attributes is None
         # The pixel depth sensor starts disabled: its value, as the sensor reads it.
-        assert entry.runtime_data.data.signal["video_input_pixel_depth"] == "10bit"
+        assert entry.runtime_data.data.signal["video_input_pixel_depth"] == "10bits"
         await hass.config_entries.async_unload(entry.entry_id)
 
 

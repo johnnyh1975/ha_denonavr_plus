@@ -2,55 +2,87 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from custom_components.denonavr_plus.avr import signal_info
 
-VIDEO = """<?xml version="1.0" encoding="utf-8"?>
-<Video>
-  <Resolution><Input>3840x2160p 60Hz</Input><Output>3840x2160p 60Hz</Output></Resolution>
-  <HDR><Input>HDR10</Input><Output>HDR10</Output></HDR>
-  <ColorSpace><Input>YCbCr 4:2:2</Input><Output>YCbCr 4:2:2</Output></ColorSpace>
-  <PixelDepth><Input>12bit</Input><Output>12bit</Output></PixelDepth>
-  <FRLRate><Input>---</Input><Output>---</Output></FRLRate>
-</Video>"""
-
-AUDIO = """<Audio>
-  <InputSignal><List>
-    <Speaker index="0">2</Speaker><Speaker index="1">2</Speaker><Speaker index="2">2</Speaker>
-    <Speaker index="3">1</Speaker><Speaker index="99">2</Speaker><Speaker index="x">2</Speaker>
-  </List></InputSignal>
-  <ActiveSpeaker><List>
-    <Speaker index="0">2</Speaker><Speaker index="1">2</Speaker><Speaker index="3">2</Speaker>
-    <Speaker index="16">2</Speaker><Speaker index="17">0</Speaker>
-  </List></ActiveSpeaker>
-</Audio>"""
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
-@pytest.mark.assumed(
-    "the /ajax/info answers follow TheFab21/ha-denon-marantz-avr (webapi.py); "
-    "an AVR-X2600H and an AVR-X2700H answered type 3 (their diagnostics give "
-    "resolutions such as 1080p:50Hz and 4K60, and YCbCr 4:2:2), the layout of "
-    "HDR, pixel depth and the type 2 channel lists is not yet seen"
+def recorded(path: str) -> str:
+    return (FIXTURES / path).read_text("utf-8")
+
+
+#: An AVC-A10H with a 4K 50 Hz HDR10 source, and with Dolby Atmos.
+VIDEO = recorded("rusty-denon-marantz/AVC-A10H-web-video-signal-hdr10.xml")
+AUDIO = recorded("rusty-denon-marantz/AVC-A10H-web-audio-channels-atmos.xml")
+
+
+def _both(key: str, value: str | None) -> dict[str, str | None]:
+    return {f"video_input_{key}": value, f"video_output_{key}": value}
+
+
+@pytest.mark.parametrize(
+    ("path", "resolution", "hdr", "color_space", "depth"),
+    [
+        ("AVR-X2600H/ajax_info_3.xml", "4K:60Hz", "HDR10", "BT.2020", "10bits"),
+        (
+            "rusty-denon-marantz/AVC-A10H-web-video-signal-hdr10.xml",
+            "4K50", "HDR10", "YCbCr 4:2:2", "12bits",
+        ),
+        ("rusty-denon-marantz/AVC-A10H-web-video-no-signal.xml", None, None, None, None),
+    ],
 )
-def test_video_and_channels() -> None:
-    video = signal_info.parse_video(VIDEO)
-    assert video == {
-        "video_input_resolution": "3840x2160p 60Hz",
-        "video_output_resolution": "3840x2160p 60Hz",
-        "video_input_hdr": "HDR10",
-        "video_output_hdr": "HDR10",
-        "video_input_color_space": "YCbCr 4:2:2",
-        "video_output_color_space": "YCbCr 4:2:2",
-        "video_input_pixel_depth": "12bit",
-        "video_output_pixel_depth": "12bit",
-        # "---" means no value.
+def test_the_recorded_video_signal(
+    path: str,
+    resolution: str | None,
+    hdr: str | None,
+    color_space: str | None,
+    depth: str | None,
+) -> None:
+    assert signal_info.parse_video(recorded(path)) == {
+        **_both("resolution", resolution),
+        **_both("hdr", hdr),
+        **_both("color_space", color_space),
+        **_both("pixel_depth", depth),
+        # The AVR-X2600H does not send it, the AVC-A10H "---".
         "video_input_frl": None,
     }
-    assert signal_info.parse_audio(AUDIO) == {
-        "audio_input_channels": "FL FR C",
-        "audio_active_speakers": "FL FR SW TFL",
+
+
+@pytest.mark.parametrize(
+    ("path", "channels", "speakers", "layout"),
+    [
+        # A 5.1 signal on speakers without a centre.
+        ("denon-control/ajax_info_2_x3800h.xml", "FL FR C LFE SL SR", "FL FR SW SL SR", "4.1"),
+        ("rusty-denon-marantz/AVC-A10H-web-audio-channels.xml", "FL FR", "FL FR SW", "2.1"),
+        # Dolby Atmos: a name, no channel list.
+        (
+            "rusty-denon-marantz/AVC-A10H-web-audio-channels-atmos.xml",
+            None,
+            "FL FR C SW SL SR SBL SBR FHL FHR TML TMR",
+            "7.1.4",
+        ),
+    ],
+)
+def test_the_recorded_channels(
+    path: str, channels: str | None, speakers: str, layout: str
+) -> None:
+    assert signal_info.parse_audio(recorded(path)) == {
+        "audio_input_channels": channels,
+        "audio_active_speakers": speakers,
     }
+    assert signal_info.layout(speakers.split()) == layout
+
+
+def test_speakers_it_does_not_know_are_left_out() -> None:
+    audio = """<Audio><ActiveSpeaker><List>
+        <Speaker index="0">2</Speaker><Speaker index="99">2</Speaker><Speaker index="x">2</Speaker>
+    </List></ActiveSpeaker></Audio>"""
+    found = signal_info.parse_audio(audio)
+    assert found == {"audio_input_channels": None, "audio_active_speakers": "FL"}
 
 
 @pytest.mark.parametrize(
