@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} lit, mais l'ampli ne reçoit pas de son de {input}. Essayez le bouton Rétablir le son, ou éteignez et rallumez l'appareil."
     },
+    "no_sound_socket": {
+      "message": "Vérifiez le câble : l'ampli prend {input} sur {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Attribuez une prise à {input} dans le menu de configuration de l'ampli (entrées, attribution des entrées) : aucune n'est prévue pour le son."
+    },
     "no_sound_nothing_found": {
       "message": "Rien trouvé : alimentation, sourdine, volume, sortie audio et entrée semblent corrects. Vérifiez les câbles et l'appareil sur l'entrée."
     },

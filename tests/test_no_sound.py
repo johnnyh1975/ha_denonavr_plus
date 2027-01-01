@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.denonavr_plus.const import DOMAIN
 from custom_components.denonavr_plus.linked_players import OPT_LINKED_PLAYERS
 
-from .common import entity_id
+from .common import entity_id, x2600h_entry
 from .fakes import FakeTelnet
 
 
@@ -92,6 +92,35 @@ async def test_no_signal_and_the_linked_player(
     # With a signal there is nothing to find.
     await _push(hass, "SSINFAISFSV48K")
     assert [item["check"] for item in await _why(hass, loaded_entry)] == ["nothing_found"]
+
+
+async def test_without_a_signal_the_socket_is_named(
+    hass: HomeAssistant, receiver_network: None
+) -> None:
+    """The recorded AVR-X2600H: the Apple TV is on AUX2, in HDMI 6."""
+    entry = await x2600h_entry(hass)
+    await _push(hass, "PWON", "ZMON", "MUOFF", "MV50", "SIAUX2", "SSINFAISFSVNON")
+    found = await _why(hass, entry)
+    assert [item["check"] for item in found] == ["no_signal", "socket"]
+    assert found[1]["message"] == "Check the cable: the receiver takes Apple TV from HDMI 6."
+    assert found[1]["fixed"] is False
+
+    # No socket is assigned to CD; where TV Audio comes from, it does not say.
+    await _push(hass, "SICD")
+    found = await _why(hass, entry)
+    assert [item["check"] for item in found] == ["no_signal", "no_socket"]
+    assert "Assign a socket to CD" in found[1]["message"]
+    await _push(hass, "SITV")
+    assert [item["check"] for item in await _why(hass, entry)] == ["no_signal"]
+
+    # With a signal the receiver is not asked.
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+
+    await _push(hass, "SIAUX2", "SSINFAISFSV48K")
+    WebConfigClient.async_get.reset_mock()  # type: ignore[attr-defined]
+    assert [item["check"] for item in await _why(hass, entry)] == ["nothing_found"]
+    asked = WebConfigClient.async_get.call_args_list  # type: ignore[attr-defined]
+    assert ("inputs", 2) not in [call.args for call in asked]
 
 
 async def test_zone_2_following_the_main_zone_off_and_a_refused_input(

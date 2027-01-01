@@ -20,7 +20,7 @@ from .goform import DEFAULT_PORT, GoformClient, async_detect_port, is_without_de
 from .heos import HeosClient
 from .telnet import TelnetClient, async_probe, is_query
 from .upnp import UpnpClient
-from .webconfig import WebConfigClient
+from .webconfig import WebConfigClient, async_ask_twice
 
 __all__ = [
     "DEFAULT_PORT",
@@ -29,6 +29,7 @@ __all__ = [
     "TelnetClient",
     "UpnpClient",
     "WebConfigClient",
+    "async_ask_twice",
     "async_detect_port",
     "async_probe",
     "is_query",

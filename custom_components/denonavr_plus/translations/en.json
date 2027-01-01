@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} plays, but the receiver gets no audio from {input}. Try the Recover audio button, or switch the device off and on."
     },
+    "no_sound_socket": {
+      "message": "Check the cable: the receiver takes {input} from {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Assign a socket to {input} in the receiver's setup menu (Inputs, Input Assign): it has none for sound."
+    },
     "no_sound_nothing_found": {
       "message": "Nothing found: power, mute, volume, audio output and input look right. Check the cables and the device on the input."
     },

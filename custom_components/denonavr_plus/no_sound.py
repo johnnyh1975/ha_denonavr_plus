@@ -1,7 +1,8 @@
 """Why is there no sound? Checks a zone and says it in plain words.
 
 Uses what the integration already knows; on a network source it also asks
-the receiver's own network check (router and internet reached?).
+the receiver's own network check (router and internet reached?), and on an
+input without a signal which socket the input uses.
 Each finding has a message (the exceptions section of the translations,
 `no_sound_<key>`), and some a safe fix: switch the zone on, unmute, send
 HDMI audio to the receiver instead of the TV, and with the TV chosen in the
@@ -26,6 +27,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 
 from . import choices, linked_players, ma_setup
+from .avr import connections
 from .avr.device import MAIN_ZONE_SETTLE
 from .const import DOMAIN
 
@@ -34,6 +36,9 @@ if TYPE_CHECKING:
 
 #: Below this the zone is all but silent (the receiver's 80 is 0 dB).
 QUIET_DB = -60.0
+
+#: The findings that say that the input carries no signal.
+_NO_SIGNAL = frozenset({"no_signal", "no_signal_while_playing"})
 
 #: Stands for the main zone's name until the message is told.
 _MAIN_ZONE = "\x00main_zone"
@@ -171,6 +176,31 @@ async def network_findings(
     return []
 
 
+async def socket_findings(
+    coordinator: DenonAvrCoordinator, source: str | None, options: dict[str, Any]
+) -> list[Finding]:
+    """On an input without a signal: the socket its device has to be plugged into.
+
+    Asks the receiver's input assignment (its setup interface). Nothing where
+    it does not say, as for the TV's sound over ARC.
+    """
+
+    device = coordinator.device
+    if source is None:
+        return []
+    sockets = connections.sockets_of(
+        await device.async_input_sockets(), device.discovery.source_name(source)
+    )
+    if sockets is None:
+        return []
+    name = choices.source_display(device.discovery, options, source)
+    if sockets.no_audio_socket:
+        return [Finding("no_socket", {"input": name})]
+    if audio := sockets.audio:
+        return [Finding("socket", {"input": name, "socket": ", ".join(audio)})]
+    return []
+
+
 async def async_fix(
     coordinator: DenonAvrCoordinator,
     zone_id: str,
@@ -255,6 +285,8 @@ async def async_check(
     found = findings(coordinator, zone_id, options, linked, television)
     if network := await network_findings(coordinator, zone_id, code):
         found = [item for item in found if item.key != "nothing_found"] + network
+    if any(item.key in _NO_SIGNAL for item in found):
+        found += await socket_findings(coordinator, code, options)
     if (
         code is not None
         and code == coordinator.device.network_source

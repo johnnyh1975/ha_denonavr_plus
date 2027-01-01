@@ -87,7 +87,7 @@ first says so; the last items move on when a version gets too large.
 
 ## Inputs / General / System
 - **could — Input assignment / rename / hide** (rename & visibility are already
-  *read* via `SSFUN`/`SSSOD`; making them settable, plus per-input decode-mode and
+  *read* via `SSFUN`/`SSSOD`, the sockets via `/ajax` inputs `type=2`; making them settable, plus per-input decode-mode and
   level-trim, is `/ajax` inputs-menu territory).
 - **may — Display/General options** (language, timezone, per-zone power-on
   defaults, setup lock). `/ajax` general/globals menus; mostly set-once, some

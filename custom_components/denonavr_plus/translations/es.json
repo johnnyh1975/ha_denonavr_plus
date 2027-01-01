@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} reproduce, pero el receptor no recibe audio de {input}. Prueba el botón Recuperar el sonido, o apaga y enciende el dispositivo."
     },
+    "no_sound_socket": {
+      "message": "Revisa el cable: el receptor toma {input} de {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Asigna una toma a {input} en el menú de configuración del receptor (entradas, asignación de entradas): no tiene ninguna para el sonido."
+    },
     "no_sound_nothing_found": {
       "message": "No se encontró nada: encendido, silencio, volumen, salida de audio y entrada parecen correctos. Revisa los cables y el dispositivo de la entrada."
     },

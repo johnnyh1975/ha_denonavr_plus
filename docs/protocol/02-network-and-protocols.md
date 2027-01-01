@@ -227,14 +227,17 @@ setup, amp assignment.
   as an answer, so it stays on 10443 then. It keeps the port that answered
   until it stops answering (diagnostics: `setup_port`).
 
-The same `/ajax` interface has two more sections that matter for live
-state (ha-denon-marantz-avr, on port 11080, models not named):
+The same `/ajax` interface has more sections that matter for live state and
+connections (the `info` and `control` ones after ha-denon-marantz-avr, on port
+11080, models not named):
 
 | Request | Content |
 |---|---|
 | `/ajax/info/get_config?type=1` | Source, input signal, decoding |
 | `/ajax/info/get_config?type=2` | Volume, input signal channels, active speakers, Dirac state. Recorded on an AVC-A10H and an AVC-X3800H |
 | `/ajax/info/get_config?type=3` | HDMI in and out: resolution, HDR, color space, pixel depth, FRL, ALLM, QFT. Recorded on an AVC-A10H, and on an AVR-X2600H without the last three |
+| `/ajax/general/get_config?type=12` | The information page: signal, what the TV on each HDMI output takes (`HDMIMonitor1`, `HDMIMonitor2`), zones. Recorded on an AVR-X2600H and an AVR-X3600H |
+| `/ajax/inputs/get_config?type=2` | The sockets and input mode of each input. Its codes are not the socket numbers, `SelectionList` names them (HDMI 3 is socket 1). Recorded on an AVR-X2600H, an AVC-X3800H and an AVC-A10H |
 | `/ajax/control/get_config?type=9` | Sound modes offered for the current input, with the active one |
 | `/ajax/control/set_config?type=4&data=<SoundMode>n</SoundMode>` | Select a sound mode by its list index |
 

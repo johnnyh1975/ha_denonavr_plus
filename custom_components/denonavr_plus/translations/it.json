@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} riproduce, ma il ricevitore non riceve audio da {input}. Prova il pulsante Ripristina l'audio, oppure spegni e riaccendi il dispositivo."
     },
+    "no_sound_socket": {
+      "message": "Controlla il cavo: il ricevitore prende {input} da {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Assegna una presa a {input} nel menu di configurazione del ricevitore (ingressi, assegnazione ingressi): non ne ha nessuna per l'audio."
+    },
     "no_sound_nothing_found": {
       "message": "Nulla trovato: alimentazione, muto, volume, uscita audio e ingresso sembrano corretti. Controlla i cavi e il dispositivo sull'ingresso."
     },

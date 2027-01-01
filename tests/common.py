@@ -169,3 +169,54 @@ async def power_on_entry(hass: HomeAssistant, answer: str) -> MockConfigEntry:
         await hass.async_block_till_done()
         await async_enable(hass, entry, "select_power_on_volume", "number_power_on_volume")
     return entry
+
+
+def setup_interface(answers: dict[tuple[str, int], str]) -> Any:
+    """A setup interface that answers these reads, for WebConfigClient.async_get."""
+
+    async def get(section: str, type_id: int, extra: Any = None) -> str | None:
+        return answers.get((section, type_id))
+
+    return get
+
+
+async def x2600h_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """The recorded AVR-X2600H: its inputs over telnet, and its setup interface.
+
+    One input's name in the older recording is its owner's; it is replaced as
+    in tests/fixtures/AVR-X2600H. Needs the receiver_network fixture, which
+    patches WebConfigClient.async_get for the whole test.
+    """
+    import json
+    from pathlib import Path
+
+    from custom_components.denonavr_plus.avr.transport import WebConfigClient
+
+    fixtures = Path(__file__).parent / "fixtures"
+    recorded = json.loads(
+        (fixtures / "capability_check" / "AVR-X2600H-3.139.175.json").read_text("utf-8")
+    )["queries"]
+
+    async def answering(
+        host: str, queries: list[str], on_line: Any, is_complete: Any, **kwargs: Any
+    ) -> None:
+        for query in {"SSFUN ?", "SSSOD ?"} & set(queries):
+            for line in recorded[query]["lines"]:
+                on_line(line.replace("Wohnen", "Media Player"))
+
+    WebConfigClient.async_get.side_effect = setup_interface(  # type: ignore[attr-defined]
+        {
+            (section, type_id): (
+                fixtures / "AVR-X2600H" / f"ajax_{section}_{type_id}.xml"
+            ).read_text("utf-8")
+            for section, type_id in (("info", 3), ("general", 12), ("inputs", 2))
+        }
+    )
+    with patch("custom_components.denonavr_plus.avr.discovery.async_probe", answering):
+        entry = MockConfigEntry(
+            domain=DOMAIN, data={CONF_HOST: "192.0.2.10"}, minor_version=CONFIG_MINOR_VERSION
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry

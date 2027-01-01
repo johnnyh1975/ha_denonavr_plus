@@ -6,9 +6,13 @@ import aiohttp
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+    AiohttpClientMockResponse,
+)
 
-from custom_components.denonavr_plus.avr.transport.webconfig import WebConfigClient
+from custom_components.denonavr_plus.avr.transport import webconfig
+from custom_components.denonavr_plus.avr.transport.webconfig import WebConfigClient, async_ask_twice
 
 HOST = "192.0.2.10"
 HTTPS = f"https://{HOST}:10443/ajax/audio/get_config"
@@ -81,3 +85,30 @@ async def test_a_port_that_stops_answering_is_searched_again(
     aioclient_mock.get(HTTP, text=XML)
     assert await client.async_get("audio", 10) == XML
     assert client.port == 11080
+
+
+async def test_one_refusal_does_not_say_that_a_page_is_missing(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An AVR-X2600H gave HTTP 500 once for a page it had answered three times before."""
+    monkeypatch.setattr(webconfig, "RETRY_DELAY", 0)
+    codes = [500, 200]
+
+    async def answer(method: str, url: object, data: object) -> AiohttpClientMockResponse:
+        return AiohttpClientMockResponse(method, url, status=codes.pop(0), text=XML)
+
+    aioclient_mock.get(HTTPS, side_effect=answer)
+    client = _client(hass)
+    assert await async_ask_twice(client, "audio", 10) == XML
+    codes[:] = [500, 500]
+    assert await async_ask_twice(client, "audio", 10) is None
+    assert not codes
+
+
+async def test_without_a_setup_interface_nothing_is_asked_twice(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    for url in (HTTPS, HTTP):
+        aioclient_mock.get(url, exc=aiohttp.ClientConnectionError("refused"))
+    assert await async_ask_twice(_client(hass), "audio", 10) is None
+    assert aioclient_mock.call_count == 2

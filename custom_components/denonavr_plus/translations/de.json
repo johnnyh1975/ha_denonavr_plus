@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} spielt, aber der Receiver bekommt keinen Ton von {input}. Probiere die Taste „Ton wiederherstellen“ oder schalte das Gerät aus und wieder an."
     },
+    "no_sound_socket": {
+      "message": "Prüfe das Kabel: Der Receiver nimmt {input} von {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Weise {input} im Setup-Menü des Receivers einen Anschluss zu (Eingänge, Eingangszuordnung): Für den Ton hat der Eingang keinen."
+    },
     "no_sound_nothing_found": {
       "message": "Nichts gefunden: Strom, Stummschaltung, Lautstärke, Tonausgang und Eingang sehen richtig aus. Prüfe die Kabel und das Gerät am Eingang."
     },
