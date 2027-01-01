@@ -41,6 +41,9 @@ SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV", "SYSDV", "SSINFSI
 #: How long after such a line the signal information is read (the receiver
 #: settles on a new signal first).
 SIGNAL_SETTLE = 3.0
+#: How many readings with a picture have to come back without the channels'
+#: page, and none with it, until the receiver counts as having no such page.
+CHANNELS_REFUSED = 3
 #: Seconds an answer of the setup interface may take that someone waits for
 #: ("Why no sound?", the diagnostics).
 SETUP_ANSWER_TIMEOUT = 3.0
@@ -63,6 +66,29 @@ class RefreshMixin(DeviceBase):
         """Whether the receiver reports live video and channel information."""
 
         return self._signal_supported is True
+
+    @property
+    def channels_supported(self) -> bool | None:
+        """Whether the receiver tells which channels play; None while not known.
+
+        An AVR-X2600H reports the picture but refuses the page of the channels.
+        One refusal proves nothing: the setup interface also refuses a page it
+        has, now and then. See _note_channels.
+        """
+
+        return self._channels_supported
+
+    def _note_channels(self, answered: bool, has_picture: bool) -> None:
+        """Take one reading of the channels' page into account."""
+
+        if answered:
+            self._channels_supported = True
+        elif self._channels_supported is None and has_picture:
+            self._channels_refused += 1
+            if self._channels_refused >= CHANNELS_REFUSED:
+                self._channels_supported = False
+                # So the next start knows (the snapshot is saved with an update).
+                self._schedule_update()
 
     async def async_refresh_signal(self) -> None:
         """Read the live video and channel information again. Never raises.
@@ -89,6 +115,7 @@ class RefreshMixin(DeviceBase):
                 self._signal_supported = False
             return
         self._signal_supported = True
+        self._note_channels(audio is not None, video["video_input_resolution"] is not None)
         values = {**video, **(audio or dict.fromkeys(signal_info.AUDIO_FIELDS))}
         if values != self._state.signal:
             self._state.signal = values

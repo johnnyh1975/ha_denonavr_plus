@@ -55,7 +55,8 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
 
     # Live video and channel information, where the setup interface has it.
     if device.signal_supported:
-        entities.extend(DenonAvrSignalSensor(coordinator, key) for key in signal_info.FIELDS)
+        fields = signal_info.VIDEO_FIELDS if device.channels_supported is False else signal_info.FIELDS
+        entities.extend(DenonAvrSignalSensor(coordinator, key) for key in fields)
 
     # How each speaker position is connected (Web Control generation).
     speakers = device.speaker_config

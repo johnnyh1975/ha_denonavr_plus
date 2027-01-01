@@ -51,6 +51,8 @@ class DeviceBase:
     _graphic_eq: GraphicEqController
     _source_level: SourceLevelController
     _signal_supported: bool | None
+    _channels_supported: bool | None
+    _channels_refused: int
     _signal_handle: asyncio.TimerHandle | None
     _speaker_config: SetupPageController
     _update_callback: Callable[[], None] | None

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -11,6 +13,7 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
 )
 
+from .common import registry_entry, x2600h_entry
 from .fakes import FakeTelnet
 
 
@@ -196,3 +199,51 @@ async def test_a_pushed_hdr_line_reads_the_signal_again(
         await asyncio.sleep(0.2)
         assert any(call.args[:2] == ("info", 3) for call in asked.call_args_list)
         await hass.config_entries.async_unload(entry.entry_id)
+
+
+CHANNEL_SENSORS = ("sensor_audio_input_channels", "sensor_audio_active_speakers")
+
+
+async def test_the_channel_sensors_are_left_out_where_the_receiver_has_none(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """The recorded AVR-X2600H reports the picture and answers HTTP 500 for the channels."""
+    entry = await x2600h_entry(hass)
+    device = entry.runtime_data.device
+    assert device.signal_supported and device.channels_supported is None
+    for _ in range(2):
+        await device.async_refresh_signal()
+    assert device.channels_supported is False
+    FakeTelnet.instances[-1].push("SSSPCFRO SMA", "SSSPCCEN LAR", "SSSPCSWF YES", "SSSPC END")
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+
+    planned = entry.runtime_data.planned["sensor"]
+    assert any(key.endswith("audio_input_channels") for key in planned)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    planned = entry.runtime_data.planned["sensor"]
+    assert not [key for key in planned if key.endswith(CHANNEL_SENSORS)]
+    assert any(key.endswith("video_input_resolution") for key in planned)
+    # What the user did with them stays in the registry.
+    assert registry_entry(hass, entry, CHANNEL_SENSORS[0])
+
+
+@pytest.mark.parametrize("case", ["no picture", "answered before"])
+async def test_a_refused_page_of_the_channels_alone_proves_nothing(
+    hass: HomeAssistant, receiver_network: Any, case: str
+) -> None:
+    fixtures = Path(__file__).parent / "fixtures"
+    video = (fixtures / "AVR-X2600H" / "ajax_info_3.xml").read_text("utf-8")
+    channels = (fixtures / "denon-control" / "ajax_info_2_x3800h.xml").read_text("utf-8")
+    entry = await x2600h_entry(hass)
+    device = entry.runtime_data.device
+    device._webconfig.async_get = AsyncMock(
+        side_effect=[video, channels] if case == "answered before" else ["<Video/>", None]
+    )
+    await device.async_refresh_signal()
+    picture = video if case == "answered before" else "<Video/>"
+    device._webconfig.async_get = AsyncMock(side_effect=[picture, None] * 5)
+    for _ in range(5):
+        await device.async_refresh_signal()
+    assert device.channels_supported is (True if case == "answered before" else None)

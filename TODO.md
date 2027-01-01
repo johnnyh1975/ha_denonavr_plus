@@ -35,8 +35,6 @@ first says so; the last items move on when a version gets too large.
 - **Recover the sound by itself**, once, when the linked player plays and no
   signal arrives.
 - **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
-- **Channel sensors only where they work**: an AVR-X2600H has no page for *Input
-  channels* and *Active speakers*, so both stay empty there.
 - **Network control and locks**: whether the receiver stays reachable in standby, and
   what locks its settings.
 
