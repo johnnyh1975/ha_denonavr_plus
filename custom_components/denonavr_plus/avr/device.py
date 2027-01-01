@@ -192,6 +192,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         self._firmware_checked_at: float | None = None
         # None until the setup interface was asked for signal information.
         self._signal_supported: bool | None = None
+        # Since when a reading tells the signal of the input played now; None
+        # once one did (signal_current).
+        self._signal_due: float | None = None
         self._channels_supported: bool | None = None
         self._channels_refused = 0
         self._signal_handle: asyncio.TimerHandle | None = None

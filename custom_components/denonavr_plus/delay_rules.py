@@ -5,9 +5,9 @@ not fit all. Configure → Audio delay by picture names a delay for SDR, for
 HDR (HDR10, HDR10+ and HLG) and for Dolby Vision. When another kind of picture
 comes in on the main zone, or another input plays, the receiver gets that
 kind's delay. Nothing happens while both stay the same, so a delay set by hand
-holds until the next change; a kind without a delay, an input left out, an
-announcement and the first seconds after an activity set its own delay change
-nothing.
+holds until the next change; a kind without a delay, an input left out and the
+first seconds after an activity set its own delay change nothing. In standby,
+during an announcement, a restore or the receiver test the change waits.
 
 The input counts too, as the receiver may keep a delay for each one.
 
@@ -96,12 +96,16 @@ class DelayRules:
         self._last: tuple[str | None, str] | None = None
         self._waiting: tuple[str | None, str] | None = None
         self._cancel: CALLBACK_TYPE | None = None
+        # Whether the signal at the start was told, and whether it is settled
+        # what played then, a picture or none.
+        self._told = False
+        self._started = False
 
     @callback
     def async_start(self) -> Callable[[], None]:
         """Start watching; what plays at the start is no change."""
 
-        self._last = self._now()
+        self._started_with()
         remove = self._entry.runtime_data.async_add_listener(self._updated)
 
         @callback
@@ -110,6 +114,32 @@ class DelayRules:
             self._forget()
 
         return stop
+
+    def _started_with(self) -> bool:
+        """Take what plays at the start as it is; False once that is known.
+
+        The delay then may be one set by hand, so a restart or a reload of the
+        integration leaves it. The signal comes a while after the start, now and
+        then only with a later reading.
+        """
+
+        if self._started:
+            return False
+        coordinator = self._entry.runtime_data
+        device = coordinator.device
+        settled = coordinator.start_settled.is_set()
+        if settled and (
+            self._told or not (coordinator.data.zone(MAIN_ZONE).power and device.signal_supported)
+        ):
+            # Told before the start was through; or nothing played, or the
+            # receiver tells only changes.
+            self._started = True
+            return False
+        if "video_input_hdr" in device.state.signal:
+            self._last = self._now()
+            self._told = True
+            self._started = settled
+        return True
 
     def _now(self) -> tuple[str | None, str] | None:
         """The input and the kind of picture on it; None without a picture."""
@@ -126,21 +156,33 @@ class DelayRules:
 
     @callback
     def _updated(self) -> None:
+        if self._started_with():
+            return
         now = self._now()
-        if now is None or now == self._last:
+        if now is None or now == self._last or not self._entry.runtime_data.device.signal_current:
             # Also a gap (pause, input switch, turning on): it ends nothing.
             self._forget()
         elif now != self._waiting:
-            self._forget()
-            self._waiting = now
-            self._cancel = async_call_later(self._hass, SETTLE, self._settled)
+            self._wait_for(now)
+
+    def _wait_for(self, now: tuple[str | None, str]) -> None:
+        self._forget()
+        self._waiting = now
+        self._cancel = async_call_later(self._hass, SETTLE, self._settled)
 
     @callback
     def _settled(self, _now: datetime) -> None:
         self._cancel = None
         now, self._waiting = self._waiting, None
         coordinator = self._entry.runtime_data
-        if now is None or MAIN_ZONE in coordinator.announcing:
+        if now is None or not coordinator.data.zone(MAIN_ZONE).power:
+            # In standby the receiver may pass a picture through. It gets its
+            # delay when the zone is turned on, which is an update.
+            return
+        if MAIN_ZONE in coordinator.announcing or coordinator.capabilities.lock.locked():
+            # The receiver test, a restore and an announcement change settings
+            # themselves. The picture gets its delay after them.
+            self._wait_for(now)
             return
         self._last = now
         source, kind = now
@@ -150,13 +192,9 @@ class DelayRules:
         skipped = {wire_code(device, str(code)) for code in options.get(OPT_DELAY_RULES_SKIP) or []}
         if (
             delay is None
-            or not coordinator.data.zone(MAIN_ZONE).power
+            or source in skipped
             # An activity just set its own delay (activities.py).
             or coordinator.audio_delay_held > time.monotonic()
-            or source in skipped
-            or not coordinator.start_settled.is_set()
-            # The receiver test changes settings itself.
-            or coordinator.capabilities.lock.locked()
         ):
             return
         _LOGGER.info("The picture is %s now; audio delay %s ms", kind, delay)

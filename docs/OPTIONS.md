@@ -240,8 +240,11 @@ the next change. The page shows on receivers that have an audio delay and report
 
 - Fill in all kinds you watch. An empty one leaves the delay of the picture before.
 - A new picture has to last two seconds. A pause, or an input without a picture, is no change.
-- Nothing changes while the main zone is off, during an announcement or the receiver test, and for 30 seconds after an
-  activity set its own delay.
+- After a change of input it can take about five seconds, until the receiver has told the new input's picture.
+- While the main zone is off, and during an announcement, a restore, or the receiver test, the delay waits. The picture
+  gets it afterwards.
+- An activity's own delay wins for 30 seconds after the activity starts. A later change of picture sets the picture's delay.
+- What plays while Home Assistant starts or the integration reloads is no change, so a delay set by hand stays.
 - With Auto Lip Sync on, the receiver may correct the audio delay itself.
 - How receivers name Dolby Vision is not confirmed yet; HDR10 is (`SSINFSIGHDR` and the setup interface).
 
@@ -324,7 +327,8 @@ activity**: first the name and zone, then the rest. What you leave empty stays a
 - **Highest volume while it runs** (default: empty): a limit until the zone turns off,
   leaves the input, or starts another activity.
 - **HDMI output** (main zone, default: empty): Auto, Monitor 1, or Monitor 2.
-- **Audio delay** (main zone, default: empty): in ms, for lip sync.
+- **Audio delay** (main zone, default: empty): in ms, for lip sync. A later change of picture replaces it where
+  [Audio delay by picture](#audio-delay-by-picture) is set.
 - **Speech clarity** (main zone, default: leave it as it is)
 - **Switch on the linked player** (default: off): the streaming box on the input.
 - **Also switch on** (default: empty): one more device, such as the TV.

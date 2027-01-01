@@ -1373,6 +1373,41 @@ MUTATIONS: tuple[Mutation, ...] = (
         "        if False:\n",
         ("tests/test_avr_source_level.py",),
     ),
+    Mutation(
+        "RV5", "a picture that came in standby never gets its delay",
+        "delay_rules.py",
+        '        if now is None or not coordinator.data.zone(MAIN_ZONE).power:\n',
+        '        if now is None:\n',
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV6", "a picture that came during the receiver test never gets its delay",
+        "delay_rules.py",
+        '            self._wait_for(now)\n            return\n',
+        '            self._last = now\n            return\n',
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV7", "another input gets the delay of the picture before",
+        "delay_rules.py",
+        ' or not self._entry.runtime_data.device.signal_current:\n',
+        ':\n',
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV8", "a restart overwrites a delay set by hand",
+        "delay_rules.py",
+        "            self._told or not (coordinator.data.zone(MAIN_ZONE).power and device.signal_supported)\n",
+        "            True\n",
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV9", "an input left out and hidden later blocks the form",
+        "options_delay.py",
+        '                default=[code for code in skipped or [] if code in codes],\n',
+        '                default=list(skipped or []),\n',
+        ("tests/test_options_delay.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

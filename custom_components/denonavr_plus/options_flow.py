@@ -674,14 +674,17 @@ class DenonAvrOptionsFlow(
         if discovery is None:
             return self.async_abort(reason="not_connected")
         options = dict(self.config_entry.options)
+        codes = choices.source_codes(discovery, options, "main")
+        skipped = options.get(sound_rules.OPT_SOUND_RULES_SKIP)
         if user_input is not None:
             values: dict[str, Any] = {
                 sound_rules.option_key(kind): user_input.get(sound_rules.option_key(kind)) or None
                 for kind in sound_rules.KINDS
             }
+            # One hidden since (under Sources) stays left out.
             values[sound_rules.OPT_SOUND_RULES_SKIP] = list(
                 user_input.get(sound_rules.OPT_SOUND_RULES_SKIP, [])
-            )
+            ) + not_offered(skipped, set(codes))
             return self._save(values)
         coordinator = self.config_entry.runtime_data
         player = zone_entity_id(self.hass, coordinator, "media_player", "media_player_main")
@@ -700,12 +703,12 @@ class DenonAvrOptionsFlow(
         }
         inputs = [
             SelectOptionDict(value=code, label=choices.source_display(discovery, options, code))
-            for code in choices.source_codes(discovery, options, "main")
+            for code in codes
         ]
         fields[
             vol.Optional(
                 sound_rules.OPT_SOUND_RULES_SKIP,
-                default=list(options.get(sound_rules.OPT_SOUND_RULES_SKIP) or []),
+                default=[code for code in skipped or [] if code in codes],
             )
         ] = SelectSelector(SelectSelectorConfig(options=inputs, multiple=True))
         return self.async_show_form(step_id="sound_rules", data_schema=vol.Schema(fields))

@@ -47,6 +47,8 @@ CHANNELS_REFUSED = 3
 #: Seconds an answer of the setup interface may take that someone waits for
 #: ("Why no sound?", the diagnostics).
 SETUP_ANSWER_TIMEOUT = 3.0
+#: The line that ends a push of the new video signal (after SYSDVIN).
+_HDR_LINE = "SSINFSIGHDR"
 #: The signal fields the receiver also sends by itself over telnet.
 _PUSHED_SIGNAL = (
     "video_input_resolution",
@@ -78,6 +80,24 @@ class RefreshMixin(DeviceBase):
 
         return self._channels_supported
 
+    @property
+    def signal_current(self) -> bool:
+        """Whether the signal is that of the input played now.
+
+        After a change of input the values are those of the input before, until
+        the receiver pushes its HDR line or the setup interface was read again.
+        A receiver without that interface only pushes, so nothing is awaited.
+        """
+
+        return self._signal_due is None
+
+    def _signal_told(self) -> None:
+        """The receiver told the signal of the input played now."""
+
+        if self._signal_due is not None:
+            self._signal_due = None
+            self._schedule_update()
+
     def _note_channels(self, answered: bool, has_picture: bool) -> None:
         """Take one reading of the channels' page into account."""
 
@@ -100,6 +120,7 @@ class RefreshMixin(DeviceBase):
 
         if self._signal_supported is False:
             return
+        asked_at = asyncio.get_running_loop().time()
         try:
             video = signal_info.parse_video(
                 await self._webconfig.async_get("info", signal_info.VIDEO_TYPE)
@@ -120,6 +141,8 @@ class RefreshMixin(DeviceBase):
         if values != self._state.signal:
             self._state.signal = values
             self._schedule_update()
+        if self._signal_due is not None and asked_at >= self._signal_due:
+            self._signal_told()
 
     async def async_network_access(self) -> dict[str, bool | None]:
         """Whether the receiver reaches its router and the internet, as it checks.
@@ -219,7 +242,9 @@ class RefreshMixin(DeviceBase):
             if changed and line.startswith(SIGNAL_TRIGGERS):
                 self._schedule_signal_refresh()
             if self._state.zone(self._main_zone_id()).source != input_before:
-                self._input_changed()
+                self._input_changed(known=input_before is not None)
+        if line.startswith(_HDR_LINE):
+            self._signal_told()
         # The receiver pushes OPSMLALL (all groups) when the sound mode context
         # changes, e.g. after a genre group switch, but never pushes OPSML (the
         # current group's selectable modes). When an OPSMLALL push completes,
@@ -246,9 +271,15 @@ class RefreshMixin(DeviceBase):
             if on and line.startswith(tuple(on)):
                 self._schedule_refresh(group_id)
 
-    def _input_changed(self) -> None:
-        """Read the settings kept per input again once the receiver has settled."""
+    def _input_changed(self, *, known: bool) -> None:
+        """Read the settings kept per input again once the receiver has settled.
 
+        `known`: an input was known before, so the signal is still that one's.
+        """
+
+        if known and self._signal_supported:
+            # The reading after the change starts about SIGNAL_SETTLE later.
+            self._signal_due = asyncio.get_running_loop().time() + 0.9 * SIGNAL_SETTLE
         self._played_input.changed(SIGNAL_SETTLE)
         if self._source_level.supported:
             self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))

@@ -17,10 +17,13 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.denonavr_plus import delay_rules
+from custom_components.denonavr_plus.avr import refresh
 from custom_components.denonavr_plus.avr.device import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 from custom_components.denonavr_plus.avr.models import AvrState
+from custom_components.denonavr_plus.avr.transport import WebConfigClient
 
+from .common import x2600h_entry
 from .fakes import FakeTelnet
 
 #: The lines an AVR-X2600H sends by itself, in its order (docs/protocol/07).
@@ -151,3 +154,132 @@ async def test_an_unreachable_receiver_is_logged(
     with patch.object(DenonAvrDevice, "async_set_control", refused):
         await _picture(hass, *HDR10)
     assert "Could not set the audio delay 120 ms" in caplog.text
+
+
+async def test_a_picture_from_standby_gets_its_delay_when_the_zone_is_on(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The player starts first and the receiver passes its picture through."""
+    telnet = await _with_rules(hass, loaded_entry)
+    await _push(hass, "ZMOFF")
+    await _picture(hass, *HDR10)
+    assert _delays(telnet) == []
+    await _picture(hass, "ZMON")
+    assert _delays(telnet) == ["PSDELAY 120"]
+
+
+@pytest.mark.parametrize("busy", ["receiver test", "announcement"])
+async def test_a_picture_gets_its_delay_after_what_held_it_up(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, busy: str
+) -> None:
+    telnet = await _with_rules(hass, loaded_entry)
+    coordinator = loaded_entry.runtime_data
+    if busy == "announcement":
+        coordinator.announcing.add("main")
+        await _picture(hass, *HDR10)
+        coordinator.announcing.clear()
+    else:
+        async with coordinator.capabilities.lock:
+            await _picture(hass, *HDR10)
+    assert _delays(telnet) == []
+    # Without another line from the receiver.
+    await _picture(hass)
+    assert _delays(telnet) == ["PSDELAY 120"]
+
+
+def _setup_signal(resolution: str, hdr: str) -> None:
+    """What the setup interface tells about the picture (info type 3)."""
+    get = WebConfigClient.async_get
+    recorded = get.side_effect  # type: ignore[attr-defined]
+    page = (
+        f"<Video><Resolution><Input>{resolution}</Input><Output>{resolution}</Output></Resolution>"
+        f"<HDR><Input>{hdr}</Input><Output>{hdr}</Output></HDR></Video>"
+    )
+
+    async def other(section: str, type_id: int, extra: Any = None) -> str | None:
+        if (section, type_id) == ("info", 3):
+            return page
+        return await recorded(section, type_id, extra)
+
+    get.side_effect = other  # type: ignore[attr-defined]
+
+
+async def _x2600h_on(
+    hass: HomeAssistant, picture: bool = True
+) -> tuple[MockConfigEntry, FakeTelnet]:
+    """The recorded AVR-X2600H, started while an HDR10 film plays, or nothing."""
+    entry = await x2600h_entry(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "delay_for_sdr": 0, "delay_for_hdr": 120}
+    )
+    if not picture:
+        _setup_signal("---", "---")
+        await entry.runtime_data.device.async_refresh_signal()
+    # The receiver answers the questions of the start before that is through.
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "PWON", "ZMON", "SIBD")
+    await asyncio.wait_for(entry.runtime_data.start_settled.wait(), 10)
+    telnet.sent.clear()
+    return entry, telnet
+
+
+@pytest.fixture
+def quick_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("custom_components.denonavr_plus.avr.discovery.RESYNC_QUIET", 0.5)
+
+
+@pytest.mark.parametrize(
+    ("resolution", "hdr", "sent"), [("---", "---", []), ("1080p:50Hz", "---", ["PSDELAY 000"])]
+)
+async def test_another_input_is_judged_by_its_own_picture(
+    hass: HomeAssistant,
+    receiver_network: Any,
+    quick_start: None,
+    resolution: str,
+    hdr: str,
+    sent: list[str],
+) -> None:
+    """Only the setup interface tells the signal, and only a while after the input."""
+    entry, telnet = await _x2600h_on(hass)
+    _setup_signal(resolution, hdr)
+    # In real time: firing Home Assistant's timers would fire the reading, too.
+    with patch.object(refresh, "SIGNAL_SETTLE", 0.6), patch.object(delay_rules, "SETTLE", 0.1):
+        await _push(hass, "SICD")
+        await asyncio.sleep(0.25)
+        # It lasts, but the signal is still that of the input before.
+        assert entry.runtime_data.device.state.signal["video_input_hdr"] == "HDR10"
+        assert _delays(telnet) == []
+        await asyncio.sleep(0.8)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert _delays(telnet) == sent
+
+
+async def test_what_plays_at_the_start_is_no_change(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    """A delay set by hand holds through a restart, also when the signal is read only later."""
+    entry, telnet = await _x2600h_on(hass)
+    await _picture(hass)
+    assert _delays(telnet) == []
+
+    # A second watcher starts while the signal is not read yet.
+    device = entry.runtime_data.device
+    told, device.state.signal = device.state.signal, {}
+    stop = delay_rules.DelayRules(hass, entry).async_start()
+    await _picture(hass, "MV50")
+    device.state.signal = told
+    await _picture(hass, "MV51")
+    assert _delays(telnet) == []
+    # The next picture is a change, for both.
+    await _picture(hass, *SDR)
+    assert _delays(telnet) == ["PSDELAY 000"] * 2
+    stop()
+
+
+async def test_a_film_after_a_start_without_a_picture_is_a_change(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    _entry, telnet = await _x2600h_on(hass, picture=False)
+    _setup_signal("4K:24Hz", "HDR10")
+    await _picture(hass, *HDR10)
+    assert _delays(telnet) == ["PSDELAY 120"]

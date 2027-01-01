@@ -55,6 +55,7 @@ class DeviceBase:
     _played_input: PlayedInput
     _access: AccessController
     _signal_supported: bool | None
+    _signal_due: float | None
     _channels_supported: bool | None
     _channels_refused: int
     _signal_handle: asyncio.TimerHandle | None

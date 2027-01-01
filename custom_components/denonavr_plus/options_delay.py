@@ -19,7 +19,7 @@ from homeassistant.helpers.selector import (
 from . import choices, delay_rules
 from .activities import AUDIO_DELAY_CONTROL
 from .number import resolve_bounds
-from .options_base import OptionsFlowBase
+from .options_base import OptionsFlowBase, not_offered
 
 
 class DelaySteps(OptionsFlowBase):
@@ -38,15 +38,18 @@ class DelaySteps(OptionsFlowBase):
         if discovery is None:
             return self.async_abort(reason="not_connected")
         options = dict(self.config_entry.options)
+        codes = choices.source_codes(discovery, options, "main")
+        skipped = options.get(delay_rules.OPT_DELAY_RULES_SKIP)
         if user_input is not None:
             values: dict[str, Any] = {
                 # Empty is no delay of its own; 0 ms is one.
                 delay_rules.option_key(kind): user_input.get(delay_rules.option_key(kind))
                 for kind in delay_rules.KINDS
             }
+            # One hidden since (under Sources) stays left out.
             values[delay_rules.OPT_DELAY_RULES_SKIP] = list(
                 user_input.get(delay_rules.OPT_DELAY_RULES_SKIP, [])
-            )
+            ) + not_offered(skipped, set(codes))
             return self._save(values)
         device = self.config_entry.runtime_data.device
         control = device.profile.control(AUDIO_DELAY_CONTROL)
@@ -69,12 +72,12 @@ class DelaySteps(OptionsFlowBase):
         }
         inputs = [
             SelectOptionDict(value=code, label=choices.source_display(discovery, options, code))
-            for code in choices.source_codes(discovery, options, "main")
+            for code in codes
         ]
         fields[
             vol.Optional(
                 delay_rules.OPT_DELAY_RULES_SKIP,
-                default=list(options.get(delay_rules.OPT_DELAY_RULES_SKIP) or []),
+                default=[code for code in skipped or [] if code in codes],
             )
         ] = SelectSelector(SelectSelectorConfig(options=inputs, multiple=True))
         return self.async_show_form(step_id="delay_rules", data_schema=vol.Schema(fields))
