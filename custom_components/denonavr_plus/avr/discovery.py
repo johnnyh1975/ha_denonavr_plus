@@ -642,6 +642,8 @@ class DiscoveryMixin(DeviceBase):
             ],
             self._profile.source_names,
         )
+        # Why it may not answer: off the network in standby.
+        self._access.network_control = snapshot.get("network_control")
 
     def keep_mac(self, *known: str | None) -> None:
         """Without a MAC from the receiver, go on with the first one known.

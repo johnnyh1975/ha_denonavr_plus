@@ -103,3 +103,11 @@ def test_the_check_asks_every_query_of_every_generation() -> None:
                 if item.get("query"):
                     queries.add(item["query"])
     assert queries - asked == set()
+
+
+def test_the_dts_version_is_no_address() -> None:
+    """As the AVR-X2600H writes it in its information page."""
+    page = "<Firmware><DTSVersion>3.90.50.82</DTSVersion><Address>3.90.50.82</Address></Firmware>"
+    assert capability_check.anonymise([page]) == [
+        "<Firmware><DTSVersion>3.90.50.82</DTSVersion><Address>192.0.2.10</Address></Firmware>"
+    ]

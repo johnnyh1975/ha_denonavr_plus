@@ -1408,6 +1408,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         '                default=list(skipped or []),\n',
         ("tests/test_options_delay.py",),
     ),
+    Mutation(
+        "RV10", "one lost connection ends the reading of the pages",
+        "avr/setup_pages.py",
+        '        if lost and not any(answers.values()):\n',
+        '        if lost:\n',
+        ("tests/test_avr_setup_pages.py",),
+    ),
+    Mutation(
+        "RV11", "a receiver that was on is said to be off in standby",
+        "entity.py",
+        '        and device.state.zone("main").power is not True\n',
+        '',
+        ("tests/test_avr_access.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",

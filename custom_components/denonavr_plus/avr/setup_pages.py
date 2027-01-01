@@ -149,7 +149,7 @@ async def async_read(webconfig: WebConfigClient, discovery: Discovery) -> dict[s
 
     answers: dict[str, str | None] = {}
     late: set[str] = set()
-    waited = 0
+    waited = lost = 0
     for section, type_id in PAGES:
         page = f"{section} {type_id}"
         try:
@@ -161,10 +161,14 @@ async def async_read(webconfig: WebConfigClient, discovery: Discovery) -> dict[s
             text = None
             late.add(page)
             waited += 1
-        if text is None and webconfig.port is None:
-            # No setup interface, or it is gone: the other pages wait in vain.
+        lost = lost + 1 if text is None and webconfig.port is None else 0
+        if lost and not any(answers.values()):
+            # No setup interface: the other pages wait in vain.
             break
         answers[page] = text
+        if lost == _GONE_AFTER:
+            # One lost connection is none; so many in a row are.
+            break
         if waited == _GONE_AFTER:
             break
     roots = {page: _parsed(text) for page, text in answers.items() if text is not None}
