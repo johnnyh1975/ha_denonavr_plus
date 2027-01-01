@@ -151,6 +151,8 @@ class DenonAvrCoordinator(DataUpdateCoordinator[AvrState]):
         # Until when (monotonic) a zone's sound mode is an activity's choice:
         # the sound by signal leaves it alone (sound_rules.py).
         self.sound_mode_held: dict[str, float] = {}
+        # The same for the main zone's audio delay (delay_rules.py).
+        self.audio_delay_held = 0.0
         # Zones ducked now (media_player_duck.py): their volume is no one's
         # lasting choice (input_volume.py does not remember it).
         self.ducked: set[str] = set()

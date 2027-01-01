@@ -29,6 +29,7 @@ from . import (
     activities,
     chime,
     choices,
+    delay_rules,
     entity_groups,
     entity_plan,
     empty_room,
@@ -163,6 +164,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonAvrConfigEntry) -> 
     entry.async_on_unload(coordinator.quiet.async_start())
     # The main zone's sound mode by the kind of signal, where chosen.
     entry.async_on_unload(sound_rules.SoundRules(hass, entry).async_start())
+    # Its audio delay by the kind of picture, where chosen.
+    entry.async_on_unload(delay_rules.DelayRules(hass, entry).async_start())
     # The setup report kept, and what changed while no one watched (114).
     entry.async_on_unload(setup_report.SetupWatch(hass, entry).async_start())
     # An activity's own highest volume, while it runs.

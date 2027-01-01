@@ -1,0 +1,153 @@
+"""Tests for delay_rules.py: the main zone's audio delay by the kind of picture."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from datetime import timedelta
+from typing import Any
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
+
+from custom_components.denonavr_plus import delay_rules
+from custom_components.denonavr_plus.avr.device import DenonAvrDevice
+from custom_components.denonavr_plus.avr.errors import CommandNotSent
+from custom_components.denonavr_plus.avr.models import AvrState
+
+from .fakes import FakeTelnet
+
+#: The lines an AVR-X2600H sends by itself, in its order (docs/protocol/07).
+SDR = ("SYSDVIN 1080p:50Hz", "SSINFSIGHDR I ---")
+HDR10 = ("SYSDVIN 4K:24Hz", "SSINFSIGHDR IHDR10")
+NO_PICTURE = ("SYSDVIN ---", "SSINFSIGHDR I ---")
+
+
+def _kind(hdr: str | None, resolution: str | None = "4K:60Hz") -> str | None:
+    state = AvrState()
+    state.signal.update({"video_input_resolution": resolution, "video_input_hdr": hdr})
+    return delay_rules.kind_of(state)
+
+
+@pytest.mark.assumed(
+    "HDR10 is recorded (AVR-X2600H, AVC-A10H); how a receiver writes HLG, HDR10+ and Dolby "
+    "Vision is not. A diagnostics file with a Dolby Vision film playing would settle it"
+)
+def test_the_kind_of_picture() -> None:
+    assert _kind("HDR10") == _kind("HLG") == _kind("HDR10+") == delay_rules.HDR
+    assert _kind("Dolby Vision") == _kind("DV") == delay_rules.DOLBY_VISION
+    assert _kind(None) == _kind("---") == delay_rules.SDR
+    assert _kind(None, resolution=None) is None
+    # Without the HDR field nothing tells SDR from HDR.
+    state = AvrState()
+    state.signal["video_input_resolution"] = "4K:60Hz"
+    assert delay_rules.kind_of(state) is None
+
+
+def test_a_delay_of_zero_is_a_delay() -> None:
+    options = {"delay_for_sdr": 0.0, "delay_for_hdr": 120.0, "delay_for_dolby_vision": None}
+    assert delay_rules.rules(options) == {"sdr": 0, "hdr": 120}
+
+
+async def _push(hass: HomeAssistant, *lines: str) -> None:
+    FakeTelnet.instances[-1].push(*lines)
+    await asyncio.sleep(0.15)
+    await hass.async_block_till_done()
+
+
+async def _picture(hass: HomeAssistant, *lines: str) -> None:
+    """A picture that lasts."""
+    await _push(hass, *lines)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=delay_rules.SETTLE + 1))
+    await asyncio.sleep(0)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def _with_rules(hass: HomeAssistant, entry: MockConfigEntry, **more: Any) -> FakeTelnet:
+    await asyncio.wait_for(entry.runtime_data.start_settled.wait(), 10)
+    await _push(hass, "PWON", "ZMON", "SIBD")
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "delay_for_sdr": 0, "delay_for_hdr": 120, **more}
+    )
+    await hass.async_block_till_done()
+    await _picture(hass, *SDR)
+    telnet = FakeTelnet.instances[-1]
+    telnet.sent.clear()
+    return telnet
+
+
+def _delays(telnet: FakeTelnet) -> list[str]:
+    return [line for line in telnet.sent if line.startswith("PSDELAY ") and "?" not in line]
+
+
+async def test_another_kind_of_picture_sets_its_delay(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    telnet = await _with_rules(hass, loaded_entry)
+    await _picture(hass, *HDR10)
+    assert _delays(telnet) == ["PSDELAY 120"]
+    # The same picture, also after a gap: a delay set by hand holds.
+    await _picture(hass, *NO_PICTURE)
+    await _picture(hass, *HDR10)
+    assert _delays(telnet) == ["PSDELAY 120"]
+    await _picture(hass, *SDR)
+    assert _delays(telnet) == ["PSDELAY 120", "PSDELAY 000"]
+
+
+async def test_another_input_with_the_same_picture_sets_it_again(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    telnet = await _with_rules(hass, loaded_entry)
+    await _picture(hass, *HDR10)
+    await _picture(hass, "SIMPLAY")
+    assert _delays(telnet) == ["PSDELAY 120", "PSDELAY 120"]
+
+
+async def test_hdr_comes_after_the_resolution(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    """The first line alone looks like SDR; it does not last, so it sets nothing."""
+    telnet = await _with_rules(hass, loaded_entry)
+    await _picture(hass, *HDR10)
+    telnet.sent.clear()
+    await _push(hass, "SIMPLAY", *SDR)
+    await _push(hass, "SSINFSIGHDR IHDR10")
+    await _picture(hass)
+    assert _delays(telnet) == ["PSDELAY 120"]
+
+
+@pytest.mark.parametrize("case", ["skipped", "no delay", "zone off", "announcement", "activity"])
+async def test_what_leaves_the_delay_alone(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, case: str
+) -> None:
+    more: dict[str, Any] = {
+        "skipped": {"delay_rules_skip": ["BD"]},
+        "no delay": {"delay_for_hdr": None},
+    }.get(case, {})
+    telnet = await _with_rules(hass, loaded_entry, **more)
+    coordinator = loaded_entry.runtime_data
+    if case == "zone off":
+        await _push(hass, "ZMOFF")
+    if case == "announcement":
+        coordinator.announcing.add("main")
+    if case == "activity":
+        coordinator.audio_delay_held = time.monotonic() + 30
+    await _picture(hass, *HDR10)
+    assert _delays(telnet) == []
+    coordinator.announcing.clear()
+
+
+async def test_an_unreachable_receiver_is_logged(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _with_rules(hass, loaded_entry)
+    refused = AsyncMock(side_effect=CommandNotSent("unreachable"))
+    with patch.object(DenonAvrDevice, "async_set_control", refused):
+        await _picture(hass, *HDR10)
+    assert "Could not set the audio delay 120 ms" in caplog.text

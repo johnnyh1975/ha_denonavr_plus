@@ -11,7 +11,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from . import activities, choices, empty_room, entity_groups, linked_players, quiet, sound_rules
+from . import activities, choices, delay_rules, empty_room, entity_groups, linked_players, quiet, sound_rules
 from .volume import OPT_FADE_OUT, fade_seconds, zone_options
 
 #: Nothing is set, or it is not known now.
@@ -83,6 +83,8 @@ def summary(
         "sound_modes_all": str(len(sound_modes)),
         "sound_rules": str(len(sound_rules.rules(options))),
         "sound_rules_all": str(len(sound_rules.KINDS)),
+        "delay_rules": str(len(delay_rules.rules(options))),
+        "delay_rules_all": str(len(delay_rules.KINDS)),
         "linked": names(list(dict.fromkeys(_state_name(hass, link.entity_id) for link in links))),
         "activities": names([item.name for item in activities.activities(options)]),
         "groups_shown": str(sum(group in groups for group in offered)),

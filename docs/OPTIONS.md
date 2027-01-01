@@ -14,6 +14,7 @@ integration entry opens them. For pictures and what we recommend, see the
 | start a film with one choice | [Activities](#activities) |
 | hide or rename sound modes | [Sound modes](#sound-modes) |
 | have the sound mode follow the signal | [Sound by signal](#sound-by-signal) |
+| keep lips and sound together with HDR, too | [Audio delay by picture](#audio-delay-by-picture) |
 | keep it quiet at night or during a call | [Quiet mode](#quiet-mode) |
 | fade out, or turn off an empty room | [Fade and turn off](#fade-and-turn-off) |
 | show zone 2, or have the receiver follow the TV | [Zones and power](#zones-and-power) |
@@ -220,6 +221,29 @@ main zone switches; a mode you choose by hand holds until the next change.
 - Dolby Digital 2.0 from a TV is stereo.
 - How receivers name Atmos and DTS:X is not confirmed yet. The kind comes from the decoder (`SYSDA`), then the input channels,
   then the audio format (`SSINFAISFOR`).
+
+</details>
+
+## Audio delay by picture
+
+Many TVs need longer for HDR than for SDR, so one delay does not fit every film. Set one for each kind of picture,
+and the main zone gets it when another kind of picture or another input plays. A delay you set by hand holds until
+the next change. The page shows on receivers that have an audio delay and report HDR.
+
+- **SDR** (default: empty): a picture without HDR.
+- **HDR** (default: empty): HDR10, HDR10+, or HLG.
+- **Dolby Vision** (default: empty)
+- **Not on these inputs** (default: none): for example a game console.
+
+<details>
+<summary>Details: what counts as a change</summary>
+
+- Fill in all kinds you watch. An empty one leaves the delay of the picture before.
+- A new picture has to last two seconds. A pause, or an input without a picture, is no change.
+- Nothing changes while the main zone is off, during an announcement or the receiver test, and for 30 seconds after an
+  activity set its own delay.
+- With Auto Lip Sync on, the receiver may correct the audio delay itself.
+- How receivers name Dolby Vision is not confirmed yet; HDR10 is (`SSINFSIGHDR` and the setup interface).
 
 </details>
 

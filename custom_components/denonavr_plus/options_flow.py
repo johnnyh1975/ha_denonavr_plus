@@ -83,6 +83,7 @@ from .volume import (
 )
 
 from .options_activities import ActivitySteps
+from .options_delay import DelaySteps
 from .options_backup import BackupSteps
 from .options_playback import PlaybackSteps
 
@@ -100,7 +101,7 @@ from .options_base import (
 
 
 class DenonAvrOptionsFlow(
-    ReceiverTestSteps, PlaybackSteps, ActivitySteps, BackupSteps, OptionsFlowBase
+    ReceiverTestSteps, PlaybackSteps, ActivitySteps, DelaySteps, BackupSteps, OptionsFlowBase
 ):
     """Options: volume, zones, and which sources and sound modes appear, and how."""
 
@@ -124,6 +125,8 @@ class DenonAvrOptionsFlow(
                 options.append("sound_modes")
                 if self._reports_decoder():
                     options.append("sound_rules")
+            if self._delay_rules_offered():
+                options.append("delay_rules")
         options += ["quiet", "turn_off", "zones"]
         if self._entity_groups_offered():
             options.append("entities")

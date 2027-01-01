@@ -34,10 +34,10 @@ first says so; the last items move on when a version gets too large.
   player (those with one have it already).
 - **Recover the sound by itself**, once, when the linked player plays and no
   signal arrives.
-- **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
 
 ### Later
 
+- **Audio delay by frame rate** too, such as for films with 24 Hz, if one delay per kind of picture is not enough.
 - **Energy estimate, hours per input and format, a picture of the speaker
   layout**: the use is uncertain.
 
