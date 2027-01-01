@@ -1138,6 +1138,16 @@
           "8k_enhanced": "8K rozszerzony"
         }
       },
+      "ip_scaler": {
+        "name": "Skaler i/p",
+        "state": {
+          "on": "Włączony",
+          "off": "Wyłączony",
+          "hdmi": "HDMI",
+          "analog": "Analogowe",
+          "analog_and_hdmi": "Analogowe i HDMI"
+        }
+      },
       "tv_format": {
         "name": "Format TV",
         "state": {

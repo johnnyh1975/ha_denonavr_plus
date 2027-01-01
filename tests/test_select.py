@@ -18,11 +18,11 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.denonavr_plus import volume
 from custom_components.denonavr_plus.avr.profile import load_profile
-from custom_components.denonavr_plus.avr.transport import GoformClient
+from custom_components.denonavr_plus.avr.transport import GoformClient, WebConfigClient
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 from custom_components.denonavr_plus.helpers import FULL_RANGE, enum_options, option_key
 
-from .common import async_enable, entity_id, power_on_entry, registry_entry
+from .common import async_enable, entity_id, power_on_entry, registry_entry, x2600h_entry
 from .fakes import HOST, FakeTelnet, deviceinfo
 from .setup_api import FakeSetupApi, answering_receiver
 from .x4100w_receiver import x4100w_entry
@@ -146,6 +146,10 @@ def _fixed_options() -> dict[str, list[str]]:
                 found[control["id"]] = [
                     option_key(v) for v in control["options"].values()
                 ]
+            elif groups := control.get("group_options"):
+                found[control["id"]] = sorted(
+                    {option_key(v) for options in groups.values() for v in options.values()}
+                )
     return found
 
 
@@ -971,3 +975,41 @@ async def test_the_sound_mode_groups_of_a_garbled_list_are_named(
         "select", "select_option", {"entity_id": select, "option": "Game"}, blocking=True
     )
     assert "MSGAME" in FakeTelnet.instances[-1].sent
+
+
+@pytest.mark.assumed(
+    "the write follows morphx666/Theater (docs/SETUP-API.md, from an AVR-X1700H's own page); "
+    "switching the i/p scaler of an AVR-X2600H settles it"
+)
+async def test_the_ip_scaler_of_an_x2600h_is_shown_and_switched(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    entry = await x2600h_entry(hass)
+    await async_enable(hass, entry, "select_ip_scaler")
+    scaler = entity_id(hass, entry, "select_ip_scaler")
+    state = hass.states.get(scaler)
+    assert state is not None and state.state == "off"
+    assert state.attributes["options"] == ["on", "off"] and state.attributes["settable"] is True
+
+    recorded = WebConfigClient.async_get.side_effect  # type: ignore[attr-defined]
+    page = {"value": await recorded("video", 4)}
+
+    async def get(section: str, type_id: int, extra: Any = None) -> str | None:
+        return page["value"] if (section, type_id) == ("video", 4) else await recorded(section, type_id)
+
+    async def write(section: str, type_id: int, xml: str) -> bool:
+        assert (section, type_id, xml) == ("video", 4, "<IpScaler>1</IpScaler>")
+        page["value"] = page["value"].replace('group="4">3<', 'group="4">1<')
+        return True
+
+    with (
+        patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=get)),
+        patch.object(WebConfigClient, "async_set", AsyncMock(side_effect=write)),
+    ):
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": scaler, "option": "on"}, blocking=True
+        )
+        await asyncio.sleep(0.15)
+        await hass.async_block_till_done()
+    state = hass.states.get(scaler)
+    assert state is not None and state.state == "on"

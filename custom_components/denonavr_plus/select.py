@@ -878,7 +878,7 @@ class DenonAvrSetupPageSelect(SetupPageEntity, SelectEntity):
         # A fixed option set (in the profile grammar) is shown through
         # translated keys; one the receiver supplies (its sources, its amp
         # assign modes) is shown as the receiver names it.
-        self._fixed = bool(control.get("options"))
+        self._fixed = bool(control.get("options") or control.get("group_options"))
 
     def _shown(self, label: str) -> str:
         return option_key(label) if self._fixed else label

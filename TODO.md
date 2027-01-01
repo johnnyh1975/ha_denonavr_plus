@@ -35,10 +35,15 @@ first says so; the last items move on when a version gets too large.
 - **Recover the sound by itself**, once, when the linked player plays and no
   signal arrives.
 - **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
-- **Guest mode**: a switch per zone with a lower volume limit and fewer inputs.
-- **Telnet for other programs**: pass the receiver's one session on to them.
+- **Channel sensors only where they work**: an AVR-X2600H has no page for *Input
+  channels* and *Active speakers*, so both stay empty there.
+- **Network control and locks**: whether the receiver stays reachable in standby, and
+  what locks its settings.
+
+### Later
+
 - **Energy estimate, hours per input and format, a picture of the speaker
-  layout**: last, as the use is uncertain.
+  layout**: the use is uncertain.
 
 ### With a tester
 
@@ -66,15 +71,9 @@ first says so; the last items move on when a version gets too large.
   issue #16 has Dirac Live and could settle them.
 
 ## Video / Picture
-- **could — Output Settings** (`/ajax` video `type=4`): video conversion, i/p
-  scaler, resolution, sharpness, progressive mode. `/ajax`-only, and each is gated
-  on Video Conversion being on + an active signal — build behind those gates.
-  An AVR-X2600H has the i/p scaler without video conversion
-  (`tests/fixtures/AVR-X2600H/pages/ajax_video_4.xml`); resolution, progressive mode and
-  aspect ratio are grayed out there while it is off, probably because of it. The
-  choices of `IpScaler` depend on its `group` (Sourced, morphx666/Theater: 1: 1 analog
-  and HDMI, 2 analog, 3 off; 2: 1 HDMI, 3 off; 3: 2 analog, 3 off; 4: 1 on, 3 off). The
-  resolution is `Resolution` on the X2600H and `ResolutionHDMI` on the X3600H.
+- **could — Output Settings** (`/ajax` video `type=4`): video conversion, sharpness,
+  progressive mode. `/ajax`-only, and each is gated on Video Conversion or the i/p
+  scaler being on + an active signal — build behind those gates.
 - **may — HDMI scaler, screen saver** (`/ajax` video `type=13` and `type=12`). Absent on the reference unit (X3600H);
   add when a device advertises them (availability map `type=1`).
 

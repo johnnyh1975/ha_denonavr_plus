@@ -1138,6 +1138,16 @@
           "8k_enhanced": "8K uitgebreid"
         }
       },
+      "ip_scaler": {
+        "name": "i/p-scaler",
+        "state": {
+          "on": "Aan",
+          "off": "Uit",
+          "hdmi": "HDMI",
+          "analog": "Analoog",
+          "analog_and_hdmi": "Analoog en HDMI"
+        }
+      },
       "tv_format": {
         "name": "Tv-formaat",
         "state": {
