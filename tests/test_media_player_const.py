@@ -64,8 +64,10 @@ def _home_assistants(name: str) -> Any:
     names = vars(media_player)
     if name in names:
         return names[name]
-    # From 2027.1 on: a DeprecatedConstantEnum holding the new enum member.
-    return names[f"_DEPRECATED_{name}"].enum
+    # From 2027.1 on: a DeprecatedConstantEnum holding the new enum member, or
+    # a DeprecatedConstant with its value where one name became two.
+    deprecated = names[f"_DEPRECATED_{name}"]
+    return deprecated.enum if hasattr(deprecated, "enum") else deprecated.value
 
 
 @pytest.mark.parametrize(

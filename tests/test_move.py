@@ -8,7 +8,8 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.components.media_player import MediaPlayerEntity
 from homeassistant.config_entries import ConfigEntry, ConfigEntryDisabler, ConfigFlow
-from homeassistant.const import CONF_HOST
+from awesomeversion import AwesomeVersion
+from homeassistant.const import CONF_HOST, __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -475,13 +476,18 @@ class _HeosPlayer(MediaPlayerEntity):
         )
 
 
-def _mock_heos(hass: HomeAssistant, players: dict[int, str]) -> None:
-    async def setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-        await hass.config_entries.async_forward_entry_setups(entry, ["media_player"])
-        return True
+#: From 2027.1 on a core integration must return None from both; before, True.
+_SET_UP = None if AwesomeVersion(HA_VERSION) >= "2027.1.0b0" else True
 
-    async def unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-        return await hass.config_entries.async_unload_platforms(entry, ["media_player"])
+
+def _mock_heos(hass: HomeAssistant, players: dict[int, str]) -> None:
+    async def setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool | None:
+        await hass.config_entries.async_forward_entry_setups(entry, ["media_player"])
+        return _SET_UP
+
+    async def unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool | None:
+        assert await hass.config_entries.async_unload_platforms(entry, ["media_player"])
+        return _SET_UP
 
     async def setup_players(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
         add([_HeosPlayer(pid, name) for pid, name in players.items()])
