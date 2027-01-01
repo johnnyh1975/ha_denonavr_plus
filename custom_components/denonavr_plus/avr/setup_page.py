@@ -27,12 +27,12 @@ from __future__ import annotations
 import asyncio
 import copy
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, cast
 from xml.sax.saxutils import escape
 
-from .errors import SetupWriteError
-from .refusals import Writability
+from .errors import SettingNotTaken, SetupWriteError
+from .refusals import MENU_GRAYED, Writability
 
 if TYPE_CHECKING:
     from .transport.webconfig import WebConfigClient
@@ -41,6 +41,10 @@ if TYPE_CHECKING:
 _NOT_AVAILABLE = 1
 _GRAYOUT = 2
 _SELECTABLE = 3
+
+
+async def _no_wait() -> None:
+    """Nothing to wait for."""
 
 
 def _parse(xml_text: str | None) -> ET.Element | None:
@@ -111,10 +115,15 @@ class SetupPageController:
         webconfig: WebConfigClient,
         grammar: dict[str, Any],
         on_update: Callable[[], None],
+        input_settled: Callable[[], Awaitable[None]] = _no_wait,
     ) -> None:
         self._webconfig = webconfig
         self._grammar = grammar
         self._on_update = on_update
+        # Waits until the main zone plays the input it was asked for.
+        self._input_settled = input_settled
+        # Counts the inputs, so a reading that began on the one before is told apart.
+        self._input = 0
         self._section = grammar.get("config_section", "video")
         # Availability key -> flag (from the type=1 listSetupMenu document).
         self._avail: dict[str, int] = {}
@@ -135,6 +144,38 @@ class SetupPageController:
             if control["id"] == control_id:
                 return control
         return None
+
+    # Settings kept per input ---------------------------------------------
+
+    def per_input(self) -> list[str]:
+        """The controls read that belong to the input the main zone plays."""
+
+        return [
+            control["id"]
+            for control in self.controls()
+            if control.get("per_input") and control["id"] in self._fields
+        ]
+
+    def _forget_per_input(self) -> None:
+        """Unknown until read again; whether it is grayed shows the next reading."""
+
+        for control_id in self.per_input():
+            self._fields[control_id] = {
+                **self._fields[control_id],
+                "value": None,
+                "display": _SELECTABLE,
+            }
+
+    async def async_input_changed(self, settle: float) -> None:
+        """Another input plays: read its settings once the receiver has settled."""
+
+        self._input += 1
+        current = self._input
+        self._forget_per_input()
+        self._on_update()
+        await asyncio.sleep(settle)
+        if current == self._input:
+            await self.refresh()
 
     # Discovery / availability -------------------------------------------
 
@@ -220,6 +261,7 @@ class SetupPageController:
     async def _read_menus(self) -> None:
         fields: dict[str, dict[str, Any]] = {}
         asked = answered = 0
+        current = self._input
         for type_id, root_tag in self._grammar.get("menus", {}).items():
             # Only fetch a menu the receiver advertises, to avoid the HTTP 500 an
             # absent menu returns. When the section has no availability map
@@ -239,6 +281,8 @@ class SetupPageController:
             # what was read before, also what a start took from its snapshot.
             return
         self._fields = fields
+        if current != self._input:
+            self._forget_per_input()
         await self._read_collections()
 
     def collection_specs(self) -> list[dict[str, Any]]:
@@ -471,6 +515,8 @@ class SetupPageController:
         control = self._control(control_id)
         if not self.supported or control is None:
             return
+        if control.get("per_input"):
+            await self._ready_to_write(control_id, wire)
         # Most sections send ONLY the field element (the ``type`` selects the
         # menu); wrapping in the menu root then makes the receiver reject the
         # write (HTTP 501). The speakers amp-assign menu is the exception - it
@@ -502,3 +548,16 @@ class SetupPageController:
             return
         # Re-read so state reflects exactly what the receiver applied.
         await self.refresh()
+
+    async def _ready_to_write(self, control_id: str, wire: str) -> None:
+        """Wait for an input just asked for, and ask whether it takes the value."""
+
+        current = None
+        while current != self._input:
+            await self._input_settled()
+            current = self._input
+            await self.refresh()
+        if self.value(control_id) is None:
+            raise SetupWriteError(control_id)
+        if not self.available(control_id) or wire not in self.options(control_id):
+            raise SettingNotTaken(control_id, MENU_GRAYED)

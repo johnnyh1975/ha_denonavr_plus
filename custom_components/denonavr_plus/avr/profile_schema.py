@@ -230,6 +230,7 @@ _SETUP_CONTROL = Struct(
         "off": STR,
         "options": MapOf(STR),
         "group_options": MapOf(MapOf(STR)),
+        "per_input": BOOL,
         "value_list": BOOL,
         "amptype_tag": STR,
         "amptype_options": MapOf(ListOf(STRINGS)),

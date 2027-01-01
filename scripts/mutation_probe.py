@@ -1344,6 +1344,35 @@ MUTATIONS: tuple[Mutation, ...] = (
         '            pass\n        if self._announcer',
         ("tests/test_media_player.py",),
     ),
+    # ── Review before 2.4.0b1 ──
+    Mutation(
+        "RV1", "a level set right after an input goes to the input before",
+        "avr/source_level.py",
+        "            await self._input_settled()\n",
+        "",
+        ("tests/test_avr_played_input.py",),
+    ),
+    Mutation(
+        "RV2", "a level is written to an input that has none",
+        "avr/source_level.py",
+        "        if not self.settable:\n",
+        "        if False:\n",
+        ("tests/test_avr_source_level.py",),
+    ),
+    Mutation(
+        "RV3", "the i/p scaler keeps the value of the input before",
+        "avr/refresh.py",
+        "        if self._video_config.per_input():\n",
+        "        if False:\n",
+        ("tests/test_avr_played_input.py",),
+    ),
+    Mutation(
+        "RV4", "a level that was taken but not told back is reported as refused",
+        "avr/source_level.py",
+        "        if taken and not known:\n",
+        "        if False:\n",
+        ("tests/test_avr_source_level.py",),
+    ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
         "P1", "a repair id shared by every receiver",
