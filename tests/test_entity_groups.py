@@ -103,10 +103,13 @@ async def test_shown_entities_come_with_the_reload(
     await _choose(hass, loaded_entry, ["video"])
     item = _entry(hass, loaded_entry, "select_aspect_ratio")
     assert item.disabled_by is None
-    assert hass.states.get(item.entity_id) is None
+    # None, or from Home Assistant 2027.1 on unavailable until the reload.
+    before = hass.states.get(item.entity_id)
+    assert before is None or before.attributes["restored"]
     assert await hass.config_entries.async_reload(loaded_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(item.entity_id) is not None
+    state = hass.states.get(item.entity_id)
+    assert state is not None and "restored" not in state.attributes
     # Applied again at the setup of the reload: nothing changes.
     assert loaded_entry.options["entity_groups"] == ["video"]
     assert len(loaded_entry.runtime_data.markers.get("entity_groups_enabled")) == 6

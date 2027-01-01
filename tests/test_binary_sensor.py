@@ -171,7 +171,10 @@ async def test_a_repair_known_only_from_before_a_restart_is_no_problem(
     """
     registry = ir.async_get(hass)
     issue_id = setup_report.issue_id(loaded_entry.entry_id)
+    # Home Assistant 2027.1 also notes the entry a repair belongs to.
+    newer = {"config_entry_id", "config_subentry_id"} & set(ir.IssueEntry.__annotations__)
     registry.issues[(DOMAIN, issue_id)] = ir.IssueEntry(
+        **dict.fromkeys(newer),
         active=False,
         breaks_in_ha_version=None,
         created=dt_util.utcnow(),

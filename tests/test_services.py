@@ -233,6 +233,7 @@ async def test_every_documented_field_is_accepted_and_every_accepted_one_documen
     registered = hass.services.async_services()[DOMAIN]
     # The target, and what Home Assistant adds to every entity action.
     targets = {"entity_id", "device_id", "area_id", "floor_id", "label_id", "metadata"}
+    targets.add("exclude")  # from 2027.1 on: what a target leaves out
     problems: list[str] = []
     assert set(documented) == set(registered)
     for name, spec in documented.items():
