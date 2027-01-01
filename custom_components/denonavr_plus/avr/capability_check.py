@@ -249,7 +249,8 @@ def classify(command: str, lines: list[str]) -> str:
 
 
 _MAC = re.compile(r"(?i)(?<![0-9a-f:\-])(?:[0-9a-f]{2}[:\-]){5}[0-9a-f]{2}(?![0-9a-f:\-])")
-_IPV4 = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
+#: The DTS decoder's version has the form of an address (General > Information).
+_IPV4 = re.compile(r"(?<!<DTSVersion>)(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 _IPV6 = re.compile(r"(?i)\b(?:fe80|fd[0-9a-f]{2}|2[0-9a-f]{3}):[0-9a-f:]{2,}[0-9a-f]\b")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _FRIENDLY_NAME = re.compile(r"^NSFRN (.+)$")

@@ -26,8 +26,8 @@ Text in quotes is the title of a repair under **Settings > System > Repairs**.
 
 ### The receiver cannot be turned on from Home Assistant
 
-**Description:** Network standby is off, so the receiver in standby is not on the network. The *Network Control* sensor shows it, and
-the error names it once the receiver has told its setting.
+**Description:** Network standby is off, so the receiver in standby is not on the network, and its media player is unavailable. The
+*Network Control* sensor (starts disabled) says *off in standby* then, once the receiver has told its setting.
 
 **Resolution:** Set **Network Control** (older models: **IP Control**) to *Always On* in the receiver's menu. If that is not possible,
 turn it on [by infrared or HDMI-CEC](AUTOMATIONS.md#device-trigger-turn-on-requested).

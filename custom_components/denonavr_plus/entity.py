@@ -57,7 +57,11 @@ def zone_device(zone: ZoneDescriptor) -> str | None:
 def unreachable(device: DenonAvrDevice) -> HomeAssistantError:
     """The error for a command that did not reach the receiver, with the reason if known."""
 
-    off_network = device.access.network_control == OFF_IN_STANDBY
+    # A receiver that was on did not leave the network by going to standby.
+    off_network = (
+        device.access.network_control == OFF_IN_STANDBY
+        and device.state.zone("main").power is not True
+    )
     return HomeAssistantError(
         translation_domain=DOMAIN,
         translation_key="receiver_off_network" if off_network else "receiver_unreachable",

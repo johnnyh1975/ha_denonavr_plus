@@ -181,6 +181,31 @@ async def test_a_page_that_never_answers_does_not_end_the_reading(
     assert not [name for name in ("Input 3", "Input 5", "Input 8", "Room 1", "Room 2") if name in everything]
 
 
+class _LosesConnections(_X2600H):
+    """The recorded interface, where some requests reach no port."""
+
+    def __init__(self, *lost: int) -> None:
+        super().__init__()
+        self.hanging = set()
+        self.lost = lost
+
+    async def async_get(self, section: str, type_id: int) -> str | None:
+        text = await super().async_get(section, type_id)
+        reached = len(dict.fromkeys(self.asked)) not in self.lost
+        self.port = 11080 if reached else None
+        return text if reached else None
+
+
+async def test_one_lost_connection_does_not_end_the_reading() -> None:
+    found = await setup_pages.async_read(_LosesConnections(9), Discovery())  # type: ignore[arg-type]
+    assert len(found) == len(setup_pages.PAGES)
+    assert list(found.values())[8] == {"result": "no reply", "text": None}
+    found = await setup_pages.async_read(  # type: ignore[arg-type]
+        _LosesConnections(*range(9, 100)), Discovery()
+    )
+    assert len(found) == 11
+
+
 async def test_a_receiver_that_is_gone_is_not_waited_for_page_by_page(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -670,10 +670,15 @@ def test_a_start_from_the_snapshot_uses_the_receivers_encodings() -> None:
     """Offline, an AVR-X2000 still gets the variants of its generation (port 80, 0220)."""
     from custom_components.denonavr_plus.avr import DenonAvrDevice
 
-    snapshot = {"device": {"model_name": "AVR-X2000", "comm_api_version": 220, "brand_code": 0}}
+    snapshot = {
+        "device": {"model_name": "AVR-X2000", "comm_api_version": 220, "brand_code": 0},
+        "network_control": "off_in_standby",
+    }
     device = DenonAvrDevice(AsyncMock(), "192.0.2.10", http_port=80)
     device.restore_discovery(snapshot)
     assert device.profile.variants == ("older", "2013")
+    # Why it does not answer, for the error of a command.
+    assert device.access.network_control == "off_in_standby"
     # The picture levels in two digits, as the receiver encodes them.
     brightness = device.profile.control("brightness")
     assert brightness is not None and brightness.width == 2

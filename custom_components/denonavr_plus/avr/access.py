@@ -49,7 +49,11 @@ class AccessController:
     async def refresh(self) -> None:
         """Read both again; what does not answer keeps its value."""
 
-        network = xml_root(await self._webconfig.async_get("network", 5), "NetworkControl")
+        answer = await self._webconfig.async_get("network", 5)
+        if answer is None and self._webconfig.port is None:
+            # No port answered: there is no setup interface to ask again.
+            return
+        network = xml_root(answer, "NetworkControl")
         system = xml_root(await self._webconfig.async_get("globals", 11), "System")
         before = self.network_control, self.menu_locked
         self.network_control = NETWORK_CONTROL.get(_text(network, "Control"), self.network_control)

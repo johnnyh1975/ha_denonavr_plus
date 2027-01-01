@@ -123,7 +123,7 @@
           "move_back": "Umzug rückgängig machen",
           "quiet": "Rücksichtsmodus",
           "sound_rules": "Klang nach Signal",
-          "delay_rules": "Audio-Verzögerung nach Bild",
+          "delay_rules": "Audioverzögerung nach Bild",
           "turn_off": "Ausblenden und Ausschalten",
           "backup": "Sichern und wiederherstellen"
         },
@@ -447,7 +447,7 @@
           "sound_mode": "Klangmodus",
           "volume_db": "Lautstärke",
           "hdmi_output": "HDMI-Ausgang",
-          "audio_delay": "Audio-Verzögerung",
+          "audio_delay": "Audioverzögerung",
           "clarity": "Sprachverständlichkeit",
           "wake_player": "Verknüpften Player einschalten",
           "wake_entity": "Außerdem einschalten",
@@ -499,7 +499,7 @@
         }
       },
       "delay_rules": {
-        "title": "Audio-Verzögerung nach Bild",
+        "title": "Audioverzögerung nach Bild",
         "description": "Die Hauptzone bekommt diese Verzögerung, wenn eine andere Bildart oder ein anderer Eingang läuft. Bis dahin gilt ein von Hand gesetzter Wert.",
         "data": {
           "delay_for_sdr": "SDR",
