@@ -24,7 +24,7 @@ from . import choices, linked_players, music_zone
 from . import volume as _volume
 from typing import Any, cast
 
-from .avr import DenonAvrDevice, graphic_eq
+from .avr import DenonAvrDevice, graphic_eq, source_level
 from .avr.codec import encode_half_step, power_on_raw
 from .avr.models import ZoneDescriptor
 from .avr.profile import ControlSpec, range_paths
@@ -77,6 +77,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[N
         if not control_zone_shown(spec, options):
             continue
         entities.append(DenonAvrNumber(coordinator, spec))
+
+    if device.source_level.supported:
+        entities.append(DenonAvrSourceLevel(coordinator))
 
     # One trim per known channel. Like the rest of the speaker setup they
     # start disabled; the Speakers group in the options shows those of the
@@ -310,6 +313,40 @@ class DenonAvrEqBand(DenonAvrEntity, NumberEntity):
     async def async_set_native_value(self, value: float) -> None:
         # Stage the edit; press Apply (button) to write the whole curve.
         await self.coordinator.device.graphic_eq.set_band(self._tag, value)
+
+
+class DenonAvrSourceLevel(DenonAvrEntity, NumberEntity):
+    """The level of the input the main zone plays, in dB.
+
+    It belongs to the input: after a change of input it shows the other one's.
+    """
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_unit_of_measurement = UnitOfSoundPressure.DECIBEL
+    _attr_mode = NumberMode.SLIDER
+    # Set once per input.
+    _attr_entity_registry_enabled_default = False
+    _attr_native_min_value = source_level.MIN_DB
+    _attr_native_max_value = source_level.MAX_DB
+    _attr_native_step = 1
+
+    def __init__(self, coordinator: DenonAvrCoordinator) -> None:
+        super().__init__(coordinator, "number_source_level", sub_device="audio")
+        self._attr_translation_key = "source_level"
+
+    @property
+    def available(self) -> bool:
+        # Right after a change of input the level is unknown but can be set: it
+        # is the new input's, as the receiver has switched when it says so.
+        return super().available and self._device.source_level.settable
+
+    @property
+    def native_value(self) -> float | None:
+        return self._device.source_level.value
+
+    @receiver_action
+    async def async_set_native_value(self, value: float) -> None:
+        await self._device.source_level.async_set(value)
 
 
 class DenonAvrPowerOnVolumeLevel(ProfileControlEntity, NumberEntity):

@@ -388,6 +388,7 @@ class DiscoveryMixin(DeviceBase):
         await self._read_dts_version()
         await self._read_zone_names()
         await self.async_refresh_signal()
+        await self._source_level.refresh()
 
     async def _read_dts_version(self) -> None:
         """The DTS decoder version from the setup interface's information page."""
@@ -458,6 +459,8 @@ class DiscoveryMixin(DeviceBase):
         self._webconfig.remember_port(snapshot.get("setup_port"))
         signal = snapshot.get("signal_supported")
         self._signal_supported = signal if isinstance(signal, bool) else None
+        # Only that it has one: a single failed read is no reason not to ask again.
+        self._source_level.supported = snapshot.get("source_level") is True or None
         discovery.speaker_config = {
             group: set(values) for group, values in (snapshot.get("speaker_config") or {}).items()
         }
@@ -531,6 +534,7 @@ class DiscoveryMixin(DeviceBase):
             "video_config": self._video_config.snapshot(),
             "speaker_setup": self._speaker_config.snapshot(),
             "signal_supported": self._signal_supported,
+            "source_level": self._source_level.supported is True,
             "setup_port": self._webconfig.port,
         }
 

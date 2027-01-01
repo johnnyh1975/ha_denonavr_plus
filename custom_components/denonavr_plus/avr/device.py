@@ -52,6 +52,7 @@ from . import (
     refusals,
     setup_page,
     setup_pages,
+    source_level,
 )
 from .speaker_layout import SpeakerLayout
 from .discovery import DiscoveryMixin
@@ -195,6 +196,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             self._profile.grammar.get("graphic_eq", {}),
             lambda: self._discovery.supports("GraphicEQ"),
             self._schedule_update,
+        )
+        self._source_level = source_level.SourceLevelController(
+            self._webconfig, self._schedule_update
         )
         # Video setup menus that have no telnet token (HDMI setup/CEC, ARC, OSD,
         # 4K signal format, TV format), read/written via the same config API.
@@ -860,6 +864,12 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """The manual graphic-EQ subsystem (read/edit/apply). See GraphicEqController."""
 
         return self._graphic_eq
+
+    @property
+    def source_level(self) -> source_level.SourceLevelController:
+        """The level of the input the main zone plays (setup interface)."""
+
+        return self._source_level
 
     @property
     def video_config(self) -> SetupPageController:
