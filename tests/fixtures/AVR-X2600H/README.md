@@ -1,7 +1,7 @@
 # Setup interface answers of an AVR-X2600H
 
 Real answers of the maintainer's AVR-X2600H, read on 2027-01-01 with an Apple TV
-playing 4K 60 Hz HDR10. Nothing in them identifies the receiver; the name its
+playing 4K 60 Hz HDR10. Nothing in them identifies the receiver (addresses are placeholders); the name its
 owner gave to one input is replaced by "Media Player".
 
 - `ajax_info_3.xml`: `/ajax/info/get_config?type=3`, the live video signal.
@@ -12,3 +12,25 @@ owner gave to one input is replaced by "Media Player".
 - `ajax_general_12_tv_audio.xml`: the same page on TV Audio (ARC). The video
   signal has an output and no input. What the TV reports is the same in all three.
 - `ajax_inputs_2.xml`: `/ajax/inputs/get_config?type=2`, the input assignment.
+- `ajax_audio_10_off.xml`: `/ajax/audio/get_config?type=10` a few minutes after the one in
+  `pages/`, now with the graphic equalizer off and without curves. Nobody had changed it; why it
+  differs is not known.
+- `ajax_network_2.xml`: `/ajax/network/get_config?type=2`, the network information.
+  Address and both MACs are placeholders, and how the receiver writes a MAC is not
+  recorded.
+
+## All pages
+
+`pages/` holds what the receiver answered when every page was asked for once, on
+the same day with the same picture. `index.txt` lists them with their HTTP status; 000 is no
+answer within 10 seconds. Inputs are named "Input 3" and so on where the owner had named them,
+zones "Room 1" and "Room 2". The network information is left out.
+
+- `type=1` of a section tells which menus the receiver has (1 no, 2 grayed out, 3
+  yes). Pages of missing menus can answer all the same (`network` 10 to 13,
+  `video` 13, `speakers` 10 and 12).
+- `general` 12 was refused with HTTP 500 at first and answered a few minutes later; the later
+  answer is here.
+- `inputs` 7 and `general` 24 are print views. Their labels are empty, and `inputs` 7 is not
+  valid XML: DVD's element has no name.
+- `inputs` 2: TV Audio has input mode 2 here and had 6 in the file above.

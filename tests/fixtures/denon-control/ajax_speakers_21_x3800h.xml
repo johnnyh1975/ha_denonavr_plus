@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<Speakers layer1="Lautsprecher">
+<ManualSetup layer2="Manuelle Konfiguration">
+<SpeakerLayout layer3="Lautsprecherkonfiguration">
+<Preset1 layer4="LS-Konfig.-Preset 1">
+<Label left="[ Konfiguration ]" right="[ Verbindung ]"/>
+<AmpAssign layer5="">
+<Param name="Endstufen-Zuweisung">Vorverstärker</Param>
+</AmpAssign>
+<Speaker layer5="">
+<Param left="Ja" right="Pre-Out">Front</Param>
+<Param left="Nein" right="---">Center</Param>
+<Param left="Ja" right="Pre-Out">Surround</Param>
+<Param left="2 Lautsprecher" right="">Subwoofer</Param>
+<Param left="Standard" right="">Subwoofer Modus</Param>
+</Speaker>
+</Preset1>
+<Preset2 layer4="LS-Konfig.-Preset 2">
+<Label left="[ Konfiguration ]" right="[ Verbindung ]"/>
+<AmpAssign layer5="">
+<Param name="Endstufen-Zuweisung">Vorverstärker</Param>
+</AmpAssign>
+<Speaker layer5="">
+<Param left="Ja" right="Pre-Out">Front</Param>
+<Param left="Nein" right="---">Center</Param>
+<Param left="Ja" right="Pre-Out">Surround</Param>
+</Speaker>
+</Preset2>
+</SpeakerLayout>
+<Distances layer3="Abstände">
+<Preset1 layer4="LS-Konfig.-Preset 1">
+<DistancesData layer5="">
+<Param name="Einheit">Meter</Param>
+<Param name="Schrittweite">0.1 m</Param>
+<Param name="Front L">3.60 m</Param>
+<Param name="Front R">3.60 m</Param>
+<Param name="Subwoofer 1">3.60 m</Param>
+<Param name="Subwoofer 2">3.60 m</Param>
+<Param name="Surround L">3.00 m</Param>
+<Param name="Surround R">3.00 m</Param>
+</DistancesData>
+</Preset1>
+<Preset2 layer4="LS-Konfig.-Preset 2">
+<DistancesData layer5="">
+<Param name="Einheit">Meter</Param>
+<Param name="Schrittweite">0.1 m</Param>
+<Param name="Front L">3.60 m</Param>
+<Param name="Front R">3.60 m</Param>
+<Param name="Surround L">3.00 m</Param>
+<Param name="Surround R">3.00 m</Param>
+</DistancesData>
+</Preset2>
+</Distances>
+<Levels layer3="Pegel">
+<Preset1 layer4="LS-Konfig.-Preset 1">
+<LevelsData layer5="">
+<Param name="Front L">0.0 dB</Param>
+<Param name="Front R">0.0 dB</Param>
+<Param name="Surround R">0.0 dB</Param>
+<Param name="Surround L">0.0 dB</Param>
+<Param name="Subwoofer 1">0.0 dB</Param>
+<Param name="Subwoofer 2">0.0 dB</Param>
+</LevelsData>
+</Preset1>
+<Preset2 layer4="LS-Konfig.-Preset 2">
+<LevelsData layer5="">
+<Param name="Front L">0.0 dB</Param>
+<Param name="Front R">0.0 dB</Param>
+<Param name="Surround R">+3.0 dB</Param>
+<Param name="Surround L">+3.0 dB</Param>
+</LevelsData>
+</Preset2>
+</Levels>
+<Crossovers layer3="Übernahmefrequenz">
+<Preset1 layer4="LS-Konfig.-Preset 1">
+<CrossoversData layer5="">
+<Param name="Front">80 Hz</Param>
+<Param name="Surround">80 Hz</Param>
+</CrossoversData>
+</Preset1>
+<Preset2 layer4="LS-Konfig.-Preset 2">
+<CrossoversData layer5="">
+<Param name="Front">Vollbereich</Param>
+<Param name="Surround">40 Hz</Param>
+</CrossoversData>
+</Preset2>
+</Crossovers>
+<SpeakerPreset layer3="Lautsprecher-Konfigurations-Preset">
+<Param name="Lautsprecher-Konfigurations-Preset">LS-Konfig.-Preset 1</Param>
+</SpeakerPreset>
+<Advanced layer3="Erweitert">
+<LowFrequencyEffects layer4="LFE (Tieffrequenz-Effekte)">
+<SubwooferOutput layer5="Subwoofer-Ausgabe">
+<Preset1 layer6="LS-Konfig.-Preset 1">
+<SubwooferOutputData layer7="">
+<Param name="Subwoofer-Ausgabe">LFE</Param>
+</SubwooferOutputData>
+</Preset1>
+</SubwooferOutput>
+<LowPassFilter layer5="Tiefpassfilter">
+<Param name="LS-Konfig.-Preset 1">120 Hz</Param>
+<Param name="LS-Konfig.-Preset 2">250 Hz</Param>
+</LowPassFilter>
+</LowFrequencyEffects>
+<TactileTransducer layer4="Körperschallwandler (Bodyshaker, Bassshaker)">
+<Param name="Körperschallwandler (Bodyshaker, Bassshaker)">Aus</Param>
+<Param name="Pegel">0.0 dB</Param>
+<Param name="Tiefpassfilter">80 Hz</Param>
+</TactileTransducer>
+</Advanced>
+</ManualSetup>
+</Speakers>
+</Print>

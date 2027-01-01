@@ -51,6 +51,7 @@ from . import (
     graphic_eq,
     refusals,
     setup_page,
+    setup_pages,
 )
 from .speaker_layout import SpeakerLayout
 from .discovery import DiscoveryMixin
@@ -749,9 +750,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """Ask every query of the capability check and return what came back.
 
         Over the existing telnet connection, as queries, so commands from Home
-        Assistant still go first. Takes up to about a minute and a half. The
-        reply lines are anonymised (MAC, IP and e-mail addresses). Raises
-        CommandNotSent when telnet is down: the answers only come that way.
+        Assistant still go first. Takes up to about a minute and a half. Reads
+        the setup interface's pages too (setup_pages.py). The answers are
+        anonymised (MAC, IP and e-mail addresses). Raises CommandNotSent when
+        telnet is down: the answers to the queries only come that way.
         """
 
         if not self._telnet.connected:
@@ -772,10 +774,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             }
             if on_progress is not None:
                 on_progress((index + 1) / len(capability_check.QUERIES))
+        pages = await setup_pages.async_read(self._webconfig, self._discovery)
         device = self._discovery.device
         # Anonymised together, so a name the receiver reports in one reply
         # (NSFRN) is also replaced in every other.
+        answered = [page for page in pages.values() if page["text"] is not None]
         everything = [line for item in results.values() for line in item["lines"]]
+        everything += [page["text"] for page in answered]
         clean = iter(
             capability_check.anonymise(
                 everything, macs=(device.mac_address,), serials=(device.serial_number,)
@@ -783,6 +788,8 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         )
         for item in results.values():
             item["lines"] = [next(clean) for _ in item["lines"]]
+        for page in answered:
+            page["text"] = next(clean)
         return {
             "check_version": capability_check.CHECK_VERSION,
             "model": device.model_name,
@@ -791,6 +798,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             # The generation decides which of the queries apply (docs/COMPATIBILITY.md).
             "generation": None if (generation := generation_of(device)) is None else generation.key,
             "queries": results,
+            "setup_pages": pages,
         }
 
     async def async_command_test(

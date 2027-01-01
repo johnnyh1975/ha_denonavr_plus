@@ -107,10 +107,15 @@ def test_other_answers_are_no_information() -> None:
     assert signal_info.parse_audio("<Audio/>") == dict.fromkeys(signal_info.AUDIO_FIELDS)
 
 
+def test_an_x2600h_that_reaches_router_and_internet() -> None:
+    access = signal_info.parse_network_access(recorded("AVR-X2600H/pages/ajax_network_7.xml"))
+    assert access == {"router": True, "internet": True}
+
+
 @pytest.mark.assumed(
     "/ajax/network/get_config?type=7 with <RouterAccess> and <InternetAccess> "
     "(2 failed, 1 or 3 reached) as Denon Advanced Audio reads it on an AVR-X3700H; "
-    "not yet recorded from a receiver"
+    "only 1 for both is recorded, from an AVR-X2600H. A receiver without internet settles the 2"
 )
 @pytest.mark.parametrize(
     ("text", "access"),

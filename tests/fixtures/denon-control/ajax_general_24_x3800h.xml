@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<General layer1="Allgemein">
+<Language layer2="Sprache">
+<Param name="Sprache">Deutsch</Param>
+</Language>
+<ECO layer2="ECO">
+<ECOMode layer3="[ECO-Modus]">
+<Param name="Modus">Automatisch</Param>
+<Param name="    Einschalt-Standard">Letzte Einstellung</Param>
+<Param name="    Bildschirmmenü (OSD)">Automatisch</Param>
+</ECOMode>
+<AutoStandby layer3="[Standby-Automatik]">
+<Param name="MAIN ZONE">Aus</Param>
+<Param name="ZONE2">2 Stunden</Param>
+</AutoStandby>
+</ECO>
+<ZONE2Setup layer2="ZONE2 einrichten">
+<Param name="Bässe">0 dB</Param>
+<Param name="Höhen">0 dB</Param>
+<Param name="Ton-Ausgabe">Stereo</Param>
+</ZONE2Setup>
+<ZONERename layer2="Zone umbenennen">
+<Param name="MAIN ZONE">MAIN ZONE</Param>
+<Param name="ZONE2">ZONE2</Param>
+</ZONERename>
+<QuickSelect layer2="Quick Select">
+<QuickSelect1 layer3="Quick Select 1">
+<Param name="Name">Quick Select 1</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Gesamtlautstärke">Aktiv</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Dirac Live">Aktiv</Param>
+</QuickSelect1>
+<QuickSelect2 layer3="Quick Select 2">
+<Param name="Name">Quick Select 2</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Gesamtlautstärke">Aktiv</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Dirac Live">Aktiv</Param>
+</QuickSelect2>
+<QuickSelect3 layer3="Quick Select 3">
+<Param name="Name">Quick Select 3</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Gesamtlautstärke">Aktiv</Param>
+<Param name="Eingangsquelle">Aktiv</Param>
+<Param name="Dirac Live">Aktiv</Param>
+</QuickSelect3>
+</QuickSelect>
+<TriggerOut1 layer2="Trigger-Ausgang">
+<Param name="MAIN ZONE">Ein</Param>
+<Param name="ZONE2">Ein</Param>
+<Param name="CBL/SAT">Ein</Param>
+<Param name="Streamer">Ein</Param>
+<Param name="Game">Ein</Param>
+<Param name="TV Audio">Ein</Param>
+<Param name="CD">Ein</Param>
+<Param name="HEOS Music">Ein</Param>
+<Param name="Tuner">Ein</Param>
+<Param name="HDMI-Monitor 1">Aus</Param>
+<Param name="HDMI-Monitor 2">Aus</Param>
+</TriggerOut1>
+<FrontDisplay layer2="Front-Display">
+<Param name="Helligkeit">Dunkel</Param>
+</FrontDisplay>
+<Firmware layer2="Firmware">
+<AutoUpdate layer3="Automatische Updates">
+<Param name="Automatische Updates">Ein</Param>
+<Param name="    Zeitzone">Weltzeit (GMT)</Param>
+</AutoUpdate>
+<AllowUpdate layer3="Update erlauben">
+<Param name="Update erlauben">Ein</Param>
+</AllowUpdate>
+</Firmware>
+<Information layer2="Informationen">
+<Firmware layer3="Firmware">
+<Param name="Version">6000-1060-0071-9831</Param>
+</Firmware>
+<Notifications layer3="Meldungen">
+<Param name="Benachrichtigung">Ein</Param>
+</Notifications>
+</Information>
+<SetupLock layer2="Setup sperren">
+<Param name="Sperre">Aus</Param>
+</SetupLock>
+</General>
+</Print>

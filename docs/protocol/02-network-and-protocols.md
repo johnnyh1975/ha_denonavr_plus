@@ -241,6 +241,16 @@ connections (the `info` and `control` ones after ha-denon-marantz-avr, on port
 | `/ajax/control/get_config?type=9` | Sound modes offered for the current input, with the active one |
 | `/ajax/control/set_config?type=4&data=<SoundMode>n</SoundMode>` | Select a sound mode by its list index |
 
+Read on an AVR-X2600H, every page once (Tested):
+
+- An answer does not say that the receiver has the setting. It answered for Roon, Tidal and Qobuz (`network` `type=11` to 13)
+  and the HDMI scaler (`video` `type=13`), which it does not have. The list of menus does say it: `type=1` of each section, 1 no,
+  2 grayed out, 3 yes.
+- One HTTP 500 does not say that a page is missing: `general` `type=12` gave it once and answered minutes before and after.
+- `speakers` `type=15` to 18 and 21 gave no answer within 10 seconds; the pages after them answered again.
+- `inputs` `type=7` and `general` `type=24` are print views of a whole menu. The first lists the level of every input. Their
+  labels are empty, and the first is not valid XML (an element without a name).
+
 Whether these sections also answer on 10443 is To test; they are the most
 direct source for the video signal sensors (roadmap item 39).
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -137,6 +138,16 @@ def test_parse_takes_the_pair_flags_and_tolerates_junk() -> None:
     assert pairs.bands == {}
 
     assert parse("<GraphicEQ", grammar).bands == {}
+
+
+def test_the_recorded_pages_of_an_x2600h_on_and_off() -> None:
+    """Switched off, the page has no curve: nothing is known, not 0 dB."""
+    grammar = load_profile().grammar["graphic_eq"]
+    fixtures = Path(__file__).parent / "fixtures" / "AVR-X2600H"
+    on = parse((fixtures / "pages" / "ajax_audio_10.xml").read_text("utf-8"), grammar)
+    assert on.channel_index == 0 and set(on.bands.values()) == {0.0} and len(on.bands) == 9
+    off = parse((fixtures / "ajax_audio_10_off.xml").read_text("utf-8"), grammar)
+    assert off.bands == {} and not off.selectable
 
 
 async def test_refresh_reads_the_selected_channel_and_notifies_on_change() -> None:

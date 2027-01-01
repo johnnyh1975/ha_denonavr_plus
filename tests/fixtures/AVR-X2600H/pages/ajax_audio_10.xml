@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GraphicEQ><Headphone><Inserted>2</Inserted><Enable>2</Enable><SpeakerPreset display="1"/></Headphone><Enable>1</Enable><SpeakerPreset display="1"/><SpeakerSelection display="3">3</SpeakerSelection><SelectableSpeaker><LR>33311111111111111</LR></SelectableSpeaker><AdjustEQ display="3"><Channel display="3">0</Channel><Eq63Hz>0</Eq63Hz><Eq125Hz>0</Eq125Hz><Eq250Hz>0</Eq250Hz><Eq500Hz>0</Eq500Hz><Eq1kHz>0</Eq1kHz><Eq2kHz>0</Eq2kHz><Eq4kHz>0</Eq4kHz><Eq8kHz>0</Eq8kHz><Eq16kHz>0</Eq16kHz></AdjustEQ><CurveCopy display="3"/></GraphicEQ>

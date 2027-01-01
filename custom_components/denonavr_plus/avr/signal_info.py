@@ -137,7 +137,7 @@ def parse_audio(text: str | None) -> dict[str, str | None] | None:
 #: The setup interface's network check (Network > Diagnostics), as Denon
 #: Advanced Audio reads it on an AVR-X3700H: /ajax/network/get_config?type=7
 #: with <RouterAccess> and <InternetAccess>, "2" for failed, "1" or "3" for
-#: reached. Not yet recorded here.
+#: reached. An AVR-X2600H gave 1 for both; 2 and 3 are not recorded.
 NETWORK_SECTION = "network"
 NETWORK_TYPE = 7
 _FAILED = "2"

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<Audio layer1="Audio">
+<SubwooferLevelAdjust layer2="Subwoofer-Pegel anpassen">
+<Preset1 layer3="LS-Konfig.-Preset 1">
+<Param name="Subwoofer 1">0.0 dB</Param>
+<Param name="Subwoofer 2">0.0 dB</Param>
+</Preset1>
+</SubwooferLevelAdjust>
+<BassSync layer2="Bass-Synchronisierung">
+<BassSyncData layer3="Bass-Synchronisierung">
+<Param name="CBL/SAT">0 ms</Param>
+<Param name="Streamer">0 ms</Param>
+<Param name="Game">0 ms</Param>
+<Param name="TV Audio">0 ms</Param>
+<Param name="CD">0 ms</Param>
+<Param name="HEOS Music">0 ms</Param>
+<Param name="Tuner">0 ms</Param>
+</BassSyncData>
+</BassSync>
+<Volume layer2="Lautstärke">
+<Param name="Anzeige">0 - 98</Param>
+<Param name="Begrenzung">Aus</Param>
+<Param name="Einschaltlautstärke">Letzte Einstellung</Param>
+<Param name="Muting-Pegel">Stumm</Param>
+</Volume>
+</Audio>
+</Print>

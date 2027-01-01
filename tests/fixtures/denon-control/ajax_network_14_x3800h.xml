@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<Network layer1="Netzwerk">
+<Information layer2="Informationen">
+<Param name="Netzwerk-Name">Denon AVC-X3800H</Param>
+<Param name="Verbindung">Per Kabel (Ethernet)</Param>
+<Param name="DHCP">Aus</Param>
+</Information>
+<Settings layer2="Einstellungen">
+<Param name="DHCP">Aus</Param>
+</Settings>
+<NetworkControl layer2="Netzwerk-Steuerung">
+<Param name="Netzwerk-Steuerung">Immer ein</Param>
+</NetworkControl>
+<FriendlyName layer2="Netzwerk-Name">
+<Param name="Netzwerk-Name">Denon AVC-X3800H</Param>
+</FriendlyName>
+<AirPlay layer2="AirPlay">
+<Param name="AirPlay-Name">Denon AVC-X3800H</Param>
+<Param name="AirPlay">Aus</Param>
+</AirPlay>
+<SpotifyConnect layer2="Spotify Connect">
+<Param name="Spotify Connect">Ein</Param>
+</SpotifyConnect>
+</Network>
+</Print>
