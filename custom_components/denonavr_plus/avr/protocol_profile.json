@@ -218,7 +218,7 @@
         {"id": "osd_volume", "type": 7, "tag": "Volume", "kind": "select", "options": {"1": "Bottom", "2": "Top", "3": "Off"}},
         {"id": "osd_info", "type": 7, "tag": "Info", "kind": "switch", "on": "1", "off": "0"},
         {"id": "osd_now_playing", "type": 7, "tag": "NowPlaying", "kind": "select", "options": {"1": "Always On", "2": "Auto Off"}},
-        {"id": "ip_scaler", "type": 4, "tag": "IpScaler", "kind": "select", "group_options": {"1": {"1": "Analog and HDMI", "2": "Analog", "3": "Off"}, "2": {"1": "HDMI", "3": "Off"}, "3": {"2": "Analog", "3": "Off"}, "4": {"1": "On", "3": "Off"}}},
+        {"id": "ip_scaler", "type": 4, "tag": "IpScaler", "kind": "select", "per_input": true, "group_options": {"1": {"1": "Analog and HDMI", "2": "Analog", "3": "Off"}, "2": {"1": "HDMI", "3": "Off"}, "3": {"2": "Analog", "3": "Off"}, "4": {"1": "On", "3": "Off"}}},
         {"id": "hdmi_signal_format", "type": 8, "tag": "Format", "kind": "select", "options": {"1": "Standard", "2": "Enhanced", "3": "Custom", "4": "8K Enhanced"}},
         {"id": "tv_format", "type": 9, "tag": "TVFormat", "kind": "select", "options": {"1": "NTSC", "2": "PAL"}}
       ]

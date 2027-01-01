@@ -239,7 +239,8 @@ Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 comma
 - **Source Level** (−12 to +12 dB) evens out an input that plays louder or quieter than the others. It belongs to the input the main zone
   plays, so it changes with the input. It is unavailable on inputs that have a level each for analog and digital.
 - **i/p Scaler** (starts disabled) lets the receiver scale the picture itself, such as 1080p to 4K. The choices differ by model: on and
-  off, or only for HDMI or analog inputs. The HDMI resolution may only count while it is on.
+  off, or only for HDMI or analog inputs. It belongs to the input the main zone plays, so it changes with the input.
+  The HDMI resolution may only count while it is on.
 - **Power On Level** is Last, Mute, or Level, with the level in dB beside it.
 - **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say why. The attribute `settable`
   tells whether a change works now, `own_setting` what the receiver has stored.

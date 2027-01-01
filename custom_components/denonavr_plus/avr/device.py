@@ -62,6 +62,7 @@ from .media import MediaMixin
 from .refresh import RefreshMixin
 from .tuner import TunerMixin
 from .waiting import async_wait_for
+from .played_input import PlayedInput
 from .setup_page import SetupPageController
 from .const import (
     CHECK_REPLY_FIRST,
@@ -200,8 +201,13 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             lambda: self._discovery.supports("GraphicEQ"),
             self._schedule_update,
         )
+        # Settings of the input played now wait until it is the one asked for.
+        source = self._profile.control("main_source")
+        self._played_input = PlayedInput(
+            lambda: self._state.zone(self._main_zone_id()).source, source.prefix if source else ""
+        )
         self._source_level = source_level.SourceLevelController(
-            self._webconfig, self._schedule_update
+            self._webconfig, self._schedule_update, self._played_input.async_settled
         )
         self._access = access.AccessController(self._webconfig, self._schedule_update)
         # Video setup menus that have no telnet token (HDMI setup/CEC, ARC, OSD,
@@ -210,6 +216,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
             self._webconfig,
             self._profile.grammar.get("video_web", {}),
             self._schedule_update,
+            self._played_input.async_settled,
         )
         # Speaker-setup settings with no telnet token (amp assign), same /ajax
         # config API, different section.
@@ -663,6 +670,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         comes back, so the list is empty.
         """
 
+        self._played_input.note_sent(command)
         if not self._telnet.connected:
             if is_query(command):
                 raise CommandNotSent("query_needs_telnet")
@@ -853,6 +861,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         A command that reaches the receiver neither way raises CommandNotSent.
         """
 
+        self._played_input.note_sent(command)
         if self._telnet.connected or is_query(command):
             self._note_sent(command)
             await self._telnet.async_send(command)

@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.denonavr_plus.avr import refresh, source_level
-from custom_components.denonavr_plus.avr.errors import SetupWriteError
+from custom_components.denonavr_plus.avr.errors import SettingNotTaken, SetupWriteError
 from custom_components.denonavr_plus.avr.transport import WebConfigClient, webconfig
 
 from .common import async_enable, entity_id, x2600h_entry
@@ -177,6 +177,58 @@ async def test_a_level_is_sent_and_read_back() -> None:
         with pytest.raises(SetupWriteError):
             await level.async_set(0)
         assert level.value == 12
+
+
+async def test_an_input_without_this_level_is_not_written() -> None:
+    """An AVC-A10H goes from the network to an HDMI input; the level is set before it was read."""
+    level, interface, _updates = _controller(_page(0))
+    await level.refresh()
+    interface.page = (
+        FIXTURES / "rusty-denon-marantz" / "AVC-A10H-web-inputs-source-levels.xml"
+    ).read_text("utf-8")
+    change = asyncio.create_task(level.async_input_changed(0.05))
+    await asyncio.sleep(0)
+    with pytest.raises(SettingNotTaken):
+        await level.async_set(5)
+    # And nothing either while the receiver does not tell.
+    interface.page = None
+    with pytest.raises(SetupWriteError):
+        await level.async_set(5)
+    assert interface.writes == []
+    await change
+
+
+async def test_a_level_taken_but_not_told_back_is_unknown() -> None:
+    level, interface, _updates = _controller(_page(0))
+    await level.refresh()
+    write = interface.async_set
+
+    async def then_silent(*args: Any) -> bool:
+        taken = await write(*args)
+        interface.page = None
+        return taken
+
+    with patch.object(source_level, "WRITE_SETTLE", 0), patch.object(interface, "async_set", then_silent):
+        await level.async_set(5)
+    assert (level.value, level.settable) == (None, True)
+
+
+async def test_another_input_during_the_write_is_no_refusal() -> None:
+    level, interface, _updates = _controller(_page(0))
+    await level.refresh()
+    write = interface.async_set
+    changes: list[asyncio.Task[None]] = []
+
+    async def then_another(*args: Any) -> bool:
+        taken = await write(*args)
+        interface.page = _page(-4)
+        changes.append(asyncio.create_task(level.async_input_changed(0.05)))
+        return taken
+
+    with patch.object(source_level, "WRITE_SETTLE", 0.01), patch.object(interface, "async_set", then_another):
+        await level.async_set(5)
+    await changes[0]
+    assert level.value == -4
 
 
 async def test_the_entity_follows_the_input(hass: HomeAssistant, receiver_network: Any) -> None:

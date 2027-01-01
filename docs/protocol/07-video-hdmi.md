@@ -129,6 +129,10 @@ video conversion off; an AVC-X3900H has none (recorded). While it is off on the 
 `Resolution`, `ProgressiveMode`, and `AspectRatio` are grayed out. Writing
 `<IpScaler>1</IpScaler>` is To test.
 
+The receiver stores the i/p scaler for each input (Sourced, the AVR-X2700H manual), and
+the page tells the one of the input the main zone plays. An HDMI-only setting: an input
+without an assigned HDMI socket has it grayed out.
+
 Some libraries switch CEC with IR codes sent over telnet
 (`RCKSK0410826` / `RCKSK0410827`); the codes are model-specific and not
 documented for either receiver. Unverified.

@@ -19,10 +19,11 @@ only. Those two are left alone: nothing is shown or set while it has them.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
 
-from .errors import SetupWriteError
+from .errors import SettingNotTaken, SetupWriteError
+from .refusals import MENU_GRAYED
 from .signal_info import xml_root
 from .transport.webconfig import async_ask_twice
 
@@ -42,12 +43,23 @@ _SETTABLE = "3"
 WRITE_SETTLE = 0.8
 
 
+async def _no_wait() -> None:
+    """Nothing to wait for."""
+
+
 class SourceLevelController:
     """Reads and writes the level of the input the main zone plays."""
 
-    def __init__(self, webconfig: WebConfigClient, on_update: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        webconfig: WebConfigClient,
+        on_update: Callable[[], None],
+        input_settled: Callable[[], Awaitable[None]] = _no_wait,
+    ) -> None:
         self._webconfig = webconfig
         self._on_update = on_update
+        # Waits until the main zone plays the input it was asked for.
+        self._input_settled = input_settled
         #: None until the receiver was asked; False: it has no such setting.
         self.supported: bool | None = None
         #: In dB; None while it is not known for the input played now.
@@ -56,11 +68,14 @@ class SourceLevelController:
         # Counts the inputs, so an answer about the one before is dropped.
         self._input = 0
 
-    async def refresh(self) -> None:
-        """Read the level again; no-op on a receiver without it."""
+    async def refresh(self) -> bool:
+        """Read the level again; no-op on a receiver without it.
+
+        Whether the receiver told about the input played now.
+        """
 
         if self.supported is False:
-            return
+            return False
         asked = self._input
         root = xml_root(await async_ask_twice(self._webconfig, SECTION, TYPE), "SourceLevels")
         level = root.find("SourceLevel") if root is not None else None
@@ -69,7 +84,7 @@ class SourceLevelController:
             # has depends on the input played at this moment.
             self.supported = root is not None and await self._has_menu()
         if not self.supported or root is None or asked != self._input:
-            return
+            return False
         value, settable = None, False
         if level is not None:
             try:
@@ -78,8 +93,12 @@ class SourceLevelController:
                 value = None
             settable = value is not None and level.get("display") == _SETTABLE
         if (self.value, self.settable) != (value, settable):
-            self.value, self.settable = value, settable
-            self._on_update()
+            self._show(value, settable)
+        return True
+
+    def _show(self, value: int | None, settable: bool) -> None:
+        self.value, self.settable = value, settable
+        self._on_update()
 
     async def _has_menu(self) -> bool:
         """Whether the receiver lists the setting; a page can answer without it."""
@@ -103,13 +122,32 @@ class SourceLevelController:
             await self.refresh()
 
     async def async_set(self, value: float) -> None:
-        """Set the level of the input played now, and read what the receiver made of it."""
+        """Set the level of the input played now, and read what the receiver made of it.
+
+        The page names no input. So this waits for an input just asked for,
+        and asks first whether the one played now has the level at all.
+        """
 
         wire = min(MAX_DB, max(MIN_DB, round(value)))
+        asked = None
+        while asked != self._input:
+            await self._input_settled()
+            asked = self._input
+            known = await self.refresh()
+        if not known:
+            raise SetupWriteError("source level")
+        if not self.settable:
+            raise SettingNotTaken("source_level", MENU_GRAYED)
         taken = await self._webconfig.async_set(SECTION, TYPE, f"<SourceLevel>{wire}</SourceLevel>")
         if taken:
             await asyncio.sleep(WRITE_SETTLE)
         # Also after an error: it may have taken the value all the same.
-        await self.refresh()
-        if self.value != wire:
+        known = await self.refresh()
+        if taken and asked != self._input:
+            # Another input plays by now, and its level is read on its own.
+            return
+        if taken and not known:
+            self._show(None, True)
+            return
+        if not known or self.value != wire:
             raise SetupWriteError("source level")

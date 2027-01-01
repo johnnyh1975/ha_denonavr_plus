@@ -218,11 +218,8 @@ class RefreshMixin(DeviceBase):
             changed = self._signal_context() != before and not first
             if changed and line.startswith(SIGNAL_TRIGGERS):
                 self._schedule_signal_refresh()
-            if (
-                self._source_level.supported
-                and self._state.zone(self._main_zone_id()).source != input_before
-            ):
-                self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))
+            if self._state.zone(self._main_zone_id()).source != input_before:
+                self._input_changed()
         # The receiver pushes OPSMLALL (all groups) when the sound mode context
         # changes, e.g. after a genre group switch, but never pushes OPSML (the
         # current group's selectable modes). When an OPSMLALL push completes,
@@ -248,6 +245,15 @@ class RefreshMixin(DeviceBase):
                 continue
             if on and line.startswith(tuple(on)):
                 self._schedule_refresh(group_id)
+
+    def _input_changed(self) -> None:
+        """Read the settings kept per input again once the receiver has settled."""
+
+        self._played_input.changed(SIGNAL_SETTLE)
+        if self._source_level.supported:
+            self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))
+        if self._video_config.per_input():
+            self._create_task(self._video_config.async_input_changed(SIGNAL_SETTLE))
 
     def _only_current_list(self) -> bool:
         """Whether the receiver lists the current sound modes (OPSML) but never all of them.

@@ -336,8 +336,8 @@ class DenonAvrSourceLevel(DenonAvrEntity, NumberEntity):
 
     @property
     def available(self) -> bool:
-        # Right after a change of input the level is unknown but can be set: it
-        # is the new input's, as the receiver has switched when it says so.
+        # Right after a change of input the level is unknown but can be set: the
+        # write waits for the new input and asks whether it has the level.
         return super().available and self._device.source_level.settable
 
     @property
