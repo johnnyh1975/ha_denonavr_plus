@@ -26,6 +26,7 @@ def test_every_reason_names_a_control_of_the_profile() -> None:
     assert refusals.ALL_REASONS == {
         refusals.STANDBY,
         refusals.MENU_GRAYED,
+        refusals.MENU_LOCKED,
         *refusals.REASONS.values(),
     }
 

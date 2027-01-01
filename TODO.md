@@ -35,8 +35,6 @@ first says so; the last items move on when a version gets too large.
 - **Recover the sound by itself**, once, when the linked player plays and no
   signal arrives.
 - **Audio delay by picture format** (frame rate, SDR, HDR10, Dolby Vision).
-- **Network control and locks**: whether the receiver stays reachable in standby, and
-  what locks its settings.
 
 ### Later
 
@@ -96,16 +94,11 @@ first says so; the last items move on when a version gets too large.
 - **may — Display/General options** (language, timezone, per-zone power-on
   defaults, setup lock). `/ajax` general/globals menus; mostly set-once, some
   setup-lock gated (HTTP 423).
-- **could — Network control and locks** (`/ajax` network `type=5`, `Control` 1 = always on, 2 = off in standby;
-  globals `type=11`, `MenuLock` and `CIMode`, 1 = on, 2 = off; globals `type=9`, `BtHeadphonesSingleUsed`, 1 = only
-  Bluetooth headphones play). Read on an AVR-X2600H with 1, 2, 2 and 0. They would say for certain why the receiver cannot be reached in standby, or why it
-  refuses a setting.
+- **may — Only Bluetooth headphones play** (`/ajax` globals `type=9`, `BtHeadphonesSingleUsed`, 1 = yes, 0 on an
+  AVR-X2600H). A cause *Why no sound?* could name.
 - **could — What the quick selects hold** (`/ajax` general `type=21`). An AVR-X2600H does not have that
   menu (`QuickSelectOptions` 1 in general `type=1`); the receiver test
   reads it, so a report from a newer model shows the layout.
-- **could — Channels apart from video** (`/ajax` info `type=2`). An AVR-X2600H answers `type=3` and gives HTTP 500 for
-  `type=2`, with a signal too. *Input channels* and *Active speakers* (both start off) are made there all the same and
-  stay empty, and the page is asked for every time. One failed read must not take them away from a receiver that has it.
 - **may — The MAC from the network page** (`/ajax/network` `type=2`, `MacAddress/Ethernet` and `/WiFi`; recorded on
   an AVR-X2600H). Deviceinfo of a Marantz AV8805A gives only zeros for a while (issue #63); this page could tell the
   MAC at the first setup. Whether it has the right one at that moment is not known.

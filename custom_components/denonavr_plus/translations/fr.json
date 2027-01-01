@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Contrôle réseau",
+        "state": {
+          "always_on": "Toujours activé",
+          "off_in_standby": "Désactivé en veille"
+        }
+      },
       "sound_mode": {
         "name": "Mode son"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "Le {model} n'a pas pu être joint, le réglage n'a donc pas été envoyé. Vérifiez qu'il est sur le réseau et que la veille réseau est activée."
     },
+    "receiver_off_network": {
+      "message": "Allumez le {model} avec sa télécommande, puis réglez le contrôle réseau sur « Toujours activé » dans son menu. Il est désactivé en veille, donc Home Assistant ne peut pas joindre le récepteur à ce moment-là."
+    },
     "unknown_remote_command": {
       "message": "Commande de télécommande inconnue : {command}. Commandes connues : {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} est éteint ou n'indique aucun volume : une rampe de volume nécessite la zone allumée."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Désactivez le verrouillage des menus sur le {model}, puis modifiez à nouveau {setting}. Tant que ses menus sont verrouillés, le récepteur garde le réglage tel quel."
     },
     "setting_not_taken_standby": {
       "message": "{model} est en veille et n'a pas modifié {setting}. Allumez d'abord le récepteur."

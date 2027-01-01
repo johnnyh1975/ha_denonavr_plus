@@ -45,6 +45,7 @@ from .profile import (
 )
 from . import (
     act,
+    access,
     appcommand,
     capability_check,
     command_test,
@@ -202,6 +203,7 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         self._source_level = source_level.SourceLevelController(
             self._webconfig, self._schedule_update
         )
+        self._access = access.AccessController(self._webconfig, self._schedule_update)
         # Video setup menus that have no telnet token (HDMI setup/CEC, ARC, OSD,
         # 4K signal format, TV format), read/written via the same config API.
         self._video_config = setup_page.SetupPageController(
@@ -872,6 +874,12 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         """The level of the input the main zone plays (setup interface)."""
 
         return self._source_level
+
+    @property
+    def access(self) -> access.AccessController:
+        """What keeps the receiver from being reached in standby, or changed."""
+
+        return self._access
 
     @property
     def video_config(self) -> SetupPageController:

@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Controllo di rete",
+        "state": {
+          "always_on": "Sempre attivo",
+          "off_in_standby": "Disattivato in standby"
+        }
+      },
       "sound_mode": {
         "name": "Modalità audio"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "Non è stato possibile raggiungere il {model}, quindi l'impostazione non è stata inviata. Controlla che sia in rete e che lo standby di rete sia attivo."
     },
+    "receiver_off_network": {
+      "message": "Accendi il {model} con il suo telecomando, poi imposta il controllo di rete su «Sempre attivo» nel suo menu. Ora è disattivato in standby, quindi Home Assistant non può raggiungere il ricevitore in quello stato."
+    },
     "unknown_remote_command": {
       "message": "Comando del telecomando sconosciuto: {command}. Comandi noti: {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} è spento o non indica il volume: una rampa di volume richiede la zona accesa."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Disattiva il blocco dei menu sul {model}, poi cambia di nuovo {setting}. Finché i suoi menu sono bloccati, il ricevitore mantiene l'impostazione com'è."
     },
     "setting_not_taken_standby": {
       "message": "{model} è in standby e non ha cambiato {setting}. Accendi prima il ricevitore."

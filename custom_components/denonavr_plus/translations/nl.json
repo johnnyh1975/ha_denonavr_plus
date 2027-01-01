@@ -717,6 +717,13 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "name": "Netwerkbediening",
+        "state": {
+          "always_on": "Altijd aan",
+          "off_in_standby": "Uit in stand-by"
+        }
+      },
       "sound_mode": {
         "name": "Geluidsmodus"
       },
@@ -1780,6 +1787,9 @@
     "receiver_unreachable": {
       "message": "De {model} was niet bereikbaar, dus de instelling is niet verstuurd. Controleer of hij op het netwerk is en of netwerkstand-by aan staat."
     },
+    "receiver_off_network": {
+      "message": "Zet de {model} aan met zijn afstandsbediening en zet netwerkbediening in zijn menu op ‘Altijd aan’. Die staat nu uit in stand-by, dus Home Assistant kan de receiver dan niet bereiken."
+    },
     "unknown_remote_command": {
       "message": "Onbekende afstandsbedieningsopdracht: {command}. Bekende opdrachten: {commands}."
     },
@@ -1839,6 +1849,9 @@
     },
     "volume_ramp_zone_off": {
       "message": "{entity} staat uit of meldt geen volume: een volumehelling heeft de zone aan nodig."
+    },
+    "setting_not_taken_menu_locked": {
+      "message": "Zet de menuvergrendeling op de {model} uit en wijzig {setting} dan opnieuw. Zolang de menu's vergrendeld zijn, houdt de receiver de instelling zoals die is."
     },
     "setting_not_taken_standby": {
       "message": "{model} staat stand-by en heeft {setting} niet gewijzigd. Zet de receiver eerst aan."

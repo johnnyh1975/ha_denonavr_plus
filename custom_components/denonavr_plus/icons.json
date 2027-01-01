@@ -366,6 +366,9 @@
       }
     },
     "sensor": {
+      "network_control": {
+        "default": "mdi:lan-connect"
+      },
       "audio_format": {
         "default": "mdi:music-box"
       },

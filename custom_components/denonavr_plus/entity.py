@@ -21,9 +21,11 @@ from homeassistant.helpers.device_registry import (
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import choices
+from .avr.access import OFF_IN_STANDBY
 from .avr.device import DenonAvrDevice
 from .avr.models import ZoneDescriptor
 from .avr.errors import CommandNotSent, SettingNotTaken, SetupWriteError, SourceNotTaken
+from .avr.refusals import MENU_GRAYED, MENU_LOCKED
 from .const import DOMAIN
 from .coordinator import DenonAvrCoordinator
 
@@ -52,6 +54,17 @@ def zone_device(zone: ZoneDescriptor) -> str | None:
     return None if zone.is_main else zone.id
 
 
+def unreachable(device: DenonAvrDevice) -> HomeAssistantError:
+    """The error for a command that did not reach the receiver, with the reason if known."""
+
+    off_network = device.access.network_control == OFF_IN_STANDBY
+    return HomeAssistantError(
+        translation_domain=DOMAIN,
+        translation_key="receiver_off_network" if off_network else "receiver_unreachable",
+        translation_placeholders={"model": device.discovery.device.model_name or "Denon AVR"},
+    )
+
+
 def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _FuncT) -> _FuncT:
     """Report an action the receiver did not take as an error in Home Assistant.
 
@@ -74,11 +87,7 @@ def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _Func
                 translation_placeholders={"model": model},
             ) from err
         except CommandNotSent as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="receiver_unreachable",
-                translation_placeholders={"model": model},
-            ) from err
+            raise unreachable(self._device) from err
         except SourceNotTaken as err:
             discovery = self._device.discovery
             raise HomeAssistantError(
@@ -93,9 +102,11 @@ def receiver_action[_FuncT: Callable[..., Coroutine[Any, Any, Any]]](func: _Func
             # The receiver kept the old value; say why it takes it only in a
             # context (avr/refusals.py), named as the user sees the entity.
             state = self.hass.states.get(self.entity_id) if self.entity_id else None
+            locked = err.reason == MENU_GRAYED and self._device.access.menu_locked
+            reason = MENU_LOCKED if locked else err.reason
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
-                translation_key=f"setting_not_taken_{err.reason}",
+                translation_key=f"setting_not_taken_{reason}",
                 translation_placeholders={
                     "model": model,
                     "setting": _setting_name(state.name, model) if state is not None else err.control_id,

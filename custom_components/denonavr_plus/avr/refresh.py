@@ -196,6 +196,7 @@ class RefreshMixin(DeviceBase):
         await self._video_config.refresh()
         await self._speaker_config.refresh()
         await self._source_level.refresh()
+        await self._access.refresh()
 
     def _handle_line(self, line: str) -> None:
         """Feed a received telnet line to the parser and notify on change."""
