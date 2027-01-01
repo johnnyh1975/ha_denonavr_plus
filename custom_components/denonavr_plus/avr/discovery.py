@@ -48,6 +48,7 @@ from .transport.upnp import OLDER_DESCRIPTION_PATH, OLDER_PORT
 from .transport import (
     GoformClient,
     UpnpClient,
+    async_ask_twice,
     async_detect_port,
     async_probe,
     is_without_deviceinfo,
@@ -394,7 +395,7 @@ class DiscoveryMixin(DeviceBase):
         page = self._profile.grammar.get("information", {})
         if not page:
             return
-        text = await self._webconfig.async_get(page["section"], int(page["type"]))
+        text = await async_ask_twice(self._webconfig, page["section"], int(page["type"]))
         if not text:
             return
         try:

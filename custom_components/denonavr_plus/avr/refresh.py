@@ -26,6 +26,7 @@ from . import (
     signal_info,
 )
 from .device_base import DeviceBase
+from .transport import async_ask_twice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -128,7 +129,7 @@ class RefreshMixin(DeviceBase):
 
         try:
             async with asyncio.timeout(SETUP_ANSWER_TIMEOUT):
-                return await self._webconfig.async_get(section, type_id)
+                return await async_ask_twice(self._webconfig, section, type_id)
         except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
             _LOGGER.debug("%s type %s of %s not read: %s", section, type_id, self._host, err)
             return None

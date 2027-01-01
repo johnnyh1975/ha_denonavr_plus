@@ -272,6 +272,24 @@ async def test_diagnostics_say_what_is_plugged_in_where(
     assert sockets["TV"]["hdmi"] is None
     assert [item["hdr"] for item in result["hdmi_monitors"]] == ["HDR10/HLG", None]
 
+    # Refused once: asked again.
+    recorded = WebConfigClient.async_get.side_effect  # type: ignore[attr-defined]
+    refused: set[tuple[str, int]] = set()
+
+    async def once_refused(section: str, type_id: int, extra: Any = None) -> str | None:
+        if (section, type_id) not in refused:
+            refused.add((section, type_id))
+            return None
+        return await recorded(section, type_id)
+
+    with (
+        patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=once_refused)),
+        patch.object(WebConfigClient, "port", 10443),
+        patch("custom_components.denonavr_plus.avr.transport.webconfig.RETRY_DELAY", 0),
+    ):
+        result = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    assert result["hdmi_monitors"][0]["hdr"] == "HDR10/HLG"
+
     # Not reachable, or no such answer: unknown, and nothing is asked in vain.
     FakeTelnet.instances[-1].set_available(False)
     with patch.object(

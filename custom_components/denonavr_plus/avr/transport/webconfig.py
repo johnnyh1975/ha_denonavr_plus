@@ -35,6 +35,8 @@ _LOGGER = logging.getLogger(__name__)
 # newer firmware serves it on plain HTTP 11080 instead.
 DEFAULT_PORT = 10443
 HTTP_PORT = 11080
+#: How long to wait before a page that was refused is asked for again.
+RETRY_DELAY = 0.5
 
 
 class WebConfigClient:
@@ -115,3 +117,18 @@ class WebConfigClient:
         # Nothing answered: try every port again next time.
         self._port = None
         return None
+
+
+async def async_ask_twice(webconfig: WebConfigClient, section: str, type_id: int) -> str | None:
+    """A page, asked for once more when the receiver refused it.
+
+    An AVR-X2600H gave HTTP 500 for its information page (general type=12)
+    that it had answered three times before. So one refusal does not say that
+    a page is missing. Without a setup interface it is not asked again.
+    """
+
+    text = await webconfig.async_get(section, type_id)
+    if text is not None or webconfig.port is None:
+        return text
+    await asyncio.sleep(RETRY_DELAY)
+    return await webconfig.async_get(section, type_id)
