@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<Video layer1="Video">
+<HDMISetup layer2="HDMI-Konfiguration ">
+<Param name="HDMI-Audioausgang">AVR</Param>
+<Param name="HDMI PassThrough">Aus</Param>
+<Param name="    Pass Through-Quelle">Zuletzt verwendet</Param>
+<Param name="    Fernbedienung Quellenwahl">Ein + Quellenwahl</Param>
+<Param name="HDMI Steuerung">Aus</Param>
+<Param name="    ARC">Ein</Param>
+<Param name="    TV Audio-Umschaltung">Ein</Param>
+<Param name="    Ausschaltkontrolle">Alle</Param>
+<Param name="    Stromspar-Funktion">Aus</Param>
+</HDMISetup>
+<OutputSettings layer2="Ausgabe-Einstellungen">
+<HDMIVideoOutput layer3="">
+<Param name="HDMI-Videoausgang">Auto (Dual)</Param>
+</HDMIVideoOutput>
+<VideoMode layer3="Video-Modus">
+<Param name="CBL/SAT">AUTO</Param>
+<Param name="Streamer">AUTO</Param>
+<Param name="Game">AUTO</Param>
+</VideoMode>
+<HDMIUpscaler layer3="HDMI-Upscaler">
+<Param name="CBL/SAT">OFF</Param>
+<Param name="Streamer">OFF</Param>
+<Param name="Game">OFF</Param>
+</HDMIUpscaler>
+</OutputSettings>
+<OnScreenDisplay layer2="Bildschirmmenü (OSD)">
+<Param name="Lautstärke">Unten</Param>
+<Param name="Informationen">Ein</Param>
+<Param name="Wiedergabe-Screen">Immer ein</Param>
+<Param name="21:9 Modus">Aus</Param>
+</OnScreenDisplay>
+<ScreenSaver layer2="Bildschirmschoner">
+<Param name="Bildschirmschoner">Aus</Param>
+</ScreenSaver>
+<FourKEightKSignalFormat layer2="4K/8K Signal Format">
+<Param name="CBL/SAT">Erweitert</Param>
+<Param name="Streamer">Erweitert</Param>
+<Param name="Game">Erweitert</Param>
+<Param name="TV Audio">Standard</Param>
+<Param name="CD">Standard</Param>
+</FourKEightKSignalFormat>
+<HDCPSetup layer2="HDCP Kompatibilität">
+<Param name="CBL/SAT">Automatisch</Param>
+<Param name="Streamer">Automatisch</Param>
+<Param name="Game">Automatisch</Param>
+<Param name="TV Audio">Automatisch</Param>
+<Param name="CD">Automatisch</Param>
+</HDCPSetup>
+<TVFormat layer2="TV-Format">
+<Param name="Format">PAL</Param>
+</TVFormat>
+</Video>
+</Print>

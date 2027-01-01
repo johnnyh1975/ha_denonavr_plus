@@ -12,3 +12,7 @@ licence (`LICENSE`).
   assignment, with HDMI, digital and analog sockets in use.
 - `ajax_general_12_x3600h.xml`: `/ajax/general/get_config?type=12`, the
   information page while it shows the HDMI signal and the TV.
+- `ajax_video_15_x3800h.xml`, `ajax_audio_15_x3800h.xml`,
+  `ajax_speakers_21_x3800h.xml`, `ajax_inputs_7_x3800h.xml`,
+  `ajax_general_24_x3800h.xml`, `ajax_network_14_x3800h.xml`: the print views,
+  each a whole setup menu, in the receiver's menu language.

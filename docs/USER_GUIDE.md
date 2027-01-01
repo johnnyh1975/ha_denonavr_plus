@@ -266,7 +266,8 @@ Open **Configure > Test the receiver**. It takes about six minutes, and puts eve
 
 <p><img src="images/guide/test-1-start.png" alt="The start page (example data)" width="440"></p>
 
-1. **Read capabilities** only reads.
+1. **Read capabilities** only reads, the receiver's setup pages too. Play something over HDMI for it, so that the pages show the picture. In
+   these pages, the names you gave to inputs, zones, and quick selects are replaced.
 2. **Test quietly** changes tone, picture, timers, and the display for a moment.
 
    <p><img src="images/guide/test-3-quiet.png" alt="Testing quietly (example data)" width="440"></p>

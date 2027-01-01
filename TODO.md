@@ -25,8 +25,9 @@ first says so; the last items move on when a version gets too large.
 - **Turn on by infrared** through Home Assistant's infrared platform, for a
   receiver that is not on the network in standby. The Denon power on code has to
   be confirmed on a receiver.
-- **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). To
-  confirm on an AVR-X2600H.
+- **Surround Level Compensation** (setup interface, `/ajax/audio` `type=9`). An
+  AVR-X2600H does not have it, an AVC-X3800H does (Varitras/Denon-Control). To
+  confirm on a newer receiver.
 - **Does the receiver report the end of a signal?** To see on an AVR-X2600H; the
   next two depend on it.
 - **Turn a zone off after a while without a signal**, on inputs without a linked
@@ -92,6 +93,16 @@ first says so; the last items move on when a version gets too large.
 - **may — Display/General options** (language, timezone, per-zone power-on
   defaults, setup lock). `/ajax` general/globals menus; mostly set-once, some
   setup-lock gated (HTTP 423).
+- **could — Network control and locks** (`/ajax` network `type=5`, `Control` 1 = always on, 2 = off in standby;
+  globals `type=11`, `MenuLock` and `CIMode`, 1 = on, 2 = off; globals `type=9`, `BtHeadphonesSingleUsed`, 1 = only
+  Bluetooth headphones play). Read on an AVR-X2600H with 1, 2, 2 and 0. They would say for certain why the receiver cannot be reached in standby, or why it
+  refuses a setting.
+- **could — What the quick selects hold** (`/ajax` general `type=21`). An AVR-X2600H does not have that
+  menu (`QuickSelectOptions` 1 in general `type=1`); the receiver test
+  reads it, so a report from a newer model shows the layout.
+- **could — Channels apart from video** (`/ajax` info `type=2`). An AVR-X2600H answers `type=3` and gave HTTP 500 for
+  `type=2`, whether with a signal is not confirmed. *Input channels* and *Active speakers* (both start off) are made
+  there all the same and stay empty.
 
 ## Cross-cutting
 - **could — Newer receiver models.** Amp-assign options are device-driven off the

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Print>
+<Inputs layer1="Eingänge">
+<InputAssign layer2="Eingangszuordnung">
+<CblSat layer3="CBL/SAT">
+<Param name="HDMI">1</Param>
+<Param name="DIGITAL">COAX1</Param>
+<Param name="ANALOG">1</Param>
+<Param name="INPUT MODE">AUTO</Param>
+</CblSat>
+<MPlay layer3="Streamer">
+<Param name="HDMI">2</Param>
+<Param name="DIGITAL">COAX2</Param>
+<Param name="ANALOG">2</Param>
+<Param name="INPUT MODE">AUTO</Param>
+</MPlay>
+<Game1 layer3="Game">
+<Param name="HDMI">4</Param>
+<Param name="DIGITAL">-</Param>
+<Param name="ANALOG">-</Param>
+<Param name="INPUT MODE">HDMI</Param>
+</Game1>
+<TVAudio layer3="TV Audio">
+<Param name="TV Audio">x</Param>
+<Param name="DIGITAL">-</Param>
+<Param name="ANALOG">-</Param>
+<Param name="INPUT MODE">-</Param>
+</TVAudio>
+<CD layer3="CD">
+<Param name="HDMI">-</Param>
+<Param name="DIGITAL">OPT2</Param>
+<Param name="ANALOG">5</Param>
+<Param name="INPUT MODE">AUTO</Param>
+</CD>
+</InputAssign>
+<SourceRename layer2="Quelle umbenennen">
+<Param name="CBL/SAT">CBL/SAT</Param>
+<Param name="Media Player">Streamer</Param>
+<Param name="Game">Game</Param>
+<Param name="TV Audio">TV Audio</Param>
+<Param name="CD">CD</Param>
+<Param name="Tuner">Tuner</Param>
+</SourceRename>
+<HideSource layer2="Quellen ausblenden">
+<Param name="CBL/SAT">ZONE2</Param>
+<Param name="Streamer">Anzeigen</Param>
+<Param name="Game">Anzeigen</Param>
+<Param name="TV Audio">MAIN ZONE</Param>
+<Param name="CD">Anzeigen</Param>
+<Param name="Tuner">Anzeigen</Param>
+</HideSource>
+<SourceLevel layer2="Eingangspegel">
+<Level layer3="Eingangspegel">
+<Param name="CBL/SAT">0 dB</Param>
+<Param name="Streamer">0 dB</Param>
+<Param name="Game">0 dB</Param>
+<Param name="TV Audio">0 dB</Param>
+<Param name="CD">0 dB</Param>
+<Param name="HEOS Music">0 dB</Param>
+<Param name="Tuner">0 dB</Param>
+</Level>
+</SourceLevel>
+</Inputs>
+</Print>
