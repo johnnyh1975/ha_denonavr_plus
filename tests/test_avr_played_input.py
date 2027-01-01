@@ -277,3 +277,26 @@ async def test_one_refused_page_does_not_refuse_the_scaler(
             blocking=True,
         )
     assert wrote.call_count == 1
+
+
+async def test_a_value_the_receiver_does_not_confirm_is_written(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """Of the page refused now only the value read before is known; it may have changed."""
+    entry, _telnet = await _playing(hass, "select_tv_format")
+    select = entity_id(hass, entry, "select_tv_format")
+    shown = hass.states.get(select).state  # type: ignore[union-attr]
+    get = WebConfigClient.async_get
+    recorded = get.side_effect  # type: ignore[attr-defined]
+
+    async def other(section: str, type_id: int, extra: Any = None) -> str | None:
+        if (section, type_id) == ("video", 9):
+            return None
+        return await recorded(section, type_id, extra)  # type: ignore[no-any-return]
+
+    get.side_effect = other  # type: ignore[attr-defined]
+    with patch.object(WebConfigClient, "async_set", AsyncMock(return_value=True)) as wrote:
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": select, "option": shown}, blocking=True
+        )
+    assert wrote.call_count == 1

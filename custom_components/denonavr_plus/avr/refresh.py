@@ -92,6 +92,13 @@ class RefreshMixin(DeviceBase):
 
         return self._signal_due is None and self._telnet.connected
 
+    def _await_signal(self) -> None:
+        """The signal may be another one by now: known again once it is read."""
+
+        # The reading starts about SIGNAL_SETTLE later.
+        self._signal_due = asyncio.get_running_loop().time() + 0.9 * SIGNAL_SETTLE
+        self._schedule_signal_refresh()
+
     def _signal_told(self) -> None:
         """The receiver told the signal of the input played now."""
 
@@ -282,10 +289,7 @@ class RefreshMixin(DeviceBase):
         """
 
         if known and self._signal_supported:
-            # The reading after the change starts about SIGNAL_SETTLE later.
-            self._signal_due = asyncio.get_running_loop().time() + 0.9 * SIGNAL_SETTLE
-            # Also when this is the first report after a reconnect.
-            self._schedule_signal_refresh()
+            self._await_signal()
         self._played_input.changed(SIGNAL_SETTLE)
         if self._source_level.supported:
             self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))
@@ -413,6 +417,8 @@ class RefreshMixin(DeviceBase):
             # Telnet reports everything again.
             self._http_values.clear()
             if self._connected_before:
+                if self._signal_supported:
+                    self._await_signal()
                 # A firmware update restarts the receiver: the link comes
                 # back with a new version.
                 self._create_task(self._refresh_versions_quietly())

@@ -130,6 +130,8 @@ class SetupPageController:
         self._avail: dict[str, int] = {}
         # Control id -> {"value": str, "display": int, "options": dict|None}.
         self._fields: dict[str, dict[str, Any]] = {}
+        # The pages (type) that answered when they were read last.
+        self._answered: set[int] = set()
         # The controls of the played input seen so far; one input may lack them.
         self._per_input: set[str] = set()
         # Collection id -> slot -> {"name", "value", "display", "options"}.
@@ -176,6 +178,7 @@ class SetupPageController:
             root = _parse(await async_ask_twice(self._webconfig, self._section, type_id))
             if current != self._input:
                 return
+            self._note_answer(type_id, root is not None)
             if root is None:
                 self._forget_per_input()
                 continue
@@ -294,6 +297,7 @@ class SetupPageController:
                 continue
             asked += 1
             root = _parse(await self._webconfig.async_get(self._section, int(type_id)))
+            self._note_answer(int(type_id), root is not None)
             if root is None:
                 # Refused this once: what was read before stays.
                 fields |= {
@@ -314,6 +318,12 @@ class SetupPageController:
         if current != self._input:
             self._forget_per_input()
         await self._read_collections()
+
+    def _note_answer(self, type_id: int, answered: bool) -> None:
+        if answered:
+            self._answered.add(type_id)
+        else:
+            self._answered.discard(type_id)
 
     def collection_specs(self) -> list[dict[str, Any]]:
         return cast(list[dict[str, Any]], self._grammar.get("collections", []))
@@ -558,7 +568,7 @@ class SetupPageController:
             # error (seen with the Audyssey menu by Denon Advanced Audio):
             # confirm it still has it, then leave it.
             await read_again()
-            if self.value(control_id) == wire:
+            if int(control["type"]) in self._answered and self.value(control_id) == wire:
                 return
         tag = control["tag"]
         if control.get("dynamic"):
@@ -574,7 +584,8 @@ class SetupPageController:
         ):
             # It may have taken the value and still answered with an error.
             await read_again()
-            if control.get("dynamic") or self.value(control_id) != wire:
+            told = int(control["type"]) in self._answered and self.value(control_id) == wire
+            if control.get("dynamic") or not told:
                 raise SetupWriteError(control_id)
             return
         # Re-read so state reflects exactly what the receiver applied.

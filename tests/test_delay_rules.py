@@ -347,3 +347,25 @@ async def test_the_picture_is_read_again_after_a_reconnect_on_another_input(
         await hass.async_block_till_done(wait_background_tasks=True)
     assert device.signal_current
     assert _delays(telnet) == ["PSDELAY 000"]
+
+
+async def test_the_picture_is_read_again_after_an_outage(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    """The input chosen meanwhile is known from HTTP, its picture is not."""
+    entry, telnet = await _x2600h_on(hass)
+    _setup_signal("1080p:50Hz", "---")
+    with (
+        patch.object(
+            GoformClient, "async_get_status", AsyncMock(return_value={"power": True, "source": "TV"})
+        ),
+        patch.object(refresh, "SIGNAL_SETTLE", 0.5),
+        patch.object(delay_rules, "SETTLE", 0.1),
+    ):
+        telnet.set_available(False)
+        await entry.runtime_data.async_refresh()
+        telnet.set_available(True)
+        await _push(hass, "PWON", "ZMON", "SITV")
+        await asyncio.sleep(1)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert _delays(telnet) == ["PSDELAY 000"]

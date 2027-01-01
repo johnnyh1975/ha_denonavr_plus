@@ -737,7 +737,7 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D77", "a setup value taken despite an error answer is reported as refused",
         "avr/setup_page.py",
-        "            if control.get(\"dynamic\") or self.value(control_id) != wire:\n",
+        "            if control.get(\"dynamic\") or not told:\n",
         "            if True:\n",
         ("tests/test_avr_setup_page.py",),
     ),
@@ -1456,6 +1456,20 @@ MUTATIONS: tuple[Mutation, ...] = (
         '            self._last = self._now() if on else None\n',
         '            self._last = self._now()\n',
         ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV17", "after an outage the delay follows the picture from before",
+        "avr/refresh.py",
+        '                if self._signal_supported:\n                    self._await_signal()\n',
+        '',
+        ("tests/test_delay_rules.py",),
+    ),
+    Mutation(
+        "RV18", "a value the receiver does not confirm is not written",
+        "avr/setup_page.py",
+        '            if int(control["type"]) in self._answered and self.value(control_id) == wire:\n',
+        '            if self.value(control_id) == wire:\n',
+        ("tests/test_avr_played_input.py",),
     ),
     # ── Privacy (AGENTS.md rule 6) ──
     Mutation(
