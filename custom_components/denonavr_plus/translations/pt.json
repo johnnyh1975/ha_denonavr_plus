@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} está a reproduzir, mas o recetor não recebe áudio de {input}. Experimente o botão Recuperar o som, ou desligue e volte a ligar o dispositivo."
     },
+    "no_sound_socket": {
+      "message": "Verifique o cabo: o recetor recebe {input} de {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Atribua uma tomada a {input} no menu de configuração do recetor (entradas, atribuição de entradas): não tem nenhuma para o som."
+    },
     "no_sound_nothing_found": {
       "message": "Nada encontrado: alimentação, silêncio, volume, saída de áudio e entrada parecem corretos. Verifique os cabos e o dispositivo na entrada."
     },

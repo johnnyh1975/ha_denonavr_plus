@@ -1914,6 +1914,12 @@
     "no_sound_no_signal_while_playing": {
       "message": "{player} odtwarza, ale amplituner nie dostaje dźwięku z {input}. Spróbuj przycisku Przywróć dźwięk albo wyłącz i włącz urządzenie."
     },
+    "no_sound_socket": {
+      "message": "Sprawdź kabel: amplituner pobiera {input} z gniazda {socket}."
+    },
+    "no_sound_no_socket": {
+      "message": "Przypisz gniazdo do wejścia {input} w menu ustawień amplitunera (wejścia, przypisanie wejść): nie ma żadnego dla dźwięku."
+    },
     "no_sound_nothing_found": {
       "message": "Nic nie znaleziono: zasilanie, wyciszenie, głośność, wyjście audio i wejście wyglądają dobrze. Sprawdź kable i urządzenie na wejściu."
     },

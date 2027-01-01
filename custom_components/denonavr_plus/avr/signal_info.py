@@ -81,7 +81,7 @@ def layout(channels: list[str]) -> str:
     return f"{ear}.{bass}" + (f".{height}" if height else "")
 
 
-def _root(text: str | None, tag: str) -> ET.Element | None:
+def xml_root(text: str | None, tag: str) -> ET.Element | None:
     if not text:
         return None
     try:
@@ -91,7 +91,7 @@ def _root(text: str | None, tag: str) -> ET.Element | None:
     return root if root.tag == tag else None
 
 
-def _clean(value: str | None) -> str | None:
+def clean(value: str | None) -> str | None:
     text = (value or "").strip()
     return None if not text or text == _NO_VALUE else text
 
@@ -99,13 +99,13 @@ def _clean(value: str | None) -> str | None:
 def parse_video(text: str | None) -> dict[str, str | None] | None:
     """The video fields from a type 3 answer, or None when it is no <Video>."""
 
-    root = _root(text, "Video")
+    root = xml_root(text, "Video")
     if root is None:
         return None
     values: dict[str, str | None] = {}
     for key, (section, side) in VIDEO_FIELDS.items():
         element = root.find(f"{section}/{side}")
-        values[key] = _clean(element.text) if element is not None else None
+        values[key] = clean(element.text) if element is not None else None
     return values
 
 
@@ -125,7 +125,7 @@ def _channels(parent: ET.Element | None, names: dict[int, str]) -> str | None:
 def parse_audio(text: str | None) -> dict[str, str | None] | None:
     """The playing channels from a type 2 answer, or None when it is no <Audio>."""
 
-    root = _root(text, "Audio")
+    root = xml_root(text, "Audio")
     if root is None:
         return None
     return {

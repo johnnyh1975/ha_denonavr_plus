@@ -52,7 +52,8 @@ names** the volume, speakers, and inputs, because those are your choice.
 5. The TV chosen in the options plays through its own speakers (LG webOS TV on TV Audio).
 6. The linked player does not play.
 7. The main zone's input has no signal, where the receiver reports it. If the linked player plays, it points to
-   **Recover audio**.
+   **Recover audio**. It also names the socket the receiver takes this input from, such as HDMI 6, so you can check the cable,
+   or says that the input has none. It asks the receiver, for at most 3 seconds, and changes nothing.
 8. On a network source: the receiver reaches no router, or not the internet. It asks the receiver, for at most 3 seconds.
    Not for USB or iPod, and not confirmed on a receiver yet.
 9. On the network input: Music Assistant is set up, but not linked.
@@ -86,7 +87,8 @@ It needs the main zone on and a receiver that reports its video, as the video se
 - With the TV off or not connected, it says that instead.
 - HDR10+ that comes out as HDR10 counts as HDR.
 - It does not judge the TV by the receiver's own HDMI diagnosis (`SYHDMIDIAG…`), which was wrong on an AVR-X2600H. The
-  diagnosis is in the diagnostics file as `hdmi_sink`.
+  diagnosis is in the diagnostics file as `hdmi_sink`. What the TV reports on the receiver's information page is there too, as
+  `hdmi_monitors`; it was right on an AVR-X2600H.
 
 </details>
 

@@ -154,7 +154,7 @@ async def test_the_network_check_waits_little(
         return "<Diag><RouterAccess>2</RouterAccess></Diag>"
 
     with (
-        patch.object(refresh, "NETWORK_CHECK_TIMEOUT", 0.05),
+        patch.object(refresh, "SETUP_ANSWER_TIMEOUT", 0.05),
         patch.object(WebConfigClient, "async_get", AsyncMock(side_effect=slow)) as asked,
     ):
         # A receiver that does not answer in time: no finding, and soon.

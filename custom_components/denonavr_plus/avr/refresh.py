@@ -22,6 +22,7 @@ from .parser import (
     APP_CONTROL_QUERIES,
 )
 from . import (
+    connections,
     signal_info,
 )
 from .device_base import DeviceBase
@@ -39,8 +40,9 @@ SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV", "SYSDV", "SSINFSI
 #: How long after such a line the signal information is read (the receiver
 #: settles on a new signal first).
 SIGNAL_SETTLE = 3.0
-#: Seconds the network check of "Why no sound?" may take (async_network_access).
-NETWORK_CHECK_TIMEOUT = 3.0
+#: Seconds an answer of the setup interface may take that someone waits for
+#: ("Why no sound?", the diagnostics).
+SETUP_ANSWER_TIMEOUT = 3.0
 #: The signal fields the receiver also sends by itself over telnet.
 _PUSHED_SIGNAL = (
     "video_input_resolution",
@@ -95,19 +97,41 @@ class RefreshMixin(DeviceBase):
         """Whether the receiver reaches its router and the internet, as it checks.
 
         Asked when someone asks why there is no sound on a network source;
-        all None where the receiver has no setup interface or does not answer
-        within NETWORK_CHECK_TIMEOUT, so the answer to the question waits little.
+        all None where the receiver has no setup interface or does not answer.
         """
 
-        text: str | None = None
+        return signal_info.parse_network_access(
+            await self._async_ask_setup(signal_info.NETWORK_SECTION, signal_info.NETWORK_TYPE)
+        )
+
+    async def async_input_sockets(self) -> list[connections.InputSockets] | None:
+        """The sockets of each input, asked now; None where the receiver does not tell."""
+
+        return connections.parse_input_sockets(
+            await self._async_ask_setup(connections.INPUTS_SECTION, connections.INPUTS_TYPE)
+        )
+
+    async def async_hdmi_monitors(self) -> list[connections.HdmiMonitor] | None:
+        """What the TV on each HDMI output takes, asked now; None where not told."""
+
+        return connections.parse_hdmi_monitors(
+            await self._async_ask_setup(
+                connections.INFORMATION_SECTION, connections.INFORMATION_TYPE
+            )
+        )
+
+    async def _async_ask_setup(self, section: str, type_id: int) -> str | None:
+        """One answer of the setup interface that someone waits for. Never raises.
+
+        None without an answer within SETUP_ANSWER_TIMEOUT.
+        """
+
         try:
-            async with asyncio.timeout(NETWORK_CHECK_TIMEOUT):
-                text = await self._webconfig.async_get(
-                    signal_info.NETWORK_SECTION, signal_info.NETWORK_TYPE
-                )
+            async with asyncio.timeout(SETUP_ANSWER_TIMEOUT):
+                return await self._webconfig.async_get(section, type_id)
         except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
-            _LOGGER.debug("Network check of %s not read: %s", self._host, err)
-        return signal_info.parse_network_access(text)
+            _LOGGER.debug("%s type %s of %s not read: %s", section, type_id, self._host, err)
+            return None
 
     def _schedule_signal_refresh(self) -> None:
         """Read the signal information shortly after a change that may alter it."""

@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 
 from . import chime, linked_players, markers, setup_report
 
-from .avr import capability_check
+from .avr import capability_check, connections
 from .avr.device import DenonAvrDevice
 from .avr.generation import generation_of
 from .avr.models import DeviceInfo
@@ -70,6 +70,10 @@ async def async_get_config_entry_diagnostics(
         "zone_names": dict(discovery.zone_names),
         "sources": [asdict(source) for source in discovery.sources],
         "channels": [asdict(channel) for channel in discovery.channels],
+        # Which socket each input uses, and what the TV on each HDMI output
+        # takes, asked now (None: the receiver does not tell).
+        "input_sockets": await _input_sockets(device),
+        "hdmi_monitors": await _hdmi_monitors(device),
         "feature_names": discovery.feature_names,
         "option_labels": discovery.option_labels,
         "numeric_meta": discovery.numeric_meta,
@@ -114,6 +118,27 @@ async def async_get_config_entry_diagnostics(
         "markers": _markers(coordinator),
         "linked_players": _linked_players(hass, entry),
     }
+
+
+async def _input_sockets(device: DenonAvrDevice) -> list[dict[str, Any]] | None:
+    """Each input of the input assignment with its source code and its sockets."""
+
+    inputs = await device.async_input_sockets() if device.available else None
+    if inputs is None:
+        return None
+    codes = {
+        item: source.code
+        for source in device.discovery.sources
+        if (item := connections.sockets_of(inputs, source.name)) is not None
+    }
+    return [{"source": codes.get(item), **asdict(item)} for item in inputs]
+
+
+async def _hdmi_monitors(device: DenonAvrDevice) -> list[dict[str, Any]] | None:
+    """What the TV takes, as it reports it to the receiver."""
+
+    monitors = await device.async_hdmi_monitors() if device.available else None
+    return None if monitors is None else [asdict(monitor) for monitor in monitors]
 
 
 def _markers(coordinator: Any) -> dict[str, Any]:

@@ -16,9 +16,10 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 )
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
-from custom_components.denonavr_plus.avr.transport import UpnpClient
+from custom_components.denonavr_plus.avr.transport import UpnpClient, WebConfigClient
 from custom_components.denonavr_plus.const import DOMAIN
 
+from .common import x2600h_entry
 from .fakes import HOST, FakeHeos, FakeTelnet
 
 
@@ -250,3 +251,39 @@ async def test_the_diagnostics_hold_no_unique_id_of_a_group(
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded_entry)
     assert "01:23:45:67:89:ab" not in str(result)
     assert result["markers"]["entities_a_group_turned_on"] == 1
+
+
+async def test_diagnostics_say_what_is_plugged_in_where(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, receiver_network: Any
+) -> None:
+    """The recorded AVR-X2600H with an Apple TV on AUX2."""
+    entry = await x2600h_entry(hass)
+    result = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    sockets = {item["source"]: item for item in result["input_sockets"]}
+    assert sockets["AUX2"] == {
+        "source": "AUX2",
+        "name": "Apple TV",
+        "hdmi": "6",
+        "digital": "-",
+        "analog": "-",
+        "video": "-",
+        "mode": "hdmi",
+    }
+    assert sockets["TV"]["hdmi"] is None
+    assert [item["hdr"] for item in result["hdmi_monitors"]] == ["HDR10/HLG", None]
+
+    # Not reachable, or no such answer: unknown, and nothing is asked in vain.
+    FakeTelnet.instances[-1].set_available(False)
+    with patch.object(
+        type(entry.runtime_data.device), "available", new=False
+    ), patch.object(WebConfigClient, "async_get", AsyncMock(return_value=None)) as asked:
+        result = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+        assert result["input_sockets"] is None and result["hdmi_monitors"] is None
+        assert ("inputs", 2) not in [call.args for call in asked.call_args_list]
+
+
+async def test_diagnostics_of_a_receiver_that_does_not_tell_the_sockets(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, loaded_entry: MockConfigEntry
+) -> None:
+    result = await get_diagnostics_for_config_entry(hass, hass_client, loaded_entry)
+    assert result["input_sockets"] is None and result["hdmi_monitors"] is None
