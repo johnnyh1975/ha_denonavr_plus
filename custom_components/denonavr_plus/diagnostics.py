@@ -74,6 +74,7 @@ async def async_get_config_entry_diagnostics(
         # takes, asked now (None: the receiver does not tell).
         "input_sockets": await _input_sockets(device),
         "hdmi_monitors": await _hdmi_monitors(device),
+        "hdmi_limits": await device.async_hdmi_limits() if device.available else None,
         "feature_names": discovery.feature_names,
         "option_labels": discovery.option_labels,
         "numeric_meta": discovery.numeric_meta,

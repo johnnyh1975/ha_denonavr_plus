@@ -86,6 +86,9 @@ It needs the main zone on and a receiver that reports its video, as the video se
   cable.
 - With the TV off or not connected, it says that instead.
 - HDR10+ that comes out as HDR10 counts as HDR.
+- Some receivers can limit an input on HDMI (*Limit Mode* in their HDMI diagnostics). When something is limited, the check
+  names it (`limited`): HDR, Dolby Vision, Deep Color, HDCP, Dolby Atmos, DTS:X, or PCM 2ch only. The player then does not
+  send it at all, so nothing is lost on the way. All limits are in the diagnostics file as `hdmi_limits`.
 - It does not judge the TV by the receiver's own HDMI diagnosis (`SYHDMIDIAG…`), which was wrong on an AVR-X2600H. The
   diagnosis is in the diagnostics file as `hdmi_sink`. What the TV reports on the receiver's information page is there too, as
   `hdmi_monitors`; it was right on an AVR-X2600H.

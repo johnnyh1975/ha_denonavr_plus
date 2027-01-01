@@ -7,13 +7,19 @@ The setup interface tells both, and they are only read here:
         not the socket numbers: <SelectionList> names each one (HDMI 3 is
         socket "1", 10 is "Front", 1 is "-", none assigned).
     /ajax/general/get_config?type=12 -> <Information>: <HDMIMonitor1> and
-        <HDMIMonitor2>, what the TV on each HDMI output says it takes.
+        <HDMIMonitor2>, what the TV on each HDMI output says it takes, and
+        under <Zone><MainZone> what the receiver limits on HDMI for the input
+        played (Limit Mode of its HDMI diagnosis): <LimitHDR> and others, 1
+        limited, 2 not. An AVR-X2600H and the Limit Mode page of an AVC-X3800H
+        gave 2 only. <LimitMaxRes> counts differently per model and is left out.
 
 The sockets are recorded on an AVR-X2600H, an AVC-X3800H and an AVC-A10H, the
 TV on an AVR-X2600H and an AVR-X3600H (tests/fixtures). On the AVR-X2600H it
 was right with and without a signal and on TV Audio, where the HDMI diagnosis
-it sends over telnet (state.hdmi_sink) was wrong. The TV Audio input has an HDMI code that the list does not name, its sound comes
-over ARC or eARC; such a code is unknown here, never a guessed socket.
+it sends over telnet (state.hdmi_sink) was wrong; that most likely tells the
+limits instead. The TV Audio input has an HDMI code that the list does not
+name, its sound comes over ARC or eARC; such a code is unknown here, never a
+guessed socket.
 """
 
 from __future__ import annotations
@@ -30,10 +36,22 @@ INFORMATION_TYPE = 12
 #: The receiver's word for "no socket assigned".
 NOT_ASSIGNED = "-"
 #: The input mode's codes: with hdmi, digital or analog the receiver takes the
-#: sound from that socket only, with auto from any of them. The names are the labels of the receiver's own
-#: page (Varitras/Denon-Control); HDMI, ARC and eARC fit the inputs recorded.
+#: sound from that socket only, with auto from any of them. The names are the
+#: labels of the receiver's own page (Varitras/Denon-Control); HDMI, ARC and
+#: eARC fit the inputs recorded.
 _MODES = {"2": "auto", "3": "hdmi", "4": "digital", "5": "analog", "6": "arc", "8": "earc"}
 _MONITORS = ("HDMIMonitor1", "HDMIMonitor2")
+#: The limits, by the names the receiver's own page gives them.
+_LIMITS = {
+    "LimitHDCP": "HDCP",
+    "LimitHDR": "HDR",
+    "LimitDeepColor": "Deep Color",
+    "LimitDolbyVision": "Dolby Vision",
+    "LimitDTSX": "DTS:X",
+    "LimitAtmos": "Dolby Atmos",
+    "LimitPCM2ch": "PCM 2ch only",
+}
+_LIMITED = {"1": True, "2": False}
 
 
 @dataclass(frozen=True)
@@ -135,3 +153,21 @@ def parse_hdmi_monitors(text: str | None) -> list[HdmiMonitor] | None:
         if (monitor := root.find(f"Video/{tag}")) is not None
     ]
     return monitors or None
+
+
+def parse_hdmi_limits(text: str | None) -> dict[str, bool | None] | None:
+    """Each HDMI limit of the input played: True limited, False not, None unknown.
+
+    None when the answer names no limits.
+    """
+
+    root = xml_root(text, "Information")
+    zone = root.find("Zone/MainZone") if root is not None else None
+    if zone is None:
+        return None
+    limits = {
+        name: _LIMITED.get((field.text or "").strip())
+        for tag, name in _LIMITS.items()
+        if (field := zone.find(tag)) is not None
+    }
+    return limits or None

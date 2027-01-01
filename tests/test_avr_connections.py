@@ -125,3 +125,23 @@ def test_an_answer_without_them_is_unknown() -> None:
         assert connections.parse_hdmi_monitors(other) is None
     nameless = "<InputAssign><Source index='1'><HDMI>3</HDMI></Source></InputAssign>"
     assert connections.parse_input_sockets(nameless) == []
+
+
+@pytest.mark.parametrize("page", ["", "_no_signal", "_tv_audio"])
+def test_an_x2600h_limits_nothing_on_hdmi(page: str) -> None:
+    """LimitMaxRes is 3 on TV Audio, 1080p, as on an AVC-X3800H without a limit."""
+    text = (FIXTURES / "AVR-X2600H" / f"ajax_general_12{page}.xml").read_text("utf-8")
+    limits = connections.parse_hdmi_limits(text)
+    assert limits == {
+        "HDCP": False, "HDR": False, "Deep Color": False, "Dolby Vision": False,
+        "DTS:X": False, "Dolby Atmos": False, "PCM 2ch only": False,
+    }
+
+
+def test_a_page_without_hdmi_limits() -> None:
+    firmware_only = (FIXTURES / "recordings" / "AVC-X3900H" / "ajax_general_12.xml").read_text("utf-8")
+    nothing = "<Information><Zone><MainZone/></Zone></Information>"
+    for text in (None, "", "<Video/>", "<Information/>", nothing, firmware_only):
+        assert connections.parse_hdmi_limits(text) is None
+    odd = "<Information><Zone><MainZone><LimitHDR>7</LimitHDR></MainZone></Zone></Information>"
+    assert connections.parse_hdmi_limits(odd) == {"HDR": None}

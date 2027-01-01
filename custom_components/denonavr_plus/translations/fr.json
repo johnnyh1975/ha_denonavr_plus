@@ -1998,6 +1998,9 @@
     "picture_check_as_it_arrives": {
       "message": "L'image sort de l'ampli telle qu'elle arrive de {input} : {picture}."
     },
+    "picture_check_limited": {
+      "message": "Désactivez Limit Mode dans le diagnostic HDMI de l'ampli si {input} doit tout restituer. Limité à cet endroit : {limits}."
+    },
     "no_sound_tv_speakers": {
       "message": "{tv} joue sur ses propres haut-parleurs, pas via l'ampli (ARC)."
     },

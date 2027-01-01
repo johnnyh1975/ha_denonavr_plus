@@ -121,6 +121,15 @@ class RefreshMixin(DeviceBase):
             )
         )
 
+    async def async_hdmi_limits(self) -> dict[str, bool | None] | None:
+        """What the receiver limits on HDMI, asked now; None where not told."""
+
+        return connections.parse_hdmi_limits(
+            await self._async_ask_setup(
+                connections.INFORMATION_SECTION, connections.INFORMATION_TYPE
+            )
+        )
+
     async def _async_ask_setup(self, section: str, type_id: int) -> str | None:
         """One answer of the setup interface that someone waits for. Never raises.
 
