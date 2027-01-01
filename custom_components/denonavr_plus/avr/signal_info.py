@@ -4,15 +4,16 @@ Receivers with the setup interface (10443 or 11080) report what they receive
 and send on HDMI and which channels play, next to the setup menus:
 
     /ajax/info/get_config?type=2 -> <Audio>: InputSignal and ActiveSpeaker,
-        each a list of <Speaker index="n">0|1|2</Speaker> (2: present/playing)
+        each a list of <Speaker index="n">0|1|2</Speaker> (2: present/playing);
+        for Dolby Atmos InputSignal is the format's name, without a list
     /ajax/info/get_config?type=3 -> <Video>: Resolution, HDR, ColorSpace,
         Colorimetry, PixelDepth, FRLRate, each with <Input> and <Output>;
         "---" for no value
 
-Sourced from TheFab21/ha-denon-marantz-avr (webapi.py), which reads them on
-current AVR-X receivers; the channel index tables come from the receiver's
-own web app as that integration took them. Not yet seen on an AVR-X2600H,
-which is why the tests mark them assumed. Receivers without the setup
+Recorded on an AVR-X2600H (type 3, without Colorimetry and FRLRate), an
+AVC-A10H and an AVC-X3800H (tests/fixtures). The channel index tables come from
+the receiver's own web app, as TheFab21/ha-denon-marantz-avr (webapi.py) took
+them; the recorded speakers and signals fit them. Receivers without the setup
 interface (the AVR-X2000) have none of this.
 """
 

@@ -68,7 +68,7 @@ first says so; the last items move on when a version gets too large.
 - **could — Output Settings** (`/ajax` video `type=4`): video conversion, i/p
   scaler, resolution, sharpness, progressive mode. `/ajax`-only, and each is gated
   on Video Conversion being on + an active signal — build behind those gates.
-- **may — HDMI scaler, screen saver** (`/ajax` video `type=13/14`). Absent on the reference unit (X3600H);
+- **may — HDMI scaler, screen saver** (`/ajax` video `type=13` and `type=12`). Absent on the reference unit (X3600H);
   add when a device advertises them (availability map `type=1`).
 
 ## Speakers / Calibration

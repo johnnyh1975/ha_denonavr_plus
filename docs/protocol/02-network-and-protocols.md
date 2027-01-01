@@ -233,8 +233,8 @@ state (ha-denon-marantz-avr, on port 11080, models not named):
 | Request | Content |
 |---|---|
 | `/ajax/info/get_config?type=1` | Source, input signal, decoding |
-| `/ajax/info/get_config?type=2` | Volume, input signal channels, active speakers, Dirac state |
-| `/ajax/info/get_config?type=3` | HDMI in and out: resolution, HDR, color space, pixel depth, FRL, ALLM, QFT |
+| `/ajax/info/get_config?type=2` | Volume, input signal channels, active speakers, Dirac state. Recorded on an AVC-A10H and an AVC-X3800H |
+| `/ajax/info/get_config?type=3` | HDMI in and out: resolution, HDR, color space, pixel depth, FRL, ALLM, QFT. Recorded on an AVC-A10H, and on an AVR-X2600H without the last three |
 | `/ajax/control/get_config?type=9` | Sound modes offered for the current input, with the active one |
 | `/ajax/control/set_config?type=4&data=<SoundMode>n</SoundMode>` | Select a sound mode by its list index |
 
