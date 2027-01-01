@@ -33,6 +33,7 @@ from xml.sax.saxutils import escape
 
 from .errors import SettingNotTaken, SetupWriteError
 from .refusals import MENU_GRAYED, Writability
+from .transport.webconfig import async_ask_twice
 
 if TYPE_CHECKING:
     from .transport.webconfig import WebConfigClient
@@ -129,6 +130,10 @@ class SetupPageController:
         self._avail: dict[str, int] = {}
         # Control id -> {"value": str, "display": int, "options": dict|None}.
         self._fields: dict[str, dict[str, Any]] = {}
+        # The pages (type) that answered when they were read last.
+        self._answered: set[int] = set()
+        # The controls of the played input seen so far; one input may lack them.
+        self._per_input: set[str] = set()
         # Collection id -> slot -> {"name", "value", "display", "options"}.
         self._collections: dict[str, dict[str, dict[str, Any]]] = {}
 
@@ -148,23 +153,45 @@ class SetupPageController:
     # Settings kept per input ---------------------------------------------
 
     def per_input(self) -> list[str]:
-        """The controls read that belong to the input the main zone plays."""
+        """The controls the receiver has that belong to the input the main zone plays."""
 
-        return [
+        self._per_input |= {
             control["id"]
             for control in self.controls()
             if control.get("per_input") and control["id"] in self._fields
-        ]
+        }
+        return sorted(self._per_input)
 
     def _forget_per_input(self) -> None:
         """Unknown until read again; whether it is grayed shows the next reading."""
 
         for control_id in self.per_input():
-            self._fields[control_id] = {
-                **self._fields[control_id],
-                "value": None,
-                "display": _SELECTABLE,
-            }
+            if (field := self._fields.get(control_id)) is not None:
+                self._fields[control_id] = {**field, "value": None, "display": _SELECTABLE}
+
+    async def _read_per_input(self) -> None:
+        """Read only the pages of these controls; unknown where one does not answer."""
+
+        current = self._input
+        controls = [control for control in self.controls() if control["id"] in self.per_input()]
+        for type_id in sorted({int(control["type"]) for control in controls}):
+            root = _parse(await async_ask_twice(self._webconfig, self._section, type_id))
+            if current != self._input:
+                return
+            self._note_answer(type_id, root is not None)
+            if root is None:
+                self._forget_per_input()
+                continue
+            fields: dict[str, dict[str, Any]] = {}
+            of_page = [control for control in controls if int(control["type"]) == type_id]
+            for control in of_page:
+                self._parse_control(control, root, fields)
+            # Without one the played input has no such setting.
+            left = {control["id"] for control in of_page}
+            self._fields = {
+                key: field for key, field in self._fields.items() if key not in left
+            } | fields
+        self._on_update()
 
     async def async_input_changed(self, settle: float) -> None:
         """Another input plays: read its settings once the receiver has settled."""
@@ -175,7 +202,7 @@ class SetupPageController:
         self._on_update()
         await asyncio.sleep(settle)
         if current == self._input:
-            await self.refresh()
+            await self._read_per_input()
 
     # Discovery / availability -------------------------------------------
 
@@ -270,7 +297,14 @@ class SetupPageController:
                 continue
             asked += 1
             root = _parse(await self._webconfig.async_get(self._section, int(type_id)))
+            self._note_answer(int(type_id), root is not None)
             if root is None:
+                # Refused this once: what was read before stays.
+                fields |= {
+                    control["id"]: self._fields[control["id"]]
+                    for control in self.controls()
+                    if str(control["type"]) == str(type_id) and control["id"] in self._fields
+                }
                 continue
             answered += 1
             for control in self.controls():
@@ -284,6 +318,12 @@ class SetupPageController:
         if current != self._input:
             self._forget_per_input()
         await self._read_collections()
+
+    def _note_answer(self, type_id: int, answered: bool) -> None:
+        if answered:
+            self._answered.add(type_id)
+        else:
+            self._answered.discard(type_id)
 
     def collection_specs(self) -> list[dict[str, Any]]:
         return cast(list[dict[str, Any]], self._grammar.get("collections", []))
@@ -515,6 +555,7 @@ class SetupPageController:
         control = self._control(control_id)
         if not self.supported or control is None:
             return
+        read_again = self._read_per_input if control.get("per_input") else self.refresh
         if control.get("per_input"):
             await self._ready_to_write(control_id, wire)
         # Most sections send ONLY the field element (the ``type`` selects the
@@ -526,8 +567,8 @@ class SetupPageController:
             # The receiver may answer a write of the value it has with an
             # error (seen with the Audyssey menu by Denon Advanced Audio):
             # confirm it still has it, then leave it.
-            await self.refresh()
-            if self.value(control_id) == wire:
+            await read_again()
+            if int(control["type"]) in self._answered and self.value(control_id) == wire:
                 return
         tag = control["tag"]
         if control.get("dynamic"):
@@ -542,12 +583,13 @@ class SetupPageController:
             self._section, int(control["type"]), payload
         ):
             # It may have taken the value and still answered with an error.
-            await self.refresh()
-            if control.get("dynamic") or self.value(control_id) != wire:
+            await read_again()
+            told = int(control["type"]) in self._answered and self.value(control_id) == wire
+            if control.get("dynamic") or not told:
                 raise SetupWriteError(control_id)
             return
         # Re-read so state reflects exactly what the receiver applied.
-        await self.refresh()
+        await read_again()
 
     async def _ready_to_write(self, control_id: str, wire: str) -> None:
         """Wait for an input just asked for, and ask whether it takes the value."""
@@ -556,8 +598,8 @@ class SetupPageController:
         while current != self._input:
             await self._input_settled()
             current = self._input
-            await self.refresh()
-        if self.value(control_id) is None:
+            await self._read_per_input()
+        if control_id in self._fields and self.value(control_id) is None:
             raise SetupWriteError(control_id)
         if not self.available(control_id) or wire not in self.options(control_id):
             raise SettingNotTaken(control_id, MENU_GRAYED)

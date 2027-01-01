@@ -87,9 +87,17 @@ class RefreshMixin(DeviceBase):
         After a change of input the values are those of the input before, until
         the receiver pushes its HDR line or the setup interface was read again.
         A receiver without that interface only pushes, so nothing is awaited.
+        Without telnet nothing is pushed, and the signal is not read either.
         """
 
-        return self._signal_due is None
+        return self._signal_due is None and self._telnet.connected
+
+    def _await_signal(self) -> None:
+        """The signal may be another one by now: known again once it is read."""
+
+        # The reading starts about SIGNAL_SETTLE later.
+        self._signal_due = asyncio.get_running_loop().time() + 0.9 * SIGNAL_SETTLE
+        self._schedule_signal_refresh()
 
     def _signal_told(self) -> None:
         """The receiver told the signal of the input played now."""
@@ -122,9 +130,9 @@ class RefreshMixin(DeviceBase):
             return
         asked_at = asyncio.get_running_loop().time()
         try:
-            video = signal_info.parse_video(
-                await self._webconfig.async_get("info", signal_info.VIDEO_TYPE)
-            )
+            # Someone waits for the one after a change of input (signal_current).
+            ask = self._webconfig.async_get if self._signal_due is None else self._async_get_twice
+            video = signal_info.parse_video(await ask("info", signal_info.VIDEO_TYPE))
             audio = signal_info.parse_audio(
                 await self._webconfig.async_get("info", signal_info.AUDIO_TYPE)
             )
@@ -143,6 +151,9 @@ class RefreshMixin(DeviceBase):
             self._schedule_update()
         if self._signal_due is not None and asked_at >= self._signal_due:
             self._signal_told()
+
+    async def _async_get_twice(self, section: str, type_id: int) -> str | None:
+        return await async_ask_twice(self._webconfig, section, type_id)
 
     async def async_network_access(self) -> dict[str, bool | None]:
         """Whether the receiver reaches its router and the internet, as it checks.
@@ -278,8 +289,7 @@ class RefreshMixin(DeviceBase):
         """
 
         if known and self._signal_supported:
-            # The reading after the change starts about SIGNAL_SETTLE later.
-            self._signal_due = asyncio.get_running_loop().time() + 0.9 * SIGNAL_SETTLE
+            self._await_signal()
         self._played_input.changed(SIGNAL_SETTLE)
         if self._source_level.supported:
             self._create_task(self._source_level.async_input_changed(SIGNAL_SETTLE))
@@ -407,6 +417,8 @@ class RefreshMixin(DeviceBase):
             # Telnet reports everything again.
             self._http_values.clear()
             if self._connected_before:
+                if self._signal_supported:
+                    self._await_signal()
                 # A firmware update restarts the receiver: the link comes
                 # back with a new version.
                 self._create_task(self._refresh_versions_quietly())

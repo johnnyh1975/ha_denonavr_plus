@@ -207,7 +207,9 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # Settings of the input played now wait until it is the one asked for.
         source = self._profile.control("main_source")
         self._played_input = PlayedInput(
-            lambda: self._state.zone(self._main_zone_id()).source, source.prefix if source else ""
+            lambda: self._state.zone(self._main_zone_id()).source,
+            source.prefix if source else "",
+            ("MSQUICK", "MSSMART", "ZMFAVORITE"),
         )
         self._source_level = source_level.SourceLevelController(
             self._webconfig, self._schedule_update, self._played_input.async_settled

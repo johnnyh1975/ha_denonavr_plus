@@ -21,7 +21,7 @@ from custom_components.denonavr_plus.avr import refresh
 from custom_components.denonavr_plus.avr.device import DenonAvrDevice
 from custom_components.denonavr_plus.avr.errors import CommandNotSent
 from custom_components.denonavr_plus.avr.models import AvrState
-from custom_components.denonavr_plus.avr.transport import WebConfigClient
+from custom_components.denonavr_plus.avr.transport import GoformClient, WebConfigClient
 
 from .common import x2600h_entry
 from .fakes import FakeTelnet
@@ -283,3 +283,89 @@ async def test_a_film_after_a_start_without_a_picture_is_a_change(
     _setup_signal("4K:24Hz", "HDR10")
     await _picture(hass, *HDR10)
     assert _delays(telnet) == ["PSDELAY 120"]
+
+
+async def test_without_telnet_nothing_follows_the_old_picture(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    """The input still comes over HTTP then, the picture does not."""
+    entry, telnet = await _x2600h_on(hass)
+    sent = AsyncMock(return_value=True)
+    with (
+        patch.object(
+            GoformClient, "async_get_status", AsyncMock(return_value={"power": True, "source": "TV"})
+        ),
+        patch.object(GoformClient, "async_send_command", sent),
+    ):
+        telnet.set_available(False)
+        await entry.runtime_data.async_refresh()
+        await _picture(hass)
+        assert entry.runtime_data.device.zone_source("main") == "TV"
+    assert not [call for call in sent.call_args_list if "PSDELAY" in str(call)]
+
+
+async def test_http_only_does_not_offer_the_rules(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry
+) -> None:
+    await _push(hass, *HDR10)
+    coordinator = loaded_entry.runtime_data
+    assert delay_rules.offered(hass, coordinator)
+    with patch.dict(coordinator.connection, {"http_only": True}):
+        assert not delay_rules.offered(hass, coordinator)
+
+
+async def test_a_picture_in_standby_at_the_start_gets_its_delay_later(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    entry = await x2600h_entry(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "delay_for_sdr": 0, "delay_for_hdr": 120}
+    )
+    telnet = FakeTelnet.instances[-1]
+    await _push(hass, "PWSTANDBY", "ZMOFF", "SIBD")
+    await asyncio.wait_for(entry.runtime_data.start_settled.wait(), 10)
+    telnet.sent.clear()
+    await _picture(hass, "PWON", "ZMON")
+    assert _delays(telnet) == ["PSDELAY 120"]
+
+
+async def test_the_picture_is_read_again_after_a_reconnect_on_another_input(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    entry, telnet = await _x2600h_on(hass)
+    device = entry.runtime_data.device
+    _setup_signal("1080p:50Hz", "---")
+    with patch.object(refresh, "SIGNAL_SETTLE", 0.3), patch.object(delay_rules, "SETTLE", 0.1):
+        telnet.set_available(False)
+        await asyncio.sleep(0.1)
+        telnet.set_available(True)
+        # The first report after connecting.
+        device._seen_triggers.clear()
+        await _push(hass, "SITV")
+        assert not device.signal_current
+        await asyncio.sleep(0.6)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert device.signal_current
+    assert _delays(telnet) == ["PSDELAY 000"]
+
+
+async def test_the_picture_is_read_again_after_an_outage(
+    hass: HomeAssistant, receiver_network: Any, quick_start: None
+) -> None:
+    """The input chosen meanwhile is known from HTTP, its picture is not."""
+    entry, telnet = await _x2600h_on(hass)
+    _setup_signal("1080p:50Hz", "---")
+    with (
+        patch.object(
+            GoformClient, "async_get_status", AsyncMock(return_value={"power": True, "source": "TV"})
+        ),
+        patch.object(refresh, "SIGNAL_SETTLE", 0.5),
+        patch.object(delay_rules, "SETTLE", 0.1),
+    ):
+        telnet.set_available(False)
+        await entry.runtime_data.async_refresh()
+        telnet.set_available(True)
+        await _push(hass, "PWON", "ZMON", "SITV")
+        await asyncio.sleep(1)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert _delays(telnet) == ["PSDELAY 000"]
