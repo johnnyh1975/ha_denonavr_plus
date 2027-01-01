@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from custom_components.denonavr_plus.avr.errors import SetupWriteError
@@ -397,3 +399,40 @@ async def test_an_input_setting_it_has_is_not_written_and_one_taken_is_no_error(
     assert video.collection("input_signal_format")["1"]["value"] == other
     with pytest.raises(SetupWriteError):
         await video.async_set_item("input_signal_format", "5", other, read=False)
+
+
+# The output settings as recorded ----------------------------------------------
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def _output_settings(path: str, **changes: str) -> SetupPageController:
+    page = (FIXTURES / path).read_text("utf-8")
+    for old, new in changes.items():
+        assert old in page
+        page = page.replace(old, new)
+    menus = "<listSetupMenu><OutputSettings>3</OutputSettings></listSetupMenu>"
+    return _video(FakeSetupApi(documents={("video", 1): menus, ("video", 4): page}))
+
+
+async def test_the_recorded_ip_scalers() -> None:
+    """An AVR-X2600H has it on and off, an AVR-X3600H grayed with HDMI as its choice."""
+    x2600h = _output_settings("AVR-X2600H/pages/ajax_video_4.xml")
+    await x2600h.discover()
+    assert x2600h.value("ip_scaler") == "3" and x2600h.available("ip_scaler")
+    assert x2600h.options("ip_scaler") == {"1": "On", "3": "Off"}
+
+    x3600h = _output_settings("recordings/AVR-X3600H/ajax_video_4.xml")
+    await x3600h.discover()
+    assert x3600h.present("ip_scaler") and not x3600h.available("ip_scaler")
+    assert x3600h.options("ip_scaler") == {"1": "HDMI", "3": "Off"}
+
+    x3900h = _output_settings("recordings/AVC-X3900H/ajax_video_4.xml")
+    await x3900h.discover()
+    assert not x3900h.present("ip_scaler")
+
+
+async def test_an_ip_scaler_with_unknown_choices_is_left_out() -> None:
+    video = _output_settings("AVR-X2600H/pages/ajax_video_4.xml", **{'group="4"': 'group="9"'})
+    await video.discover()
+    assert not video.present("ip_scaler")

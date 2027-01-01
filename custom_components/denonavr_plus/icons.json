@@ -313,6 +313,9 @@
       "tactile_transducer_lpf": {
         "default": "mdi:sine-wave"
       },
+      "ip_scaler": {
+        "default": "mdi:arrow-expand-all"
+      },
       "tv_format": {
         "default": "mdi:television"
       },

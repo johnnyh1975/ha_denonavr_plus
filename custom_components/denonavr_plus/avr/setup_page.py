@@ -403,6 +403,13 @@ class SetupPageController:
                 "display": display,
                 "options": None,
             }
+            groups = control.get("group_options")
+            if groups is not None:
+                # Which choices the receiver offers is in the group attribute
+                # of the value (i/p scaler); none are known for another group.
+                field["options"] = dict(groups.get(element.get("group") or "", {}))
+                if not field["options"]:
+                    return
             # Amp assign: the valid option list depends on the receiver's amp
             # hardware, so capture the sibling AmpType value; options() keys the
             # per-AmpType table on it.

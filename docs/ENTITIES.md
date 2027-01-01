@@ -194,7 +194,7 @@ One per zone: power, volume, mute, and input. The main zone also has the sound m
 |---|---|
 | **Audio** | tone, Audyssey (MultEQ, Dynamic EQ, Dynamic Volume, LFC), Dynamic Compression, Dialog Control, center and subwoofer level, LFE, audio delay, restorer or M-DAX, Input Mode, Source Level |
 | **Speakers** | a level and distance per speaker, crossovers, sizes, subwoofers, Front Speaker, Amp Assign or speaker layout, Reset Channel Levels |
-| **Video** | HDMI output and audio, resolution, video mode, aspect ratio, HDMI setup (CEC, ARC, pass-through), on-screen display, 4K format |
+| **Video** | HDMI output and audio, resolution, i/p scaler, video mode, aspect ratio, HDMI setup (CEC, ARC, pass-through), on-screen display, 4K format |
 | **Picture** | picture mode, contrast, brightness, saturation, enhancer, noise reduction |
 | **Graphic EQ** | nine bands per channel, see [below](#graphic-eq) |
 | **Inputs** (newer receivers) | 4K/8K signal format and HDCP per input |
@@ -237,7 +237,9 @@ Their commands come from the `denonavr` library, M-DAX from Marantz's 2019 comma
   a level switches it on.
 - **Subwoofer Level** is unavailable while the subwoofer switch is off in Stereo or Direct.
 - **Source Level** (−12 to +12 dB) evens out an input that plays louder or quieter than the others. It belongs to the input the main zone
-  plays, so it changes with the input. Receivers with one level each for analog and digital do not get it.
+  plays, so it changes with the input. It is unavailable on inputs that have a level each for analog and digital.
+- **i/p Scaler** (starts disabled) lets the receiver scale the picture itself, such as 1080p to 4K. The choices differ by model: on and
+  off, or only for HDMI or analog inputs. The HDMI resolution may only count while it is on.
 - **Power On Level** is Last, Mute, or Level, with the level in dB beside it.
 - **HDMI settings the receiver grays out** (ARC while HDMI Control is off) refuse a change and say why. The attribute `settable`
   tells whether a change works now, `own_setting` what the receiver has stored.

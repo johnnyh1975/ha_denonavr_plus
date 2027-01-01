@@ -217,6 +217,12 @@ async def x2600h_entry(hass: HomeAssistant) -> MockConfigEntry:
             ).read_text("utf-8")
             for type_id in (1, 5)
         }
+        | {
+            ("video", type_id): (
+                fixtures / "AVR-X2600H" / "pages" / f"ajax_video_{type_id}.xml"
+            ).read_text("utf-8")
+            for type_id in (1, 3, 4, 7, 8, 9)
+        }
     )
     with patch("custom_components.denonavr_plus.avr.discovery.async_probe", answering):
         entry = MockConfigEntry(

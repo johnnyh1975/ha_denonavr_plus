@@ -114,6 +114,21 @@ HEOS-era receivers this integration reads and writes them through the setup
 config API (video section, Tested on AVR-X3600H). On the AVR-X2000 they are
 menu-only.
 
+The output settings (`/ajax/video/get_config?type=4`) have the i/p scaler,
+`IpScaler`. Its choices depend on its `group` (Sourced, morphx666/Theater):
+
+| `group` | Values |
+|---|---|
+| 1 | 1 analog and HDMI, 2 analog, 3 off |
+| 2 | 1 HDMI, 3 off |
+| 3 | 2 analog, 3 off |
+| 4 | 1 on, 3 off |
+
+An AVR-X2600H has group 4 and can set it, an AVR-X3600H group 2, grayed out with
+video conversion off; an AVC-X3900H has none (recorded). While it is off on the AVR-X2600H,
+`Resolution`, `ProgressiveMode`, and `AspectRatio` are grayed out. Writing
+`<IpScaler>1</IpScaler>` is To test.
+
 Some libraries switch CEC with IR codes sent over telnet
 (`RCKSK0410826` / `RCKSK0410827`); the codes are model-specific and not
 documented for either receiver. Unverified.
