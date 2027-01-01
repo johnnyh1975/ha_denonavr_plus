@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Subwoofer><Value display="3">4</Value><LPF display="3">80</LPF><SelectableValue><List><Item>40</Item><Item>60</Item><Item>80</Item><Item>90</Item><Item>100</Item><Item>110</Item><Item>120</Item><Item>150</Item><Item>180</Item><Item>200</Item><Item>250</Item></List></SelectableValue></Subwoofer>

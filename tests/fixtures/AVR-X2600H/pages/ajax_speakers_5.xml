@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Levels mode="normal"><SubwooferType><MaxNumber>1</MaxNumber><CurrentNumber>4</CurrentNumber><Mode>0</Mode><Layout>0</Layout></SubwooferType><Dirac display="1"/><SpeakerPreset display="1"/><List><Speaker index="0" display="3">30</Speaker><Speaker index="1" display="3">-20</Speaker><Speaker index="2" display="3">25</Speaker><Speaker index="4" display="3">10</Speaker><Speaker index="8" display="3">25</Speaker><Speaker index="30" display="3">-120</Speaker></List></Levels>
