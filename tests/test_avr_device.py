@@ -15,6 +15,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -30,7 +31,9 @@ from custom_components.denonavr_plus.avr.transport import GoformClient, UpnpClie
 from custom_components.denonavr_plus.const import CONFIG_MINOR_VERSION, DOMAIN
 
 from .common import (
+    item_id,
     x2000_answering,
+    x2000_entry,
 )
 from .fakes import FakeTelnet, audio_config_answer
 
@@ -848,6 +851,20 @@ async def test_receiver_facts_for_the_ui(
     assert device.host == "192.0.2.10"
     assert device.volume_display == "Relative"
     assert device.setup_url == "https://192.0.2.10:10443/"
+
+
+@pytest.mark.assumed(
+    "that a receiver of 2013 to 2015 shows its web page at http://<ip>/, after the "
+    "official integration's device link; the reporter of issue #105 can say for an SR5006"
+)
+async def test_the_device_link_of_an_older_receiver(
+    hass: HomeAssistant, receiver_network: Any
+) -> None:
+    """An AVR-X2000 (port 80) has no setup page on 10443 to open (issue #105)."""
+    entry = await x2000_entry(hass)
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    receiver = next(d for d in devices if (DOMAIN, item_id(entry)) in d.identifiers)
+    assert receiver.configuration_url == "http://192.0.2.11/"
 
 
 async def test_channel_trims_and_distances_are_sent_in_wire_units(

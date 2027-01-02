@@ -377,10 +377,16 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
 
     @property
     def setup_url(self) -> str:
-        """The receiver's setup web page: HTTP 11080 where 10443 is closed."""
+        """The receiver's own web page, for the link on the device page.
+
+        The setup page: HTTP 11080 where 10443 is closed. Receivers until 2015
+        answer on port 80 and have neither; their web page is on port 80, too.
+        """
 
         if self._webconfig.port == HTTP_SETUP_PORT:
             return f"http://{self._host}:{HTTP_SETUP_PORT}/"
+        if self._webconfig.port is None and self._http_port == 80:
+            return f"http://{self._host}/"
         return f"https://{self._host}:10443/"
 
     @property
