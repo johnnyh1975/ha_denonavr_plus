@@ -26,6 +26,7 @@ from . import (
     signal_info,
 )
 from .device_base import DeviceBase
+from .playing_channels import INPUT_COMMAND
 from .transport import async_ask_twice
 
 _LOGGER = logging.getLogger(__name__)
@@ -41,9 +42,6 @@ SIGNAL_TRIGGERS = ("SI", "PW", "ZM", "SSINFAI", "SYSDA", "SV", "SYSDV", "SSINFSI
 #: How long after such a line the signal information is read (the receiver
 #: settles on a new signal first).
 SIGNAL_SETTLE = 3.0
-#: How many readings with a picture have to come back without the channels'
-#: page, and none with it, until the receiver counts as having no such page.
-CHANNELS_REFUSED = 3
 #: Seconds an answer of the setup interface may take that someone waits for
 #: ("Why no sound?", the diagnostics).
 SETUP_ANSWER_TIMEOUT = 3.0
@@ -73,12 +71,10 @@ class RefreshMixin(DeviceBase):
     def channels_supported(self) -> bool | None:
         """Whether the receiver tells which channels play; None while not known.
 
-        An AVR-X2600H reports the picture but refuses the page of the channels.
-        One refusal proves nothing: the setup interface also refuses a page it
-        has, now and then. See _note_channels.
+        Over the setup interface or AppCommand0300.xml (playing_channels.py).
         """
 
-        return self._channels_supported
+        return self._channels.supported
 
     @property
     def signal_current(self) -> bool:
@@ -106,18 +102,6 @@ class RefreshMixin(DeviceBase):
             self._signal_due = None
             self._schedule_update()
 
-    def _note_channels(self, answered: bool, has_picture: bool) -> None:
-        """Take one reading of the channels' page into account."""
-
-        if answered:
-            self._channels_supported = True
-        elif self._channels_supported is None and has_picture:
-            self._channels_refused += 1
-            if self._channels_refused >= CHANNELS_REFUSED:
-                self._channels_supported = False
-                # So the next start knows (the snapshot is saved with an update).
-                self._schedule_update()
-
     async def async_refresh_signal(self) -> None:
         """Read the live video and channel information again. Never raises.
 
@@ -127,30 +111,69 @@ class RefreshMixin(DeviceBase):
         """
 
         if self._signal_supported is False:
+            await self._async_refresh_channels_alone()
             return
         asked_at = asyncio.get_running_loop().time()
         try:
             # Someone waits for the one after a change of input (signal_current).
             ask = self._webconfig.async_get if self._signal_due is None else self._async_get_twice
             video = signal_info.parse_video(await ask("info", signal_info.VIDEO_TYPE))
-            audio = signal_info.parse_audio(
-                await self._webconfig.async_get("info", signal_info.AUDIO_TYPE)
+            if video is None:
+                if self._signal_supported is None:
+                    self._signal_supported = False
+                    await self._async_refresh_channels_alone()
+                return
+            self._signal_supported = True
+            # Without a picture, a refusal may only mean that nothing plays.
+            audio = await self._async_read_channels(
+                setup_interface=True, counts=video["video_input_resolution"] is not None
             )
         except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
             _LOGGER.debug("Signal information of %s not read: %s", self._host, err)
             return
-        if video is None:
-            if self._signal_supported is None:
-                self._signal_supported = False
+        self._take_signal({**video, **(audio or dict.fromkeys(signal_info.AUDIO_FIELDS))})
+        if self._signal_due is not None and asked_at >= self._signal_due:
+            self._signal_told()
+
+    async def _async_refresh_channels_alone(self) -> None:
+        """The channels of a receiver without a setup interface. Never raises.
+
+        Asked only where its Deviceinfo.xml names the command (from 2014 on),
+        and no more once it has refused it a few times.
+        """
+
+        if self._channels.supported is False or not self._discovery.supports(INPUT_COMMAND):
             return
-        self._signal_supported = True
-        self._note_channels(audio is not None, video["video_input_resolution"] is not None)
-        values = {**video, **(audio or dict.fromkeys(signal_info.AUDIO_FIELDS))}
+        try:
+            audio = await self._async_read_channels(
+                setup_interface=False, counts=self._http_reachable
+            )
+        except Exception as err:  # noqa: BLE001 - auxiliary, like the other setup reads
+            _LOGGER.debug("Channels of %s not read: %s", self._host, err)
+            return
+        if self._channels.supported:
+            # The picture's fields come over telnet and stay.
+            self._take_signal(
+                {**self._state.signal, **(audio or dict.fromkeys(signal_info.AUDIO_FIELDS))}
+            )
+
+    async def _async_read_channels(
+        self, *, setup_interface: bool, counts: bool
+    ) -> dict[str, str | None] | None:
+        """One reading of the channels; what it says about the receiver is kept."""
+
+        known = self._channels.supported
+        audio = await self._channels.async_read(setup_interface=setup_interface, counts=counts)
+        self._state.channels_over_command = self._channels.over_command
+        if self._channels.supported is not known:
+            # So the next start knows (the snapshot is saved with an update).
+            self._schedule_update()
+        return audio
+
+    def _take_signal(self, values: dict[str, str | None]) -> None:
         if values != self._state.signal:
             self._state.signal = values
             self._schedule_update()
-        if self._signal_due is not None and asked_at >= self._signal_due:
-            self._signal_told()
 
     async def _async_get_twice(self, section: str, type_id: int) -> str | None:
         return await async_ask_twice(self._webconfig, section, type_id)
@@ -207,7 +230,7 @@ class RefreshMixin(DeviceBase):
     def _schedule_signal_refresh(self) -> None:
         """Read the signal information shortly after a change that may alter it."""
 
-        if not self._signal_supported:
+        if not (self._signal_supported or self._channels.supported):
             return
         if self._signal_handle is not None:
             self._signal_handle.cancel()

@@ -219,8 +219,8 @@ main zone switches; a mode you choose by hand holds until the next change.
 - Nothing switches while the main zone is off, during an announcement or the receiver test, and for 30 seconds after an activity
   set its own sound mode.
 - Dolby Digital 2.0 from a TV is stereo.
-- How receivers name Atmos and DTS:X is not confirmed yet. The kind comes from the decoder (`SYSDA`), then the input channels,
-  then the audio format (`SSINFAISFOR`).
+- How receivers name Atmos and DTS:X is not confirmed yet. The kind comes from the decoder (`SYSDA`), then the input channels
+  of the setup interface, then the audio format (`SSINFAISFOR`).
 
 </details>
 

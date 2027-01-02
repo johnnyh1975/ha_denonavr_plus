@@ -291,9 +291,9 @@ There is a [card with faders](AUTOMATIONS.md#graphic-equalizer-card) to copy.
   and **Source**
 - **Input** and **Output resolution** and **HDR**, color space, color depth, and FRL rate (Video)
 - **Input channels** and **Active speakers** (Audio), with the attributes `channels` and `layout`
-  (`5.1.4`) for cards. Some receivers, such as the AVR-X2600H, do not tell their channels; both are left out
-  there from the next start on, once the receiver has refused them a few times. If you had enabled one, delete
-  the unavailable entity in its settings
+  (`5.1.4`) for cards. They follow a change after a few seconds. A receiver that does not tell its channels gets neither: both are
+  left out from the next start on, once it has refused them a few times. If you had enabled one, delete the unavailable
+  entity in its settings
 - **Connectivity**: whether telnet is connected
 - **Problem**: on while the control connection does not work or keeps breaking, or after settings were reset. For
   [a message to your phone](AUTOMATIONS.md#a-message-when-something-is-wrong)

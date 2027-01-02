@@ -53,6 +53,7 @@ from . import (
     refusals,
     setup_page,
     setup_pages,
+    signal_info,
     source_level,
 )
 from .speaker_layout import SpeakerLayout
@@ -63,6 +64,7 @@ from .refresh import RefreshMixin
 from .tuner import TunerMixin
 from .waiting import async_wait_for
 from .played_input import PlayedInput
+from .playing_channels import PlayingChannels
 from .setup_page import SetupPageController
 from .const import (
     CHECK_REPLY_FIRST,
@@ -195,8 +197,10 @@ class DenonAvrDevice(DiscoveryMixin, RefreshMixin, MediaMixin, TunerMixin, HttpF
         # Since when a reading tells the signal of the input played now; None
         # once one did (signal_current).
         self._signal_due: float | None = None
-        self._channels_supported: bool | None = None
-        self._channels_refused = 0
+        self._channels = PlayingChannels(
+            lambda: self._webconfig.async_get("info", signal_info.AUDIO_TYPE),
+            lambda: self._goform.async_post(appcommand.SETUP_PATH, appcommand.CHANNELS_REQUEST),
+        )
         self._signal_handle: asyncio.TimerHandle | None = None
         self._graphic_eq = graphic_eq.GraphicEqController(
             self._webconfig,

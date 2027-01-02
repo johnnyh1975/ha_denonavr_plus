@@ -18,6 +18,10 @@ owner gave to one input is replaced by "Media Player".
 - `ajax_network_2.xml`: `/ajax/network/get_config?type=2`, the network information.
   Address and both MACs are placeholders, and how the receiver writes a MAC is not
   recorded.
+- `appcommand0300_signal_71_pcm.xml`, `appcommand0300_signal_stereo.xml`: `GetInputSignal` and
+  `GetActiveSpeaker` over `/goform/AppCommand0300.xml`, read on 2027-01-02. First a film with 7.1 PCM on
+  5.1 speakers (with `GetAudioInfo` and `GetVideoInfo` in the same request), then stereo with an
+  upmixer and a silent subwoofer. The setup interface refuses the page of the channels on this receiver.
 
 ## All pages
 

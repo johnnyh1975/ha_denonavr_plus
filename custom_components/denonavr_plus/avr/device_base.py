@@ -25,6 +25,7 @@ from .transport import GoformClient, HeosClient, TelnetClient, UpnpClient, WebCo
 from .setup_page import SetupPageController
 from .access import AccessController
 from .played_input import PlayedInput
+from .playing_channels import PlayingChannels
 from .source_level import SourceLevelController
 
 
@@ -56,8 +57,7 @@ class DeviceBase:
     _access: AccessController
     _signal_supported: bool | None
     _signal_due: float | None
-    _channels_supported: bool | None
-    _channels_refused: int
+    _channels: PlayingChannels
     _signal_handle: asyncio.TimerHandle | None
     _speaker_config: SetupPageController
     _update_callback: Callable[[], None] | None

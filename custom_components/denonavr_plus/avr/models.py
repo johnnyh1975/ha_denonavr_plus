@@ -403,6 +403,9 @@ class AvrState:
     # Live video and channel information from the setup interface, keyed as
     # avr/signal_info.py names it; empty on receivers without it.
     signal: dict[str, str | None] = field(default_factory=dict)
+    # The channels in it come over AppCommand0300.xml, not from the setup
+    # interface (playing_channels.py).
+    channels_over_command: bool = False
     # What the HDMI sink (the TV) takes, from the HDMI diagnosis the receiver
     # sends by itself (SYHDMIDIAG<field> <value>), keyed by field: MAXRES,
     # HDR, DVN (Dolby Vision), HDCP22 … Empty until it sends one.

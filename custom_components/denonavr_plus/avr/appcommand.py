@@ -37,6 +37,18 @@ SETUP_FROM = 300
 _HEADER = '<?xml version="1.0" encoding="utf-8"?>\n'
 
 
+#: The channels that arrive and the speakers that play (playing_channels.py), with
+#: a line break after each command as an AVR-X2600H was asked.
+CHANNELS_REQUEST = (
+    f"{_HEADER}<tx>\n"
+    '<cmd id="3"><name>GetInputSignal</name><list>'
+    '<param name="inputsigall"></param></list></cmd>\n'
+    '<cmd id="3"><name>GetActiveSpeaker</name><list>'
+    '<param name="activespall"></param></list></cmd>\n'
+    "</tx>\n"
+)
+
+
 def sound_mode_list_request(number: int) -> str:
     """Pick the mode with this number in the current group's list, as the app does.
 

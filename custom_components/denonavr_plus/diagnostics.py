@@ -99,6 +99,8 @@ async def async_get_config_entry_diagnostics(
             # input channels): without it, the signal values come from telnet.
             "signal_supported": device.signal_supported,
             "channels_supported": device.channels_supported,
+            # Over AppCommand0300.xml instead of the setup interface's page.
+            "channels_over_command": state.channels_over_command,
             "network_control": device.access.network_control,
             "menu_locked": device.access.menu_locked,
             # The last sound mode requests over HTTP and the receiver's answers.
