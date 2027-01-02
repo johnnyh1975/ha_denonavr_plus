@@ -58,6 +58,9 @@ def planned(coordinator: DenonAvrCoordinator, options: dict[str, Any]) -> list[S
     if device.signal_supported:
         fields = signal_info.VIDEO_FIELDS if device.channels_supported is False else signal_info.FIELDS
         entities.extend(DenonAvrSignalSensor(coordinator, key) for key in fields)
+    elif device.channels_supported:
+        # No setup interface, but the receiver tells its channels (from 2014 on).
+        entities.extend(DenonAvrSignalSensor(coordinator, key) for key in signal_info.AUDIO_FIELDS)
 
     if device.access.network_control is not None:
         entities.append(DenonAvrNetworkControlSensor(coordinator))

@@ -24,7 +24,7 @@ More under [SECURITY.md](../SECURITY.md).
 <summary>Details: what goes over which port</summary>
 
 - **8080**: `Deviceinfo.xml` for discovery, `…StatusLite.xml` for the check, and while telnet is down `formiPhoneAppDirect.xml`,
-  `AppCommand.xml`, and `AppCommand0300.xml`.
+  `AppCommand.xml`, and `AppCommand0300.xml`. The last one also tells the channels that play, where the setup page does not.
 - **10443** has a self-signed certificate. Newer firmware closes it, and 11080 takes its place. It also gives the DTS decoder's version, and
   on newer receivers the speaker layout.
 - **60006** is read at setup and after a reconnect. It also chooses sound modes that have no telnet command.

@@ -535,7 +535,7 @@ class DiscoveryMixin(DeviceBase):
             "video_config": self._video_config.snapshot(),
             "speaker_setup": self._speaker_config.snapshot(),
             "signal_supported": self._signal_supported,
-            "channels_supported": self._channels_supported,
+            "channels_supported": self._channels.supported,
             "network_control": self._access.network_control,
             "source_level": self._source_level.supported is True,
             "setup_port": self._webconfig.port,
@@ -575,8 +575,8 @@ class DiscoveryMixin(DeviceBase):
                 self._profile.source_names,
             )
         channels = snapshot.get("channels_supported")
-        if self._channels_supported is None and isinstance(channels, bool):
-            self._channels_supported = channels
+        if self._channels.supported is None and isinstance(channels, bool):
+            self._channels.supported = channels
         if self._access.network_control is None:
             self._access.network_control = snapshot.get("network_control")
         return True

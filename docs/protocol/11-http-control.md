@@ -66,7 +66,7 @@ last column says how this integration reaches the same function today.
 |---|---|---|---|
 | Audyssey | `GetAudyssey`, `SetAudyssey`, `GetAudysseyEQCurveType` | `multeq`, `dynamiceq`, `dynamicvol`, `reflevoffset`, `audysseylfc`, `containamount`, `surroundlevelcompensation`; curve list `multeqlist` | Telnet; MultEQ, Dynamic EQ and Dynamic Volume read here while telnet is down; the Dynamic EQ surround level compensation is not offered |
 | Surround parameters | `GetSurroundParameter`, `SetSurroundParameter`, `GetIMAXList`, `GetDynaCompList` | `cinemaeq`, `loudness`, `dialogcontrol`, `dtsneux`, `cspread`, `spvirtual`, `spsel`, `effectlev`, `delaytime`, `lfe`, `dyncomp`, `panorama`, `dimension`, `centerwidth`, `centerimage`, `roomsize`, `chexpander`, `auro3dpre`, `auro3dstr`, `auro3dmode`, `imax`, `imaxaud`, `imaxhpf`, `imaxlpf`, `imaxswm`, `imaxswo`, `sw` | Telnet; the channel expander is not offered |
-| Signal information | `GetInputSignal`, `GetActiveSpeaker`, `GetAudioInfo`, `GetVideoInfo`, `GetAudyssyInfo`, `GetDiracLiveInfo` | `inputsigall` and `inputsig<a–e><1–4>`, `activespall` and `activesp<a–e><1–4>`, `inputmode`, `output`, `signal`, `sound`, `fs`, `videooutput`, `hdmisigin`, `hdmisigout`, `eqname`, `eqvalue`, `filter`, `basscontrol` | `/ajax/info` on receivers from 2016; nothing for 2014–2015 receivers |
+| Signal information | `GetInputSignal`, `GetActiveSpeaker`, `GetAudioInfo`, `GetVideoInfo`, `GetAudyssyInfo`, `GetDiracLiveInfo` | `inputsigall` and `inputsig<a–e><1–4>`, `activespall` and `activesp<a–e><1–4>`, `inputmode`, `output`, `signal`, `sound`, `fs`, `videooutput`, `hdmisigin`, `hdmisigout`, `eqname`, `eqvalue`, `filter`, `basscontrol` | `/ajax/info` on receivers from 2016. `GetInputSignal` and `GetActiveSpeaker` [where that does not tell the channels](#channels) |
 | Dialog level | `GetDialogLevel`, `SetDialogLevel` | `status`, `adjust`, `level` | Telnet `PSCLV` (`PSDIL` until 2015) |
 | Subwoofer level | `GetSubwooferLevel`, `SetSubwooferLevel` | `adjust`, `sw1value`–`sw4value` (up to four subwoofers) | Telnet `PSSWL`, `PSSWL2` |
 | Subwoofer | `GetSubwoofer`, `SetSubwoofer` | `subwoofer`, `level`, `value` | Telnet |
@@ -202,7 +202,22 @@ these functions ([what it reads](#what-this-integration-uses)).
   known).
 - The UPnP descriptions for firmware and serial number.
 
-While telnet is up it sends no `AppCommand` requests; telnet carries state
-and commands, with push updates the HTTP interface does not have.
-`AppCommand0300.xml` is the way to the signal information of 2014–2015
-receivers, which have no setup config API.
+While telnet is up it sends no other `AppCommand` requests than the one for
+the channels below; telnet carries state and commands, with push updates the
+HTTP interface does not have.
+
+### Channels
+
+`GetInputSignal` with `inputsigall` and `GetActiveSpeaker` with `activespall`
+tell which channels arrive and which speakers play, in one request. Each
+position has a name and a `control`: 0 without a channel, 1 possible and
+silent, 2 playing.
+
+- Tested on an AVR-X2600H, whose `/ajax/info` `type=2` answers HTTP 500. With
+  7.1 PCM, eight channels were at 2. With stereo and an upmixer the subwoofer
+  was at 1, and its owner heard it stay silent. `GetAudioInfo` and
+  `GetVideoInfo` answer in the same request, with spaces at the end of their
+  values ([recordings](../../tests/fixtures/AVR-X2600H/README.md)).
+- Receivers from 2014 on name both commands under `StatusInfo` in
+  `Deviceinfo.xml` (recorded: AVR-X2100W, AVR-X4100W). An answer of a receiver
+  without the setup config API is not recorded (To test).

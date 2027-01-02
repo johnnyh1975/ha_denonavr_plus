@@ -234,8 +234,8 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "D5", "every Dolby signal is multichannel, also Dolby Digital 2.0 from a TV",
         "sound_rules.py",
-        'count = len(str(channels).split()) if channels else _format_channels(state.readonly.get("audio_format"))',
-        "count = len(str(channels).split()) if channels else None",
+        'count = _format_channels(state.readonly.get("audio_format"))',
+        "count = None",
         ("tests/test_sound_rules.py",),
     ),
     Mutation(

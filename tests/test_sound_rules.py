@@ -66,6 +66,21 @@ def test_dolby_digital_from_a_tv_in_two_channels_is_stereo() -> None:
     assert sound_rules.kind_of(_state("Dolby Audio - DD", audio_format="NON")) == sound_rules.MULTICHANNEL
 
 
+def test_channels_read_later_do_not_overrule_the_format() -> None:
+    """An AVR-X2600H tells the format at once; its channels are read seconds later.
+
+    From a film in 7.1 to stereo, the channels are still the film's for a
+    moment, and the rule for multichannel must not run.
+    """
+    state = _state("PCM", "FL FR C LFE SL SR SBL SBR", "2/0/.0")
+    state.channels_over_command = True
+    assert sound_rules.kind_of(state) == sound_rules.STEREO
+    # Without a format they say it.
+    state = _state("PCM", "FL FR C LFE SL SR SBL SBR")
+    state.channels_over_command = True
+    assert sound_rules.kind_of(state) == sound_rules.MULTICHANNEL
+
+
 def test_rules_keep_only_kinds_with_a_mode() -> None:
     assert sound_rules.rules({"sound_for_atmos": "Dolby Surround", "sound_for_stereo": ""}) == {
         sound_rules.ATMOS: "Dolby Surround"

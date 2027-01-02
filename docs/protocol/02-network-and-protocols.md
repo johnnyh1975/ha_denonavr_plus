@@ -234,7 +234,7 @@ connections (the `info` and `control` ones after ha-denon-marantz-avr, on port
 | Request | Content |
 |---|---|
 | `/ajax/info/get_config?type=1` | Source, input signal, decoding |
-| `/ajax/info/get_config?type=2` | Volume, input signal channels, active speakers, Dirac state. Recorded on an AVC-A10H and an AVC-X3800H; an AVR-X2600H answers HTTP 500, also while sound plays |
+| `/ajax/info/get_config?type=2` | Volume, input signal channels, active speakers, Dirac state. Recorded on an AVC-A10H and an AVC-X3800H; an AVR-X2600H answers HTTP 500, also while sound plays, and tells the channels [over `AppCommand0300.xml`](11-http-control.md#channels) |
 | `/ajax/info/get_config?type=3` | HDMI in and out: resolution, HDR, color space, pixel depth, FRL, ALLM, QFT. Recorded on an AVC-A10H, and on an AVR-X2600H without the last three |
 | `/ajax/network/get_config?type=5` | Network control in standby: 1 always on, 2 off. An AVR-X2600H gave 1; 2 is sourced from morphx666/Theater |
 | `/ajax/globals/get_config?type=11` | `MenuLock` 1 locked, 2 not; locked, all menus but Network and General are grayed out. An AVR-X2600H gave 2; 1 is sourced likewise |

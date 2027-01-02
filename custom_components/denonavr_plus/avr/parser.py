@@ -32,6 +32,7 @@ from .models import (
     SourceDescriptor,
     ZoneDescriptor,
 )
+from .playing_channels import INPUT_COMMAND, SPEAKER_COMMAND
 from .profile import ControlSpec, ProtocolProfile
 
 _LOGGER = logging.getLogger(__name__)
@@ -269,6 +270,12 @@ def parse_device_info(
         for node in root.iter("FuncName")
         if node.text and node.text.strip()
     }
+
+    # What it can be asked for besides, where the channels are concerned: named
+    # as a command (<GetInputSignal ver="1">1</GetInputSignal>), not a feature.
+    for command in (INPUT_COMMAND, SPEAKER_COMMAND):
+        if any((node.text or "").strip() == "1" for node in root.iter(command)):
+            discovery.features.add(command)
 
     # Channel list with codes, display names and per channel dB ranges, all
     # read from the receiver's Channel Level section.

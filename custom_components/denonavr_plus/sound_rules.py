@@ -91,7 +91,11 @@ def kind_of(state: AvrState) -> str | None:
     if "DTS:X" in decoder or "DTS X" in decoder or "DTSX" in decoder:
         return DTS_X
     channels = (state.signal or {}).get("audio_input_channels")
-    count = len(str(channels).split()) if channels else _format_channels(state.readonly.get("audio_format"))
+    count = _format_channels(state.readonly.get("audio_format"))
+    # The channels are read some seconds after a change, the format is told at
+    # once. Where the setup interface has the channels, they come first.
+    if channels and (count is None or not state.channels_over_command):
+        count = len(str(channels).split())
     if count is not None:
         return MULTICHANNEL if count > 2 else STEREO
     if "DOLBY" in decoder or "DTS" in decoder or "AURO" in decoder:
