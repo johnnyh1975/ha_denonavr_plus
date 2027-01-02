@@ -34,4 +34,4 @@ jobs:
           persist-credentials: false
 
       - name: Hassfest validation
-        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master, 2026-12-05 (not updated by Dependabot: pin by hand now and then)
+        uses: home-assistant/actions/hassfest@b379f2a9b424a9f96f6a40905d6c60cf5dae277b # master, 2026-12-05 (not updated by Dependabot: pin by hand now and then)
